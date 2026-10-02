@@ -18,9 +18,9 @@
        ════════════════════════════════════════════════════════════ */
     :root {
       /* Marca — dorado */
-      --dorado:         #C9A84C;   /* dorado principal */
-      --dorado-claro:   #e2c47a;   /* dorado claro (degradados, hover) */
-      --dorado-oscuro:  #7a5c1e;   /* dorado legible como texto sobre crema */
+      --dorado:         #b49a62;   /* dorado principal */
+      --dorado-claro:   #d4c39a;   /* dorado claro (degradados, hover) */
+      --dorado-oscuro:  #8a7444;   /* dorado legible como texto sobre crema */
 
       /* Sidebar (se queda OSCURO, igual que en correo.html) */
       --sidebar:        #0e0e16;
@@ -29,34 +29,34 @@
 
       /* Superficies claras — fondos de panel y tarjeta */
       --panel:          rgba(255,255,255,0.62);  /* tarjeta principal: blanco translúcido */
-      --panel-2:        #fdf8f0;                 /* panel crema claro */
-      --panel-3:        #faf5ea;                 /* panel crema medio */
-      --panel-4:        #f0e8d8;                 /* franja crema más marcada */
+      --panel-2:        #fdfcfa;                 /* panel crema claro */
+      --panel-3:        #faf9f6;                 /* panel crema medio */
+      --panel-4:        #efece5;                 /* franja crema más marcada */
 
       /* Texto sobre fondo claro — escala de marrones */
-      --texto:          #1a1208;   /* principal — títulos y datos */
-      --texto-medio:    #3a2e1c;   /* texto de cuerpo */
-      --texto-sub:      #5a4e3a;   /* secundario */
-      --texto-tenue:    #9c8c72;   /* tenue — etiquetas, pistas */
+      --texto:          #2b2a26;   /* principal — títulos y datos */
+      --texto-medio:    #45423b;   /* texto de cuerpo */
+      --texto-sub:      #6b675e;   /* secundario */
+      --texto-tenue:    #8a867c;   /* tenue — etiquetas, pistas */
 
       /* Bordes — sutiles y oscuros */
       --borde:          rgba(0,0,0,0.07);
       --borde-fuerte:   rgba(0,0,0,0.10);
-      --borde-dorado:   rgba(201,168,76,0.35);
+      --borde-dorado:   rgba(180,154,98,0.35);
 
       /* Tintes dorados suaves — hover y estado activo */
-      --tinte-dorado:        rgba(201,168,76,0.12);
-      --tinte-dorado-activo: rgba(201,168,76,0.18);
+      --tinte-dorado:        rgba(180,154,98,0.12);
+      --tinte-dorado-activo: rgba(180,154,98,0.18);
 
       /* Geometría compartida */
       --radio:        14px;   /* paneles y tarjetas */
       --radio-chico:  8px;    /* botones, inputs, chips */
-      --sombra:       0 4px 18px rgba(120,98,40,0.07);
-      --sombra-hover: 0 10px 28px rgba(120,98,40,0.13);
+      --sombra:       0 4px 18px rgba(70,60,40,0.07);
+      --sombra-hover: 0 10px 28px rgba(70,60,40,0.13);
     }
 
     body {
-      background: linear-gradient(145deg, #fdf8f0 0%, #f7f1e4 50%, #faf5ea 100%);
+      background: #faf9f6;
       font-family: 'Inter', sans-serif;
       color: var(--texto);
       min-height: 100vh;
@@ -69,7 +69,7 @@
       width: 220px;
       height: 100vh;
       background: var(--sidebar);
-      border-right: 1px solid rgba(201,168,76,0.15);
+      border-right: 1px solid rgba(180,154,98,0.15);
       display: flex;
       flex-direction: column;
       z-index: 100;
@@ -77,7 +77,7 @@
 
     .sidebar-logo {
       padding: 28px 24px;
-      border-bottom: 1px solid rgba(201,168,76,0.12);
+      border-bottom: 1px solid rgba(180,154,98,0.12);
       display: flex;
       align-items: center;
       gap: 12px;
@@ -87,7 +87,7 @@
       width: 52px;
       height: auto;
       flex-shrink: 0;
-      filter: drop-shadow(0 0 8px rgba(201,168,76,0.2));
+      filter: drop-shadow(0 0 8px rgba(180,154,98,0.2));
     }
 
     .logo-text {
@@ -119,7 +119,7 @@
 
     .nav-section {
       font-size: 10px;
-      color: #8c8472;
+      color: #8a867c;
       letter-spacing: 2px;
       text-transform: uppercase;
       padding: 12px 12px 6px;
@@ -140,12 +140,12 @@
     }
 
     .nav-item:hover {
-      background: rgba(201,168,76,0.06);
+      background: rgba(180,154,98,0.06);
       color: var(--blanco);
     }
 
     .nav-item.active {
-      background: rgba(201,168,76,0.12);
+      background: rgba(180,154,98,0.12);
       color: var(--dorado);
     }
 
@@ -164,7 +164,7 @@
       padding: 2px 6px;
       border-radius: 10px;
     }
-    .nav-badge.alt { background: rgba(201,168,76,0.15); color: var(--dorado); }
+    .nav-badge.alt { background: rgba(180,154,98,0.15); color: var(--dorado); }
 
     .sidebar-footer {
       padding: 16px 24px;
@@ -180,8 +180,8 @@
     .user-avatar {
       width: 34px;
       height: 34px;
-      background: rgba(201,168,76,0.15);
-      border: 1px solid rgba(201,168,76,0.3);
+      background: rgba(180,154,98,0.15);
+      border: 1px solid rgba(180,154,98,0.3);
       border-radius: 50%;
       display: flex;
       align-items: center;
@@ -383,7 +383,7 @@
 
     .ph-line {
       height: 10px;
-      background: rgba(120,98,40,0.10);
+      background: rgba(70,60,40,0.10);
       border-radius: 4px;
       flex: 1;
     }
@@ -431,7 +431,7 @@
       border-radius: var(--radio-chico);
       background: linear-gradient(135deg, var(--dorado), var(--dorado-claro));
       border: none;
-      color: #1a1208;
+      color: #2b2a26;
       font-size: 12px;
       font-weight: 600;
       letter-spacing: 0.3px;
@@ -440,7 +440,7 @@
       transition: box-shadow 0.2s, transform 0.2s;
     }
     .btn-primary:hover {
-      box-shadow: 0 6px 16px rgba(201,168,76,0.30);
+      box-shadow: 0 6px 16px rgba(180,154,98,0.30);
       transform: translateY(-1px);
     }
 
@@ -471,8 +471,8 @@
     /* ══════════════ SCROLLBAR ══════════════ */
     ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.25); border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(201,168,76,0.4); }
+    ::-webkit-scrollbar-thumb { background: rgba(180,154,98,0.25); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(180,154,98,0.4); }
 
     /* ══════════════ RESPONSIVE ══════════════ */
     @media (max-width: 1024px) {
@@ -726,9 +726,9 @@
       letter-spacing: 0.5px;
     }
     .badge-confirmada { background: rgba(46,160,67,0.12);  color: #2ea043; }
-    .badge-pendiente  { background: rgba(201,168,76,0.15); color: var(--dorado-oscuro); }
+    .badge-pendiente  { background: rgba(180,154,98,0.15); color: var(--dorado-oscuro); }
     .badge-completada { background: rgba(64,128,200,0.12); color: #4080c8; }
-    .badge-cancelada  { background: rgba(200,72,72,0.10);  color: #c84848; }
+    .badge-cancelada  { background: rgba(192,100,100,0.10);  color: #c06464; }
   </style>
 
   <script>

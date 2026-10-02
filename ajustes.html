@@ -15,38 +15,38 @@
       --negro-suave: #111111;
       --negro-panel: rgba(14,14,22,0.82);
       --negro-input: #141414;
-      --dorado: #C9A84C;
-      --dorado-claro: #e2c47a;
+      --dorado: #b49a62;
+      --dorado-claro: #d4c39a;
       --blanco: #ffffff;
       --gris: #888888;
-      --verde: #a8893f;
-      --rojo: #e05555;
-      --azul: #4C8FCA;
-      --amarillo: #e0a435;
+      --verde: #a08a58;
+      --rojo: #d07070;
+      --azul: #6f93bd;
+      --amarillo: #d4a85a;
     }
 
-    body { background: linear-gradient(145deg, #fdf8f0 0%, #f7f1e4 50%, #faf5ea 100%); font-family: 'Inter', sans-serif; color: #1a1208; display: flex; min-height: 100vh; }
+    body { background: #faf9f6; font-family: 'Inter', sans-serif; color: #2b2a26; display: flex; min-height: 100vh; }
 
     /* ── SIDEBAR ── */
-    .sidebar { width: 220px; flex-shrink: 0; height: 100vh; position: fixed; top: 0; left: 0; background: var(--negro-panel); border-right: 1px solid rgba(201,168,76,0.15); display: flex; flex-direction: column; }
-    .sidebar-logo { padding: 22px 18px; border-bottom: 1px solid rgba(201,168,76,0.12); display: flex; align-items: center; gap: 10px; }
-    .logo-icon { width: 40px; height: auto; flex-shrink: 0; filter: drop-shadow(0 0 6px rgba(201,168,76,0.2)); }
+    .sidebar { width: 220px; flex-shrink: 0; height: 100vh; position: fixed; top: 0; left: 0; background: var(--negro-panel); border-right: 1px solid rgba(180,154,98,0.15); display: flex; flex-direction: column; }
+    .sidebar-logo { padding: 22px 18px; border-bottom: 1px solid rgba(180,154,98,0.12); display: flex; align-items: center; gap: 10px; }
+    .logo-icon { width: 40px; height: auto; flex-shrink: 0; filter: drop-shadow(0 0 6px rgba(180,154,98,0.2)); }
     .logo-text { font-family: 'Playfair Display', serif; font-size: 13px; font-weight: 700; line-height: 1.3; color: var(--blanco); }
     .logo-text span { color: var(--dorado); }
     .logo-sub { font-size: 9px; color: var(--gris); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 1px; }
     .nav { flex: 1; padding: 14px 10px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
     .nav::-webkit-scrollbar { width: 3px; }
-    .nav::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.15); border-radius: 2px; }
-    .nav-section { font-size: 9px; color: #8c8472; letter-spacing: 2px; text-transform: uppercase; padding: 8px 10px 3px; margin-top: 4px; }
+    .nav::-webkit-scrollbar-thumb { background: rgba(180,154,98,0.15); border-radius: 2px; }
+    .nav-section { font-size: 9px; color: #8a867c; letter-spacing: 2px; text-transform: uppercase; padding: 8px 10px 3px; margin-top: 4px; }
     .nav-item { display: flex; align-items: center; gap: 9px; padding: 9px 10px; border-radius: 7px; cursor: pointer; font-size: 12.5px; color: var(--gris); transition: all 0.2s; text-decoration: none; }
-    .nav-item:hover { background: rgba(201,168,76,0.06); color: var(--blanco); }
-    .nav-item.active { background: rgba(201,168,76,0.12); color: var(--dorado); }
+    .nav-item:hover { background: rgba(180,154,98,0.06); color: var(--blanco); }
+    .nav-item.active { background: rgba(180,154,98,0.12); color: var(--dorado); }
     .nav-icon { font-size: 14px; width: 18px; text-align: center; flex-shrink: 0; }
     .nav-badge { margin-left: auto; font-size: 10px; font-weight: 600; background: var(--dorado); color: var(--negro); padding: 2px 6px; border-radius: 10px; }
-    .nav-badge.alt { background: rgba(201,168,76,0.15); color: var(--dorado); }
+    .nav-badge.alt { background: rgba(180,154,98,0.15); color: var(--dorado); }
     .sidebar-footer { padding: 14px 18px; border-top: 1px solid rgba(255,255,255,0.06); }
     .user-info { display: flex; align-items: center; gap: 9px; }
-    .user-av { width: 32px; height: 32px; background: rgba(201,168,76,0.15); border: 1px solid rgba(201,168,76,0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--dorado); font-weight: 700; flex-shrink: 0; }
+    .user-av { width: 32px; height: 32px; background: rgba(180,154,98,0.15); border: 1px solid rgba(180,154,98,0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--dorado); font-weight: 700; flex-shrink: 0; }
     .user-name { font-size: 12px; font-weight: 500; }
     .user-role { font-size: 10px; color: var(--gris); }
 
@@ -58,7 +58,7 @@
       width: 210px;
       flex-shrink: 0;
       border-right: 1px solid rgba(0,0,0,0.07);
-      background: #f0e8d8;
+      background: #efece5;
       padding: 28px 14px;
       display: flex;
       flex-direction: column;
@@ -69,25 +69,25 @@
       font-family: 'Playfair Display', serif;
       font-size: 18px;
       font-weight: 700;
-      color: #1a1208;
+      color: #2b2a26;
       padding: 0 8px;
       margin-bottom: 18px;
     }
 
-    .settings-title span { color: #7a5c1e; }
+    .settings-title span { color: #8a7444; }
 
-    .s-section { font-size: 9px; color: #9c8c72; letter-spacing: 2px; text-transform: uppercase; padding: 10px 8px 4px; margin-top: 6px; }
+    .s-section { font-size: 9px; color: #8a867c; letter-spacing: 2px; text-transform: uppercase; padding: 10px 8px 4px; margin-top: 6px; }
 
     .s-tab {
       display: flex; align-items: center; gap: 10px;
       padding: 10px 10px; border-radius: 8px;
-      cursor: pointer; font-size: 12.5px; color: #5a4e3a;
+      cursor: pointer; font-size: 12.5px; color: #6b675e;
       transition: all 0.2s; border: none; background: none;
       font-family: 'Inter', sans-serif; text-align: left; width: 100%;
     }
 
-    .s-tab:hover { background: rgba(201,168,76,0.10); color: #1a1208; }
-    .s-tab.active { background: rgba(201,168,76,0.18); color: #7a5c1e; }
+    .s-tab:hover { background: rgba(180,154,98,0.10); color: #2b2a26; }
+    .s-tab.active { background: rgba(180,154,98,0.18); color: #8a7444; }
     .s-tab-icon { font-size: 15px; width: 20px; text-align: center; flex-shrink: 0; }
 
     /* Tarjetas de Roles y permisos */
@@ -108,11 +108,11 @@
       border: 1px solid rgba(0,0,0,0.12);
       border-radius: 12px;
       font-family: 'Inter', sans-serif;
-      font-size: 15px; font-weight: 600; color: #1a1208;
+      font-size: 15px; font-weight: 600; color: #2b2a26;
       cursor: pointer;
-      box-shadow: 0 1px 3px rgba(120,98,40,0.06);
+      box-shadow: 0 1px 3px rgba(70,60,40,0.06);
     }
-    .msel-caret { color: #7a5c1e; font-size: 14px; transition: transform 0.2s; }
+    .msel-caret { color: #8a7444; font-size: 14px; transition: transform 0.2s; }
     .msel.open .msel-caret { transform: rotate(180deg); }
 
     .msel-panel {
@@ -131,7 +131,7 @@
     .msel-group {
       font-size: 10px; font-weight: 700;
       letter-spacing: 1.5px; text-transform: uppercase;
-      color: #9c8c72;
+      color: #8a867c;
       padding: 12px 12px 6px;
     }
     .msel-group:first-child { padding-top: 6px; }
@@ -147,15 +147,15 @@
       font-size: 15px; color: #3a3122; text-align: left;
       cursor: pointer;
     }
-    .msel-opt:active { background: rgba(201,168,76,0.12); }
+    .msel-opt:active { background: rgba(180,154,98,0.12); }
     .msel-opt.active {
-      background: rgba(201,168,76,0.14);
-      color: #7a5c1e; font-weight: 600;
+      background: rgba(180,154,98,0.14);
+      color: #8a7444; font-weight: 600;
     }
     .msel-opt.active::after {
       content: "✓";
       margin-left: auto;
-      color: #7a5c1e; font-weight: 700;
+      color: #8a7444; font-weight: 700;
     }
 
     /* ── CONTENIDO ── */
@@ -165,9 +165,9 @@
     .section.active { display: block; }
 
     .section-header { margin-bottom: 28px; }
-    .section-header h2 { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: #1a1208; margin-bottom: 4px; }
-    .section-header h2 span { color: #7a5c1e; }
-    .section-header p { font-size: 13px; color: #9c8c72; }
+    .section-header h2 { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: #2b2a26; margin-bottom: 4px; }
+    .section-header h2 span { color: #8a7444; }
+    .section-header p { font-size: 13px; color: #8a867c; }
 
     /* Cards de configuración */
     .config-card {
@@ -176,23 +176,23 @@
       border-radius: 12px;
       padding: 24px;
       margin-bottom: 16px;
-      box-shadow: 0 4px 18px rgba(120,98,40,0.07);
+      box-shadow: 0 4px 18px rgba(70,60,40,0.07);
       transition: border-color 0.2s, box-shadow 0.2s;
     }
 
-    .config-card:hover { border-color: rgba(201,168,76,0.35); box-shadow: 0 10px 28px rgba(120,98,40,0.13); }
+    .config-card:hover { border-color: rgba(180,154,98,0.35); box-shadow: 0 10px 28px rgba(70,60,40,0.13); }
 
     .config-card-title {
       font-size: 13px;
       font-weight: 600;
-      color: #1a1208;
+      color: #2b2a26;
       margin-bottom: 18px;
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
-    .config-card-title span { color: #7a5c1e; }
+    .config-card-title span { color: #8a7444; }
 
     /* Formulario */
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -204,7 +204,7 @@
     label {
       font-size: 10px; font-weight: 600;
       letter-spacing: 1.5px; text-transform: uppercase;
-      color: #7a5c1e;
+      color: #8a7444;
     }
 
     input[type="text"], input[type="email"], input[type="tel"],
@@ -213,20 +213,20 @@
       background: rgba(255,255,255,0.75);
       border: 1px solid rgba(0,0,0,0.10);
       border-radius: 8px; padding: 10px 14px;
-      font-size: 13px; color: #1a1208;
+      font-size: 13px; color: #2b2a26;
       font-family: 'Inter', sans-serif;
       outline: none; resize: none;
       transition: border-color 0.2s; width: 100%;
     }
 
-    input:focus, select:focus, textarea:focus { border-color: rgba(201,168,76,0.45); background: rgba(201,168,76,0.06); }
-    input::placeholder, textarea::placeholder { color: #b0a090; }
-    select option { background: #fdf8f0; color: #1a1208; }
+    input:focus, select:focus, textarea:focus { border-color: rgba(180,154,98,0.45); background: rgba(180,154,98,0.06); }
+    input::placeholder, textarea::placeholder { color: #a7a399; }
+    select option { background: #fdfcfa; color: #2b2a26; }
 
     /* Botón guardar */
     .btn-save {
       display: inline-flex; align-items: center; gap: 8px;
-      background: linear-gradient(135deg, var(--dorado), var(--dorado-claro)); color: #1a1208;
+      background: linear-gradient(135deg, var(--dorado), var(--dorado-claro)); color: #2b2a26;
       border: none; padding: 10px 22px; border-radius: 8px;
       font-size: 13px; font-weight: 600; cursor: pointer;
       transition: opacity 0.2s; margin-top: 18px;
@@ -245,10 +245,10 @@
     }
     .horario-campo { display: flex; align-items: center; gap: 8px; }
     .horario-campo input { flex: 1; width: 100%; min-width: 0; }
-    .horario-mini { display: none; font-size: 11px; font-weight: 600; color: #9c8c72; flex-shrink: 0; min-width: 42px; }
+    .horario-mini { display: none; font-size: 11px; font-weight: 600; color: #8a867c; flex-shrink: 0; min-width: 42px; }
 
-    .horario-day { font-size: 13px; font-weight: 500; color: #1a1208; }
-    .horario-header { font-size: 10px; color: #9c8c72; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+    .horario-day { font-size: 13px; font-weight: 500; color: #2b2a26; }
+    .horario-header { font-size: 10px; color: #8a867c; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
 
     .toggle-wrap { display: flex; align-items: center; gap: 8px; }
 
@@ -270,14 +270,14 @@
       content: ''; position: absolute;
       width: 14px; height: 14px;
       left: 3px; top: 3px;
-      background: #b0a090; border-radius: 50%;
+      background: #a7a399; border-radius: 50%;
       transition: all 0.2s;
     }
 
-    .toggle input:checked + .toggle-slider { background: rgba(201,168,76,0.4); }
+    .toggle input:checked + .toggle-slider { background: rgba(180,154,98,0.4); }
     .toggle input:checked + .toggle-slider::before { transform: translateX(16px); background: var(--dorado); }
 
-    .toggle-label { font-size: 12px; color: #9c8c72; }
+    .toggle-label { font-size: 12px; color: #8a867c; }
 
     /* ── USUARIOS ── */
     .user-row {
@@ -291,26 +291,26 @@
     .u-avatar {
       width: 38px; height: 38px;
       border-radius: 50%;
-      background: rgba(201,168,76,0.1);
-      border: 1px solid rgba(201,168,76,0.2);
+      background: rgba(180,154,98,0.1);
+      border: 1px solid rgba(180,154,98,0.2);
       display: flex; align-items: center; justify-content: center;
       font-size: 13px; font-weight: 700; color: var(--dorado);
       flex-shrink: 0;
     }
 
     .u-info { flex: 1; }
-    .u-name { font-size: 13px; font-weight: 600; color: #1a1208; }
-    .u-email { font-size: 11px; color: #9c8c72; }
+    .u-name { font-size: 13px; font-weight: 600; color: #2b2a26; }
+    .u-email { font-size: 11px; color: #8a867c; }
 
     .u-role-badge {
       font-size: 10px; font-weight: 600;
       padding: 3px 10px; border-radius: 20px;
     }
 
-    .u-role-badge.admin   { background: rgba(201,168,76,0.12); color: var(--dorado); }
+    .u-role-badge.admin   { background: rgba(180,154,98,0.12); color: var(--dorado); }
     .u-role-badge.marketing { background: rgba(230,126,34,0.14); color: #c46a1c; }
-    .u-role-badge.auxiliar  { background: rgba(76,143,202,0.14); color: #3d6f9e; }
-    .u-role-badge.asistente { background: rgba(168,137,63,0.12); color: var(--verde); }
+    .u-role-badge.auxiliar  { background: rgba(111,147,189,0.14); color: #3d6f9e; }
+    .u-role-badge.asistente { background: rgba(160,138,88,0.12); color: var(--verde); }
     .u-role-badge.recep   { background: rgba(155,89,182,0.12); color: #9B59B6; }
 
     .u-actions { display: flex; gap: 6px; }
@@ -318,44 +318,44 @@
     .btn-sm {
       font-size: 11px; padding: 5px 12px;
       border-radius: 6px; border: 1px solid rgba(0,0,0,0.10);
-      background: rgba(255,255,255,0.55); color: #9c8c72;
+      background: rgba(255,255,255,0.55); color: #8a867c;
       cursor: pointer; transition: all 0.15s;
       font-family: 'Inter', sans-serif;
     }
 
-    .btn-sm:hover { border-color: rgba(201,168,76,0.35); color: #7a5c1e; }
-    .btn-sm.danger:hover { border-color: rgba(224,85,85,0.4); color: var(--rojo); }
+    .btn-sm:hover { border-color: rgba(180,154,98,0.35); color: #8a7444; }
+    .btn-sm.danger:hover { border-color: rgba(208,112,112,0.4); color: var(--rojo); }
 
     .btn-invite {
       display: inline-flex; align-items: center; gap: 6px;
       font-size: 12px; font-weight: 600;
       background: rgba(255,255,255,0.5);
-      border: 1px dashed rgba(201,168,76,0.4);
-      color: #7a5c1e; padding: 10px 16px;
+      border: 1px dashed rgba(180,154,98,0.4);
+      color: #8a7444; padding: 10px 16px;
       border-radius: 8px; cursor: pointer;
       transition: all 0.2s; margin-top: 14px;
       font-family: 'Inter', sans-serif;
       width: 100%; justify-content: center;
     }
 
-    .btn-invite:hover { background: rgba(201,168,76,0.10); border-color: rgba(201,168,76,0.6); }
+    .btn-invite:hover { background: rgba(180,154,98,0.10); border-color: rgba(180,154,98,0.6); }
 
     /* Modal crear/editar usuario */
     .umodal-overlay { display: none; position: fixed; inset: 0; background: rgba(40,30,12,0.45); z-index: 400; align-items: center; justify-content: center; padding: 16px; }
     .umodal-overlay.open { display: flex; }
-    .umodal { background: #fdf8f0; border: 1px solid rgba(201,168,76,0.35); border-radius: 16px; padding: 26px; width: min(94vw, 420px); box-shadow: 0 24px 60px rgba(120,98,40,0.22); }
-    .umodal h3 { font-family: 'Playfair Display', serif; font-size: 19px; font-weight: 700; color: #1a1208; margin-bottom: 16px; }
-    .umodal h3 span { color: #7a5c1e; }
+    .umodal { background: #fdfcfa; border: 1px solid rgba(180,154,98,0.35); border-radius: 16px; padding: 26px; width: min(94vw, 420px); box-shadow: 0 24px 60px rgba(70,60,40,0.22); }
+    .umodal h3 { font-family: 'Playfair Display', serif; font-size: 19px; font-weight: 700; color: #2b2a26; margin-bottom: 16px; }
+    .umodal h3 span { color: #8a7444; }
     .umodal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
-    .umodal-btn { padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'Inter', sans-serif; border: 1px solid rgba(0,0,0,0.12); background: #fff; color: #5a4e3a; }
-    .umodal-btn.save { background: linear-gradient(135deg, var(--dorado), var(--dorado-claro)); border: none; color: #1a1208; }
+    .umodal-btn { padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'Inter', sans-serif; border: 1px solid rgba(0,0,0,0.12); background: #fff; color: #6b675e; }
+    .umodal-btn.save { background: linear-gradient(135deg, var(--dorado), var(--dorado-claro)); border: none; color: #2b2a26; }
     .perm-list { border: 1px solid rgba(0,0,0,0.08); border-radius: 10px; overflow: hidden; }
     .perm-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; border-bottom: 1px solid rgba(0,0,0,0.06); }
     .perm-row:last-child { border-bottom: none; }
-    .perm-label { font-size: 13px; color: #1a1208; }
+    .perm-label { font-size: 13px; color: #2b2a26; }
     .perm-row input:disabled + .toggle-slider { opacity: 0.5; }
     .role-card { cursor: pointer; transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s; }
-    .role-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(120,98,40,0.12); }
+    .role-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(70,60,40,0.12); }
 
     /* ── INTEGRACIONES ── */
     .integration-row {
@@ -372,15 +372,15 @@
       font-size: 20px; flex-shrink: 0;
     }
 
-    .int-icon.wa   { background: rgba(168,137,63,0.12); }
+    .int-icon.wa   { background: rgba(160,138,88,0.12); }
     .int-icon.ig   { background: rgba(193,53,132,0.12); }
     .int-icon.tk   { background: rgba(255,255,255,0.06); }
-    .int-icon.mail { background: rgba(76,143,202,0.12); }
-    .int-icon.cal  { background: rgba(201,168,76,0.12); }
+    .int-icon.mail { background: rgba(111,147,189,0.12); }
+    .int-icon.cal  { background: rgba(180,154,98,0.12); }
 
     .int-info { flex: 1; }
-    .int-name  { font-size: 13px; font-weight: 600; color: #1a1208; margin-bottom: 2px; }
-    .int-desc  { font-size: 11px; color: #9c8c72; }
+    .int-name  { font-size: 13px; font-weight: 600; color: #2b2a26; margin-bottom: 2px; }
+    .int-desc  { font-size: 11px; color: #8a867c; }
 
     .int-status {
       font-size: 11px; font-weight: 600;
@@ -388,22 +388,22 @@
       display: flex; align-items: center; gap: 5px;
     }
 
-    .int-status.conectado    { background: rgba(168,137,63,0.12); color: var(--verde); }
-    .int-status.desconectado { background: rgba(255,255,255,0.06); color: #9a9180; }
+    .int-status.conectado    { background: rgba(160,138,88,0.12); color: var(--verde); }
+    .int-status.desconectado { background: rgba(255,255,255,0.06); color: #96928a; }
     .int-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 
     .btn-conectar {
       font-size: 12px; font-weight: 600;
       padding: 7px 14px; border-radius: 7px;
-      border: 1px solid rgba(201,168,76,0.35);
-      background: rgba(255,255,255,0.6); color: #7a5c1e;
+      border: 1px solid rgba(180,154,98,0.35);
+      background: rgba(255,255,255,0.6); color: #8a7444;
       cursor: pointer; transition: background 0.2s;
       font-family: 'Inter', sans-serif; white-space: nowrap;
     }
 
-    .btn-conectar:hover { background: rgba(201,168,76,0.12); }
-    .btn-conectar.desconectar { border-color: rgba(224,85,85,0.3); color: var(--rojo); }
-    .btn-conectar.desconectar:hover { background: rgba(224,85,85,0.08); }
+    .btn-conectar:hover { background: rgba(180,154,98,0.12); }
+    .btn-conectar.desconectar { border-color: rgba(208,112,112,0.3); color: var(--rojo); }
+    .btn-conectar.desconectar:hover { background: rgba(208,112,112,0.08); }
 
     /* ── NOTIFICACIONES ── */
     .notif-row {
@@ -414,12 +414,12 @@
 
     .notif-row:last-child { border-bottom: none; }
     .notif-info { flex: 1; }
-    .notif-name { font-size: 13px; font-weight: 500; color: #1a1208; margin-bottom: 2px; }
-    .notif-desc { font-size: 11px; color: #9c8c72; }
+    .notif-name { font-size: 13px; font-weight: 500; color: #2b2a26; margin-bottom: 2px; }
+    .notif-desc { font-size: 11px; color: #8a867c; }
 
     /* ── SEGURIDAD ── */
     .danger-zone {
-      border: 1px solid rgba(224,85,85,0.2);
+      border: 1px solid rgba(208,112,112,0.2);
       border-radius: 12px;
       padding: 20px 24px;
       margin-top: 16px;
@@ -435,23 +435,23 @@
       display: flex; align-items: center;
       justify-content: space-between;
       padding: 10px 0;
-      border-bottom: 1px solid rgba(224,85,85,0.1);
+      border-bottom: 1px solid rgba(208,112,112,0.1);
     }
 
     .danger-row:last-child { border-bottom: none; }
-    .danger-row-info { font-size: 13px; color: #5a4e3a; }
-    .btn-danger { font-size: 12px; padding: 8px 14px; border-radius: 7px; border: 1px solid rgba(224,85,85,0.3); background: rgba(255,255,255,0.55); color: var(--rojo); cursor: pointer; font-family: 'Inter', sans-serif; transition: background 0.2s; white-space: nowrap; flex-shrink: 0; min-width: 130px; text-align: center; }
-    .btn-danger:hover { background: rgba(224,85,85,0.08); }
+    .danger-row-info { font-size: 13px; color: #6b675e; }
+    .btn-danger { font-size: 12px; padding: 8px 14px; border-radius: 7px; border: 1px solid rgba(208,112,112,0.3); background: rgba(255,255,255,0.55); color: var(--rojo); cursor: pointer; font-family: 'Inter', sans-serif; transition: background 0.2s; white-space: nowrap; flex-shrink: 0; min-width: 130px; text-align: center; }
+    .btn-danger:hover { background: rgba(208,112,112,0.08); }
 
     /* Toast */
     .toast {
       position: fixed; bottom: 28px; right: 28px;
-      background: #fdf8f0;
-      border: 1px solid rgba(201,168,76,0.4);
-      color: #7a5c1e;
+      background: #fdfcfa;
+      border: 1px solid rgba(180,154,98,0.4);
+      color: #8a7444;
       padding: 12px 20px; border-radius: 10px;
       font-size: 13px; font-weight: 500;
-      box-shadow: 0 12px 32px rgba(120,98,40,0.25);
+      box-shadow: 0 12px 32px rgba(70,60,40,0.25);
       transform: translateY(80px); opacity: 0;
       transition: all 0.3s ease; z-index: 999;
       display: flex; align-items: center; gap: 8px;
@@ -466,8 +466,8 @@
 
     .logo-preview {
       width: 72px; height: 72px; border-radius: 12px;
-      background: rgba(201,168,76,0.08);
-      border: 1px dashed rgba(201,168,76,0.4);
+      background: rgba(180,154,98,0.08);
+      border: 1px dashed rgba(180,154,98,0.4);
       display: flex; align-items: center; justify-content: center;
       flex-shrink: 0; overflow: hidden;
     }
@@ -476,13 +476,13 @@
 
     .logo-upload-btn {
       font-size: 12px; font-weight: 600; padding: 8px 16px; border-radius: 8px;
-      border: 1px solid rgba(201,168,76,0.35); background: rgba(255,255,255,0.6);
-      color: #7a5c1e; cursor: pointer; transition: background 0.2s;
+      border: 1px solid rgba(180,154,98,0.35); background: rgba(255,255,255,0.6);
+      color: #8a7444; cursor: pointer; transition: background 0.2s;
       font-family: 'Inter', sans-serif;
     }
 
-    .logo-upload-btn:hover { background: rgba(201,168,76,0.12); }
-    .logo-hint { font-size: 11px; color: #9c8c72; margin-top: 4px; }
+    .logo-upload-btn:hover { background: rgba(180,154,98,0.12); }
+    .logo-hint { font-size: 11px; color: #8a867c; margin-top: 4px; }
 
     /* ── APARIENCIA ── */
     .tema-grid {
@@ -502,7 +502,7 @@
       background: rgba(255,255,255,0.5);
     }
 
-    .tema-option:hover { transform: translateY(-2px); border-color: rgba(201,168,76,0.35); }
+    .tema-option:hover { transform: translateY(-2px); border-color: rgba(180,154,98,0.35); }
     .tema-option.selected { border-color: var(--dorado); }
 
     .tema-option input[type="radio"] { display: none; }
@@ -517,20 +517,20 @@
     .prev-oscuro .prev-sidebar { width: 32px; background: #0e0e16; }
     .prev-oscuro .prev-body    { flex: 1; background: linear-gradient(145deg,#0e0e16,#15151f,#0e0e16); padding: 6px; display: flex; flex-direction: column; gap: 4px; }
     .prev-oscuro .prev-bar     { height: 7px; background: #1a1a24; border-radius: 3px; }
-    .prev-oscuro .prev-card    { flex: 1; background: #1a1a24; border-radius: 4px; border: 1px solid rgba(201,168,76,0.15); }
-    .prev-oscuro .prev-accent  { background: #C9A84C; }
+    .prev-oscuro .prev-card    { flex: 1; background: #1a1a24; border-radius: 4px; border: 1px solid rgba(180,154,98,0.15); }
+    .prev-oscuro .prev-accent  { background: #b49a62; }
 
     /* Preview claro — crema oficial (paleta diurna del CRM) */
-    .prev-claro .prev-sidebar  { width: 32px; background: #0e0e16; }
-    .prev-claro .prev-body     { flex: 1; background: linear-gradient(145deg,#fdf8f0,#f7f1e4,#faf5ea); padding: 6px; display: flex; flex-direction: column; gap: 4px; }
+    .prev-claro .prev-sidebar  { width: 32px; background: #f2f0eb; border-right: 1px solid #e6e3dc; }
+    .prev-claro .prev-body     { flex: 1; background: #faf9f6; padding: 6px; display: flex; flex-direction: column; gap: 4px; }
     .prev-claro .prev-bar      { height: 7px; background: rgba(255,255,255,0.62); border-radius: 3px; }
     .prev-claro .prev-card     { flex: 1; background: rgba(255,255,255,0.62); border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.07); }
-    .prev-claro .prev-accent   { background: #C9A84C; }
+    .prev-claro .prev-accent   { background: #b49a62; }
 
     /* Preview sistema — mitad noche, mitad crema */
     .prev-sistema .prev-sidebar { width: 32px; background: #0e0e16; }
-    .prev-sistema .prev-body    { flex: 1; background: linear-gradient(135deg, #0e0e16 50%, #faf5ea 50%); padding: 6px; }
-    .prev-sistema .prev-bar     { height: 7px; background: rgba(201,168,76,0.5); border-radius: 3px; }
+    .prev-sistema .prev-body    { flex: 1; background: linear-gradient(135deg, #0e0e16 50%, #faf9f6 50%); padding: 6px; }
+    .prev-sistema .prev-bar     { height: 7px; background: rgba(180,154,98,0.5); border-radius: 3px; }
 
     .tema-label {
       padding: 10px 12px;
@@ -539,7 +539,7 @@
       justify-content: space-between;
       font-size: 12.5px;
       font-weight: 500;
-      color: #1a1208;
+      color: #2b2a26;
       border-top: 1px solid rgba(0,0,0,0.07);
     }
 
@@ -555,11 +555,11 @@
     .tema-option.selected .tema-check {
       background: var(--dorado);
       border-color: var(--dorado);
-      color: #1a1208;
+      color: #2b2a26;
     }
 
     .tema-option.selected .tema-label {
-      color: #7a5c1e;
+      color: #8a7444;
     }
 
     html[data-theme="claro"] .tema-label {
@@ -580,11 +580,11 @@
 
     .tema-desc {
       font-size: 11px;
-      color: #9c8c72;
+      color: #8a867c;
       margin-top: 6px;
       line-height: 1.5;
     }
-    .sidebar { background: #0e0e16 !important; }
+    .sidebar { background: #f2f0eb !important; }
 
     /* ── RESPONSIVE: ajustes en móvil ── */
     @media (max-width: 760px) {
@@ -606,7 +606,7 @@
         display: block;
         font-size: 10px; font-weight: 600;
         letter-spacing: 1.5px; text-transform: uppercase;
-        color: #7a5c1e; margin-bottom: 7px;
+        color: #8a7444; margin-bottom: 7px;
       }
       .settings-content { padding: 20px 14px 28px; }
 
@@ -934,32 +934,32 @@
 
         <div class="config-card">
           <div class="config-card-title">🔑 Roles y permisos</div>
-          <p style="font-size:12px;color:#9c8c72;margin-bottom:14px">Toca un rol para configurar qué puede ver y usar. Se aplica a todos los usuarios con ese rol.</p>
+          <p style="font-size:12px;color:#8a867c;margin-bottom:14px">Toca un rol para configurar qué puede ver y usar. Se aplica a todos los usuarios con ese rol.</p>
           <div class="roles-grid">
-            <div class="role-card" onclick="abrirRolPermisos('admin')" style="background:rgba(201,168,76,0.06);border:1px solid rgba(201,168,76,0.15);border-radius:8px;padding:14px;text-align:center">
+            <div class="role-card" onclick="abrirRolPermisos('admin')" style="background:rgba(180,154,98,0.06);border:1px solid rgba(180,154,98,0.15);border-radius:8px;padding:14px;text-align:center">
               <div style="font-size:18px;margin-bottom:6px">👑</div>
               <div style="font-size:12px;font-weight:600;color:var(--dorado)">Administrador</div>
-              <div style="font-size:10px;color:#9c8c72;margin-top:4px">Acceso total</div>
+              <div style="font-size:10px;color:#8a867c;margin-top:4px">Acceso total</div>
             </div>
             <div class="role-card" onclick="abrirRolPermisos('marketing')" style="background:rgba(230,126,34,0.06);border:1px solid rgba(230,126,34,0.18);border-radius:8px;padding:14px;text-align:center">
               <div style="font-size:18px;margin-bottom:6px">📣</div>
               <div style="font-size:12px;font-weight:600;color:#c46a1c">Marketing</div>
-              <div style="font-size:10px;color:#9c8c72;margin-top:4px">Campañas, pipeline y reportes</div>
+              <div style="font-size:10px;color:#8a867c;margin-top:4px">Campañas, pipeline y reportes</div>
             </div>
-            <div class="role-card" onclick="abrirRolPermisos('auxiliar')" style="background:rgba(76,143,202,0.06);border:1px solid rgba(76,143,202,0.18);border-radius:8px;padding:14px;text-align:center">
+            <div class="role-card" onclick="abrirRolPermisos('auxiliar')" style="background:rgba(111,147,189,0.06);border:1px solid rgba(111,147,189,0.18);border-radius:8px;padding:14px;text-align:center">
               <div style="font-size:18px;margin-bottom:6px">🧾</div>
               <div style="font-size:12px;font-weight:600;color:#3d6f9e">Auxiliar administrativa</div>
-              <div style="font-size:10px;color:#9c8c72;margin-top:4px">Facturación</div>
+              <div style="font-size:10px;color:#8a867c;margin-top:4px">Facturación</div>
             </div>
-            <div class="role-card" onclick="abrirRolPermisos('asistente')" style="background:rgba(168,137,63,0.06);border:1px solid rgba(168,137,63,0.15);border-radius:8px;padding:14px;text-align:center">
+            <div class="role-card" onclick="abrirRolPermisos('asistente')" style="background:rgba(160,138,88,0.06);border:1px solid rgba(160,138,88,0.15);border-radius:8px;padding:14px;text-align:center">
               <div style="font-size:18px;margin-bottom:6px">🦷</div>
               <div style="font-size:12px;font-weight:600;color:var(--verde)">Asistente</div>
-              <div style="font-size:10px;color:#9c8c72;margin-top:4px">Citas y contactos</div>
+              <div style="font-size:10px;color:#8a867c;margin-top:4px">Citas y contactos</div>
             </div>
             <div class="role-card" onclick="abrirRolPermisos('recepcionista')" style="background:rgba(155,89,182,0.06);border:1px solid rgba(155,89,182,0.15);border-radius:8px;padding:14px;text-align:center">
               <div style="font-size:18px;margin-bottom:6px">📋</div>
               <div style="font-size:12px;font-weight:600;color:#9B59B6">Recepcionista</div>
-              <div style="font-size:10px;color:#9c8c72;margin-top:4px">Agenda y chat</div>
+              <div style="font-size:10px;color:#8a867c;margin-top:4px">Agenda y chat</div>
             </div>
           </div>
         </div>
@@ -1016,7 +1016,7 @@
               <div class="tema-preview prev-sistema">
                 <div class="prev-sidebar"></div>
                 <div class="prev-body">
-                  <div class="prev-bar" style="width:70%;height:5px;background:rgba(201,168,76,0.5);border-radius:3px"></div>
+                  <div class="prev-bar" style="width:70%;height:5px;background:rgba(180,154,98,0.5);border-radius:3px"></div>
                   <div class="prev-bar" style="height:5px;background:rgba(255,255,255,0.12);border-radius:3px"></div>
                 </div>
               </div>
@@ -1118,7 +1118,7 @@
           </div>
 
           <div class="integration-row">
-            <div class="int-icon" style="background:rgba(201,168,76,0.08);font-size:18px">🧾</div>
+            <div class="int-icon" style="background:rgba(180,154,98,0.08);font-size:18px">🧾</div>
             <div class="int-info">
               <div class="int-name">DIAN / Facturación electrónica</div>
               <div class="int-desc">Emite facturas electrónicas validadas por la DIAN automáticamente.</div>
@@ -1128,7 +1128,7 @@
           </div>
 
           <div class="integration-row" style="border-bottom:none">
-            <div class="int-icon" style="background:rgba(168,137,63,0.08);font-size:18px">🤖</div>
+            <div class="int-icon" style="background:rgba(160,138,88,0.08);font-size:18px">🤖</div>
             <div class="int-info">
               <div class="int-name">Bot de respuestas (IA)</div>
               <div class="int-desc">Responde automáticamente mensajes frecuentes por WhatsApp e Instagram.</div>
@@ -1212,11 +1212,11 @@
           <div class="config-card-title">👤 Datos personales</div>
 
           <div style="display:flex;align-items:center;gap:18px;margin-bottom:22px">
-            <div id="pAvatar" style="width:72px;height:72px;border-radius:50%;background:rgba(201,168,76,0.1);border:2px solid rgba(201,168,76,0.3);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--dorado);flex-shrink:0">LF</div>
+            <div id="pAvatar" style="width:72px;height:72px;border-radius:50%;background:rgba(180,154,98,0.1);border:2px solid rgba(180,154,98,0.3);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--dorado);flex-shrink:0">LF</div>
             <div>
               <div id="pNombreCompleto" style="font-family:'Playfair Display',serif;font-size:17px;font-weight:700">Dr. Leo Fernández</div>
-              <div id="pCorreoHeader" style="font-size:12px;color:#9c8c72;margin-top:2px">doctorleofernandez@gmail.com</div>
-              <div style="font-size:11px;margin-top:6px;background:rgba(201,168,76,0.1);color:var(--dorado);padding:2px 10px;border-radius:10px;display:inline-block;font-weight:600">Administrador</div>
+              <div id="pCorreoHeader" style="font-size:12px;color:#8a867c;margin-top:2px">doctorleofernandez@gmail.com</div>
+              <div style="font-size:11px;margin-top:6px;background:rgba(180,154,98,0.1);color:var(--dorado);padding:2px 10px;border-radius:10px;display:inline-block;font-weight:600">Administrador</div>
             </div>
           </div>
 
@@ -1281,11 +1281,11 @@
           <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(0,0,0,0.06)">
             <div>
               <div style="font-size:13px;font-weight:500">Este dispositivo</div>
-              <div style="font-size:11px;color:#9c8c72">Mac · Chrome · Medellín, Colombia</div>
+              <div style="font-size:11px;color:#8a867c">Mac · Chrome · Medellín, Colombia</div>
             </div>
-            <span style="font-size:10px;font-weight:600;background:rgba(168,137,63,0.12);color:var(--verde);padding:3px 10px;border-radius:10px">Activa ahora</span>
+            <span style="font-size:10px;font-weight:600;background:rgba(160,138,88,0.12);color:var(--verde);padding:3px 10px;border-radius:10px">Activa ahora</span>
           </div>
-          <button class="btn-save" style="background:transparent;border:1px solid rgba(224,85,85,0.3);color:var(--rojo);margin-top:14px" onclick="guardar('sesiones')">
+          <button class="btn-save" style="background:transparent;border:1px solid rgba(208,112,112,0.3);color:var(--rojo);margin-top:14px" onclick="guardar('sesiones')">
             Cerrar todas las otras sesiones
           </button>
         </div>
@@ -1312,7 +1312,7 @@
 
         <div class="config-card">
           <div class="config-card-title">🏥 CRM Comercial</div>
-          <p style="font-size:12.5px;color:#5a4e3a;margin-bottom:14px;line-height:1.5">
+          <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">
             Carga 10 contactos de ejemplo en distintas etapas del pipeline, junto con sus citas, para explorar pipeline, calendario, gamificación y reportes comerciales.
           </p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px">
@@ -1323,7 +1323,7 @@
 
         <div class="config-card">
           <div class="config-card-title">🧾 Facturación</div>
-          <p style="font-size:12.5px;color:#5a4e3a;margin-bottom:14px;line-height:1.5">
+          <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">
             Carga 6 facturas de proveedores de ejemplo (pagadas, pendientes y vencidas) para explorar el módulo de facturación y sus reportes financieros.
           </p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px">
@@ -1334,7 +1334,7 @@
 
         <div class="config-card">
           <div class="config-card-title">🎯 Metas</div>
-          <p style="font-size:12.5px;color:#5a4e3a;margin-bottom:14px;line-height:1.5">
+          <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">
             Carga 3 metas de ejemplo (pacientes, ingresos y citas) con avance mes a mes, para explorar el panel de metas.
           </p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px">
@@ -1345,7 +1345,7 @@
 
         <div class="config-card">
           <div class="config-card-title">📣 Marketing</div>
-          <p style="font-size:12.5px;color:#5a4e3a;margin-bottom:14px;line-height:1.5">
+          <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">
             Carga 10 publicaciones de ejemplo en distintos canales (Instagram, YouTube, Google Ads, TikTok, Blogs, Noticias) y estados, con metas por canal, para explorar la parrilla y el dashboard de cumplimiento.
           </p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px">
@@ -1356,7 +1356,7 @@
 
         <div class="config-card">
           <div class="config-card-title">🧹 Limpiar todo</div>
-          <p style="font-size:12.5px;color:#5a4e3a;margin-bottom:14px;line-height:1.5">
+          <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">
             Borra de una vez los datos de los tres módulos (CRM, Facturación y Metas) y la configuración operativa, para empezar una prueba desde cero. Conserva el tema y las preferencias visuales.
           </p>
           <button class="btn-danger" onclick="limpiarDatos()">🧹 &nbsp;Limpiar todo</button>
@@ -1387,7 +1387,7 @@
           <option value="asistente">Asistente — citas y contactos</option>
           <option value="recepcionista">Recepcionista — agenda y chat</option>
         </select>
-        <div style="font-size:11px;color:#9c8c72;margin-top:6px">El rol define los permisos por defecto. Puedes personalizarlos abajo.</div>
+        <div style="font-size:11px;color:#8a867c;margin-top:6px">El rol define los permisos por defecto. Puedes personalizarlos abajo.</div>
       </div>
       <div class="form-group">
         <label>Permisos — qué puede ver y usar</label>
@@ -1404,12 +1404,12 @@
   <div class="umodal-overlay" id="intModalOverlay" onclick="cerrarInt(event)">
     <div class="umodal">
       <h3>Conectar <span id="intModalNombre">…</span></h3>
-      <p style="font-size:13px;color:#5a4e3a;line-height:1.6;margin-bottom:8px">Para conectar esta herramienta de verdad necesitamos:</p>
-      <ul style="font-size:13px;color:#5a4e3a;line-height:1.7;margin:0 0 4px 18px">
+      <p style="font-size:13px;color:#6b675e;line-height:1.6;margin-bottom:8px">Para conectar esta herramienta de verdad necesitamos:</p>
+      <ul style="font-size:13px;color:#6b675e;line-height:1.7;margin:0 0 4px 18px">
         <li>Activar el <b>servidor (backend)</b> del CRM con Supabase.</li>
         <li>Vincular tu cuenta real del servicio, con su autorización segura.</li>
       </ul>
-      <p style="font-size:12px;color:#9c8c72;margin-top:12px">Lo dejaremos funcionando en la etapa de conexión real. Por ahora es una vista previa de cómo se verá.</p>
+      <p style="font-size:12px;color:#8a867c;margin-top:12px">Lo dejaremos funcionando en la etapa de conexión real. Por ahora es una vista previa de cómo se verá.</p>
       <div class="umodal-actions">
         <button type="button" class="umodal-btn save" onclick="cerrarInt()">Entendido</button>
       </div>
@@ -1424,7 +1424,7 @@
         <label>Qué puede ver y usar este rol</label>
         <div id="rPermisos" class="perm-list"></div>
       </div>
-      <div style="font-size:11px;color:#9c8c72;margin-bottom:4px">Se aplicará a todos los usuarios con este rol.</div>
+      <div style="font-size:11px;color:#8a867c;margin-bottom:4px">Se aplicará a todos los usuarios con este rol.</div>
       <div class="umodal-actions">
         <button type="button" class="umodal-btn" onclick="cerrarRol()">Cancelar</button>
         <button type="button" class="umodal-btn save" onclick="guardarRol()">Guardar</button>
@@ -1885,9 +1885,9 @@
       const y = String(new Date().getFullYear());
       const r = () => Math.random().toString(36).slice(2, 6);
       const nuevas = [
-        { id:'meta_pac'+r(), nombre:'Pacientes nuevos', tipo:'numero', unidad:'pacientes', color:'#C9A84C',
+        { id:'meta_pac'+r(), nombre:'Pacientes nuevos', tipo:'numero', unidad:'pacientes', color:'#b49a62',
           anios:{ [y]:{ objetivos:Array(12).fill(20),       meses:[18,22,19,25,21,17,null,null,null,null,null,null] } } },
-        { id:'meta_ing'+r(), nombre:'Ingresos', tipo:'dinero', unidad:'$', color:'#4c8fca',
+        { id:'meta_ing'+r(), nombre:'Ingresos', tipo:'dinero', unidad:'$', color:'#6f93bd',
           anios:{ [y]:{ objetivos:Array(12).fill(10000000), meses:[8500000,9200000,7800000,11000000,9500000,8000000,null,null,null,null,null,null] } } },
         { id:'meta_cit'+r(), nombre:'Citas agendadas', tipo:'numero', unidad:'citas', color:'#7ab648',
           anios:{ [y]:{ objetivos:Array(12).fill(50),       meses:[42,55,48,60,52,45,null,null,null,null,null,null] } } },

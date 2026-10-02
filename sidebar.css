@@ -33,7 +33,7 @@
 /* ── Hover: expandir temporalmente ── */
 .sidebar.collapsed:hover {
   width: 220px;
-  box-shadow: 4px 0 20px rgba(0,0,0,0.4);
+  box-shadow: 4px 0 20px rgba(70,60,40,0.10);
   z-index: 200;
 }
 .sidebar.collapsed:hover .sidebar-logo > div,
@@ -58,7 +58,7 @@
 /* ── SEPARADOR / ÍTEM FIJO ── */
 .nav-divider {
   height: 1px;
-  background: rgba(255,255,255,0.05);
+  background: #e6e3dc;
   margin: 8px 10px 6px;
 }
 .sidebar.collapsed .nav-divider { margin: 6px 8px; }
@@ -73,7 +73,7 @@
 .section-chevron {
   margin-left: auto;
   font-size: 9px;
-  color: #555;
+  color: #a7a399;
   transition: transform 0.2s ease;
   padding-right: 2px;
 }
@@ -86,7 +86,7 @@
   align-items: center;
   justify-content: center;
   background: none;
-  border: 1px solid rgba(201,168,76,0.2);
+  border: 1px solid rgba(180,154,98,0.2);
   cursor: pointer;
   color: #666;
   border-radius: 6px;
@@ -97,9 +97,9 @@
   flex-shrink: 0;
 }
 .sidebar-collapse-btn:hover {
-  color: #C9A84C;
-  border-color: rgba(201,168,76,0.5);
-  background: rgba(201,168,76,0.08);
+  color: #b49a62;
+  border-color: rgba(180,154,98,0.5);
+  background: rgba(180,154,98,0.08);
 }
 .sidebar-collapse-btn .collapse-icon {
   font-size: 12px;
@@ -108,8 +108,8 @@
 }
 /* Cuando está "anclado" (no collapsed), el pin se ve dorado */
 .sidebar:not(.collapsed) .sidebar-collapse-btn {
-  color: #C9A84C;
-  border-color: rgba(201,168,76,0.4);
+  color: #b49a62;
+  border-color: rgba(180,154,98,0.4);
 }
 
 /* ── BOTÓN "CERRAR SESIÓN" (pie del menú lateral) ── */
@@ -121,21 +121,21 @@
   text-align: center;
   font-size: 13px;
   letter-spacing: 0.3px;
-  color: #C9A84C;
-  background: rgba(201,168,76,0.06);
-  border: 1px solid rgba(201,168,76,0.30);
+  color: #b49a62;
+  background: rgba(180,154,98,0.06);
+  border: 1px solid rgba(180,154,98,0.30);
   border-radius: 8px;
   padding: 11px 14px;
   min-height: 42px;
   cursor: pointer;
   transition: background 0.2s, border-color 0.2s, color 0.2s;
   touch-action: manipulation;
-  -webkit-tap-highlight-color: rgba(201,168,76,0.30);
+  -webkit-tap-highlight-color: rgba(180,154,98,0.30);
 }
 .logout-btn:hover {
-  background: rgba(201,168,76,0.12);
-  border-color: rgba(201,168,76,0.50);
-  color: #d9b85c;
+  background: rgba(180,154,98,0.12);
+  border-color: rgba(180,154,98,0.50);
+  color: #c2ab78;
 }
 
 /* Cuando el menú está colapsado, el botón se muestra como ícono centrado */
@@ -171,16 +171,16 @@
   width: 48px;
   height: 48px;
   border-radius: 10px;
-  border: 1px solid rgba(201,168,76,0.45);
-  background: #0e0e16;
-  color: #C9A84C;
+  border: 1px solid #e6e3dc;
+  background: #ffffff;
+  color: #8a7444;
   font-size: 20px;
   line-height: 1;
   cursor: pointer;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 14px rgba(0,0,0,0.4);
-  -webkit-tap-highlight-color: rgba(201,168,76,0.4);
+  box-shadow: 0 2px 8px rgba(70,60,40,0.10);
+  -webkit-tap-highlight-color: rgba(180,154,98,0.4);
   touch-action: manipulation;
   -webkit-appearance: none;
           appearance: none;
@@ -202,8 +202,8 @@
   -webkit-backdrop-filter: blur(8px);
 }
 .mobile-menu-btn:active {
-  background: #C9A84C;
-  color: #0e0e16;
+  background: #b49a62;
+  color: #ffffff;
   transform: scale(0.96);
 }
 
@@ -212,7 +212,7 @@
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.55);
+  background: rgba(43,42,38,0.30);
   z-index: 290;
 }
 .sidebar-overlay.show { display: block; }
@@ -265,7 +265,7 @@
     /* Refuerzos para iPhone: que cada item se comporte como tocable */
     cursor: pointer;
     touch-action: manipulation;
-    -webkit-tap-highlight-color: rgba(201,168,76,0.25);
+    -webkit-tap-highlight-color: rgba(180,154,98,0.25);
   }
   .sidebar.collapsed.mobile-open .nav-icon,
   .sidebar.mobile-open .nav-icon { font-size: 14px; }
@@ -291,13 +291,13 @@
     font-size: 14px;
     padding: 12px 14px;
     min-height: 44px;
-    border: 1px solid rgba(201,168,76,0.30);
+    border: 1px solid rgba(180,154,98,0.30);
     border-radius: 8px;
-    background: rgba(201,168,76,0.06);
-    color: #C9A84C;
+    background: rgba(180,154,98,0.06);
+    color: #b49a62;
     margin-top: 14px;
     touch-action: manipulation;
-    -webkit-tap-highlight-color: rgba(201,168,76,0.30);
+    -webkit-tap-highlight-color: rgba(180,154,98,0.30);
   }
   .sidebar.collapsed.mobile-open .logout-btn::before { content: ""; font-size: 0; }
   .sidebar.collapsed.mobile-open .nav-badge { display: flex; }
