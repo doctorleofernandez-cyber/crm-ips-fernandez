@@ -1313,7 +1313,7 @@
         <div class="config-card">
           <div class="config-card-title">🏥 CRM Comercial</div>
           <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">
-            Carga 10 contactos de ejemplo en distintas etapas del pipeline, junto con sus citas, para explorar pipeline, calendario, gamificación y reportes comerciales.
+            Carga un caso de ejemplo completo: 20 contactos en todas las etapas del pipeline (con servicio, canal de origen, intención y objeción), 11 citas, 11 tareas de seguimiento y notas, para probar pipeline, calendario, tareas, dashboard y reportes.
           </p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px">
             <button class="btn-save" style="margin-top:0" onclick="cargarDemoCRM()">📥 &nbsp;Cargar datos del CRM</button>
@@ -1808,46 +1808,106 @@
     function cargarDemoCRM() {
       const existentes = JSON.parse(localStorage.getItem('pacientes_ips') || '[]');
       if (existentes.length > 0 &&
-          !confirm(`Ya tiene ${existentes.length} contacto(s) registrados. ¿Agregar los 10 de prueba de todas formas?`)) return;
+          !confirm(`Ya tiene ${existentes.length} contacto(s) registrados. ¿Agregar los 20 de ejemplo de todas formas?`)) return;
 
-      const hoyD = new Date();
-      const iso = (d) => d.toISOString().slice(0,10);
-      const diasAtras = (n) => { const d = new Date(hoyD); d.setDate(d.getDate() - n); return iso(d); };
-      const diasAdelante = (n) => { const d = new Date(hoyD); d.setDate(d.getDate() + n); return iso(d); };
-      const uid = () => 'p' + Date.now() + Math.random().toString(36).slice(2, 6);
-      const uidC = () => 'c' + Date.now() + Math.random().toString(36).slice(2, 6);
+      // Fechas en hora local (evita que "hoy" salte a mañana por la zona horaria)
+      const iso = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      const dia = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
+      const momento = (n, h) => { const d = new Date(); d.setDate(d.getDate() + n); d.setHours(h, 15, 0, 0); return d.toISOString(); };
+      const sfx = Date.now().toString(36);
+      let k = 0;
+      const uid = (p) => p + sfx + (k++);
 
-      const contactos = [
-        { id: uid(), nombres: 'María Camila',  apellidos: 'Rodríguez Pérez',  tipoDoc: 'CC', numDoc: '1098765432', genero: 'F', fechaNac: '1992-03-15', estado: 'activo', telefono: '3001234567', email: 'mcamila.rodriguez@gmail.com', direccion: 'Calle 80 #10-25', eps: 'Nueva EPS', grupoSanguineo: 'O+', alergias: '', antecedentes: '', etapa: 'contacto',    respondido: false, fechaRegistro: diasAtras(2) },
-        { id: uid(), nombres: 'Carlos Andrés', apellidos: 'Gómez Sánchez',    tipoDoc: 'CC', numDoc: '79456123',   genero: 'M', fechaNac: '1979-08-22', estado: 'activo', telefono: '3157894561', email: 'carlos.gomez@hotmail.com',  direccion: 'Cra 7 #45-12',  eps: 'Sura EPS',                       grupoSanguineo: 'A+', alergias: 'Penicilina', antecedentes: 'Hipertensión controlada', etapa: 'agendada',    respondido: true,  fechaRegistro: diasAtras(5) },
-        { id: uid(), nombres: 'Ana Sofía',     apellidos: 'Martínez López',   tipoDoc: 'CC', numDoc: '1023456789', genero: 'F', fechaNac: '1996-11-04', estado: 'activo', telefono: '3208912347', email: 'ana.martinez@outlook.com',  direccion: 'Av. El Poblado #30-15', eps: 'Colsanitas Medicina Prepagada', grupoSanguineo: 'B+', alergias: '', antecedentes: '', etapa: 'paciente', respondido: true,  fechaRegistro: diasAtras(20) },
-        { id: uid(), nombres: 'Juan David',    apellidos: 'Hernández Torres', tipoDoc: 'CC', numDoc: '8123456',    genero: 'M', fechaNac: '1969-05-30', estado: 'activo', telefono: '3104567891', email: '',                          direccion: 'Cra 50 #20-30', eps: 'Compensar EPS',                  grupoSanguineo: 'O-', alergias: '', antecedentes: 'Diabetes tipo 2', etapa: 'paciente', respondido: true,  fechaRegistro: diasAtras(35) },
-        { id: uid(), nombres: 'Laura Valentina', apellidos: 'Ramírez Cruz',   tipoDoc: 'TI', numDoc: '1058963147', genero: 'F', fechaNac: '2008-02-18', estado: 'activo', telefono: '3185234896', email: 'laura.ramirez08@gmail.com', direccion: 'Calle 25 #6-40',  eps: 'Sanitas EPS',                    grupoSanguineo: 'A-', alergias: '', antecedentes: '', etapa: 'agendada',    respondido: false, fechaRegistro: diasAtras(7) },
-        { id: uid(), nombres: 'Felipe',        apellidos: 'Cardona Restrepo', tipoDoc: 'CC', numDoc: '71258963',   genero: 'M', fechaNac: '1986-09-12', estado: 'activo', telefono: '3013456987', email: 'felipe.cardona@yahoo.com',  direccion: 'Cra 43A #1-50', eps: 'Colmédica Medicina Prepagada',   grupoSanguineo: 'AB+',alergias: '', antecedentes: '', etapa: 'contacto',    respondido: false, fechaRegistro: diasAtras(1) },
-        { id: uid(), nombres: 'Diana Marcela', apellidos: 'Vargas Ortiz',     tipoDoc: 'CC', numDoc: '52369874',   genero: 'F', fechaNac: '1981-12-07', estado: 'activo', telefono: '3209874563', email: 'diana.vargas@gmail.com',    direccion: 'Calle 100 #15-20', eps: 'Salud Total EPS',             grupoSanguineo: 'O+', alergias: '', antecedentes: '', etapa: 'paciente',  respondido: true,  fechaRegistro: diasAtras(60) },
-        { id: uid(), nombres: 'Roberto',       apellidos: 'Mejía Quintero',   tipoDoc: 'CC', numDoc: '6235147',    genero: 'M', fechaNac: '1964-07-19', estado: 'activo', telefono: '3174589632', email: 'roberto.mejia@outlook.com', direccion: 'Cra 80 #45-23', eps: 'Famisanar EPS',                  grupoSanguineo: 'B-', alergias: 'Látex',     antecedentes: '', etapa: 'paciente', respondido: true,  fechaRegistro: diasAtras(45) },
-        { id: uid(), nombres: 'Camila Andrea', apellidos: 'Silva Bermúdez',   tipoDoc: 'CC', numDoc: '1015874632', genero: 'F', fechaNac: '1999-01-25', estado: 'activo', telefono: '3148523697', email: 'camila.silva@gmail.com',    direccion: 'Calle 33 #70-15', eps: 'Particular',                  grupoSanguineo: 'A+', alergias: '', antecedentes: '', etapa: 'interesado',  respondido: false, fechaRegistro: diasAtras(0) },
-        { id: uid(), nombres: 'José Luis',     apellidos: 'Patiño Bernal',    tipoDoc: 'CC', numDoc: '10254896',   genero: 'M', fechaNac: '1974-04-08', estado: 'activo', telefono: '3164789532', email: 'jl.patino@gmail.com',       direccion: 'Cra 65 #34-12', eps: 'Sura Medicina Prepagada',        grupoSanguineo: 'O+', alergias: '', antecedentes: '', etapa: 'paciente',  respondido: true,  fechaRegistro: diasAtras(90) },
+      // [nombres, apellidos, doc, teléfono, email, ciudad, etapa, respondido, servicio, origen, intención, objeción, tags, días desde registro]
+      const filas = [
+        ['Valentina',      'Ospina Restrepo',   '1037654321', '3015550101', 'valeospina@gmail.com',     'Medellín',     'contacto',    false, 'Diseño de sonrisa',   'Instagram',       'frio',     '',                              'Reel carillas',            0],
+        ['Santiago',       'Mejía Arango',      '1020456789', '3105550102', '',                         'Envigado',     'contacto',    false, 'Blanqueamiento Zoom', 'TikTok',          'tibio',    'Precio',                        'Promo octubre',            0],
+        ['Isabella',       'Gómez Zapata',      '1001234567', '3185550103', 'isagomez@hotmail.com',     'Bogotá',       'contacto',    true,  'Valoración virtual',  'Página web',      'frio',     'Viaje / distancia',             'Paciente de otra ciudad',  1],
+        ['Andrés Felipe',  'Cardona Ríos',      '71789456',   '3125550104', 'afcardona@gmail.com',      'Medellín',     'contacto',    false, 'Implantes',           'Google Ads',      'tibio',    '',                              '',                         2],
+        ['Mariana',        'Henao Vélez',       '1036987412', '3005550105', 'marianahv@gmail.com',      'Sabaneta',     'interesado',  true,  'Diseño de sonrisa',   'Instagram',       'caliente', 'Financiación',                  'Quiere cuotas, VIP',       3],
+        ['Daniel',         'Restrepo Toro',     '1152345678', '3165550106', '',                         'Medellín',     'interesado',  true,  'Ortodoncia',          'WhatsApp',        'tibio',    'Comparación con otra clínica',  'Pidió cotización',         4],
+        ['Laura',          'Montoya Salazar',   '43987654',   '3205550107', 'lauramontoya@outlook.com', 'Itagüí',       'interesado',  false, 'Cerámica',            'Facebook',        'tibio',    'Miedo',                         '',                         5],
+        ['Camilo',         'Agudelo Pérez',     '1017123987', '3045550108', 'camiloagudelo@gmail.com',  'Rionegro',     'interesado',  true,  'Rehabilitación oral', 'Referido',        'caliente', 'Tiempo',                        'Referido por paciente',    6],
+        ['Sofía',          'Londoño Castaño',   '1000987654', '3175550109', 'sofilondono@gmail.com',    'Medellín',     'interesado',  true,  'Resina',              'Google Business', 'frio',     'Precio',                        '',                         9],
+        ['Juliana',        'Betancur Gil',      '1039456123', '3135550110', 'julibetancur@gmail.com',   'Envigado',     'agendada',    true,  'Diseño de sonrisa',   'Instagram',       'caliente', '',                              'Boda en diciembre, VIP',   7],
+        ['Mateo',          'Uribe Correa',      '1026789123', '3025550111', '',                         'Medellín',     'agendada',    true,  'Implantes',           'Google Ads',      'caliente', 'Financiación',                  '',                         8],
+        ['Paula Andrea',   'Vásquez Mesa',      '32654987',   '3155550112', 'paulavasquez@gmail.com',   'Bello',        'agendada',    true,  'Blanqueamiento Zoom', 'TikTok',          'tibio',    '',                              'Promo octubre',            10],
+        ['Esteban',        'Marín Osorio',      '1045321654', '3195550113', 'estebanmarin@yahoo.com',   'Medellín',     'agendada',    false, 'Urgencia',            'Llamada',         'caliente', '',                              'Dolor, urgente',           1],
+        ['Natalia',        'Ramírez Duque',     '1152987321', '3115550114', 'nataliard@gmail.com',      'Miami (EE. UU.)', 'agendada', true,  'Diseño de sonrisa',   'Página web',      'caliente', 'Viaje / distancia',             'Turismo dental, VIP',      12],
+        ['Ricardo',        'Álvarez Echeverri', '70123456',   '3145550115', 'ricardoalvarez@gmail.com', 'Medellín',     'paciente',    true,  'Rehabilitación oral', 'Referido',        'caliente', '',                              'Referido por paciente',    25],
+        ['Catalina',       'Jaramillo Ruiz',    '1037111222', '3005550116', 'catajaramillo@gmail.com',  'Envigado',     'paciente',    true,  'Diseño de sonrisa',   'Instagram',       'caliente', '',                              'Caso para redes',          40],
+        ['Sebastián',      'Posada Lopera',     '1020333444', '3215550117', '',                         'Medellín',     'paciente',    true,  'Ortodoncia',          'WhatsApp',        'tibio',    '',                              '',                         55],
+        ['Manuela',        'Arango Hoyos',      '1001555666', '3165550118', 'manuarango@gmail.com',     'La Estrella',  'paciente',    true,  'Blanqueamiento Zoom', 'Facebook',        'tibio',    '',                              '',                         70],
+        ['Laboratorio',    'Dental Sonríe',     '811234567',  '6045550119', 'pedidos@labsonrie.co',     'Medellín',     'profesional', true,  'Otro',                'Correo',          '',         '',                              'Proveedor',                90],
+        ['Dra. Carolina',  'Peña (Periodoncista)', '43222333', '3105550120', 'carolinapena@gmail.com', 'Medellín',     'profesional', true,  'Periodoncia',         'Referido',        '',         '',                              'Aliada, remite pacientes', 120],
       ];
 
-      // Citas: para los que tienen cita agendada o ya son pacientes
+      const contactos = filas.map(f => ({
+        id: uid('p'), nombres: f[0], apellidos: f[1], tipoDoc: 'CC',
+        numDoc: f[2], telefono: f[3], email: f[4], ciudad: f[5], estado: 'activo',
+        etapa: f[6], respondido: f[7], servicio: f[8], origen: f[9], intencion: f[10], objecion: f[11],
+        tags: f[12], fechaRegistro: dia(-f[13])
+      }));
+      const P = (nombre) => contactos.find(c => c.nombres === nombre).id;
+
+      // Citas de valoración (próximas, de hoy y pasadas)
+      const cita = (nombre, n, hora, tipoCita, estado, notas) =>
+        ({ id: uid('c'), pacienteId: P(nombre), fecha: dia(n), hora, duracion: '60', tipoCita, doctor: 'Dr. Fernández', estado, notas: notas || '' });
       const citas = [
-        { id: uidC(), pacienteId: contactos[1].id, fecha: diasAdelante(2),  hora: '09:00', tipoCita: 'Valoración inicial',  doctor: 'Dr. Fernández', estado: 'confirmada', notas: 'Trae radiografías panorámicas previas' },
-        { id: uidC(), pacienteId: contactos[2].id, fecha: diasAdelante(0),  hora: '11:30', tipoCita: 'Limpieza dental',     doctor: 'Dr. Fernández', estado: 'confirmada', notas: '' },
-        { id: uidC(), pacienteId: contactos[3].id, fecha: diasAdelante(3),  hora: '14:00', tipoCita: 'Control endodoncia',  doctor: 'Dr. Fernández', estado: 'pendiente',  notas: 'Diente 36' },
-        { id: uidC(), pacienteId: contactos[4].id, fecha: diasAdelante(5),  hora: '15:30', tipoCita: 'Ortodoncia — ajuste', doctor: 'Dr. Fernández', estado: 'pendiente',  notas: '' },
-        { id: uidC(), pacienteId: contactos[7].id, fecha: diasAdelante(1),  hora: '10:00', tipoCita: 'Control implante',    doctor: 'Dr. Fernández', estado: 'confirmada', notas: '' },
-        { id: uidC(), pacienteId: contactos[2].id, fecha: diasAtras(15),    hora: '11:00', tipoCita: 'Limpieza dental',     doctor: 'Dr. Fernández', estado: 'completada', notas: '' },
-        { id: uidC(), pacienteId: contactos[6].id, fecha: diasAtras(30),    hora: '16:00', tipoCita: 'Blanqueamiento',      doctor: 'Dr. Fernández', estado: 'completada', notas: '' },
+        cita('Esteban',     0,  '08:00', 'Urgencia odontológica', 'confirmada', 'Dolor fuerte en muela superior'),
+        cita('Juliana',     0,  '10:30', 'Carillas / Estética',   'confirmada', 'Valoración diseño de sonrisa — trae fotos de referencia'),
+        cita('Paula Andrea',0,  '15:00', 'Blanqueamiento dental', 'pendiente',  'Confirmar por WhatsApp en la mañana'),
+        cita('Mateo',       1,  '09:00', 'Implante dental',       'confirmada', 'Viene con su esposa'),
+        cita('Natalia',     4,  '11:00', 'Carillas / Estética',   'pendiente',  'Llega de Miami el día anterior'),
+        cita('Mariana',     6,  '16:00', 'Carillas / Estética',   'pendiente',  'Explicar opciones de financiación'),
+        cita('Ricardo',    -20, '14:00', 'Consulta general',      'completada', 'Valoración de rehabilitación — aceptó plan'),
+        cita('Catalina',   -35, '10:00', 'Carillas / Estética',   'completada', ''),
+        cita('Sebastián',  -50, '17:00', 'Ortodoncia — Control',  'completada', ''),
+        cita('Manuela',    -65, '09:30', 'Blanqueamiento dental', 'completada', ''),
+        cita('Daniel',     -3,  '11:00', 'Consulta general',      'cancelada',  'Canceló, quiere reagendar'),
       ];
 
-      // Mezclar con datos existentes y guardar (solo CRM: contactos + citas)
+      // Tareas de seguimiento (vencidas, de hoy y próximas)
+      const tarea = (nombre, n, hora, tipo, titulo, nota, estado) =>
+        ({ id: uid('t_'), pacienteId: P(nombre), titulo, tipo, fechaVencimiento: dia(n), horaVencimiento: hora,
+           nota: nota || '', estado: estado || 'pendiente', fechaCreacion: momento(-2, 9) });
+      const tareas = [
+        tarea('Valentina',  0,  '09:00', 'whatsapp', 'Responder mensaje de Instagram', 'Preguntó precio de carillas'),
+        tarea('Santiago',   0,  '10:00', 'whatsapp', 'Enviar promo de blanqueamiento'),
+        tarea('Andrés Felipe', 0, '11:30', 'llamada', 'Llamar para explicar implantes', 'Prefiere llamada después de las 11'),
+        tarea('Mariana',   -1,  '16:00', 'whatsapp', 'Enviar plan de cuotas', 'Quedamos de enviarlo ayer'),
+        tarea('Laura',     -2,  '15:00', 'llamada',  'Llamar para resolver miedo al procedimiento'),
+        tarea('Daniel',     1,  '10:00', 'whatsapp', 'Reagendar valoración cancelada'),
+        tarea('Camilo',     1,  '12:00', 'llamada',  'Ofrecer cita de valoración'),
+        tarea('Paula Andrea', 0, '08:30', 'whatsapp', 'Confirmar cita de hoy'),
+        tarea('Natalia',    2,  '09:00', 'correo',   'Enviar indicaciones de llegada y hotel'),
+        tarea('Sofía',      3,  '14:00', 'whatsapp', 'Recordar promo de resinas'),
+        tarea('Isabella',  -4,  '10:00', 'correo',   'Enviar link de valoración virtual', '', 'completada'),
+      ];
+
+      // Notas por contacto (cada contacto tiene su propia llave)
+      const notas = {
+        Mariana:  ['Quiere 10 carillas. Le preocupa el pago: pidió opción a 12 meses.', 'Vio el caso de Catalina en Instagram y le encantó.'],
+        Juliana:  ['Se casa en diciembre, necesita el tratamiento listo antes del 10.'],
+        Natalia:  ['Vive en Miami, viene a Medellín 2 semanas. Coordinar todo en pocas citas.'],
+        Daniel:   ['Le cotizaron más barato en otra clínica. Resaltar garantía y experiencia.'],
+        Laura:    ['Tuvo una mala experiencia con un odontólogo de niña. Ir con calma.'],
+        Ricardo:  ['Llegó referido por Catalina. Aceptó el plan en la valoración.'],
+      };
+
       const existenContactos = JSON.parse(localStorage.getItem('pacientes_ips') || '[]');
       const existenCitas     = JSON.parse(localStorage.getItem('citas_ips')      || '[]');
+      const existenTareas    = JSON.parse(localStorage.getItem('tareas_ips')     || '[]');
       localStorage.setItem('pacientes_ips', JSON.stringify([...existenContactos, ...contactos]));
       localStorage.setItem('citas_ips',     JSON.stringify([...existenCitas, ...citas]));
+      localStorage.setItem('tareas_ips',    JSON.stringify([...tareas, ...existenTareas]));
+      Object.entries(notas).forEach(([nombre, textos]) => {
+        localStorage.setItem('notas_pac_' + P(nombre), JSON.stringify(
+          textos.map((texto, i) => ({ id: Date.now() + k++, texto, fecha: momento(-(i + 1), 10 + i) }))
+        ));
+      });
 
-      showToast('CRM: 10 contactos + 7 citas cargados');
+      showToast(`CRM: ${contactos.length} contactos, ${citas.length} citas y ${tareas.length} tareas cargados`);
     }
 
     // ── Facturación: facturas de PROVEEDORES ──
