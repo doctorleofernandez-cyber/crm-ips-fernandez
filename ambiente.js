@@ -15,11 +15,22 @@
     { id: 'cafe',          icon: '☕', nombre: 'Café',          url: '' },
     { id: 'clasica',       icon: '🎻', nombre: 'Clásica',       url: '' }
   ];
-  var KEY = 'ambiente', POS = 'ambiente_pos';
+  /* Cada usuario tiene su música, y cada módulo la suya (Clínica, Laboratorio,
+     Gestión Humana e Inicio): 'ambiente:<usuario>:<módulo>'. */
+  var pagina = location.pathname.split('/').pop() || 'index.html';
+  var MODULO = /gestion-humana/.test(pagina) ? 'gh'
+    : (/(^laboratorio|-lab)\.html$/.test(pagina) || /esp=lab/.test(location.search)) ? 'lab'
+    : /^inicio\.html$/.test(pagina) ? 'inicio' : 'ips';
+  var NOMBRE_MODULO = { ips: 'Clínica Dental', lab: 'Laboratorio Dental', gh: 'Gestión Humana', inicio: 'Inicio' }[MODULO];
+  var UID = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario') || 'u_owner';
+  var KEY = 'ambiente:' + UID + ':' + MODULO, POS = 'ambiente_pos:' + UID + ':' + MODULO;
+  function nombreUsuario() { try { var u = (JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).filter(function (x) { return x.id === UID; })[0]; return u ? u.nombre : ''; } catch (e) { return ''; } }
 
   function leer() {
     var p = {};
-    try { p = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+    try { p = JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { p = null; }
+    // Primera vez en este módulo: parte de los enlaces que la persona ya tenía (si los había)
+    if (!p) { try { var viejo = JSON.parse(localStorage.getItem('ambiente')) || {}; p = { links: viejo.links || {}, vol: viejo.vol, auto: viejo.auto }; } catch (e) { p = {}; } }
     p.links = p.links || {};
     if (!p.mood) p.mood = 'concentracion';
     if (p.vol == null) p.vol = 35;
@@ -80,12 +91,13 @@
   var panel = document.createElement('div');
   panel.className = 'amb-panel';
   panel.innerHTML =
-    '<div class="amb-tit">🎵 Música de ambiente <span style="font:600 11px Inter;color:#8a867c;cursor:pointer" id="ambCerrar">✕</span></div>' +
+    '<div class="amb-tit"><span>🎵 Música · <span style="color:#b49a62">' + NOMBRE_MODULO + '</span></span> <span style="font:600 11px Inter;color:#8a867c;cursor:pointer" id="ambCerrar">✕</span></div>' +
+    '<div style="font-size:11px;color:#8a867c;margin:-6px 0 10px">Su música personal para este módulo' + (nombreUsuario() ? ' · ' + nombreUsuario() : '') + '. No cambia la de nadie más.</div>' +
     '<div class="amb-video"><div id="ambPlayer"></div></div>' +
     '<div class="amb-moods" id="ambMoods"></div>' +
     '<div class="amb-ctrl"><button type="button" id="ambPlay">▶</button><span style="font-size:14px">🔈</span><input type="range" id="ambVol" min="0" max="100" /></div>' +
     '<details class="amb-cfg"><summary>⚙ Configurar ambientes</summary><div id="ambLinks"></div>' +
-    '<div class="fila"><input type="checkbox" id="ambAuto" /> <span>Iniciar la música al entrar al sistema</span></div>' +
+    '<div class="fila"><input type="checkbox" id="ambAuto" /> <span>Iniciar la música al entrar a ' + NOMBRE_MODULO + '</span></div>' +
     '<button type="button" id="ambGuardar" style="margin-top:10px;width:100%;padding:8px;border:none;border-radius:8px;background:#2b2a26;color:#fff;font-weight:600;cursor:pointer">Guardar enlaces</button>' +
     '<div class="amb-nota">Pegue el enlace de YouTube de cada ambiente (video o lista de reproducción). Si la música va a sonar para pacientes, recuerde la licencia de comunicación pública (SAYCO-ACINPRO).</div></details>';
   function montar() {
@@ -102,7 +114,13 @@
     // Cerrar al tocar fuera (ignorando elementos que se acaban de redibujar dentro del panel)
     document.addEventListener('click', function (e) { if (!document.contains(e.target)) return; if (!panel.contains(e.target) && e.target !== btn && !btn.contains(e.target)) panel.classList.remove('open'); });
     actualizarBoton();
-    if (pref.playing) cargarAPI();   // venía sonando en la página anterior
+    var anterior = sessionStorage.getItem('amb_modulo');
+    sessionStorage.setItem('amb_modulo', MODULO);
+    if (anterior !== MODULO) {        // acaba de entrar a este módulo (o de iniciar sesión)
+      if (pref.auto && urlDe(pref.mood, pref)) { pref.playing = true; guardarPref(pref); }
+      else if (pref.playing && !pref.auto) { pref.playing = false; guardarPref(pref); }
+    }
+    if (pref.playing) cargarAPI();   // suena (o sigue sonando desde la página anterior del mismo módulo)
   }
   function pintarMoods() {
     document.getElementById('ambMoods').innerHTML = AMBIENTES.map(function (a) {
