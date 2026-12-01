@@ -662,8 +662,9 @@
   (function prepararEspacio() {
     const e = ESPACIOS[ESP];
     document.title = 'Gestión humana · ' + e.nombre;
-    document.querySelector('.logo-text').innerHTML = 'Gestión<br><span>Humana</span>';   // en dos renglones, como en el laboratorio
-    document.querySelector('.logo-sub').textContent = 'Clínica y laboratorio';
+    // "Gestión Humana" en un renglón y "Clínica y laboratorio" en otro
+    const lt = document.querySelector('.logo-text'); lt.innerHTML = 'Gestión <span>Humana</span>'; lt.style.whiteSpace = 'nowrap';
+    const ls = document.querySelector('.logo-sub'); ls.textContent = 'Clínica y laboratorio'; ls.style.whiteSpace = 'nowrap'; ls.style.letterSpacing = '0.8px';
     document.querySelector('.user-name').textContent = 'Gestión Humana';
     document.getElementById('subtitulo').textContent = e.nombre + ' · personal, contratos, afiliaciones, vacaciones y ausencias';
     document.querySelector('.page-title').innerHTML = 'Gestión humana · <span>' + (ESP === 'lab' ? 'Laboratorio Dental' : 'Clínica Dental') + '</span>';
@@ -677,7 +678,7 @@
       '<a href="#" class="nav-item" onclick="cerrarGH();return false"><span class="nav-icon">🔒</span> Cerrar Gestión humana</a>' : '');
   })();
   </script>
-  <script src="sidebar.js?v=29"></script>
+  <script src="sidebar.js?v=30"></script>
   <script src="animo.js?v=12"></script>
   <script>
   const E_KEY = 'gh_empleados', A_KEY = 'gh_ausencias';

@@ -154,6 +154,25 @@ function nivelDe(modulo) {
 }
 window.puedeEditar = function (modulo) { return nivelDe(modulo) === 'editar'; };
 
+/* ════════ MENÚ PRINCIPAL: SOLO EL ADMINISTRADOR PRINCIPAL ════════
+   Solo el dueño puede volver al menú principal (inicio) y pasar de un módulo a
+   otro. Los demás usuarios entran directo a su módulo y se quedan en él. */
+window.esDuenoActual = function () {
+  try { var l = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]'); if (!Array.isArray(l) || !l.length) return true; } catch (e) { return true; }
+  var u = usuarioActual(); return !!(u && u.owner);
+};
+/* Página de entrada del módulo de cada usuario (la primera que puede ver) */
+window.paginaDeEntrada = function () {
+  var orden = [['facturacion', 'facturacion.html'], ['metas', 'metas.html'], ['contenido', 'marketing.html'], ['laboratorio', 'laboratorio.html'], ['ajustes_ips', 'ajustes.html'], ['ajustes_lab', 'ajustes.html?esp=lab']];
+  for (var i = 0; i < orden.length; i++) if (puedeAcceder(orden[i][0])) return orden[i][1];
+  return null;
+};
+if (!window.esDuenoActual()) {
+  var cssMenu = document.createElement('style');
+  cssMenu.textContent = '.nav-item[href="inicio.html"], .nav-item[href="inicio.html"] + .nav-divider { display: none !important; }';
+  document.head.appendChild(cssMenu);
+}
+
 function puedeAcceder(modulo) {
   if (!modulo) return true;
   return permisosActuales().indexOf(modulo) !== -1;
