@@ -177,6 +177,7 @@
       <a href="laboratorio.html" class="nav-item active"><span class="nav-icon">🦷</span> Panel del laboratorio</a>
       <a href="inventario-lab.html" class="nav-item"><span class="nav-icon">📦</span> Inventario</a>
       <a href="equipos-lab.html" class="nav-item"><span class="nav-icon">🔧</span> Equipos y mantenimiento</a>
+      <a href="facturacion-lab.html" class="nav-item"><span class="nav-icon">🧾</span> Facturación del laboratorio</a>
       <div class="nav-divider"></div>
       <a href="ajustes.html" class="nav-item"><span class="nav-icon">⚙</span> Ajustes</a>
     </nav>
@@ -364,7 +365,7 @@
     </div>
   </div>
 
-  <script src="sidebar.js?v=23"></script>
+  <script src="sidebar.js?v=24"></script>
   <script src="animo.js?v=3"></script>
   <script>
   /* ════════ MÓDULO DE LABORATORIO DENTAL ════════
@@ -457,14 +458,14 @@
     const r = () => Math.random().toString(36).slice(2, 6);
     const t = 'u_owner';
     ordenes = [
-      { id:'o'+r(), fecha:iso(3),  proc:'carilla_feld', unidades:6, ref:'Orden 001 · diseño de sonrisa', odontologoId:t, tecnicoId:t, estado:'entregado' },
-      { id:'o'+r(), fecha:iso(5),  proc:'carilla_disi', unidades:8, ref:'Orden 002',                     odontologoId:t, tecnicoId:t, estado:'terminado' },
-      { id:'o'+r(), fecha:iso(6),  proc:'corona_zirc',  unidades:3, ref:'Orden 003',                     odontologoId:t, tecnicoId:t, estado:'entregado' },
-      { id:'o'+r(), fecha:iso(8),  proc:'corona_disi',  unidades:2, ref:'Orden 004',                     odontologoId:t, tecnicoId:t, estado:'terminado' },
-      { id:'o'+r(), fecha:iso(10), proc:'incrust_imp',  unidades:4, ref:'Orden 005',                     odontologoId:t, tecnicoId:t, estado:'entregado' },
-      { id:'o'+r(), fecha:iso(12), proc:'carilla_feld', unidades:4, ref:'Orden 006',                     odontologoId:t, tecnicoId:t, estado:'fabricacion' },
-      { id:'o'+r(), fecha:iso(14), proc:'corona_feld',  unidades:2, ref:'Orden 007',                     odontologoId:t, tecnicoId:t, estado:'diseno' },
-      { id:'o'+r(), fecha:iso(16), proc:'corona_zirc',  unidades:4, ref:'Orden 008',                     odontologoId:t, tecnicoId:t, estado:'recibido' },
+      { id:'o'+r(), fecha:iso(3),  proc:'carilla_feld', unidades:6, ref:'Orden 001 · diseño de sonrisa', cliente:'Dra. Laura Pérez', odontologoId:t, tecnicoId:t, estado:'entregado' },
+      { id:'o'+r(), fecha:iso(5),  proc:'carilla_disi', unidades:8, ref:'Orden 002', cliente:'Dr. Andrés Ruiz',                     odontologoId:t, tecnicoId:t, estado:'terminado' },
+      { id:'o'+r(), fecha:iso(6),  proc:'corona_zirc',  unidades:3, ref:'Orden 003', cliente:'Dra. Laura Pérez',                     odontologoId:t, tecnicoId:t, estado:'entregado' },
+      { id:'o'+r(), fecha:iso(8),  proc:'corona_disi',  unidades:2, ref:'Orden 004', cliente:'Clínica Sonrisa Plena',                     odontologoId:t, tecnicoId:t, estado:'terminado' },
+      { id:'o'+r(), fecha:iso(10), proc:'incrust_imp',  unidades:4, ref:'Orden 005', cliente:'Dr. Andrés Ruiz',                     odontologoId:t, tecnicoId:t, estado:'entregado' },
+      { id:'o'+r(), fecha:iso(12), proc:'carilla_feld', unidades:4, ref:'Orden 006', cliente:'Dra. Laura Pérez',                     odontologoId:t, tecnicoId:t, estado:'fabricacion' },
+      { id:'o'+r(), fecha:iso(14), proc:'corona_feld',  unidades:2, ref:'Orden 007', cliente:'Clínica Sonrisa Plena',                     odontologoId:t, tecnicoId:t, estado:'diseno' },
+      { id:'o'+r(), fecha:iso(16), proc:'corona_zirc',  unidades:4, ref:'Orden 008', cliente:'Dr. Andrés Ruiz',                     odontologoId:t, tecnicoId:t, estado:'recibido' },
     ];
     metasProc = { carilla_feld:20, carilla_disi:20, corona_zirc:10, corona_disi:8, corona_feld:6, incrust_imp:10 };
     guardar();

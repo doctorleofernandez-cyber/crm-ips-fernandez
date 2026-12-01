@@ -93,7 +93,7 @@ var PAGINA_MODULO = {
   'facturacion.html':'facturacion', 'reportes-facturacion.html':'facturacion',
   'metas.html':'metas',
   'marketing.html':'contenido',
-  'laboratorio.html':'laboratorio', 'inventario-lab.html':'laboratorio', 'equipos-lab.html':'laboratorio',
+  'laboratorio.html':'laboratorio', 'inventario-lab.html':'laboratorio', 'equipos-lab.html':'laboratorio', 'facturacion-lab.html':'laboratorio',
   'ajustes.html':'ajustes'
 };
 function rolActual() {
@@ -148,8 +148,8 @@ function puedeAcceder(modulo) {
    (cambiar de mes, año, vista o filtro) pero no crear, editar ni borrar. */
 function activarSoloLectura() {
   // Controles que SÍ se pueden usar en solo lectura (navegar y filtrar)
-  var LIBRES = ['vistaSelect','yearSelect','mesSelect','semSelect','filtroCanal','filtroProc','metaPick','searchInput','buscar','filtroCat','filtroEst'];
-  var ACCION = /editar|eliminar|abrir(Modal|Usuario|Rol|Enviar)|nuev|guardar|toggle|setEstado|setBono|setPremio|setMes|setObjetivo|cargarDemo|limpiar|conectar|exportar|enviar/i;
+  var LIBRES = ['vistaSelect','yearSelect','mesSelect','semSelect','filtroCanal','filtroProc','metaPick','searchInput','buscar','filtroCat','filtroEst','vistaSelect'];
+  var ACCION = /editar|eliminar|abrir(Modal|Usuario|Rol|Enviar)|nuev|guardar|toggle|setEstado|setBono|setPremio|setMes|setObjetivo|cargarDemo|limpiar|conectar|exportar|enviar|facturar|imprimir/i;
   var css = document.createElement('style');
   css.textContent = [
     'body.solo-lectura .main .btn-primary, body.solo-lectura .main .btn-sec, body.solo-lectura .main .btn-mini,',
