@@ -15,13 +15,15 @@
     { id: 'cafe',          icon: '☕', nombre: 'Café',          url: '' },
     { id: 'clasica',       icon: '🎻', nombre: 'Clásica',       url: '' }
   ];
-  /* Cada usuario tiene su música, y cada módulo la suya (Clínica, Laboratorio,
-     Gestión Humana e Inicio): 'ambiente:<usuario>:<módulo>'. */
+  /* Cada usuario tiene su música, y cada módulo la suya (Clínica, Laboratorio y
+     Gestión Humana): 'ambiente:<usuario>:<módulo>'. En el inicio no suena. */
   var pagina = location.pathname.split('/').pop() || 'index.html';
   var MODULO = /gestion-humana/.test(pagina) ? 'gh'
     : (/(^laboratorio|-lab)\.html$/.test(pagina) || /esp=lab/.test(location.search)) ? 'lab'
     : /^inicio\.html$/.test(pagina) ? 'inicio' : 'ips';
-  var NOMBRE_MODULO = { ips: 'Clínica Dental', lab: 'Laboratorio Dental', gh: 'Gestión Humana', inicio: 'Inicio' }[MODULO];
+  // La música solo funciona dentro de los módulos (no en el inicio ni en la entrada)
+  if (MODULO === 'inicio' || pagina === 'index.html') { try { sessionStorage.removeItem('amb_modulo'); } catch (e) {} return; }
+  var NOMBRE_MODULO = { ips: 'Clínica Dental', lab: 'Laboratorio Dental', gh: 'Gestión Humana' }[MODULO];
   var UID = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario') || 'u_owner';
   var KEY = 'ambiente:' + UID + ':' + MODULO, POS = 'ambiente_pos:' + UID + ':' + MODULO;
   function nombreUsuario() { try { var u = (JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).filter(function (x) { return x.id === UID; })[0]; return u ? u.nombre : ''; } catch (e) { return ''; } }
