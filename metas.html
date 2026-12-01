@@ -471,7 +471,7 @@
     </div>
   </div>
 
-  <script src="sidebar.js?v=24"></script>
+  <script src="sidebar.js?v=25"></script>
   <script src="animo.js?v=3"></script>
   <script>
   /* ════════ MÓDULO DE METAS ════════
@@ -933,7 +933,8 @@
   function empleadosPorDefecto() {
     try {
       const u = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]');
-      const n = Array.isArray(u) ? u.filter(x => !x.owner).length : 0;
+      // Empleados de la IPS (sin el dueño ni el personal del laboratorio)
+      const n = Array.isArray(u) ? u.filter(x => !x.owner && x.espacio !== 'lab').length : 0;
       return n > 0 ? n : 1;
     } catch (e) { return 1; }
   }

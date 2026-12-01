@@ -27,27 +27,40 @@ window.hashClave = function (uid, clave) {
    Cada usuario tiene sus permisos individuales (configurables en Ajustes).
    Como respaldo, si no hay usuario, se usan los permisos por rol.
    (Seguridad "blanda": organiza el acceso; el blindaje real llega con Supabase.) */
+/* ════════ DOS ESPACIOS INDEPENDIENTES ════════
+   'ips' (IPS Fernández O&M: Facturación, Metas, Marketing) y 'lab' (Leo Fernández
+   NU SAS: Laboratorio). Cada espacio tiene sus Ajustes, su administrador, sus
+   usuarios y sus roles. El dueño (Dr. Leo) administra los dos. */
+var MODULOS_ESPACIO = {
+  ips: ['facturacion', 'metas', 'contenido', 'ajustes_ips'],
+  lab: ['laboratorio', 'ajustes_lab']
+};
+var TODOS_MODULOS = MODULOS_ESPACIO.ips.concat(MODULOS_ESPACIO.lab);
 /* Nivel de cada rol por módulo: 'editar' (puede modificar) o 'ver' (solo lectura).
    Lo que no aparece = sin acceso. Ajustes → Usuarios permite cambiarlo por persona. */
 var NIVELES_ROL = {
-  admin:         { facturacion:'editar', metas:'editar', contenido:'editar', laboratorio:'editar', ajustes:'editar' },
+  // IPS
+  admin:         { facturacion:'editar', metas:'editar', contenido:'editar', ajustes_ips:'editar' },
   marketing:     { contenido:'editar', metas:'ver' },
   auxiliar:      { facturacion:'editar' },
-  tecnico:       { laboratorio:'editar', metas:'ver' },
-  disenador:     { laboratorio:'editar', metas:'ver' },
-  ceramista:     { laboratorio:'editar', metas:'ver' },
-  odontologo:    { laboratorio:'ver', metas:'ver' },
   asistente:     { metas:'ver' },
-  recepcionista: { metas:'ver' }
+  recepcionista: { metas:'ver' },
+  // Laboratorio
+  admin_lab:     { laboratorio:'editar', ajustes_lab:'editar' },
+  disenador:     { laboratorio:'editar' },
+  tecnico:       { laboratorio:'editar' },
+  ceramista:     { laboratorio:'editar' },
+  odontologo:    { laboratorio:'ver' }
 };
+var ESPACIO_ROL = { admin_lab:'lab', disenador:'lab', tecnico:'lab', ceramista:'lab', odontologo:'lab' };
+function espacioDeRol(rol) { return ESPACIO_ROL[rol] || 'ips'; }
+var NIVELES_DUENO = {};
+TODOS_MODULOS.forEach(function (k) { NIVELES_DUENO[k] = 'editar'; });
 var PERMISOS = {};
 Object.keys(NIVELES_ROL).forEach(function (r) { PERMISOS[r] = Object.keys(NIVELES_ROL[r]); });
-/* Lista maestra de módulos (para migrar permisos al agregar funciones nuevas). */
-var TODOS_MODULOS = ['facturacion','metas','contenido','laboratorio','ajustes'];
 
-/* Migración: si un usuario guardado no tiene una clave de permiso nueva
-   (p. ej. 'metas' recién creado), se la agregamos según su rol. Así no
-   queda invisible un módulo nuevo para quien ya existía. */
+/* Migración: deja a cada usuario en su espacio, convierte el viejo permiso
+   'ajustes' en 'ajustes_ips' y agrega las claves de módulos nuevos según su rol. */
 (function migrarPermisos() {
   try {
     var users = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]');
@@ -55,20 +68,27 @@ var TODOS_MODULOS = ['facturacion','metas','contenido','laboratorio','ajustes'];
     var cambio = false;
     users.forEach(function (u) {
       if (!u.permisos) return; // si no tiene, Ajustes lo crea completo
-      var def = u.owner ? PERMISOS.admin : (PERMISOS[u.rol] || []);
-      TODOS_MODULOS.forEach(function (k) {
-        if (!(k in u.permisos)) { u.permisos[k] = def.indexOf(k) !== -1; cambio = true; }
+      if (!u.espacio) { u.espacio = u.owner ? 'ambos' : espacioDeRol(u.rol); cambio = true; }
+      ['permisos', 'niveles'].forEach(function (c) {
+        if (u[c] && 'ajustes' in u[c]) { if (!('ajustes_ips' in u[c])) u[c].ajustes_ips = u[c].ajustes; delete u[c].ajustes; cambio = true; }
       });
-      // El CRM se eliminó: quien solo tenía acceso al CRM recibe los módulos de su rol
-      var alguno = TODOS_MODULOS.some(function (k) { return u.permisos[k]; });
-      if (!alguno && def.length) { def.forEach(function (k) { u.permisos[k] = true; }); cambio = true; }
-      // Niveles (ver / editar): quien no los tenía recibe los de su rol; lo demás queda en "solo ver"
-      if (!u.niveles) {
-        var nr = (u.owner || u.rol === 'admin') ? NIVELES_ROL.admin : (NIVELES_ROL[u.rol] || {});
-        u.niveles = {};
-        TODOS_MODULOS.forEach(function (k) { if (u.permisos[k]) u.niveles[k] = nr[k] || 'ver'; });
-        cambio = true;
+      if (u.owner) {
+        TODOS_MODULOS.forEach(function (k) { if (!u.permisos[k] || !u.niveles || u.niveles[k] !== 'editar') { u.permisos[k] = true; u.niveles = u.niveles || {}; u.niveles[k] = 'editar'; cambio = true; } });
+        return;
       }
+      var mios = MODULOS_ESPACIO[u.espacio] || MODULOS_ESPACIO.ips, nr = NIVELES_ROL[u.rol] || {};
+      // Fuera de su espacio: sin acceso
+      TODOS_MODULOS.forEach(function (k) {
+        if (mios.indexOf(k) === -1 && (u.permisos[k] || (u.niveles && u.niveles[k]))) { u.permisos[k] = false; if (u.niveles) delete u.niveles[k]; cambio = true; }
+      });
+      // Módulos nuevos de su espacio: según su rol
+      mios.forEach(function (k) {
+        if (!(k in u.permisos)) { u.permisos[k] = !!nr[k]; cambio = true; }
+      });
+      var alguno = mios.some(function (k) { return u.permisos[k]; });
+      if (!alguno && Object.keys(nr).length) { Object.keys(nr).forEach(function (k) { u.permisos[k] = true; }); cambio = true; }
+      if (!u.niveles) { u.niveles = {}; cambio = true; }
+      mios.forEach(function (k) { if (u.permisos[k] && !u.niveles[k]) { u.niveles[k] = nr[k] || 'ver'; cambio = true; } });
     });
     if (cambio) localStorage.setItem('usuarios_sistema', JSON.stringify(users));
   } catch (e) {}
@@ -87,6 +107,8 @@ function permisosActuales() {
       }
     } catch (e) {}
   }
+  // Sin usuarios guardados todavía (primer uso): es el dueño, ve todo
+  try { var lista = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]'); if (!Array.isArray(lista) || !lista.length) return TODOS_MODULOS.slice(); } catch (e) {}
   return PERMISOS[rolActual()] || PERMISOS.admin;
 }
 var PAGINA_MODULO = {
@@ -94,14 +116,19 @@ var PAGINA_MODULO = {
   'metas.html':'metas',
   'marketing.html':'contenido',
   'laboratorio.html':'laboratorio', 'inventario-lab.html':'laboratorio', 'equipos-lab.html':'laboratorio', 'facturacion-lab.html':'laboratorio',
-  'ajustes.html':'ajustes'
+  'ajustes.html':'ajustes_ips'
 };
+/* Ajustes es una sola página para los dos espacios: ajustes.html (IPS) o ajustes.html?esp=lab */
+function moduloDePagina(pagina, query) {
+  if (pagina === 'ajustes.html') return /(^|[?&])esp=lab/.test(query || '') ? 'ajustes_lab' : 'ajustes_ips';
+  return PAGINA_MODULO[pagina] || null;
+}
 function rolActual() {
   return localStorage.getItem('crm_rol') || sessionStorage.getItem('crm_rol') || 'admin';
 }
 function moduloDeHref(href) {
-  var f = (href || '').split('/').pop().split('?')[0];
-  return PAGINA_MODULO[f] || null;
+  var partes = (href || '').split('/').pop().split('?');
+  return moduloDePagina(partes[0], partes[1] || '');
 }
 /* ¿El usuario actual puede MODIFICAR este módulo, o solo verlo? */
 function usuarioActual() {
@@ -115,8 +142,11 @@ function usuarioActual() {
 function nivelDe(modulo) {
   if (!modulo || !puedeAcceder(modulo)) return '';
   var u = usuarioActual();
-  if (!u) return (NIVELES_ROL[rolActual()] || NIVELES_ROL.admin)[modulo] || 'ver';
-  if (u.owner || u.rol === 'admin') return 'editar';   // el administrador siempre puede modificar
+  if (!u) return 'editar';                              // primer uso, sin usuarios: el dueño
+  if (u.owner) return 'editar';                         // el dueño puede modificar todo
+  // El administrador de cada espacio siempre puede modificar su espacio
+  if (u.rol === 'admin' && MODULOS_ESPACIO.ips.indexOf(modulo) !== -1) return 'editar';
+  if (u.rol === 'admin_lab' && MODULOS_ESPACIO.lab.indexOf(modulo) !== -1) return 'editar';
   if (u.niveles && u.niveles[modulo]) return u.niveles[modulo];
   return (NIVELES_ROL[u.rol] || {})[modulo] || 'ver';
 }
@@ -137,7 +167,7 @@ function puedeAcceder(modulo) {
   /* Guardia por rol: si la página no está permitida para el rol, al dashboard. */
   if (!enLogin) {
     var pagina = location.pathname.split('/').pop().split('?')[0] || 'index.html';
-    var modulo = PAGINA_MODULO[pagina];
+    var modulo = moduloDePagina(pagina, location.search.slice(1));
     if (modulo && !puedeAcceder(modulo)) { location.replace('inicio.html'); return; }
     if (modulo && !puedeEditar(modulo)) activarSoloLectura();
   }

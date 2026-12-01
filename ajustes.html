@@ -75,6 +75,8 @@
     }
 
     .settings-title span { color: #8a7444; }
+    .esp-chip { display: inline-block; margin: -6px 0 14px; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; color: #8a7444; background: rgba(180,154,98,0.12); border: 1px solid rgba(180,154,98,0.3); padding: 4px 10px; border-radius: 12px; }
+    body.esp-ips [data-esp="lab"], body.esp-lab [data-esp="ips"] { display: none !important; }
 
     .s-section { font-size: 9px; color: #8a867c; letter-spacing: 2px; text-transform: uppercase; padding: 10px 8px 4px; margin-top: 6px; }
 
@@ -722,6 +724,7 @@
     <!-- Tabs lateral -->
     <div class="settings-sidebar">
       <div class="settings-title">Ajustes <span>⚙</span></div>
+      <div class="esp-chip" id="espChip">🏥 IPS Fernández O&amp;M</div>
 
       <div class="s-section">Clínica</div>
       <button class="s-tab active" onclick="setTab(this,'clinica')">
@@ -787,12 +790,12 @@
       <!-- ── PERFIL CLÍNICA ── -->
       <div class="section active" id="sec-clinica">
         <div class="section-header">
-          <h2>Perfil de la <span>Clínica</span></h2>
+          <h2 id="perfilTitulo">Perfil de la <span>Clínica</span></h2>
           <p>Información principal del consultorio que aparece en facturas y comunicaciones.</p>
         </div>
 
         <div class="config-card">
-          <div class="config-card-title">🏥 Datos del consultorio</div>
+          <div class="config-card-title" id="perfilCard">🏥 Datos del consultorio</div>
 
           <div class="logo-upload">
             <div class="logo-preview">
@@ -842,7 +845,7 @@
           <button class="btn-save" onclick="guardar('clinica')">✓ &nbsp;Guardar cambios</button>
         </div>
 
-        <div class="config-card">
+        <div class="config-card" data-esp="ips">
           <div class="config-card-title">📋 Información adicional</div>
           <div class="form-grid">
             <div class="form-group">
@@ -874,7 +877,7 @@
       <div class="section" id="sec-usuarios">
         <div class="section-header">
           <h2><span>Usuarios</span> del sistema</h2>
-          <p>Gestiona el equipo que tiene acceso al sistema de la clínica.</p>
+          <p id="usuariosSub">Gestiona el equipo que tiene acceso al sistema de la clínica.</p>
         </div>
 
         <div class="config-card">
@@ -889,50 +892,55 @@
           <div class="config-card-title">🔑 Roles y permisos</div>
           <p style="font-size:12px;color:#8a867c;margin-bottom:14px">Toca un rol para configurar qué puede ver y usar. Se aplica a todos los usuarios con ese rol.</p>
           <div class="roles-grid">
-            <div class="role-card" onclick="abrirRolPermisos('admin')" style="background:rgba(180,154,98,0.06);border:1px solid rgba(180,154,98,0.15);border-radius:8px;padding:14px;text-align:center">
+            <div class="role-card" data-esp="ips" onclick="abrirRolPermisos('admin')" style="background:rgba(180,154,98,0.06);border:1px solid rgba(180,154,98,0.15);border-radius:8px;padding:14px;text-align:center">
               <div style="font-size:18px;margin-bottom:6px">👑</div>
-              <div style="font-size:12px;font-weight:600;color:var(--dorado)">Administrador</div>
-              <div style="font-size:10px;color:#8a867c;margin-top:4px">Puede editar todo</div>
+              <div style="font-size:12px;font-weight:600;color:var(--dorado)">Administrador IPS</div>
+              <div style="font-size:10px;color:#8a867c;margin-top:4px">Edita toda la IPS</div>
             </div>
-            <div class="role-card" onclick="abrirRolPermisos('marketing')" style="background:rgba(230,126,34,0.06);border:1px solid rgba(230,126,34,0.18);border-radius:8px;padding:14px;text-align:center">
+            <div class="role-card" data-esp="ips" onclick="abrirRolPermisos('marketing')" style="background:rgba(230,126,34,0.06);border:1px solid rgba(230,126,34,0.18);border-radius:8px;padding:14px;text-align:center">
               <div style="font-size:18px;margin-bottom:6px">📣</div>
               <div style="font-size:12px;font-weight:600;color:#c46a1c">Marketing</div>
               <div style="font-size:10px;color:#8a867c;margin-top:4px">Edita marketing · ve metas</div>
             </div>
-            <div class="role-card" onclick="abrirRolPermisos('auxiliar')" style="background:rgba(111,147,189,0.06);border:1px solid rgba(111,147,189,0.18);border-radius:8px;padding:14px;text-align:center">
+            <div class="role-card" data-esp="ips" onclick="abrirRolPermisos('auxiliar')" style="background:rgba(111,147,189,0.06);border:1px solid rgba(111,147,189,0.18);border-radius:8px;padding:14px;text-align:center">
               <div style="font-size:18px;margin-bottom:6px">🧾</div>
               <div style="font-size:12px;font-weight:600;color:#3d6f9e">Auxiliar administrativa</div>
               <div style="font-size:10px;color:#8a867c;margin-top:4px">Edita facturación</div>
             </div>
-            <div class="role-card" onclick="abrirRolPermisos('asistente')" style="background:rgba(160,138,88,0.06);border:1px solid rgba(160,138,88,0.15);border-radius:8px;padding:14px;text-align:center">
+            <div class="role-card" data-esp="ips" onclick="abrirRolPermisos('asistente')" style="background:rgba(160,138,88,0.06);border:1px solid rgba(160,138,88,0.15);border-radius:8px;padding:14px;text-align:center">
               <div style="font-size:18px;margin-bottom:6px">🦷</div>
               <div style="font-size:12px;font-weight:600;color:var(--verde)">Asistente</div>
               <div style="font-size:10px;color:#8a867c;margin-top:4px">Solo ve metas y bonos</div>
             </div>
-            <div class="role-card" onclick="abrirRolPermisos('recepcionista')" style="background:rgba(155,89,182,0.06);border:1px solid rgba(155,89,182,0.15);border-radius:8px;padding:14px;text-align:center">
+            <div class="role-card" data-esp="ips" onclick="abrirRolPermisos('recepcionista')" style="background:rgba(155,89,182,0.06);border:1px solid rgba(155,89,182,0.15);border-radius:8px;padding:14px;text-align:center">
               <div style="font-size:18px;margin-bottom:6px">📋</div>
               <div style="font-size:12px;font-weight:600;color:#9B59B6">Recepcionista</div>
               <div style="font-size:10px;color:#8a867c;margin-top:4px">Solo ve metas y bonos</div>
             </div>
-            <div class="role-card" onclick="abrirRolPermisos('tecnico')" style="background:rgba(22,160,133,0.06);border:1px solid rgba(22,160,133,0.18);border-radius:8px;padding:14px;text-align:center">
+            <div class="role-card" data-esp="lab" onclick="abrirRolPermisos('admin_lab')" style="background:rgba(180,154,98,0.06);border:1px solid rgba(180,154,98,0.15);border-radius:8px;padding:14px;text-align:center">
+              <div style="font-size:18px;margin-bottom:6px">👑</div>
+              <div style="font-size:12px;font-weight:600;color:var(--dorado)">Administrador del laboratorio</div>
+              <div style="font-size:10px;color:#8a867c;margin-top:4px">Edita todo el laboratorio</div>
+            </div>
+            <div class="role-card" data-esp="lab" onclick="abrirRolPermisos('tecnico')" style="background:rgba(22,160,133,0.06);border:1px solid rgba(22,160,133,0.18);border-radius:8px;padding:14px;text-align:center">
               <div style="font-size:18px;margin-bottom:6px">🦷</div>
               <div style="font-size:12px;font-weight:600;color:#16a085">Técnico dental</div>
-              <div style="font-size:10px;color:#8a867c;margin-top:4px">Edita el laboratorio · ve metas</div>
+              <div style="font-size:10px;color:#8a867c;margin-top:4px">Edita el laboratorio</div>
             </div>
-            <div class="role-card" onclick="abrirRolPermisos('ceramista')" style="background:rgba(196,106,28,0.06);border:1px solid rgba(196,106,28,0.18);border-radius:8px;padding:14px;text-align:center">
+            <div class="role-card" data-esp="lab" onclick="abrirRolPermisos('ceramista')" style="background:rgba(196,106,28,0.06);border:1px solid rgba(196,106,28,0.18);border-radius:8px;padding:14px;text-align:center">
               <div style="font-size:18px;margin-bottom:6px">🎨</div>
               <div style="font-size:12px;font-weight:600;color:#c46a1c">Ceramista dental</div>
-              <div style="font-size:10px;color:#8a867c;margin-top:4px">Edita el laboratorio · ve metas</div>
+              <div style="font-size:10px;color:#8a867c;margin-top:4px">Edita el laboratorio</div>
             </div>
-            <div class="role-card" onclick="abrirRolPermisos('disenador')" style="background:rgba(47,111,176,0.06);border:1px solid rgba(47,111,176,0.18);border-radius:8px;padding:14px;text-align:center">
+            <div class="role-card" data-esp="lab" onclick="abrirRolPermisos('disenador')" style="background:rgba(47,111,176,0.06);border:1px solid rgba(47,111,176,0.18);border-radius:8px;padding:14px;text-align:center">
               <div style="font-size:18px;margin-bottom:6px">🖥️</div>
               <div style="font-size:12px;font-weight:600;color:#2f6fb0">Diseñador digital</div>
-              <div style="font-size:10px;color:#8a867c;margin-top:4px">Edita el laboratorio · ve metas</div>
+              <div style="font-size:10px;color:#8a867c;margin-top:4px">Edita el laboratorio</div>
             </div>
-            <div class="role-card" onclick="abrirRolPermisos('odontologo')" style="background:rgba(138,116,68,0.06);border:1px solid rgba(138,116,68,0.18);border-radius:8px;padding:14px;text-align:center">
+            <div class="role-card" data-esp="lab" onclick="abrirRolPermisos('odontologo')" style="background:rgba(138,116,68,0.06);border:1px solid rgba(138,116,68,0.18);border-radius:8px;padding:14px;text-align:center">
               <div style="font-size:18px;margin-bottom:6px">🩺</div>
               <div style="font-size:12px;font-weight:600;color:#8a7444">Odontólogo</div>
-              <div style="font-size:10px;color:#8a867c;margin-top:4px">Ve laboratorio y metas</div>
+              <div style="font-size:10px;color:#8a867c;margin-top:4px">Solo ve el laboratorio</div>
             </div>
           </div>
         </div>
@@ -1171,7 +1179,7 @@
         <div class="danger-zone">
           <div class="danger-title">⚠️ Zona de peligro</div>
           <div class="danger-row">
-            <div class="danger-row-info">Borrar todos los datos del sistema (facturas, metas, contenido de marketing y configuración). Conserva tema y preferencias visuales.</div>
+            <div class="danger-row-info">Borrar todos los datos de <b class="nombreEsp">este espacio</b> (no toca el otro). Conserva tema y preferencias visuales.</div>
             <button class="btn-danger" onclick="limpiarDatos()">Limpiar todo</button>
           </div>
           <div class="danger-row">
@@ -1188,7 +1196,7 @@
           <p>Carga datos de ejemplo en cada módulo para explorarlo sin crearlos a mano, o límpialos para empezar de cero. Cada módulo es independiente.</p>
         </div>
 
-        <div class="config-card">
+        <div class="config-card" data-esp="ips">
           <div class="config-card-title">🧾 Facturación</div>
           <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">
             Carga 6 facturas de proveedores de ejemplo (pagadas, pendientes y vencidas) para explorar el módulo de facturación y sus reportes financieros.
@@ -1199,7 +1207,7 @@
           </div>
         </div>
 
-        <div class="config-card">
+        <div class="config-card" data-esp="ips">
           <div class="config-card-title">🎯 Metas</div>
           <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">
             Carga una meta de ejemplo de ingresos con avance mes a mes, para explorar el panel de metas.
@@ -1210,7 +1218,7 @@
           </div>
         </div>
 
-        <div class="config-card">
+        <div class="config-card" data-esp="ips">
           <div class="config-card-title">📣 Marketing</div>
           <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">
             Carga 10 publicaciones de ejemplo en distintos canales (Instagram, YouTube, Google Ads, TikTok, Blogs, Noticias) y estados, con metas por canal, para explorar la parrilla y el dashboard de cumplimiento.
@@ -1221,7 +1229,7 @@
           </div>
         </div>
 
-        <div class="config-card">
+        <div class="config-card" data-esp="lab">
           <div class="config-card-title">🦷 Laboratorio Dental</div>
           <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">
             Carga 8 trabajos de ejemplo (carillas, coronas e incrustaciones en distintos estados) con metas por procedimiento, 10 materiales de ejemplo en el inventario y 6 equipos con su mantenimiento.
@@ -1235,7 +1243,7 @@
         <div class="config-card">
           <div class="config-card-title">🧹 Limpiar todo</div>
           <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">
-            Borra de una vez los datos de los módulos (Facturación, Metas, Marketing y Laboratorio) y la configuración operativa, para empezar una prueba desde cero. Conserva el tema y las preferencias visuales.
+            Borra de una vez los datos de <b id="limpiarEsp">este espacio</b> y su configuración, para empezar una prueba desde cero. No toca el otro espacio. Conserva el tema y las preferencias visuales.
           </p>
           <button class="btn-danger" onclick="limpiarDatos()">🧹 &nbsp;Limpiar todo</button>
         </div>
@@ -1323,6 +1331,45 @@
   <div class="toast" id="toast">✓ &nbsp;Cambios guardados</div>
 
   <script>
+    /* ════════ ESPACIO: IPS o LABORATORIO ════════
+       Ajustes es independiente en cada espacio: ajustes.html (IPS) o
+       ajustes.html?esp=lab (Laboratorio · Leo Fernández NU SAS). Cada uno tiene
+       su perfil, sus usuarios con sus roles y sus datos de prueba. */
+    const ESP = new URLSearchParams(location.search).get('esp') === 'lab' ? 'lab' : 'ips';
+    const ESPACIOS = {
+      ips: { nombre: 'IPS Fernández O&M', marca: 'IPS Fernández <span>O&M</span>', icon: '🏥',
+             menu: [['facturacion.html', '🧾', 'Facturación'], ['reportes-facturacion.html', '📊', 'Reportes de facturación'], ['metas.html', '🎯', 'Metas'], ['marketing.html', '📣', 'Marketing']] },
+      lab: { nombre: 'Leo Fernández NU SAS · Laboratorio', marca: 'Leo Fernández <span style="white-space:nowrap">NU SAS</span>', icon: '🦷',
+             menu: [['laboratorio.html', '🦷', 'Panel del laboratorio'], ['inventario-lab.html', '📦', 'Inventario'], ['equipos-lab.html', '🔧', 'Equipos y mantenimiento'], ['facturacion-lab.html', '🧾', 'Facturación del laboratorio']] },
+    };
+    (function prepararEspacio() {
+      const e = ESPACIOS[ESP];
+      document.body.classList.add('esp-' + ESP);
+      document.title = 'Ajustes · ' + (ESP === 'lab' ? 'Leo Fernández NU SAS' : 'IPS Fernández O&M');
+      document.querySelector('.sidebar .logo-text').innerHTML = e.marca;
+      document.querySelector('.sidebar .logo-sub').textContent = ESP === 'lab' ? 'Ajustes del laboratorio' : 'Ajustes de la IPS';
+      const un = document.querySelector('.sidebar .user-name'); if (un) un.textContent = ESP === 'lab' ? 'Leo Fernández NU SAS' : 'IPS Fernández O & M';
+      document.querySelector('.sidebar .nav').innerHTML =
+        '<a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a><div class="nav-divider"></div>' +
+        '<div class="nav-section">' + (ESP === 'lab' ? 'Laboratorio' : 'IPS Fernández O&amp;M') + '</div>' +
+        e.menu.map(m => `<a href="${m[0]}" class="nav-item"><span class="nav-icon">${m[1]}</span> ${m[2]}</a>`).join('') +
+        `<div class="nav-divider"></div><a href="ajustes.html${ESP === 'lab' ? '?esp=lab' : ''}" class="nav-item active"><span class="nav-icon">⚙</span> Ajustes</a>`;
+      document.getElementById('espChip').textContent = e.icon + ' ' + e.nombre;
+      document.querySelectorAll('.nombreEsp').forEach(x => x.textContent = e.nombre);
+      const le = document.getElementById('limpiarEsp'); if (le) le.textContent = e.nombre;
+      if (ESP === 'lab') {
+        document.getElementById('perfilTitulo').innerHTML = 'Perfil de la <span>empresa</span>';
+        document.getElementById('perfilCard').textContent = '🦷 Datos del laboratorio (Leo Fernández NU SAS)';
+        document.getElementById('usuariosSub').textContent = 'Gestiona el equipo del laboratorio: administrador, odontólogos, diseñadores, técnicos y ceramistas.';
+        const op = document.querySelector('.msel-opt[data-id="clinica"]'); if (op) op.textContent = '🦷 Perfil de la empresa';
+        const tb = document.querySelector('.s-tab[onclick*="\'clinica\'"]'); if (tb) tb.innerHTML = '<span class="s-tab-icon">🦷</span> Perfil de la empresa';
+        const sec = document.querySelector('.settings-sidebar .s-section'); if (sec) sec.textContent = 'Empresa';
+        const grp = document.querySelector('.msel-group'); if (grp) grp.textContent = 'Empresa';
+      } else {
+        document.getElementById('usuariosSub').textContent = 'Gestiona el equipo de la IPS: administrador, marketing, auxiliar, asistentes y recepción.';
+      }
+    })();
+
     // ── TABS ──
     // Núcleo: activa una sección por su id. Sirve tanto para las pestañas
     // de PC como para el selector desplegable de celular, y los mantiene
@@ -1375,7 +1422,15 @@
     // ── GUARDAR GENÉRICO ──
     function guardar(seccion) {
       // Guardar datos de clínica en localStorage
-      if (seccion === 'clinica') {
+      if (seccion === 'clinica' && ESP === 'lab') {
+        const prev = JSON.parse(localStorage.getItem('lab_empresa') || '{}');
+        localStorage.setItem('lab_empresa', JSON.stringify(Object.assign(prev, {
+          nombre: document.getElementById('cNombre').value, nit: document.getElementById('cNit').value,
+          telefono: document.getElementById('cTel').value, correo: document.getElementById('cEmail').value,
+          web: document.getElementById('cWeb').value, direccion: document.getElementById('cDireccion').value,
+          ciudad: document.getElementById('cCiudad').value,
+        })));
+      } else if (seccion === 'clinica') {
         localStorage.setItem('config_clinica', JSON.stringify({
           nombre: document.getElementById('cNombre').value,
           nit: document.getElementById('cNit').value,
@@ -1390,8 +1445,12 @@
     }
 
     // Cargar datos de clínica si existen
-    const cfgClinica = JSON.parse(localStorage.getItem('config_clinica') || 'null');
+    const cfgClinica = ESP === 'lab'
+      ? (function () { const l = JSON.parse(localStorage.getItem('lab_empresa') || 'null') || { nombre: 'Leo Fernández NU SAS' }; return { nombre: l.nombre, nit: l.nit, tel: l.telefono, email: l.correo, web: l.web, direccion: l.direccion, ciudad: l.ciudad }; })()
+      : JSON.parse(localStorage.getItem('config_clinica') || 'null');
+    if (ESP === 'lab') ['cNit','cTel','cEmail','cWeb','cDireccion','cCiudad'].forEach(id => document.getElementById(id).value = '');
     if (cfgClinica) {
+      if (cfgClinica.nombre)    document.getElementById('cNombre').value    = cfgClinica.nombre;
       if (cfgClinica.nit)       document.getElementById('cNit').value       = cfgClinica.nit;
       if (cfgClinica.tel)       document.getElementById('cTel').value       = cfgClinica.tel;
       if (cfgClinica.email)     document.getElementById('cEmail').value     = cfgClinica.email;
@@ -1403,7 +1462,8 @@
     // ── INVITAR USUARIO ──
     /* ════════ USUARIOS DEL SISTEMA (CRUD con roles) ════════ */
     const ROLES_INFO = {
-      admin:         { label: 'Administrador', badge: 'admin',     color: '201,168,76' },
+      admin:         { label: 'Administrador IPS', badge: 'admin', color: '201,168,76' },
+      admin_lab:     { label: 'Administrador del laboratorio', badge: 'admin', color: '201,168,76' },
       marketing:     { label: 'Marketing',     badge: 'marketing', color: '230,126,34' },
       auxiliar:      { label: 'Auxiliar administrativa', badge: 'auxiliar', color: '76,143,202' },
       asistente:     { label: 'Asistente',     badge: 'asistente', color: '168,137,63' },
@@ -1414,25 +1474,41 @@
       odontologo:    { label: 'Odontólogo', badge: 'odontologo', color: '138,116,68' },
     };
     // Módulos (secciones) que se pueden prender/apagar por usuario
-    const MODULOS = [
-      { id: 'facturacion',  label: 'Facturación' },
-      { id: 'metas',        label: 'Metas (objetivos y bonos)' },
-      { id: 'contenido',    label: 'Marketing (parrilla de contenido)' },
-      { id: 'laboratorio',  label: 'Laboratorio Dental' },
-      { id: 'ajustes',      label: 'Ajustes (configuración)' },
-    ];
+    // Módulos de cada espacio (los permisos de un espacio no se mezclan con el otro)
+    const MODULOS_POR_ESP = {
+      ips: [
+        { id: 'facturacion',  label: 'Facturación' },
+        { id: 'metas',        label: 'Metas (objetivos y bonos)' },
+        { id: 'contenido',    label: 'Marketing (parrilla de contenido)' },
+        { id: 'ajustes_ips',  label: 'Ajustes de la IPS' },
+      ],
+      lab: [
+        { id: 'laboratorio',  label: 'Laboratorio (trabajos, inventario, equipos y facturación)' },
+        { id: 'ajustes_lab',  label: 'Ajustes del laboratorio' },
+      ],
+    };
+    const MODULOS = MODULOS_POR_ESP[ESP];
+    const ROLES_POR_ESP = {
+      ips: [['admin', 'Administrador IPS — edita toda la IPS'], ['marketing', 'Marketing — parrilla de contenido y metas'], ['auxiliar', 'Auxiliar administrativa — facturación'], ['asistente', 'Asistente — metas y bonos del equipo'], ['recepcionista', 'Recepcionista — metas y bonos del equipo']],
+      lab: [['admin_lab', 'Administrador del laboratorio — edita todo el laboratorio'], ['odontologo', 'Odontólogo — ve el laboratorio'], ['disenador', 'Diseñador digital — trabajos del laboratorio'], ['tecnico', 'Técnico dental — trabajos del laboratorio'], ['ceramista', 'Ceramista dental — trabajos del laboratorio']],
+    };
+    const ROL_INICIAL = { ips: 'recepcionista', lab: 'tecnico' };
+    const espacioDeRolA = (rol) => ROLES_POR_ESP.lab.some(r => r[0] === rol) ? 'lab' : 'ips';
+    // Opciones del selector de rol: solo las del espacio
+    document.getElementById('uRol').innerHTML = ROLES_POR_ESP[ESP].map(r => `<option value="${r[0]}">${r[1]}</option>`).join('');
     /* Nivel por módulo: 'editar' (puede modificar), 'ver' (solo lectura) o '' (sin acceso).
        Debe coincidir con NIVELES_ROL de sidebar.js. */
     const NIVELES_POR_ROL = {
-      admin:         { facturacion:'editar', metas:'editar', contenido:'editar', laboratorio:'editar', ajustes:'editar' },
+      admin:         { facturacion:'editar', metas:'editar', contenido:'editar', ajustes_ips:'editar' },
       marketing:     { contenido:'editar', metas:'ver' },
       auxiliar:      { facturacion:'editar' },
-      tecnico:       { laboratorio:'editar', metas:'ver' },
-      disenador:     { laboratorio:'editar', metas:'ver' },
-      ceramista:     { laboratorio:'editar', metas:'ver' },
-      odontologo:    { laboratorio:'ver', metas:'ver' },
       asistente:     { metas:'ver' },
       recepcionista: { metas:'ver' },
+      admin_lab:     { laboratorio:'editar', ajustes_lab:'editar' },
+      disenador:     { laboratorio:'editar' },
+      tecnico:       { laboratorio:'editar' },
+      ceramista:     { laboratorio:'editar' },
+      odontologo:    { laboratorio:'ver' },
     };
     const NIVEL_LBL = { '': '🚫 Sin acceso', ver: '👁 Solo ver', editar: '✏️ Puede editar' };
     function permisosRolesGuardados() {
@@ -1441,7 +1517,7 @@
     /* Niveles por defecto de un rol (con los cambios guardados desde "Roles y permisos").
        Acepta el formato viejo (true/false) de versiones anteriores. */
     function nivelesDeRol(rol) {
-      const guardados = permisosRolesGuardados(), base = NIVELES_POR_ROL[rol] || NIVELES_POR_ROL.recepcionista, o = {};
+      const guardados = permisosRolesGuardados(), base = NIVELES_POR_ROL[rol] || {}, o = {};
       MODULOS.forEach(m => {
         let v = guardados[rol] ? guardados[rol][m.id] : base[m.id];
         if (v === true) v = base[m.id] || 'ver';
@@ -1453,14 +1529,14 @@
     function permisosDeRol(rol) { return permisosDeNiveles(nivelesDeRol(rol)); }
     /* Niveles de un usuario guardado (si no los tiene, se derivan de sus permisos y su rol). */
     function nivelesDeUsuario(x) {
-      if (x.owner) return nivelesDeRol('admin');
+      if (x.owner) { const o = {}; MODULOS.forEach(m => o[m.id] = 'editar'); return o; }
       if (x.niveles) { const o = {}; MODULOS.forEach(m => o[m.id] = (x.permisos && x.permisos[m.id] === false) ? '' : (x.niveles[m.id] || '')); return o; }
       const base = nivelesDeRol(x.rol), o = {};
       MODULOS.forEach(m => o[m.id] = (x.permisos && x.permisos[m.id]) ? (base[m.id] || 'ver') : '');
       return o;
     }
     const DEFAULT_USUARIOS = [
-      { id: 'u_owner', nombre: 'Dr. Leo Fernández',   email: 'doctorleofernandez@gmail.com', rol: 'admin', owner: true },
+      { id: 'u_owner', nombre: 'Dr. Leo Fernández',   email: 'doctorleofernandez@gmail.com', rol: 'admin', owner: true, espacio: 'ambos' },
       { id: 'u_mkt',   nombre: 'Equipo de Marketing', email: 'marketing@ipsfernandez.com',   rol: 'marketing' },
       { id: 'u_aux',   nombre: 'Auxiliar Administrativa', email: 'auxiliar@ipsfernandez.com', rol: 'auxiliar' },
       { id: 'u_asis',  nombre: 'Asistente Clínica',   email: 'asistente@ipsfernandez.com',   rol: 'asistente' },
@@ -1472,6 +1548,7 @@
       if (!Array.isArray(u) || !u.length) { u = DEFAULT_USUARIOS.slice(); cambio = true; }
       // Asegurar que cada usuario tenga su objeto de permisos (derivado del rol si falta)
       u.forEach(x => {
+        if (!x.espacio) { x.espacio = x.owner ? 'ambos' : espacioDeRolA(x.rol); cambio = true; }
         if (!x.niveles) { x.niveles = x.permisos ? nivelesDeUsuario(x) : nivelesDeRol(x.rol); cambio = true; }
         if (!x.permisos) { x.permisos = permisosDeNiveles(x.niveles); cambio = true; }
       });
@@ -1519,8 +1596,8 @@
       rolEditando = rol;
       const info = ROLES_INFO[rol] || { label: rol };
       document.getElementById('rmodalTitulo').innerHTML = 'Permisos: <span>' + info.label + '</span>';
-      const esAdmin = rol === 'admin';   // el administrador siempre tiene acceso total
-      renderPermisosToggles('rPermisos', nivelesDeRol(esAdmin ? 'admin' : rol), esAdmin);
+      const esAdmin = rol === 'admin' || rol === 'admin_lab';   // el administrador de cada espacio tiene acceso total a su espacio
+      renderPermisosToggles('rPermisos', nivelesDeRol(rol), esAdmin);
       document.getElementById('rmodalOverlay').classList.add('open');
     }
     function cerrarRol(e) {
@@ -1528,7 +1605,7 @@
       document.getElementById('rmodalOverlay').classList.remove('open');
     }
     function guardarRol() {
-      if (rolEditando === 'admin') { cerrarRol(); return; }
+      if (rolEditando === 'admin' || rolEditando === 'admin_lab') { cerrarRol(); return; }
       const niveles = leerNiveles('rPermisos');
       // Guardar los niveles del rol
       const guardados = permisosRolesGuardados();
@@ -1536,7 +1613,7 @@
       localStorage.setItem('permisos_roles', JSON.stringify(guardados));
       // Aplicar a todos los usuarios con ese rol (excepto el admin principal)
       const u = cargarUsuarios();
-      u.forEach(x => { if (x.rol === rolEditando && !x.owner) { x.niveles = Object.assign({}, niveles); x.permisos = permisosDeNiveles(niveles); } });
+      u.forEach(x => { if (x.rol === rolEditando && !x.owner) { x.niveles = Object.assign({}, x.niveles, niveles); x.permisos = Object.assign({}, x.permisos, permisosDeNiveles(niveles)); } });
       guardarUsuarios(u);
       renderUsuarios();
       cerrarRol();
@@ -1547,17 +1624,19 @@
 
     // Resumen corto de qué puede hacer: ✏️ módulos que edita · 👁 los que solo ve
     function resumenNiveles(x) {
-      const n = nivelesDeUsuario(x), corto = { facturacion:'Facturación', metas:'Metas', contenido:'Marketing', laboratorio:'Laboratorio', ajustes:'Ajustes' };
+      const n = nivelesDeUsuario(x), corto = { facturacion:'Facturación', metas:'Metas', contenido:'Marketing', laboratorio:'Laboratorio', ajustes_ips:'Ajustes', ajustes_lab:'Ajustes' };
       const ed = MODULOS.filter(m => n[m.id] === 'editar').map(m => corto[m.id]);
       const ve = MODULOS.filter(m => n[m.id] === 'ver').map(m => corto[m.id]);
       return (ed.length ? '✏️ ' + ed.join(', ') : '') + (ed.length && ve.length ? ' · ' : '') + (ve.length ? '👁 ' + ve.join(', ') : '') || '🚫 Sin acceso';
     }
 
+    // Personas de este espacio (el dueño aparece en los dos)
+    const delEspacio = (x) => x.owner || x.espacio === ESP || x.espacio === 'ambos';
     function renderUsuarios() {
       const cont = document.getElementById('usuariosLista');
       if (!cont) return;
-      cont.innerHTML = cargarUsuarios().map(x => {
-        const r = ROLES_INFO[x.rol] || ROLES_INFO.recepcionista;
+      cont.innerHTML = cargarUsuarios().filter(delEspacio).map(x => {
+        const r = x.owner ? { label: 'Dueño · IPS y laboratorio', badge: 'admin', color: '201,168,76' } : (ROLES_INFO[x.rol] || ROLES_INFO.recepcionista);
         return `<div class="user-row">
           <div class="u-avatar" style="background:rgba(${r.color},0.1);border-color:rgba(${r.color},0.25);color:rgb(${r.color})">${inicialesDe(x.nombre)}</div>
           <div class="u-info">
@@ -1585,9 +1664,9 @@
       document.getElementById('uClaveHint').textContent = (x && x.claveHash)
         ? '🔒 Ya tiene clave. Déjelo en blanco para no cambiarla, o escriba una nueva.'
         : '⚠️ Sin clave: cualquiera podría entrar como este usuario. Escriba una (mínimo 4 caracteres).';
-      document.getElementById('uRol').value    = x ? x.rol    : 'recepcionista';
+      document.getElementById('uRol').value    = (x && !x.owner) ? x.rol : (x ? ROLES_POR_ESP[ESP][0][0] : ROL_INICIAL[ESP]);
       document.getElementById('uRol').disabled = !!(x && x.owner);   // el admin principal no cambia de rol
-      const niveles = x ? nivelesDeUsuario(x) : nivelesDeRol('recepcionista');
+      const niveles = x ? nivelesDeUsuario(x) : nivelesDeRol(ROL_INICIAL[ESP]);
       renderPermisosToggles('uPermisos', niveles, !!(x && x.owner));   // el admin principal tiene acceso total fijo
       document.getElementById('umodalOverlay').classList.add('open');
       setTimeout(() => document.getElementById('uNombre').focus(), 60);
@@ -1610,13 +1689,13 @@
         const i = u.findIndex(y => y.id === usuarioEditando);
         if (i !== -1) {
           u[i].nombre = nombre; u[i].email = email;
-          if (u[i].owner) { u[i].niveles = nivelesDeRol('admin'); u[i].permisos = permisosDeRol('admin'); }   // admin principal: acceso total fijo
-          else { u[i].rol = rol; u[i].niveles = niveles; u[i].permisos = permisos; }
+          if (u[i].owner) { /* el dueño mantiene acceso total a los dos espacios */ }
+          else { u[i].rol = rol; u[i].niveles = Object.assign({}, u[i].niveles, niveles); u[i].permisos = Object.assign({}, u[i].permisos, permisos); }
           if (clave) u[i].claveHash = window.hashClave(u[i].id, clave);
         }
       } else {
         const id = 'u_' + Date.now() + Math.random().toString(36).slice(2, 6);
-        u.push(Object.assign({ id, nombre, email, rol, niveles, permisos }, clave ? { claveHash: window.hashClave(id, clave) } : {}));
+        u.push(Object.assign({ id, nombre, email, rol, niveles, permisos, espacio: ESP }, clave ? { claveHash: window.hashClave(id, clave) } : {}));
       }
       guardarUsuarios(u);
       renderUsuarios();
@@ -1655,20 +1734,20 @@
     // (tema, tamaño de fuente, estado del menú lateral).
     function limpiarDatos() {
       // Protección doble: hay que ESCRIBIR la palabra BORRAR para evitar borrados por error.
-      const r = prompt('⚠️ Esto borra TODOS los datos del sistema (facturas, metas, contenido de marketing y configuración). No se puede deshacer.\n\nPara confirmar, escribe la palabra:  BORRAR');
+      const r = prompt('⚠️ Esto borra TODOS los datos de ' + ESPACIOS[ESP].nombre + ' (el otro espacio no se toca). No se puede deshacer.\n\nPara confirmar, escribe la palabra:  BORRAR');
       if (r === null) return;                       // canceló
       if (r.trim().toUpperCase() !== 'BORRAR') {
         showToast('Cancelado — debes escribir BORRAR para limpiar');
         return;
       }
 
-      const datosOperacionales = [
-        'pacientes_ips', 'citas_ips', 'facturas_ips', 'tratamientos_ips',
-        'difusiones_ips', 'bots_ips', 'plantillas_ips', 'tareas_ips',
-        'etapas_pipeline_ips', 'vista_pipeline_ips', 'horarios_ips',
-        'agente_ia_config', 'agente_ia_activo', 'config_clinica',
-        'gamificacion_ips', 'metas_ips', 'mkt_contenido', 'mkt_metas', 'lab_ordenes', 'lab_metas', 'lab_procs', 'lab_tecnicos', 'lab_correos', 'lab_inventario', 'lab_movimientos', 'lab_equipos', 'lab_mantenimientos', 'lab_facturas', 'lab_precios', 'lab_empresa'
-      ];
+      const datosOperacionales = ESP === 'lab'
+        ? ['lab_ordenes', 'lab_metas', 'lab_procs', 'lab_tecnicos', 'lab_correos', 'lab_inventario', 'lab_movimientos', 'lab_equipos', 'lab_mantenimientos', 'lab_facturas', 'lab_precios', 'lab_empresa']
+        : ['pacientes_ips', 'citas_ips', 'facturas_ips', 'tratamientos_ips',
+           'difusiones_ips', 'bots_ips', 'plantillas_ips', 'tareas_ips',
+           'etapas_pipeline_ips', 'vista_pipeline_ips', 'horarios_ips',
+           'agente_ia_config', 'agente_ia_activo', 'config_clinica',
+           'gamificacion_ips', 'metas_ips', 'mkt_contenido', 'mkt_metas', 'metas_bono', 'metas_premios'];
       datosOperacionales.forEach(k => localStorage.removeItem(k));
 
       // Restos del antiguo CRM: notas por contacto "notas_pac_<id>"
@@ -1676,7 +1755,7 @@
         .filter(k => k.startsWith('notas_pac_'))
         .forEach(k => localStorage.removeItem(k));
 
-      showToast('Sistema limpio — listo para una prueba nueva');
+      showToast(ESPACIOS[ESP].nombre + ': datos limpios — listo para una prueba nueva');
       setTimeout(() => { window.location.reload(); }, 1200);
     }
 
@@ -1850,7 +1929,7 @@
       setTimeout(() => t.classList.remove('show'), 2800);
     }
   </script>
-  <script src="sidebar.js?v=24"></script>
+  <script src="sidebar.js?v=25"></script>
   <script src="animo.js?v=3"></script>
 </body>
 </html>

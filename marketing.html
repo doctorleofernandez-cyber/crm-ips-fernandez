@@ -278,7 +278,7 @@
     </div>
   </div>
 
-  <script src="sidebar.js?v=24"></script>
+  <script src="sidebar.js?v=25"></script>
   <script src="animo.js?v=3"></script>
   <script>
   /* ════════ MÓDULO DE MARKETING ════════
@@ -321,7 +321,8 @@
   function getUsuarios() {
     try {
       const u = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]');
-      if (Array.isArray(u) && u.length) return u.map(x => ({ id: x.id, nombre: x.nombre }));
+      // Solo personas de la IPS (el laboratorio es otro espacio)
+      if (Array.isArray(u) && u.length) return u.filter(x => x.espacio !== 'lab').map(x => ({ id: x.id, nombre: x.nombre }));
     } catch (e) {}
     return [{ id: 'u_owner', nombre: 'Dr. Leo Fernández' }, { id: 'u_mkt', nombre: 'Equipo de Marketing' }];
   }
