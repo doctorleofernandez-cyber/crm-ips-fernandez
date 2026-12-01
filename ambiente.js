@@ -46,7 +46,8 @@
     { id: 'calma',         icon: '🌿', nombre: 'Calma',         url: '' },
     { id: 'energia',       icon: '⚡', nombre: 'Energía',       url: '' },
     { id: 'cafe',          icon: '☕', nombre: 'Café',          url: '' },
-    { id: 'clasica',       icon: '🎻', nombre: 'Clásica',       url: '' }
+    { id: 'clasica',       icon: '🎻', nombre: 'Clásica',       url: '' },
+    { id: 'frecuencias',   icon: '🔔', nombre: 'Frecuencias',   url: '' }
   ];
   var NOMBRES = { ips: 'Clínica Dental', lab: 'Laboratorio Dental', gh: 'Gestión Humana' };
   var UID = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario') || 'u_owner';
@@ -66,7 +67,14 @@
     return p;
   }
   function guardarPref() { try { localStorage.setItem(KEY, JSON.stringify(pref)); } catch (e) {} }
-  function urlDe(id) { var a = AMBIENTES.filter(function (x) { return x.id === id; })[0]; return (pref.links[id] != null ? pref.links[id] : (a ? a.url : '')) || ''; }
+  /* Cada categoría puede tener varios enlaces (se guardan como lista; acepta el formato viejo de uno solo) */
+  function listaDe(id) {
+    var a = AMBIENTES.filter(function (x) { return x.id === id; })[0], v = pref.links[id];
+    if (v == null) v = a ? a.url : '';
+    var l = Array.isArray(v) ? v : String(v || '').split(/\s*\n\s*/);
+    return l.map(function (x) { return String(x).trim(); }).filter(function (x) { return x && parsear(x); });
+  }
+  function urlDe(id) { var l = listaDe(id); if (!l.length) return ''; pref.idx = pref.idx || {}; return l[(pref.idx[id] || 0) % l.length]; }
   /* Extrae el video, la lista y el segundo de inicio de un enlace de YouTube */
   function parsear(url) {
     if (!url) return null;
@@ -93,7 +101,10 @@
     '.amb-panel.open{transform:none;opacity:1;pointer-events:auto}',
     '.amb-tit{font:700 15px "Playfair Display",serif;color:#2b2a26;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}',
     '.amb-video{width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#111;margin-bottom:10px}.amb-video iframe{width:100%;height:100%;border:0}',
-    '.amb-moods{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}',
+    '.amb-moods{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}',
+    '.amb-mood .n{display:inline-block;font-size:9px;color:#8a7444;font-weight:700;margin-left:2px}',
+    '.amb-cfg textarea{width:100%;margin-top:3px;padding:7px 9px;border:1px solid rgba(0,0,0,0.12);border-radius:7px;font-size:11.5px;font-family:Inter,sans-serif;resize:vertical;min-height:52px}',
+    '.amb-ahora{font-size:11px;color:#6b675e;margin:-4px 0 8px;text-align:center}',
     '.amb-mood{border:1px solid rgba(0,0,0,0.1);background:#faf9f6;border-radius:10px;padding:7px 2px;font-size:18px;cursor:pointer;text-align:center;line-height:1.1}.amb-mood span{display:block;font-size:9.5px;color:#6b675e;margin-top:3px}',
     '.amb-mood.sel{border-color:#b49a62;background:rgba(180,154,98,0.14)}.amb-mood.vacio{opacity:.45}',
     '.amb-ctrl{display:flex;align-items:center;gap:10px}.amb-ctrl button{border:none;background:#b49a62;color:#2b2a26;font-weight:800;border-radius:50%;width:38px;height:38px;cursor:pointer;font-size:15px;flex-shrink:0}',
@@ -118,17 +129,19 @@
     '<div style="font-size:11px;color:#8a867c;margin:-6px 0 10px">Su música personal para este módulo' + (nombreUsuario() ? ' · ' + nombreUsuario() : '') + '. No cambia la de nadie más.</div>' +
     '<div class="amb-video"><div id="ambPlayer"></div></div>' +
     '<div class="amb-moods" id="ambMoods"></div>' +
-    '<div class="amb-ctrl"><button type="button" id="ambPlay">▶</button><span style="font-size:14px">🔈</span><input type="range" id="ambVol" min="0" max="100" /></div>' +
+    '<div class="amb-ahora" id="ambAhora"></div>' +
+    '<div class="amb-ctrl"><button type="button" id="ambPlay">▶</button><button type="button" id="ambSig" title="Siguiente enlace de esta categoría" style="background:#efe8d8">⏭</button><span style="font-size:14px">🔈</span><input type="range" id="ambVol" min="0" max="100" /></div>' +
     '<details class="amb-cfg"><summary>⚙ Configurar ambientes</summary><div id="ambLinks"></div>' +
     '<div class="fila"><input type="checkbox" id="ambAuto" /> <span>Iniciar la música al entrar a <span id="ambModulo2"></span></span></div>' +
     '<button type="button" id="ambGuardar" style="margin-top:10px;width:100%;padding:8px;border:none;border-radius:8px;background:#2b2a26;color:#fff;font-weight:600;cursor:pointer">Guardar enlaces</button>' +
-    '<div class="amb-nota">Pegue el enlace de YouTube de cada ambiente (video o lista de reproducción). Si la música va a sonar para pacientes, recuerde la licencia de comunicación pública (SAYCO-ACINPRO).</div></details>';
+    '<div class="amb-nota">Pegue en cada categoría uno o <b>varios enlaces de YouTube, uno por línea</b> (videos o listas). Suenan uno tras otro; con ⏭ pasa al siguiente. Si la música va a sonar para pacientes, recuerde la licencia de comunicación pública (SAYCO-ACINPRO).</div></details>';
 
   function montar() {
     document.body.appendChild(btn); document.body.appendChild(panel);
     btn.onclick = function (e) { e.stopPropagation(); if (bloqueado) { reanudar(); return; } panel.classList.toggle('open'); };
     document.getElementById('ambCerrar').onclick = function () { panel.classList.remove('open'); };
     document.getElementById('ambPlay').onclick = function () { sonando ? pausar() : tocar(); };
+    document.getElementById('ambSig').onclick = function () { siguiente(); };
     document.getElementById('ambVol').oninput = function () { pref.vol = Number(this.value); guardarPref(); if (player && listo) player.setVolume(pref.vol); };
     document.getElementById('ambAuto').onchange = function () { pref.auto = this.checked; guardarPref(); };
     document.getElementById('ambGuardar').onclick = guardarLinks;
@@ -158,23 +171,35 @@
   }
   function pintarMoods() {
     document.getElementById('ambMoods').innerHTML = AMBIENTES.map(function (a) {
-      return '<div class="amb-mood' + (a.id === pref.mood ? ' sel' : '') + (urlDe(a.id) ? '' : ' vacio') + '" data-id="' + a.id + '" title="' + a.nombre + '">' + a.icon + '<span>' + a.nombre + '</span></div>';
+      var n = listaDe(a.id).length;
+      return '<div class="amb-mood' + (a.id === pref.mood ? ' sel' : '') + (n ? '' : ' vacio') + '" data-id="' + a.id + '" title="' + a.nombre + (n ? ' · ' + n + ' enlace(s)' : ' · sin enlaces') + '">' + a.icon + '<span>' + a.nombre + (n > 1 ? '<b class="n">' + n + '</b>' : '') + '</span></div>';
     }).join('');
+    pintarAhora();
     Array.prototype.forEach.call(document.querySelectorAll('.amb-mood'), function (el) { el.onclick = function () { elegirMood(el.dataset.id); }; });
   }
   function pintarLinks() {
     document.getElementById('ambLinks').innerHTML = AMBIENTES.map(function (a) {
-      return '<label>' + a.icon + ' ' + a.nombre + '<input type="text" data-id="' + a.id + '" value="' + (urlDe(a.id) || '').replace(/"/g, '&quot;') + '" placeholder="https://www.youtube.com/watch?v=…" /></label>';
+      return '<label>' + a.icon + ' ' + a.nombre + ' <span style="color:#8a867c">(uno por línea)</span><textarea data-id="' + a.id + '" placeholder="https://www.youtube.com/watch?v=…&#10;https://youtu.be/…">' + listaDe(a.id).join('\n').replace(/</g, '&lt;') + '</textarea></label>';
     }).join('');
+  }
+  function pintarAhora() {
+    var l = listaDe(pref.mood), el = document.getElementById('ambAhora'); if (!el) return;
+    el.textContent = l.length > 1 ? 'Enlace ' + (((pref.idx || {})[pref.mood] || 0) % l.length + 1) + ' de ' + l.length + ' en esta categoría' : '';
+    var sg = document.getElementById('ambSig'); if (sg) sg.style.display = l.length > 1 ? '' : 'none';
   }
   function aviso(t) { try { var f = document.getElementById('marco'); var w = f && f.contentWindow; if (w && w.avisoFlotante) { w.avisoFlotante(t); return; } } catch (e) {} }
   function guardarLinks() {
-    Array.prototype.forEach.call(document.querySelectorAll('#ambLinks input'), function (i) {
-      var v = i.value.trim();
-      if (v && !parsear(v)) { i.style.borderColor = '#c0392b'; return; }
-      i.style.borderColor = ''; pref.links[i.dataset.id] = v;
+    var malos = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('#ambLinks textarea'), function (t) {
+      var lineas = t.value.split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
+      var buenos = lineas.filter(function (x) { return parsear(x); });
+      malos += lineas.length - buenos.length;
+      t.style.borderColor = lineas.length !== buenos.length ? '#c0392b' : '';
+      pref.links[t.dataset.id] = buenos;
     });
-    guardarPref(); pintarMoods(); aviso('🎵 Ambientes guardados');
+    pref.idx = {};
+    guardarPref(); pintarMoods(); pintarLinks();
+    aviso(malos ? '🎵 Guardado. ' + malos + ' línea(s) no eran enlaces de YouTube y se quitaron.' : '🎵 Ambientes guardados');
   }
   function actualizarBoton() {
     var a = AMBIENTES.filter(function (x) { return x.id === pref.mood; })[0];
@@ -199,8 +224,9 @@
     var info = parsear(urlDe(pref.mood));
     if (!info) { pref.playing = false; guardarPref(); panel.classList.add('open'); aviso('Este ambiente no tiene enlace. Péguelo en "Configurar ambientes".'); return; }
     var vars = { autoplay: 1, controls: 1, rel: 0, playsinline: 1, modestbranding: 1, start: posGuardada(info) };
+    var varios = listaDe(pref.mood).length > 1;
     if (info.list && /^PL|^UU|^OL/.test(info.list)) { vars.listType = 'playlist'; vars.list = info.list; }
-    else if (info.v) { vars.loop = 1; vars.playlist = info.v; }
+    else if (info.v && !varios) { vars.loop = 1; vars.playlist = info.v; }   // uno solo: se repite
     if (player) { try { player.destroy(); } catch (e) {} player = null; }
     // El reproductor necesita su contenedor (YouTube lo reemplaza al destruirse)
     if (!document.getElementById('ambPlayer')) { var d = document.createElement('div'); d.id = 'ambPlayer'; panel.querySelector('.amb-video').appendChild(d); }
@@ -210,10 +236,14 @@
       events: {
         onReady: function (e) { listo = true; e.target.setVolume(pref.vol); e.target.playVideo(); setTimeout(comprobar, 1500); },
         onStateChange: function (e) {
+          if (e.data === 0 && listaDe(pref.mood).length > 1) { siguiente(); return; }   // terminó: sigue con el próximo enlace
           sonando = e.data === 1; if (sonando) { bloqueado = false; pref.playing = true; guardarPref(); }
           actualizarBoton();
         },
-        onError: function () { aviso('YouTube no permite reproducir este video aquí. Pruebe con otro enlace.'); }
+        onError: function () {
+          if (listaDe(pref.mood).length > 1) { aviso('Un enlace no está disponible en YouTube: pasando al siguiente.'); setTimeout(siguiente, 1200); }
+          else aviso('YouTube no permite reproducir este video aquí. Pruebe con otro enlace.');
+        }
       }
     });
     window.__ambInfo = info;
@@ -231,8 +261,14 @@
   function reanudar() { bloqueado = false; actualizarBoton(); if (player && listo) { player.setVolume(pref.vol); player.playVideo(); } else cargarAPI(); }
   function tocar() { pref.playing = true; guardarPref(); if (player && listo) player.playVideo(); else cargarAPI(); }
   function pausar() { pref.playing = false; guardarPref(); if (player && listo) player.pauseVideo(); sonando = false; actualizarBoton(); }
+  function siguiente() {
+    var l = listaDe(pref.mood); if (l.length < 2) return;
+    pref.idx = pref.idx || {}; pref.idx[pref.mood] = ((pref.idx[pref.mood] || 0) + 1) % l.length; pref.playing = true; guardarPref();
+    try { sessionStorage.removeItem(POS); } catch (e) {}
+    pintarAhora(); cargarAPI();
+  }
   function elegirMood(id) {
-    if (!urlDe(id)) { pref.mood = id; guardarPref(); pintarMoods(); document.querySelector('.amb-cfg').open = true; var inp = document.querySelector('#ambLinks input[data-id="' + id + '"]'); if (inp) inp.focus(); return; }
+    if (!urlDe(id)) { pref.mood = id; guardarPref(); pintarMoods(); document.querySelector('.amb-cfg').open = true; var inp = document.querySelector('#ambLinks textarea[data-id="' + id + '"]'); if (inp) inp.focus(); return; }
     pref.mood = id; pref.playing = true; guardarPref();
     try { sessionStorage.removeItem(POS); } catch (e) {}
     pintarMoods(); actualizarBoton(); cargarAPI();
