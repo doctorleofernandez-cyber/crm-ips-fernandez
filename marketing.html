@@ -121,6 +121,7 @@
     .metas-canal-row .mc-nom { flex: 1; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 8px; }
     .metas-canal-row input { width: 90px; text-align: right; background: rgba(255,255,255,0.85); border: 1px solid rgba(0,0,0,0.12); border-radius: 7px; padding: 8px 10px; font-size: 13px; outline: none; }
 
+    .stock-min { font-size: 11.5px; color: #8a867c; margin-top: 3px; }
     .sidebar { background: #f2f0eb !important; }
 
     @media (max-width: 760px) {
@@ -192,6 +193,39 @@
       </div>
     </div>
 
+    <!-- Metas comerciales y proyecciones del laboratorio -->
+    <div id="labProy" style="display:none">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="ph-title">🎯 Metas comerciales — <span id="proyAnioTxt"></span></div>
+          <button class="btn-sec" onclick="abrirModalProy()">⚙ Base y crecimiento</button>
+        </div>
+        <div class="stats-grid" style="margin-bottom:16px">
+          <div class="stat-card"><div class="stat-label">Ventas del mes (facturado)</div><div class="stat-value" id="pVentas">$0</div><div class="stock-min" id="pVentasMeta"></div></div>
+          <div class="stat-card"><div class="stat-label">Cumplimiento de ventas</div><div class="stat-value" id="pCump">0%</div></div>
+          <div class="stat-card"><div class="stat-label">Clientes nuevos del mes</div><div class="stat-value ok" id="pClientes">0</div><div class="stock-min" id="pClientesMeta"></div></div>
+          <div class="stat-card"><div class="stat-label">Ventas del año</div><div class="stat-value" id="pAnio">$0</div><div class="stock-min" id="pAnioMeta"></div></div>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Mes</th><th class="num">Meta de ventas</th><th class="num">Facturado</th><th class="num">Cumplimiento</th><th class="num">Clientes nuevos</th></tr></thead>
+            <tbody id="proyMesBody"></tbody>
+          </table>
+        </div>
+        <div class="stock-min" style="margin-top:10px">💡 Lo facturado y los clientes nuevos se toman solos de <b>Facturación del laboratorio</b> y de los <b>trabajos</b> (cliente que hace su primer pedido).</div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="ph-title">📈 Proyección de ventas a 20 años (<span id="proyCrecTxt"></span> anual)</div></div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Año</th><th class="num">Meta del año</th><th class="num">Meta mensual</th><th class="num">Facturado</th><th class="num">Cumplimiento</th></tr></thead>
+            <tbody id="proy20Body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="section-title" style="margin-top:4px">📣 Contenido y visitas</div>
+    </div>
+
     <!-- KPIs -->
     <div class="stats-grid">
       <div class="stat-card"><div class="stat-label">Publicado <span id="lblPer1">este mes</span></div><div class="stat-value" id="kPub">0</div></div>
@@ -249,6 +283,7 @@
           <div class="form-group"><label>Tipo</label><select id="pTipo">
             <option value="video">Video</option><option value="anuncio">Anuncio</option>
             <option value="post">Post</option><option value="blog">Blog</option><option value="noticia">Noticia</option>
+            <option value="visita">Visita comercial</option><option value="evento">Evento / congreso</option><option value="correo">Correo / boletín</option>
           </select></div>
           <div class="form-group"><label>Fecha</label><input type="date" id="pFecha" required /></div>
           <div class="form-group"><label>Responsable</label><select id="pResp"></select></div>
@@ -261,6 +296,25 @@
           <button type="submit" class="btn-guardar">Guardar</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Modal base y crecimiento (laboratorio) -->
+  <div class="overlay" id="ovProy" onclick="cerrarOverlay(event,'ovProy')">
+    <div class="modal">
+      <button class="modal-close" onclick="cerrar('ovProy')">✕</button>
+      <div class="modal-title">Base y <span>crecimiento</span></div>
+      <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">La meta de ventas de cada año se calcula así: <b>venta mensual base × (1 + crecimiento)</b> por cada año desde 2027.</p>
+      <div class="form-grid">
+        <div class="form-group full"><label>Venta mensual base 2027 ($)</label><input type="number" id="prBase" min="0" step="any" /></div>
+        <div class="form-group"><label>Crecimiento anual (%)</label><input type="number" id="prCrec" min="0" step="0.5" /></div>
+        <div class="form-group"><label>Meta de clientes nuevos al mes</label><input type="number" id="prClientes" min="0" step="1" /></div>
+      </div>
+      <div id="prSug" style="font-size:12px;color:#6b675e;margin-top:10px"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" onclick="cerrar('ovProy')">Cancelar</button>
+        <button type="button" class="btn-guardar" onclick="guardarProy()">Guardar</button>
+      </div>
     </div>
   </div>
 
@@ -278,18 +332,44 @@
     </div>
   </div>
 
-  <script src="sidebar.js?v=32"></script>
+  <script>
+  /* Marketing de la clínica (marketing.html) o del laboratorio (marketing.html?esp=lab) */
+  const ESP = new URLSearchParams(location.search).get('esp') === 'lab' ? 'lab' : 'ips';
+  if (ESP === 'lab') (function () {
+    document.title = 'Marketing | Leo Fernández NU SAS';
+    const lt = document.querySelector('.logo-text'); lt.innerHTML = 'Leo Fernández <span>NU SAS</span>'; lt.style.whiteSpace = 'nowrap'; lt.style.fontSize = '12.5px';
+    document.querySelector('.logo-sub').textContent = 'Laboratorio';
+    document.querySelector('.user-name').textContent = 'Leo Fernández NU SAS';
+    document.querySelector('.page-title').innerHTML = 'Marketing del <span>Laboratorio</span>';
+    document.querySelector('.page-sub').textContent = 'Contenido para odontólogos y clínicas, metas comerciales y proyecciones';
+    document.querySelector('.sidebar .nav').innerHTML =
+      '<a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a><div class="nav-divider"></div><div class="nav-section">Laboratorio</div>' +
+      [['laboratorio.html', '🦷', 'Panel del laboratorio'], ['inventario-lab.html', '📦', 'Inventario'], ['equipos-lab.html', '🔧', 'Equipos y mantenimiento'], ['facturacion-lab.html', '🧾', 'Facturación del laboratorio'], ['marketing.html?esp=lab', '📣', 'Marketing']]
+        .map(m => `<a href="${m[0]}" class="nav-item${m[0] === 'marketing.html?esp=lab' ? ' active' : ''}"><span class="nav-icon">${m[1]}</span> ${m[2]}</a>`).join('') +
+      '<div class="nav-divider"></div><a href="ajustes.html?esp=lab" class="nav-item"><span class="nav-icon">⚙</span> Ajustes</a>';
+    document.getElementById('labProy').style.display = '';
+  })();
+  </script>
+  <script src="sidebar.js?v=33"></script>
   <script src="animo.js?v=13"></script>
   <script>
   /* ════════ MÓDULO DE MARKETING ════════
      Parrilla de contenido (pieza por pieza) + cumplimiento por canal,
      con metas por canal y vistas semanal/mensual/anual. */
 
-  const C_KEY = 'mkt_contenido';   // piezas de contenido
-  const M_KEY = 'mkt_metas';       // meta MENSUAL de piezas por canal
+  const C_KEY = ESP === 'lab' ? 'lab_mkt_contenido' : 'mkt_contenido';   // piezas de contenido
+  const M_KEY = ESP === 'lab' ? 'lab_mkt_metas' : 'mkt_metas';             // meta MENSUAL de piezas por canal
   const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
   const MESES_LARGO = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-  const CANALES = [
+  const CANALES = ESP === 'lab' ? [
+    // Canales para llegar a odontólogos y clínicas
+    { id:'instagram',  label:'Instagram',          icon:'📸', color:'#E1306C' },
+    { id:'linkedin',   label:'LinkedIn',           icon:'💼', color:'#0A66C2' },
+    { id:'whatsapp',   label:'WhatsApp Business',  icon:'💬', color:'#25D366' },
+    { id:'visitas',    label:'Visitas a clínicas', icon:'🤝', color:'#b49a62' },
+    { id:'eventos',    label:'Congresos y cursos', icon:'🎓', color:'#9b59b6' },
+    { id:'correo',     label:'Correo a odontólogos', icon:'✉️', color:'#2f6fb0' },
+  ] : [
     { id:'instagram',  label:'Instagram',  icon:'📸', color:'#E1306C' },
     { id:'youtube',    label:'YouTube',    icon:'▶️', color:'#FF0000' },
     { id:'google_ads', label:'Google Ads', icon:'🔎', color:'#4285F4' },
@@ -297,7 +377,7 @@
     { id:'blogs',      label:'Blogs',      icon:'✍️', color:'#16a085' },
     { id:'noticias',   label:'Noticias',   icon:'📰', color:'#d4a85a' },
   ];
-  const TIPO_LBL = { video:'Video', anuncio:'Anuncio', post:'Post', blog:'Blog', noticia:'Noticia' };
+  const TIPO_LBL = { video:'Video', anuncio:'Anuncio', post:'Post', blog:'Blog', noticia:'Noticia', visita:'Visita comercial', evento:'Evento / congreso', correo:'Correo / boletín' };
   const EST_LBL = { planeado:'Planeado', proceso:'En proceso', publicado:'Publicado' };
 
   let contenido = [];
@@ -322,7 +402,7 @@
     try {
       const u = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]');
       // Solo personas de la IPS (el laboratorio es otro espacio)
-      if (Array.isArray(u) && u.length) return u.filter(x => (x.espacio || 'ips') === 'ips' || x.owner).map(x => ({ id: x.id, nombre: x.nombre }));
+      if (Array.isArray(u) && u.length) return u.filter(x => (x.espacio || 'ips') === ESP || x.owner).map(x => ({ id: x.id, nombre: x.nombre }));
     } catch (e) {}
     return [{ id: 'u_owner', nombre: 'Dr. Leo Fernández' }, { id: 'u_mkt', nombre: 'Equipo de Marketing' }];
   }
@@ -333,6 +413,20 @@
     const hoy = hoyRef(), y = hoy.getFullYear(), mo = hoy.getMonth();
     const iso = (d) => new Date(y, mo, d).toISOString().slice(0, 10);
     const r = () => Math.random().toString(36).slice(2, 6);
+    if (ESP === 'lab') {
+      contenido = [
+        { id:'c'+r(), titulo:'Post: caso de carillas en disilicato',     canal:'instagram', tipo:'post',    fecha:iso(3),  responsableId:'u_owner', estado:'publicado' },
+        { id:'c'+r(), titulo:'Reel: proceso de estratificación',         canal:'instagram', tipo:'video',   fecha:iso(10), responsableId:'u_owner', estado:'publicado' },
+        { id:'c'+r(), titulo:'Artículo: ventajas del circonio multicapa', canal:'linkedin',  tipo:'blog',    fecha:iso(6),  responsableId:'u_owner', estado:'publicado' },
+        { id:'c'+r(), titulo:'Catálogo de tarifas a odontólogos',        canal:'whatsapp',  tipo:'post',    fecha:iso(4),  responsableId:'u_owner', estado:'publicado' },
+        { id:'c'+r(), titulo:'Visita: Clínica Sonrisa Plena',             canal:'visitas',   tipo:'visita',  fecha:iso(8),  responsableId:'u_owner', estado:'publicado' },
+        { id:'c'+r(), titulo:'Visita: consultorio Dr. Andrés Ruiz',       canal:'visitas',   tipo:'visita',  fecha:iso(15), responsableId:'u_owner', estado:'planeado'  },
+        { id:'c'+r(), titulo:'Stand en congreso de odontología estética', canal:'eventos',   tipo:'evento',  fecha:iso(20), responsableId:'u_owner', estado:'planeado'  },
+        { id:'c'+r(), titulo:'Boletín mensual a odontólogos',            canal:'correo',    tipo:'correo',  fecha:iso(12), responsableId:'u_owner', estado:'proceso'   },
+      ];
+      metasCanal = { instagram:8, linkedin:2, whatsapp:4, visitas:6, eventos:1, correo:1 };
+      guardar(); return;
+    }
     contenido = [
       { id:'c'+r(), titulo:'Reel: ortodoncia invisible',     canal:'instagram',  tipo:'video',   fecha:iso(2),  responsableId:'u_mkt',   estado:'publicado' },
       { id:'c'+r(), titulo:'Historia: antes y después',      canal:'instagram',  tipo:'post',    fecha:iso(9),  responsableId:'u_mkt',   estado:'publicado' },
@@ -568,14 +662,85 @@
     }
   }
 
+  /* ════════ METAS Y PROYECCIONES DEL LABORATORIO ════════
+     Meta mensual de ventas del año = base × (1 + crecimiento)^(año − 2027).
+     Lo facturado sale de 'lab_facturas' y los clientes nuevos de 'lab_ordenes'.
+     Configuración en 'lab_mkt_proy' = { base, crec, clientes }. */
+  const PR_KEY = 'lab_mkt_proy';
+  const leerJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+  const money = (v) => '$' + Math.round(Number(v) || 0).toLocaleString('es-CO');
+  function totalFactura(f) {
+    const sub = (f.items || []).reduce((a, i) => a + (Number(i.cant) || 0) * (Number(i.precio) || 0), 0), base = sub * (1 - (Number(f.descuento) || 0) / 100);
+    return Math.round(base * (1 + (Number(f.iva) || 0) / 100));
+  }
+  function facturadoMes(y, m) {
+    return leerJSON('lab_facturas', []).filter(f => f.estado !== 'anulada' && (f.fecha || '').startsWith(y + '-' + String(m + 1).padStart(2, '0'))).reduce((a, f) => a + totalFactura(f), 0);
+  }
+  function clientesNuevosMes(y, m) {
+    const primero = {};
+    leerJSON('lab_ordenes', []).forEach(o => { const c = (o.cliente || '').trim().toLowerCase(); if (c && (!primero[c] || o.fecha < primero[c])) primero[c] = o.fecha; });
+    const pref = y + '-' + String(m + 1).padStart(2, '0');
+    return Object.values(primero).filter(f => (f || '').startsWith(pref)).length;
+  }
+  function configProy() {
+    const c = leerJSON(PR_KEY, null);
+    if (c) return c;
+    return { base: 15000000, crec: 10, clientes: 4 };   // valores de ejemplo hasta que se configuren
+  }
+  function promedioFacturado() {
+    const fs = leerJSON('lab_facturas', []).filter(f => f.estado !== 'anulada'), meses = new Set(fs.map(f => (f.fecha || '').slice(0, 7)));
+    return meses.size ? Math.round(fs.reduce((a, f) => a + totalFactura(f), 0) / meses.size) : 0;
+  }
+  const metaMensualAnio = (c, y) => Math.round(c.base * Math.pow(1 + c.crec / 100, y - ANIO_INICIO));
+  function renderProy() {
+    if (ESP !== 'lab') return;
+    const c = configProy(), y = anioActual, m = mesSel, metaMes = metaMensualAnio(c, y);
+    document.getElementById('proyAnioTxt').textContent = MESES_LARGO[m] + ' ' + y;
+    document.getElementById('proyCrecTxt').textContent = String(c.crec).replace('.', ',') + ' %';
+    const vm = facturadoMes(y, m), cm = clientesNuevosMes(y, m);
+    let va = 0; for (let k = 0; k < 12; k++) va += facturadoMes(y, k);
+    document.getElementById('pVentas').textContent = money(vm);
+    document.getElementById('pVentasMeta').textContent = 'Meta: ' + money(metaMes);
+    const cump = metaMes ? Math.round(vm / metaMes * 100) : 0;
+    const pc = document.getElementById('pCump'); pc.textContent = cump + '%'; pc.className = 'stat-value ' + (cump >= 100 ? 'ok' : 'warn');
+    document.getElementById('pClientes').textContent = cm;
+    document.getElementById('pClientesMeta').textContent = 'Meta: ' + c.clientes + ' al mes';
+    document.getElementById('pAnio').textContent = money(va);
+    document.getElementById('pAnioMeta').textContent = 'Meta del año: ' + money(metaMes * 12);
+    document.getElementById('proyMesBody').innerHTML = MESES_LARGO.map((nm, k) => {
+      const f = facturadoMes(y, k), cl = clientesNuevosMes(y, k), cu = metaMes ? Math.round(f / metaMes * 100) : 0;
+      const col = !f ? '#8a867c' : (cu >= 100 ? '#3f8a3f' : (cu >= 70 ? '#a8741c' : '#c0392b'));
+      return `<tr${k === m ? ' style="background:rgba(180,154,98,0.07)"' : ''}><td style="font-weight:600">${nm}</td><td class="num">${money(metaMes)}</td><td class="num">${f ? money(f) : '—'}</td><td class="num"><b style="color:${col}">${f ? cu + '%' : '—'}</b></td><td class="num">${cl}${cl >= c.clientes && cl ? ' ✓' : ''} <span class="stock-min">/ ${c.clientes}</span></td></tr>`;
+    }).join('');
+    let filas = '';
+    for (let k = 0; k < 20; k++) {
+      const yy = ANIO_INICIO + k, mm = metaMensualAnio(c, yy);
+      let fa = 0; for (let q = 0; q < 12; q++) fa += facturadoMes(yy, q);
+      const cu = fa ? Math.round(fa / (mm * 12) * 100) + '%' : '—';
+      filas += `<tr${yy === y ? ' style="background:rgba(180,154,98,0.07)"' : ''} onclick="cambiarAnio(${yy}); Animo.clic();" style="cursor:pointer"><td style="font-weight:600">${yy}</td><td class="num"><b>${money(mm * 12)}</b></td><td class="num">${money(mm)}</td><td class="num">${fa ? money(fa) : '—'}</td><td class="num">${cu}</td></tr>`;
+    }
+    document.getElementById('proy20Body').innerHTML = filas;
+  }
+  function abrirModalProy() {
+    const c = configProy();
+    document.getElementById('prBase').value = c.base; document.getElementById('prCrec').value = c.crec; document.getElementById('prClientes').value = c.clientes;
+    const prom = promedioFacturado();
+    document.getElementById('prSug').textContent = (prom ? '📊 Promedio facturado por mes hasta hoy: ' + money(prom) + '. ' : '') + '💡 Con estos valores, en 2036 la meta sería de ' + money(metaMensualAnio(c, 2036)) + ' al mes, y en 2046 de ' + money(metaMensualAnio(c, 2046)) + '.';
+    document.getElementById('ovProy').classList.add('open');
+  }
+  function guardarProy() {
+    const c = { base: Number(document.getElementById('prBase').value) || 0, crec: Number(document.getElementById('prCrec').value) || 0, clientes: Number(document.getElementById('prClientes').value) || 0 };
+    localStorage.setItem(PR_KEY, JSON.stringify(c)); cerrar('ovProy'); render(); Animo.clic();
+  }
+
   /* ── Render general ── */
   function render() {
     const hoy = new Date();
     document.getElementById('mesChip').textContent = enInicio
-      ? '📅 Marketing desde enero ' + ANIO_INICIO
+      ? '📅 ' + (ESP === 'lab' ? 'Marketing del laboratorio' : 'Marketing') + ' desde enero ' + ANIO_INICIO
       : '📅 ' + MESES_LARGO[hoy.getMonth()] + ' ' + hoy.getFullYear();
     pintarYear(); pintarMes(); pintarSem(); pintarFiltroCanal();
-    renderKPIs(); renderCanales(); renderChart(); renderResp(); renderParrilla();
+    renderKPIs(); renderCanales(); renderChart(); renderResp(); renderParrilla(); renderProy();
   }
 
   /* ── Modal pieza ── */

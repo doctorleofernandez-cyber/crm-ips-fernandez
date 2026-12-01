@@ -1390,7 +1390,7 @@
       ips: { nombre: 'IPS Fernández O&M', marca: 'IPS Fernández <span>O&M</span>', icon: '🏥',
              menu: [['facturacion.html', '🧾', 'Facturación'], ['reportes-facturacion.html', '📊', 'Reportes de facturación'], ['metas.html', '🎯', 'Metas'], ['marketing.html', '📣', 'Marketing']] },
       lab: { nombre: 'Leo Fernández NU SAS · Laboratorio', marca: 'Leo Fernández <span>NU SAS</span>', icon: '🦷',
-             menu: [['laboratorio.html', '🦷', 'Panel del laboratorio'], ['inventario-lab.html', '📦', 'Inventario'], ['equipos-lab.html', '🔧', 'Equipos y mantenimiento'], ['facturacion-lab.html', '🧾', 'Facturación del laboratorio']] },
+             menu: [['laboratorio.html', '🦷', 'Panel del laboratorio'], ['inventario-lab.html', '📦', 'Inventario'], ['equipos-lab.html', '🔧', 'Equipos y mantenimiento'], ['facturacion-lab.html', '🧾', 'Facturación del laboratorio'], ['marketing.html?esp=lab', '📣', 'Marketing']] },
       gh:  { nombre: 'Gestión Humana', marca: 'Gestión <span>Humana</span>', icon: '🧑‍💼',
              menu: [['gestion-humana.html', '🏥', 'Clínica Dental'], ['gestion-humana.html?esp=lab', '🦷', 'Laboratorio Dental']] },
     };
@@ -1544,6 +1544,7 @@
       ],
       lab: [
         { id: 'laboratorio',  label: 'Laboratorio (trabajos, inventario, equipos y facturación)' },
+        { id: 'mkt_lab',      label: 'Marketing del laboratorio (contenido, metas y proyecciones)' },
         { id: 'ajustes_lab',  label: 'Ajustes del laboratorio' },
       ],
       gh: [
@@ -1569,7 +1570,7 @@
       auxiliar:      { facturacion:'editar' },
       asistente:     { metas:'ver' },
       recepcionista: { metas:'ver' },
-      admin_lab:     { laboratorio:'editar', ajustes_lab:'editar' },
+      admin_lab:     { laboratorio:'editar', mkt_lab:'editar', ajustes_lab:'editar' },
       disenador:     { laboratorio:'editar' },
       tecnico:       { laboratorio:'editar' },
       ceramista:     { laboratorio:'editar' },
@@ -1692,7 +1693,7 @@
 
     // Resumen corto de qué puede hacer: ✏️ módulos que edita · 👁 los que solo ve
     function resumenNiveles(x) {
-      const n = nivelesDeUsuario(x), corto = { facturacion:'Facturación', metas:'Metas', contenido:'Marketing', laboratorio:'Laboratorio', talento_ips:'Gestión humana', talento_lab:'Gestión humana', ajustes_ips:'Ajustes', ajustes_lab:'Ajustes', talento:'Gestión Humana', ajustes_gh:'Ajustes' };
+      const n = nivelesDeUsuario(x), corto = { facturacion:'Facturación', metas:'Metas', contenido:'Marketing', laboratorio:'Laboratorio', talento_ips:'Gestión humana', talento_lab:'Gestión humana', ajustes_ips:'Ajustes', ajustes_lab:'Ajustes', talento:'Gestión Humana', ajustes_gh:'Ajustes', mkt_lab:'Marketing' };
       const ed = MODULOS.filter(m => n[m.id] === 'editar').map(m => corto[m.id]);
       const ve = MODULOS.filter(m => n[m.id] === 'ver').map(m => corto[m.id]);
       return (ed.length ? '✏️ ' + ed.join(', ') : '') + (ed.length && ve.length ? ' · ' : '') + (ve.length ? '👁 ' + ve.join(', ') : '') || '🚫 Sin acceso';
@@ -1817,7 +1818,7 @@
         return;
       }
       const datosOperacionales = ESP === 'lab'
-        ? ['lab_ordenes', 'lab_metas', 'lab_procs', 'lab_tecnicos', 'lab_correos', 'lab_inventario', 'lab_movimientos', 'lab_equipos', 'lab_mantenimientos', 'lab_facturas', 'lab_precios', 'lab_empresa']
+        ? ['lab_mkt_contenido', 'lab_mkt_metas', 'lab_mkt_proy', 'lab_ordenes', 'lab_metas', 'lab_procs', 'lab_tecnicos', 'lab_correos', 'lab_inventario', 'lab_movimientos', 'lab_equipos', 'lab_mantenimientos', 'lab_facturas', 'lab_precios', 'lab_empresa']
         : ['pacientes_ips', 'citas_ips', 'facturas_ips', 'tratamientos_ips',
            'difusiones_ips', 'bots_ips', 'plantillas_ips', 'tareas_ips',
            'etapas_pipeline_ips', 'vista_pipeline_ips', 'horarios_ips',
@@ -1965,12 +1966,13 @@
       localStorage.removeItem('lab_mantenimientos');
       localStorage.removeItem('lab_facturas');
       localStorage.removeItem('lab_precios');
+      localStorage.removeItem('lab_mkt_contenido'); localStorage.removeItem('lab_mkt_metas');
       showToast('Ejemplos listos: abra el Laboratorio para verlos');
     }
     function limpiarLaboratorio() {
-      if (!confirm('¿Quitar los ejemplos del laboratorio?\n\nSe vacían: trabajos, inventario (materiales y movimientos), equipos (y su historial de mantenimiento) y facturas.\n\nSe conservan: procedimientos, metas, tarifas, equipo de trabajo, correos y datos de la empresa.')) return;
+      if (!confirm('¿Quitar los ejemplos del laboratorio?\n\nSe vacían: trabajos, inventario (materiales y movimientos), equipos (y su historial de mantenimiento), facturas y contenido de marketing.\n\nSe conservan: procedimientos, metas, tarifas, equipo de trabajo, correos y datos de la empresa.')) return;
       // Listas vacías (no se borran las claves, para que no vuelvan a aparecer los ejemplos solos)
-      ['lab_ordenes', 'lab_inventario', 'lab_movimientos', 'lab_equipos', 'lab_mantenimientos', 'lab_facturas'].forEach(k => localStorage.setItem(k, '[]'));
+      ['lab_ordenes', 'lab_inventario', 'lab_movimientos', 'lab_equipos', 'lab_mantenimientos', 'lab_facturas', 'lab_mkt_contenido'].forEach(k => localStorage.setItem(k, '[]'));
       if (!localStorage.getItem('lab_metas')) localStorage.setItem('lab_metas', '{}');
       showToast('Ejemplos quitados: el laboratorio quedó listo para sus datos reales');
     }
@@ -2036,7 +2038,7 @@
       setTimeout(() => t.classList.remove('show'), 2800);
     }
   </script>
-  <script src="sidebar.js?v=32"></script>
+  <script src="sidebar.js?v=33"></script>
   <script src="animo.js?v=13"></script>
 </body>
 </html>

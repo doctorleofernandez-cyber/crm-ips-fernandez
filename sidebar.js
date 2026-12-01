@@ -33,7 +33,7 @@ window.hashClave = function (uid, clave) {
    usuarios y sus roles. El dueño (Dr. Leo) administra los dos. */
 var MODULOS_ESPACIO = {
   ips: ['facturacion', 'metas', 'contenido', 'ajustes_ips'],
-  lab: ['laboratorio', 'ajustes_lab'],
+  lab: ['laboratorio', 'mkt_lab', 'ajustes_lab'],
   gh:  ['talento', 'ajustes_gh']
 };
 var TODOS_MODULOS = MODULOS_ESPACIO.ips.concat(MODULOS_ESPACIO.lab, MODULOS_ESPACIO.gh);
@@ -47,7 +47,7 @@ var NIVELES_ROL = {
   asistente:     { metas:'ver' },
   recepcionista: { metas:'ver' },
   // Laboratorio
-  admin_lab:     { laboratorio:'editar', ajustes_lab:'editar' },
+  admin_lab:     { laboratorio:'editar', mkt_lab:'editar', ajustes_lab:'editar' },
   disenador:     { laboratorio:'editar' },
   tecnico:       { laboratorio:'editar' },
   ceramista:     { laboratorio:'editar' },
@@ -127,7 +127,8 @@ var PAGINA_MODULO = {
 function moduloDePagina(pagina, query) {
   var lab = /(^|[?&])esp=lab/.test(query || ''), gh = /(^|[?&])esp=gh/.test(query || '');
   if (pagina === 'ajustes.html') return gh ? 'ajustes_gh' : (lab ? 'ajustes_lab' : 'ajustes_ips');
-  if (pagina === 'gestion-humana.html') return 'talento';   // y, si está activada, además pide su propia clave
+  if (pagina === 'gestion-humana.html') return 'talento';
+  if (pagina === 'marketing.html' && lab) return 'mkt_lab';   // y, si está activada, además pide su propia clave
   return PAGINA_MODULO[pagina] || null;
 }
 function rolActual() {
