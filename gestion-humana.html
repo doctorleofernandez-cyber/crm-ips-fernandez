@@ -595,7 +595,7 @@
   const GH_MIN = 20;
   /* PAUSADA mientras se termina de programar el sistema (pedido del Dr. Leo, 1 dic 2026).
      Para volver a pedir la clave, cambie a true. */
-  const GH_CLAVE_ACTIVA = false;
+  const GH_CLAVE_ACTIVA = localStorage.getItem('gh_clave_activa') === '1';   // se activa en Ajustes de Gestión Humana → Clave de acceso
   if (!GH_CLAVE_ACTIVA) document.getElementById('candado').style.display = 'none';
   function hashGH(c) { return window.hashClave ? window.hashClave('gestion-humana', c) : c; }
   function esDueno() { try { const uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario'); const l = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]'); return !l.length || l.some(u => u.id === uid && u.owner); } catch (e) { return false; } }
@@ -641,7 +641,7 @@
     localStorage.setItem('gh_clave', hashGH(nueva)); avisoFlotante('🔑 Clave de Gestión humana cambiada');
   }
   // Mientras se usa, la sesión de Gestión humana se mantiene abierta; tras 20 minutos sin uso, se bloquea
-  ['click', 'keydown'].forEach(ev => document.addEventListener(ev, () => { if (ghAbierto()) sessionStorage.setItem('gh_abierto', Date.now()); }, true));
+  ['click', 'keydown'].forEach(ev => document.addEventListener(ev, () => { if (GH_CLAVE_ACTIVA && ghAbierto()) sessionStorage.setItem('gh_abierto', Date.now()); }, true));
   setInterval(() => { if (!ghAbierto() && document.getElementById('candado').style.display === 'none') location.reload(); }, 60000);
   </script>
   <script>
@@ -674,12 +674,12 @@
       `<a href="gestion-humana.html" class="nav-item${ESP === 'ips' ? ' active' : ''}"><span class="nav-icon">🏥</span> Clínica Dental <span style="font-size:10px;color:#8a867c;margin-left:4px">IPS</span></a>` +
       `<a href="gestion-humana.html?esp=lab" class="nav-item${ESP === 'lab' ? ' active' : ''}"><span class="nav-icon">🦷</span> Laboratorio Dental <span style="font-size:10px;color:#8a867c;margin-left:4px">NU SAS</span></a>` +
       '<div class="nav-divider"></div>' +
-      (GH_CLAVE_ACTIVA ? '<a href="#" class="nav-item" onclick="cambiarClaveGH();return false"><span class="nav-icon">🔑</span> Cambiar clave</a>' +
-      '<a href="#" class="nav-item" onclick="cerrarGH();return false"><span class="nav-icon">🔒</span> Cerrar Gestión humana</a>' : '');
+      '<a href="ajustes.html?esp=gh" class="nav-item"><span class="nav-icon">⚙</span> Ajustes</a>' +
+      (GH_CLAVE_ACTIVA ? '<a href="#" class="nav-item" onclick="cerrarGH();return false"><span class="nav-icon">🔒</span> Cerrar Gestión humana</a>' : '');
   })();
   </script>
-  <script src="sidebar.js?v=30"></script>
-  <script src="animo.js?v=12"></script>
+  <script src="sidebar.js?v=32"></script>
+  <script src="animo.js?v=13"></script>
   <script>
   const E_KEY = 'gh_empleados', A_KEY = 'gh_ausencias';
   const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
@@ -1164,7 +1164,7 @@
     document.getElementById('carHist').style.display = t === 'hist' ? '' : 'none';
   }
   // Quien solo puede ver Gestión humana abre la carpeta pero no sube ni borra
-  const soloVer = () => false;   // quien tiene la clave de Gestión humana puede modificar
+  const soloVer = () => typeof puedeEditar === 'function' && !puedeEditar('talento');   // rol "Consulta": solo ve
   function pintarCarpeta() {
     const e = carEmp, rw = !soloVer();
     archivosDe(e.id).catch(() => []).then(arch => {
@@ -1332,6 +1332,8 @@
   if (ghAbierto()) document.getElementById('candado').style.display = 'none'; else prepararCandado();
   cargar();
   render();
+  // Desde Ajustes → Datos de prueba: "Poner ejemplo"
+  if (new URLSearchParams(location.search).get('ejemplo') === '1') setTimeout(cargarEjemploHV, 300);
   // Saludo del día: cumpleaños o aniversario de hoy
   (function () { const hoy = eventos(0); if (hoy.length && ghAbierto()) setTimeout(() => Animo.celebrar({ emoji: hoy[0].tipo === 'cumple' ? '🎂' : '🎉', titulo: hoy[0].tipo === 'cumple' ? '¡Feliz cumpleaños!' : '¡Feliz aniversario!', sub: hoy.map(x => x.e.nombre).join(', '), grande: true }), 700); })();
   </script>

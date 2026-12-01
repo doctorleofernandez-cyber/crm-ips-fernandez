@@ -76,7 +76,9 @@
 
     .settings-title span { color: #8a7444; }
     .esp-chip { display: inline-block; margin: -6px 0 14px; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; color: #8a7444; background: rgba(180,154,98,0.12); border: 1px solid rgba(180,154,98,0.3); padding: 4px 10px; border-radius: 12px; }
-    body.esp-ips [data-esp="lab"], body.esp-lab [data-esp="ips"] { display: none !important; }
+    body.esp-ips [data-esp="lab"], body.esp-lab [data-esp="ips"],
+    body.esp-ips [data-esp="gh"], body.esp-lab [data-esp="gh"],
+    body.esp-gh [data-esp="ips"], body.esp-gh [data-esp="lab"], body.esp-gh [data-sin-gh] { display: none !important; }
 
     .s-section { font-size: 9px; color: #8a867c; letter-spacing: 2px; text-transform: uppercase; padding: 10px 8px 4px; margin-top: 6px; }
 
@@ -727,8 +729,13 @@
       <div class="esp-chip" id="espChip">🏥 IPS Fernández O&amp;M</div>
 
       <div class="s-section">Clínica</div>
-      <button class="s-tab active" onclick="setTab(this,'clinica')">
+      <button class="s-tab active" data-sin-gh onclick="setTab(this,'clinica')">
         <span class="s-tab-icon">🏥</span> Perfil clínica
+      </button>
+
+      <div class="s-section" data-esp="gh">Gestión Humana</div>
+      <button class="s-tab" data-esp="gh" onclick="setTab(this,'acceso')">
+        <span class="s-tab-icon">🔑</span> Clave de acceso
       </button>
 
       <div class="s-section">Sistema</div>
@@ -738,7 +745,7 @@
       <button class="s-tab" onclick="setTab(this,'usuarios')">
         <span class="s-tab-icon">👥</span> Usuarios
       </button>
-      <button class="s-tab" onclick="setTab(this,'integraciones')">
+      <button class="s-tab" data-sin-gh onclick="setTab(this,'integraciones')">
         <span class="s-tab-icon">🔌</span> Integraciones
       </button>
       <button class="s-tab" onclick="setTab(this,'notificaciones')">
@@ -769,11 +776,13 @@
         </button>
         <div class="msel-panel" id="msel-panel">
           <div class="msel-group">Clínica</div>
-          <button type="button" class="msel-opt" data-id="clinica" onclick="pickMsel('clinica')">🏥 Perfil clínica</button>
+          <button type="button" class="msel-opt" data-sin-gh data-id="clinica" onclick="pickMsel('clinica')">🏥 Perfil clínica</button>
+          <div class="msel-group" data-esp="gh">Gestión Humana</div>
+          <button type="button" class="msel-opt" data-esp="gh" data-id="acceso" onclick="pickMsel('acceso')">🔑 Clave de acceso</button>
           <div class="msel-group">Sistema</div>
           <button type="button" class="msel-opt" data-id="apariencia" onclick="pickMsel('apariencia')">🎨 Apariencia</button>
           <button type="button" class="msel-opt" data-id="usuarios" onclick="pickMsel('usuarios')">👥 Usuarios</button>
-          <button type="button" class="msel-opt" data-id="integraciones" onclick="pickMsel('integraciones')">🔌 Integraciones</button>
+          <button type="button" class="msel-opt" data-sin-gh data-id="integraciones" onclick="pickMsel('integraciones')">🔌 Integraciones</button>
           <button type="button" class="msel-opt" data-id="notificaciones" onclick="pickMsel('notificaciones')">🔔 Notificaciones</button>
           <div class="msel-group">Herramientas</div>
           <button type="button" class="msel-opt" data-id="datos" onclick="pickMsel('datos')">🧪 Datos de prueba</button>
@@ -941,6 +950,15 @@
               <div style="font-size:18px;margin-bottom:6px">🩺</div>
               <div style="font-size:12px;font-weight:600;color:#8a7444">Odontólogo</div>
               <div style="font-size:10px;color:#8a867c;margin-top:4px">Solo ve el laboratorio</div>
+            </div>
+            <div class="role-card" data-esp="gh" onclick="abrirRolPermisos('admin_gh')" style="background:rgba(180,154,98,0.06);border:1px solid rgba(180,154,98,0.15);border-radius:8px;padding:14px;text-align:center">
+              <div style="font-size:18px;margin-bottom:6px">👑</div><div style="font-size:12px;font-weight:600;color:var(--dorado)">Administrador de Gestión Humana</div><div style="font-size:10px;color:#8a867c;margin-top:4px">Edita todo y sus ajustes</div>
+            </div>
+            <div class="role-card" data-esp="gh" onclick="abrirRolPermisos('auxiliar_gh')" style="background:rgba(111,147,189,0.06);border:1px solid rgba(111,147,189,0.18);border-radius:8px;padding:14px;text-align:center">
+              <div style="font-size:18px;margin-bottom:6px">🗂️</div><div style="font-size:12px;font-weight:600;color:#3d6f9e">Auxiliar de Gestión Humana</div><div style="font-size:10px;color:#8a867c;margin-top:4px">Edita empleados, permisos y cursos</div>
+            </div>
+            <div class="role-card" data-esp="gh" onclick="abrirRolPermisos('consulta_gh')" style="background:rgba(160,138,88,0.06);border:1px solid rgba(160,138,88,0.15);border-radius:8px;padding:14px;text-align:center">
+              <div style="font-size:18px;margin-bottom:6px">👁</div><div style="font-size:12px;font-weight:600;color:#8a7444">Consulta</div><div style="font-size:10px;color:#8a867c;margin-top:4px">Solo ve la información</div>
             </div>
           </div>
         </div>
@@ -1190,6 +1208,25 @@
       </div>
 
       <!-- ── DATOS DE PRUEBA ── -->
+      <div class="section" id="sec-acceso">
+        <div class="section-header">
+          <h2>Clave de <span>acceso</span></h2>
+          <p>Gestión Humana tiene datos sensibles (salarios, documentos, afiliaciones). Además de los permisos de cada usuario, puede pedir una clave aparte para entrar.</p>
+        </div>
+        <div class="config-card">
+          <div class="config-card-title">🔑 Clave de Gestión Humana</div>
+          <label style="display:flex;align-items:center;gap:10px;font-size:13.5px;color:#2b2a26;cursor:pointer;margin-bottom:12px">
+            <input type="checkbox" id="ghActiva" onchange="cambiarGHActiva(this.checked)" style="width:18px;height:18px" /> Pedir la clave al entrar a Gestión Humana
+          </label>
+          <div id="ghEstado" style="font-size:12.5px;color:#6b675e;margin-bottom:12px"></div>
+          <div class="form-grid" style="max-width:520px">
+            <div class="form-group"><label>Nueva clave</label><input type="password" id="ghNueva" autocomplete="new-password" placeholder="Mínimo 4 caracteres" /></div>
+            <div class="form-group"><label>Repita la clave</label><input type="password" id="ghNueva2" autocomplete="new-password" /></div>
+          </div>
+          <button class="btn-save" onclick="guardarClaveGH()">✓ &nbsp;Guardar clave</button>
+        </div>
+      </div>
+
       <div class="section" id="sec-datos">
         <div class="section-header">
           <h2>Datos de <span>prueba</span></h2>
@@ -1238,6 +1275,18 @@
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px">
             <button class="btn-save" style="margin-top:0" onclick="cargarDemoLaboratorio()">📥 &nbsp;Poner ejemplos</button>
             <button class="btn-danger" onclick="limpiarLaboratorio()">🧹 &nbsp;Quitar ejemplos</button>
+          </div>
+        </div>
+
+        <div class="config-card" data-esp="gh">
+          <div class="config-card-title">🧑‍💼 Gestión Humana</div>
+          <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">
+            <b>📥 Poner ejemplo:</b> crea un empleado ficticio con su hoja de vida, documentos e historial (en la Clínica y en el Laboratorio).<br>
+            <b>🧹 Quitar ejemplos:</b> borra solo los empleados de ejemplo, con sus archivos. Sus empleados reales no se tocan.
+          </p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px">
+            <button class="btn-save" style="margin-top:0" onclick="location.href='gestion-humana.html?ejemplo=1'">📥 &nbsp;Poner ejemplo</button>
+            <button class="btn-danger" onclick="quitarEjemplosGH()">🧹 &nbsp;Quitar ejemplos</button>
           </div>
         </div>
 
@@ -1336,25 +1385,29 @@
        Ajustes es independiente en cada espacio: ajustes.html (IPS) o
        ajustes.html?esp=lab (Laboratorio · Leo Fernández NU SAS). Cada uno tiene
        su perfil, sus usuarios con sus roles y sus datos de prueba. */
-    const ESP = new URLSearchParams(location.search).get('esp') === 'lab' ? 'lab' : 'ips';
+    const ESP = ({ lab: 'lab', gh: 'gh' })[new URLSearchParams(location.search).get('esp')] || 'ips';
     const ESPACIOS = {
       ips: { nombre: 'IPS Fernández O&M', marca: 'IPS Fernández <span>O&M</span>', icon: '🏥',
              menu: [['facturacion.html', '🧾', 'Facturación'], ['reportes-facturacion.html', '📊', 'Reportes de facturación'], ['metas.html', '🎯', 'Metas'], ['marketing.html', '📣', 'Marketing']] },
-      lab: { nombre: 'Leo Fernández NU SAS · Laboratorio', marca: 'Leo Fernández <span style="white-space:nowrap">NU SAS</span>', icon: '🦷',
+      lab: { nombre: 'Leo Fernández NU SAS · Laboratorio', marca: 'Leo Fernández <span>NU SAS</span>', icon: '🦷',
              menu: [['laboratorio.html', '🦷', 'Panel del laboratorio'], ['inventario-lab.html', '📦', 'Inventario'], ['equipos-lab.html', '🔧', 'Equipos y mantenimiento'], ['facturacion-lab.html', '🧾', 'Facturación del laboratorio']] },
+      gh:  { nombre: 'Gestión Humana', marca: 'Gestión <span>Humana</span>', icon: '🧑‍💼',
+             menu: [['gestion-humana.html', '🏥', 'Clínica Dental'], ['gestion-humana.html?esp=lab', '🦷', 'Laboratorio Dental']] },
     };
+    const SUF = { ips: '', lab: '?esp=lab', gh: '?esp=gh' }[ESP];
     (function prepararEspacio() {
       const e = ESPACIOS[ESP];
       document.body.classList.add('esp-' + ESP);
-      document.title = 'Ajustes · ' + (ESP === 'lab' ? 'Leo Fernández NU SAS' : 'IPS Fernández O&M');
-      document.querySelector('.sidebar .logo-text').innerHTML = e.marca;
-      document.querySelector('.sidebar .logo-sub').textContent = ESP === 'lab' ? 'Ajustes del laboratorio' : 'Ajustes de la IPS';
-      const un = document.querySelector('.sidebar .user-name'); if (un) un.textContent = ESP === 'lab' ? 'Leo Fernández NU SAS' : 'IPS Fernández O & M';
+      document.title = 'Ajustes · ' + ({ ips: 'IPS Fernández O&M', lab: 'Leo Fernández NU SAS', gh: 'Gestión Humana' })[ESP];
+      const lt = document.querySelector('.sidebar .logo-text'); lt.innerHTML = e.marca;
+      if (ESP !== 'ips') { lt.style.whiteSpace = 'nowrap'; if (ESP === 'lab') lt.style.fontSize = '12.5px'; }   // nombre en un renglón
+      const lsub = document.querySelector('.sidebar .logo-sub'); lsub.textContent = ({ ips: 'Ajustes', lab: 'Laboratorio · Ajustes', gh: 'Ajustes' })[ESP]; lsub.style.whiteSpace = 'nowrap';
+      const un = document.querySelector('.sidebar .user-name'); if (un) un.textContent = ({ ips: 'IPS Fernández O & M', lab: 'Leo Fernández NU SAS', gh: 'Gestión Humana' })[ESP];
       document.querySelector('.sidebar .nav').innerHTML =
         '<a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a><div class="nav-divider"></div>' +
-        '<div class="nav-section">' + (ESP === 'lab' ? 'Laboratorio' : 'IPS Fernández O&amp;M') + '</div>' +
+        '<div class="nav-section">' + ({ ips: 'IPS Fernández O&amp;M', lab: 'Laboratorio', gh: 'Empresas' })[ESP] + '</div>' +
         e.menu.map(m => `<a href="${m[0]}" class="nav-item"><span class="nav-icon">${m[1]}</span> ${m[2]}</a>`).join('') +
-        `<div class="nav-divider"></div><a href="ajustes.html${ESP === 'lab' ? '?esp=lab' : ''}" class="nav-item active"><span class="nav-icon">⚙</span> Ajustes</a>`;
+        `<div class="nav-divider"></div><a href="ajustes.html${SUF}" class="nav-item active"><span class="nav-icon">⚙</span> Ajustes</a>`;
       document.getElementById('espChip').textContent = e.icon + ' ' + e.nombre;
       document.querySelectorAll('.nombreEsp').forEach(x => x.textContent = e.nombre);
       const le = document.getElementById('limpiarEsp'); if (le) le.textContent = e.nombre;
@@ -1366,6 +1419,9 @@
         const tb = document.querySelector('.s-tab[onclick*="\'clinica\'"]'); if (tb) tb.innerHTML = '<span class="s-tab-icon">🦷</span> Perfil de la empresa';
         const sec = document.querySelector('.settings-sidebar .s-section'); if (sec) sec.textContent = 'Empresa';
         const grp = document.querySelector('.msel-group'); if (grp) grp.textContent = 'Empresa';
+      } else if (ESP === 'gh') {
+        document.getElementById('usuariosSub').textContent = 'Quién puede entrar a Gestión Humana: su administrador, auxiliares y personas que solo consultan.';
+        if (!location.hash || location.hash === '#clinica' || location.hash === '#integraciones') history.replaceState(null, '', location.pathname + location.search + '#usuarios');
       } else {
         document.getElementById('usuariosSub').textContent = 'Gestiona el equipo de la IPS: administrador, marketing, auxiliar, asistentes y recepción.';
       }
@@ -1470,6 +1526,9 @@
       asistente:     { label: 'Asistente',     badge: 'asistente', color: '168,137,63' },
       recepcionista: { label: 'Recepcionista', badge: 'recep',     color: '155,89,182' },
       tecnico:       { label: 'Técnico dental', badge: 'tecnico', color: '22,160,133' },
+      admin_gh:      { label: 'Administrador de Gestión Humana', badge: 'admin', color: '201,168,76' },
+      auxiliar_gh:   { label: 'Auxiliar de Gestión Humana', badge: 'auxiliar', color: '76,143,202' },
+      consulta_gh:   { label: 'Consulta de Gestión Humana', badge: 'asistente', color: '168,137,63' },
       ceramista:     { label: 'Ceramista dental', badge: 'ceramista', color: '196,106,28' },
       disenador:     { label: 'Diseñador digital', badge: 'disenador', color: '47,111,176' },
       odontologo:    { label: 'Odontólogo', badge: 'odontologo', color: '138,116,68' },
@@ -1487,14 +1546,19 @@
         { id: 'laboratorio',  label: 'Laboratorio (trabajos, inventario, equipos y facturación)' },
         { id: 'ajustes_lab',  label: 'Ajustes del laboratorio' },
       ],
+      gh: [
+        { id: 'talento',      label: 'Gestión Humana (personal de la clínica y el laboratorio)' },
+        { id: 'ajustes_gh',   label: 'Ajustes de Gestión Humana' },
+      ],
     };
     const MODULOS = MODULOS_POR_ESP[ESP];
     const ROLES_POR_ESP = {
       ips: [['admin', 'Administrador IPS — edita toda la IPS'], ['marketing', 'Marketing — parrilla de contenido y metas'], ['auxiliar', 'Auxiliar administrativa — facturación'], ['asistente', 'Asistente — metas y bonos del equipo'], ['recepcionista', 'Recepcionista — metas y bonos del equipo']],
+      gh: [['admin_gh', 'Administrador de Gestión Humana — edita todo y sus ajustes'], ['auxiliar_gh', 'Auxiliar de Gestión Humana — edita empleados, permisos y cursos'], ['consulta_gh', 'Consulta — solo ve la información']],
       lab: [['admin_lab', 'Administrador del laboratorio — edita todo el laboratorio'], ['odontologo', 'Odontólogo — ve el laboratorio'], ['disenador', 'Diseñador digital — trabajos del laboratorio'], ['tecnico', 'Técnico dental — trabajos del laboratorio'], ['ceramista', 'Ceramista dental — trabajos del laboratorio']],
     };
-    const ROL_INICIAL = { ips: 'recepcionista', lab: 'tecnico' };
-    const espacioDeRolA = (rol) => ROLES_POR_ESP.lab.some(r => r[0] === rol) ? 'lab' : 'ips';
+    const ROL_INICIAL = { ips: 'recepcionista', lab: 'tecnico', gh: 'auxiliar_gh' };
+    const espacioDeRolA = (rol) => ROLES_POR_ESP.lab.some(r => r[0] === rol) ? 'lab' : (ROLES_POR_ESP.gh.some(r => r[0] === rol) ? 'gh' : 'ips');
     // Opciones del selector de rol: solo las del espacio
     document.getElementById('uRol').innerHTML = ROLES_POR_ESP[ESP].map(r => `<option value="${r[0]}">${r[1]}</option>`).join('');
     /* Nivel por módulo: 'editar' (puede modificar), 'ver' (solo lectura) o '' (sin acceso).
@@ -1510,6 +1574,9 @@
       tecnico:       { laboratorio:'editar' },
       ceramista:     { laboratorio:'editar' },
       odontologo:    { laboratorio:'ver' },
+      admin_gh:      { talento:'editar', ajustes_gh:'editar' },
+      auxiliar_gh:   { talento:'editar' },
+      consulta_gh:   { talento:'ver' },
     };
     const NIVEL_LBL = { '': '🚫 Sin acceso', ver: '👁 Solo ver', editar: '✏️ Puede editar' };
     function permisosRolesGuardados() {
@@ -1597,7 +1664,7 @@
       rolEditando = rol;
       const info = ROLES_INFO[rol] || { label: rol };
       document.getElementById('rmodalTitulo').innerHTML = 'Permisos: <span>' + info.label + '</span>';
-      const esAdmin = rol === 'admin' || rol === 'admin_lab';   // el administrador de cada espacio tiene acceso total a su espacio
+      const esAdmin = rol === 'admin' || rol === 'admin_lab' || rol === 'admin_gh';   // el administrador de cada espacio tiene acceso total a su espacio
       renderPermisosToggles('rPermisos', nivelesDeRol(rol), esAdmin);
       document.getElementById('rmodalOverlay').classList.add('open');
     }
@@ -1606,7 +1673,7 @@
       document.getElementById('rmodalOverlay').classList.remove('open');
     }
     function guardarRol() {
-      if (rolEditando === 'admin' || rolEditando === 'admin_lab') { cerrarRol(); return; }
+      if (rolEditando === 'admin' || rolEditando === 'admin_lab' || rolEditando === 'admin_gh') { cerrarRol(); return; }
       const niveles = leerNiveles('rPermisos');
       // Guardar los niveles del rol
       const guardados = permisosRolesGuardados();
@@ -1625,7 +1692,7 @@
 
     // Resumen corto de qué puede hacer: ✏️ módulos que edita · 👁 los que solo ve
     function resumenNiveles(x) {
-      const n = nivelesDeUsuario(x), corto = { facturacion:'Facturación', metas:'Metas', contenido:'Marketing', laboratorio:'Laboratorio', talento_ips:'Gestión humana', talento_lab:'Gestión humana', ajustes_ips:'Ajustes', ajustes_lab:'Ajustes' };
+      const n = nivelesDeUsuario(x), corto = { facturacion:'Facturación', metas:'Metas', contenido:'Marketing', laboratorio:'Laboratorio', talento_ips:'Gestión humana', talento_lab:'Gestión humana', ajustes_ips:'Ajustes', ajustes_lab:'Ajustes', talento:'Gestión Humana', ajustes_gh:'Ajustes' };
       const ed = MODULOS.filter(m => n[m.id] === 'editar').map(m => corto[m.id]);
       const ve = MODULOS.filter(m => n[m.id] === 'ver').map(m => corto[m.id]);
       return (ed.length ? '✏️ ' + ed.join(', ') : '') + (ed.length && ve.length ? ' · ' : '') + (ve.length ? '👁 ' + ve.join(', ') : '') || '🚫 Sin acceso';
@@ -1742,6 +1809,13 @@
         return;
       }
 
+      if (ESP === 'gh') {
+        ['gh_empleados', 'gh_ausencias', 'gh_permisos', 'gh_novedades', 'gh_capacitaciones', 'gh_cursos'].forEach(k => localStorage.removeItem(k));
+        try { indexedDB.deleteDatabase('gh_archivos'); } catch (e) {}
+        showToast('Gestión Humana: datos limpios (empleados, documentos e historial)');
+        setTimeout(() => { window.location.reload(); }, 1200);
+        return;
+      }
       const datosOperacionales = ESP === 'lab'
         ? ['lab_ordenes', 'lab_metas', 'lab_procs', 'lab_tecnicos', 'lab_correos', 'lab_inventario', 'lab_movimientos', 'lab_equipos', 'lab_mantenimientos', 'lab_facturas', 'lab_precios', 'lab_empresa']
         : ['pacientes_ips', 'citas_ips', 'facturas_ips', 'tratamientos_ips',
@@ -1759,6 +1833,37 @@
       showToast(ESPACIOS[ESP].nombre + ': datos limpios — listo para una prueba nueva');
       setTimeout(() => { window.location.reload(); }, 1200);
     }
+
+    // ════════ GESTIÓN HUMANA: clave de acceso y ejemplos ════════
+    function pintarAccesoGH() {
+      if (ESP !== 'gh') return;
+      const activa = localStorage.getItem('gh_clave_activa') === '1', hay = !!localStorage.getItem('gh_clave');
+      document.getElementById('ghActiva').checked = activa;
+      document.getElementById('ghEstado').innerHTML = (activa ? '🔒 Gestión Humana <b>pide la clave</b> al entrar.' : '🔓 Por ahora Gestión Humana <b>no pide clave</b> (solo los permisos de cada usuario).') + (hay ? ' Ya hay una clave guardada.' : ' Todavía no hay clave creada.');
+    }
+    function cambiarGHActiva(on) {
+      if (on && !localStorage.getItem('gh_clave')) { document.getElementById('ghActiva').checked = false; showToast('Primero cree la clave abajo'); return; }
+      localStorage.setItem('gh_clave_activa', on ? '1' : '0'); pintarAccesoGH(); showToast(on ? 'Gestión Humana pedirá la clave' : 'Gestión Humana ya no pedirá la clave');
+    }
+    function guardarClaveGH() {
+      const a = document.getElementById('ghNueva').value, b = document.getElementById('ghNueva2').value;
+      if (a.length < 4) { showToast('La clave debe tener mínimo 4 caracteres'); return; }
+      if (a !== b) { showToast('Las dos claves no coinciden'); return; }
+      localStorage.setItem('gh_clave', window.hashClave('gestion-humana', a));
+      document.getElementById('ghNueva').value = ''; document.getElementById('ghNueva2').value = '';
+      pintarAccesoGH(); showToast('Clave de Gestión Humana guardada');
+    }
+    function quitarEjemplosGH() {
+      let emp = []; try { emp = JSON.parse(localStorage.getItem('gh_empleados') || '[]'); } catch (e) {}
+      const ej = emp.filter(e => e.ejemplo).map(e => e.id);
+      if (!ej.length) { showToast('No hay empleados de ejemplo'); return; }
+      if (!confirm('¿Quitar ' + ej.length + ' empleado(s) de ejemplo con sus documentos e historial?')) return;
+      localStorage.setItem('gh_empleados', JSON.stringify(emp.filter(e => !e.ejemplo)));
+      ['gh_ausencias', 'gh_permisos', 'gh_novedades', 'gh_capacitaciones'].forEach(k => { try { localStorage.setItem(k, JSON.stringify((JSON.parse(localStorage.getItem(k) || '[]') || []).filter(x => !ej.includes(x.empId)))); } catch (e) {} });
+      try { const r = indexedDB.open('gh_archivos', 1); r.onsuccess = () => { try { const st = r.result.transaction('archivos', 'readwrite').objectStore('archivos'); st.openCursor().onsuccess = (ev) => { const c = ev.target.result; if (c) { if (ej.includes(c.value.empId)) c.delete(); c.continue(); } }; } catch (e) {} }; } catch (e) {}
+      showToast('Ejemplos de Gestión Humana quitados');
+    }
+    pintarAccesoGH();
 
     // ════════ DATOS DE PRUEBA (por módulo) ════════
 
@@ -1931,7 +2036,7 @@
       setTimeout(() => t.classList.remove('show'), 2800);
     }
   </script>
-  <script src="sidebar.js?v=30"></script>
-  <script src="animo.js?v=12"></script>
+  <script src="sidebar.js?v=32"></script>
+  <script src="animo.js?v=13"></script>
 </body>
 </html>

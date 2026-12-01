@@ -15,7 +15,7 @@
   var pagina = location.pathname.split('/').pop() || 'index.html';
   var FUERA = /^(index|inicio)\.html$/;                    // páginas sin música
   function moduloDe(pag, query) {
-    if (/gestion-humana/.test(pag)) return 'gh';
+    if (/gestion-humana/.test(pag) || /esp=gh/.test(query || '')) return 'gh';
     if (/(^laboratorio|-lab)\.html$/.test(pag) || /esp=lab/.test(query || '')) return 'lab';
     return 'ips';
   }

@@ -471,8 +471,8 @@
     </div>
   </div>
 
-  <script src="sidebar.js?v=30"></script>
-  <script src="animo.js?v=12"></script>
+  <script src="sidebar.js?v=32"></script>
+  <script src="animo.js?v=13"></script>
   <script>
   /* ════════ MÓDULO DE METAS ════════
      Metas personalizables (las crea el usuario) con carga manual mes a mes.
@@ -934,7 +934,7 @@
     try {
       const u = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]');
       // Empleados de la IPS (sin el dueño ni el personal del laboratorio)
-      const n = Array.isArray(u) ? u.filter(x => !x.owner && x.espacio !== 'lab').length : 0;
+      const n = Array.isArray(u) ? u.filter(x => !x.owner && (x.espacio || 'ips') === 'ips').length : 0;
       return n > 0 ? n : 1;
     } catch (e) { return 1; }
   }

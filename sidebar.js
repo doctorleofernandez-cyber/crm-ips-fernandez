@@ -33,9 +33,10 @@ window.hashClave = function (uid, clave) {
    usuarios y sus roles. El dueño (Dr. Leo) administra los dos. */
 var MODULOS_ESPACIO = {
   ips: ['facturacion', 'metas', 'contenido', 'ajustes_ips'],
-  lab: ['laboratorio', 'ajustes_lab']
+  lab: ['laboratorio', 'ajustes_lab'],
+  gh:  ['talento', 'ajustes_gh']
 };
-var TODOS_MODULOS = MODULOS_ESPACIO.ips.concat(MODULOS_ESPACIO.lab);
+var TODOS_MODULOS = MODULOS_ESPACIO.ips.concat(MODULOS_ESPACIO.lab, MODULOS_ESPACIO.gh);
 /* Nivel de cada rol por módulo: 'editar' (puede modificar) o 'ver' (solo lectura).
    Lo que no aparece = sin acceso. Ajustes → Usuarios permite cambiarlo por persona. */
 var NIVELES_ROL = {
@@ -50,9 +51,13 @@ var NIVELES_ROL = {
   disenador:     { laboratorio:'editar' },
   tecnico:       { laboratorio:'editar' },
   ceramista:     { laboratorio:'editar' },
-  odontologo:    { laboratorio:'ver' }
+  odontologo:    { laboratorio:'ver' },
+  // Gestión Humana
+  admin_gh:      { talento:'editar', ajustes_gh:'editar' },
+  auxiliar_gh:   { talento:'editar' },
+  consulta_gh:   { talento:'ver' }
 };
-var ESPACIO_ROL = { admin_lab:'lab', disenador:'lab', tecnico:'lab', ceramista:'lab', odontologo:'lab' };
+var ESPACIO_ROL = { admin_lab:'lab', disenador:'lab', tecnico:'lab', ceramista:'lab', odontologo:'lab', admin_gh:'gh', auxiliar_gh:'gh', consulta_gh:'gh' };
 function espacioDeRol(rol) { return ESPACIO_ROL[rol] || 'ips'; }
 var NIVELES_DUENO = {};
 TODOS_MODULOS.forEach(function (k) { NIVELES_DUENO[k] = 'editar'; });
@@ -120,9 +125,9 @@ var PAGINA_MODULO = {
 };
 /* Ajustes es una sola página para los dos espacios: ajustes.html (IPS) o ajustes.html?esp=lab */
 function moduloDePagina(pagina, query) {
-  var lab = /(^|[?&])esp=lab/.test(query || '');
-  if (pagina === 'ajustes.html') return lab ? 'ajustes_lab' : 'ajustes_ips';
-  // Gestión humana no depende del rol: se abre con su propia clave (ver gestion-humana.html)
+  var lab = /(^|[?&])esp=lab/.test(query || ''), gh = /(^|[?&])esp=gh/.test(query || '');
+  if (pagina === 'ajustes.html') return gh ? 'ajustes_gh' : (lab ? 'ajustes_lab' : 'ajustes_ips');
+  if (pagina === 'gestion-humana.html') return 'talento';   // y, si está activada, además pide su propia clave
   return PAGINA_MODULO[pagina] || null;
 }
 function rolActual() {
@@ -149,6 +154,7 @@ function nivelDe(modulo) {
   // El administrador de cada espacio siempre puede modificar su espacio
   if (u.rol === 'admin' && MODULOS_ESPACIO.ips.indexOf(modulo) !== -1) return 'editar';
   if (u.rol === 'admin_lab' && MODULOS_ESPACIO.lab.indexOf(modulo) !== -1) return 'editar';
+  if (u.rol === 'admin_gh' && MODULOS_ESPACIO.gh.indexOf(modulo) !== -1) return 'editar';
   if (u.niveles && u.niveles[modulo]) return u.niveles[modulo];
   return (NIVELES_ROL[u.rol] || {})[modulo] || 'ver';
 }
@@ -163,7 +169,7 @@ window.esDuenoActual = function () {
 };
 /* Página de entrada del módulo de cada usuario (la primera que puede ver) */
 window.paginaDeEntrada = function () {
-  var orden = [['facturacion', 'facturacion.html'], ['metas', 'metas.html'], ['contenido', 'marketing.html'], ['laboratorio', 'laboratorio.html'], ['ajustes_ips', 'ajustes.html'], ['ajustes_lab', 'ajustes.html?esp=lab']];
+  var orden = [['facturacion', 'facturacion.html'], ['metas', 'metas.html'], ['contenido', 'marketing.html'], ['laboratorio', 'laboratorio.html'], ['talento', 'gestion-humana.html'], ['ajustes_ips', 'ajustes.html'], ['ajustes_lab', 'ajustes.html?esp=lab'], ['ajustes_gh', 'ajustes.html?esp=gh']];
   for (var i = 0; i < orden.length; i++) if (puedeAcceder(orden[i][0])) return orden[i][1];
   return null;
 };
