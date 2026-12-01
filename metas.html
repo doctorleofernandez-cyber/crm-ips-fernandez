@@ -156,6 +156,8 @@
     .month-table tr:last-child td { border-bottom: none; }
     .month-table .mes-nombre { font-weight: 600; color: #2b2a26; }
     .month-table tr.es-actual { background: rgba(180,154,98,0.07); }
+    .fila-anio { cursor: pointer; }
+    .fila-anio:hover { background: rgba(180,154,98,0.10); }
     .inp-logrado { width: 110px; text-align: right; background: rgba(255,255,255,0.85); border: 1px solid rgba(0,0,0,0.12); border-radius: 7px; padding: 7px 10px; font-size: 13px; color: #2b2a26; font-family: 'Inter', sans-serif; outline: none; }
     .inp-logrado:focus { border-color: rgba(180,154,98,0.5); background: rgba(180,154,98,0.06); }
     .inp-meta { background: rgba(245,238,225,0.7); color: #6b675e; border-style: dashed; }
@@ -364,6 +366,19 @@
         </div>
         <div class="tabla-hint" id="tablaHint">💡 Escribe el valor logrado en cada mes y se guarda solo. El gráfico y el progreso se actualizan al instante.</div>
       </div>
+
+      <div class="panel" id="proyWrap" style="display:none">
+        <div class="panel-head">
+          <div class="ph-title" id="proyTitulo">📅 Proyección por año</div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="month-table">
+            <thead><tr><th>Año</th><th class="num">Meta del año</th><th class="num">Meta mensual</th><th class="num">Crecimiento</th><th class="num">Logrado</th><th class="num">Cumplimiento</th></tr></thead>
+            <tbody id="proyBody"></tbody>
+          </table>
+        </div>
+        <div class="tabla-hint">💡 Toca un año para verlo y editar sus metas mes a mes.</div>
+      </div>
     </div>
   </main>
 
@@ -478,6 +493,53 @@
       guardarMetas();
     }
     localStorage.setItem('metas_proy2027_cargada', '1');
+  }
+
+  /* ── Proyección a 10 años (2027–2036) con crecimiento del 10 % anual ──
+     Meta mensual del año 2027+k = $163.444.708 × 1,10^k (igual los 12 meses).
+     Solo llena los años que la meta de Recaudo aún no tiene: nunca pisa lo editado. */
+  const PROY_BASE_MES = 163444708, PROY_DESDE = 2027, PROY_ANIOS = 10, PROY_CREC = 0.10;
+  function agregarProyeccion10() {
+    if (localStorage.getItem('metas_proy10_cargada')) return;
+    let m = metas.find(x => x.id === 'meta_recaudo');
+    if (!m) { m = { id:'meta_recaudo', nombre:'Recaudo', tipo:'dinero', unidad:'$', color:'#b49a62', anios:{} }; metas.unshift(m); }
+    m.anios = m.anios || {};
+    for (let k = 0; k < PROY_ANIOS; k++) {
+      const a = String(PROY_DESDE + k);
+      const da = m.anios[a];
+      const vacio = !da || !Array.isArray(da.objetivos) || da.objetivos.every(v => !Number(v));
+      if (vacio) m.anios[a] = { objetivos: Array(12).fill(Math.round(PROY_BASE_MES * Math.pow(1 + PROY_CREC, k))), meses: (da && da.meses) || Array(12).fill(null) };
+    }
+    guardarMetas();
+    localStorage.setItem('metas_proy10_cargada', '1');
+  }
+
+  /* Cuadro con todos los años que tienen meta (p. ej. la proyección a 10 años).
+     Tocar un año lo abre en el panel. */
+  function renderProyeccion(meta) {
+    const box = document.getElementById('proyWrap');
+    const anios = Object.keys(meta.anios || {}).map(Number)
+      .filter(a => objetivoAnual(meta, a) > 0).sort((a, b) => a - b);
+    if (anios.length < 2) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    document.getElementById('proyTitulo').innerHTML = '📅 Proyección por año — <b>' + meta.nombre + '</b> (' + anios[0] + '–' + anios[anios.length - 1] + ')';
+    let prev = null, filas = '';
+    anios.forEach(a => {
+      const obj = objetivoAnual(meta, a), logr = sumaLograda(meta, a);
+      const crec = prev ? Math.round((obj / prev - 1) * 1000) / 10 : null;
+      const pct = obj > 0 && logr > 0 ? Math.round(logr / obj * 100) + '%' : '—';
+      filas += `
+        <tr class="fila-anio ${a === anioActual ? 'es-actual' : ''}" onclick="cambiarAnio(${a}); Animo.clic();">
+          <td class="mes-nombre">${a}</td>
+          <td class="num"><b>${fmt(meta, obj)}</b></td>
+          <td class="num">${fmt(meta, Math.round(obj / 12))}</td>
+          <td class="num">${crec === null ? '—' : '+' + String(crec).replace('.', ',') + ' %'}</td>
+          <td class="num">${logr > 0 ? fmt(meta, logr) : '—'}</td>
+          <td class="num">${pct}</td>
+        </tr>`;
+      prev = obj;
+    });
+    document.getElementById('proyBody').innerHTML = filas;
   }
 
   /* Convierte un color hex a rgba con transparencia (para atenuar barras). */
@@ -708,6 +770,7 @@
     if (vista === 'semanal') renderDashboardSemanal(meta, d);
     else renderDashboardMensual(meta, d);
     renderRetos(meta, d);
+    renderProyeccion(meta);
   }
 
   /* ════════ RETOS CON PREMIO (bonos) ════════
@@ -1062,6 +1125,7 @@
   /* ── Arranque ── */
   cargarMetas();
   agregarProyeccion2027();
+  agregarProyeccion10();
   if (metas.length) metaSelId = metas[0].id;
   render();
   guardarMetas();  // persiste el formato nuevo si se migró algo viejo
