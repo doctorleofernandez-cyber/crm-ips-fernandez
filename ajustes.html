@@ -2063,9 +2063,11 @@
       const t = document.getElementById('toast');
       t.innerHTML = '✓ &nbsp;' + msg;
       t.classList.add('show');
+      if (window.Animo) Animo.clic();
       setTimeout(() => t.classList.remove('show'), 2800);
     }
   </script>
   <script src="sidebar.js?v=13"></script>
+  <script src="animo.js?v=1"></script>
 </body>
 </html>

@@ -26,6 +26,7 @@
     .header h1 span { color: var(--dorado); }
     .header p { margin-top: 8px; font-size: 13px; color: var(--gris); letter-spacing: 1px; }
     .saludo { margin-top: 16px; font-size: 15px; color: #8a7444; }
+    .frase-dia { margin-top: 6px; font-size: 13px; color: #8a867c; font-style: italic; }
 
     .modulos { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
     .modulos .modulo { flex: 0 1 300px; }
@@ -62,6 +63,7 @@
       <h1>IPS Fernández <span>O&M</span></h1>
       <p>SISTEMA DE GESTIÓN</p>
       <div class="saludo" id="saludo"></div>
+      <div class="frase-dia" id="fraseDia"></div>
     </div>
 
     <div class="modulos">
@@ -88,6 +90,7 @@
   </div>
 
   <script src="sidebar.js?v=13"></script>
+  <script src="animo.js?v=1"></script>
   <script>
     // Exige sesión (si no hay, sidebar.js ya redirige; reforzamos por si acaso)
     (function () {
@@ -108,6 +111,19 @@
           if (!u.permisos.contenido) document.getElementById('moduloMkt').style.display = 'none';
         }
       } catch (e) {}
+
+      // Frase motivadora del día (cambia cada día, igual para todo el equipo)
+      var FRASES_DIA = [
+        'Hoy es un gran día para superar la meta. 🚀',
+        'Cada paciente bien atendido es una sonrisa más. 😁',
+        'El equipo que se apoya, gana. 💪',
+        'Pequeños avances todos los días hacen grandes resultados. 📈',
+        'Lo que se mide, mejora. ¡A registrar los logros! 🎯',
+        'Excelencia es hacer lo de siempre, cada vez mejor. ⭐',
+        '¡Vamos por el bono del mes! 🎁'
+      ];
+      var hoy = new Date(), n = Math.floor(hoy.getTime() / 86400000);
+      document.getElementById('fraseDia').textContent = FRASES_DIA[n % FRASES_DIA.length];
     })();
   </script>
 </body>

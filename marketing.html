@@ -276,6 +276,7 @@
   </div>
 
   <script src="sidebar.js?v=13"></script>
+  <script src="animo.js?v=1"></script>
   <script>
   /* ════════ MÓDULO DE MARKETING ════════
      Parrilla de contenido (pieza por pieza) + cumplimiento por canal,
@@ -526,7 +527,35 @@
     document.getElementById('parrillaBody').innerHTML = html;
   }
 
-  function setEstado(id, v) { const p = contenido.find(x => x.id === id); if (!p) return; p.estado = v; guardar(); render(); }
+  function setEstado(id, v) {
+    const p = contenido.find(x => x.id === id); if (!p) return;
+    const antes = foto(p);
+    p.estado = v; guardar(); render();
+    animarPieza(p, antes);
+  }
+
+  /* ── ÁNIMO: celebra cada publicación y cada meta de canal cumplida (animo.js) ── */
+  // Publicadas del canal en el mes de la pieza, y cuántos canales van al día ese mes.
+  function foto(p) {
+    const f = new Date(p.fecha + 'T00:00:00'), a = f.getFullYear(), m = f.getMonth();
+    const delMes = contenido.filter(x => { const d = new Date(x.fecha + 'T00:00:00'); return x.estado === 'publicado' && d.getFullYear() === a && d.getMonth() === m; });
+    const pubCanal = delMes.filter(x => x.canal === p.canal).length;
+    const conMeta = CANALES.filter(c => (Number(metasCanal[c.id]) || 0) > 0);
+    const alDia = conMeta.filter(c => delMes.filter(x => x.canal === c.id).length >= Number(metasCanal[c.id])).length;
+    return { estado: p.estado, pubCanal, alDia, total: conMeta.length };
+  }
+  function animarPieza(p, antes) {
+    if (p.estado !== 'publicado' || antes.estado === 'publicado') { Animo.clic(); return; }
+    const ahora = foto(p), c = canalInfo(p.canal), meta = Number(metasCanal[p.canal]) || 0;
+    if (ahora.total > 0 && ahora.alDia === ahora.total && antes.alDia < antes.total) {
+      Animo.celebrar({ emoji: '👑', titulo: '¡Todos los canales al día!', sub: 'Se cumplió la meta de contenido del mes en cada canal', premio: Animo.frase(), grande: true });
+    } else if (meta > 0 && ahora.pubCanal >= meta && antes.pubCanal < meta) {
+      Animo.celebrar({ emoji: c.icon, titulo: '¡Meta de ' + c.label + ' cumplida!', sub: ahora.pubCanal + ' de ' + meta + ' publicaciones este mes', premio: Animo.frase(), grande: true });
+    } else {
+      const falta = meta > ahora.pubCanal ? ' · faltan ' + (meta - ahora.pubCanal) + ' para la meta' : '';
+      Animo.celebrar({ emoji: '🚀', titulo: '¡Publicado!', sub: p.titulo + falta });
+    }
+  }
 
   /* ── Render general ── */
   function render() {
@@ -575,9 +604,13 @@
       estado: document.getElementById('pEstado').value,
     };
     if (!datos.titulo || !datos.fecha) return;
-    if (id) { Object.assign(contenido.find(x => x.id === id), datos); }
-    else { contenido.push(Object.assign({ id: 'c' + Date.now() }, datos)); }
+    let pieza = id ? contenido.find(x => x.id === id) : null;
+    const antes = pieza ? foto(pieza) : foto(Object.assign({}, datos, { estado: '' }));
+    if (pieza) { Object.assign(pieza, datos); }
+    else { pieza = Object.assign({ id: 'c' + Date.now() }, datos); contenido.push(pieza); }
     guardar(); cerrar('ovPieza'); render();
+    if (!id && datos.estado !== 'publicado') Animo.celebrar({ emoji: '🗓️', titulo: '¡Publicación planeada!', sub: datos.titulo });
+    else animarPieza(pieza, antes);
   }
   function eliminarPieza(id) {
     const p = contenido.find(x => x.id === id); if (!p) return;
@@ -597,6 +630,7 @@
   function guardarMetasCanal() {
     CANALES.forEach(c => { metasCanal[c.id] = Number(document.getElementById('mc_' + c.id).value) || 0; });
     guardar(); cerrar('ovMetas'); render();
+    Animo.clic();
   }
 
   function cerrar(id) { document.getElementById(id).classList.remove('open'); }

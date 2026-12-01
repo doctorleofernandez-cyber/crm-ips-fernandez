@@ -988,6 +988,8 @@
         estado:      document.getElementById('fEstado').value,
       };
 
+      const anterior = editandoId ? facturas.find(f => f.id === editandoId) : null;
+      const vencidasAntes = facturas.filter(f => f.estado === 'vencido').length;
       if (editandoId) {
         const idx = facturas.findIndex(f => f.id === editandoId);
         if (idx !== -1) facturas[idx] = factura;
@@ -999,6 +1001,22 @@
       cerrarModal();
       actualizarStats();
       renderTabla();
+      animarFactura(anterior, factura, vencidasAntes);
+    }
+
+    /* ── ÁNIMO: celebra los avances del equipo (animo.js) ── */
+    function animarFactura(anterior, factura, vencidasAntes) {
+      const vencidasAhora = facturas.filter(f => f.estado === 'vencido').length;
+      const sePago = factura.estado === 'pagado' && (!anterior || anterior.estado !== 'pagado');
+      if (vencidasAntes > 0 && vencidasAhora === 0) {
+        Animo.celebrar({ emoji: '🏆', titulo: '¡Cero facturas vencidas!', sub: 'Las cuentas de la clínica están al día', premio: Animo.frase(), grande: true });
+      } else if (sePago) {
+        Animo.celebrar({ emoji: '💸', titulo: '¡Factura pagada!', sub: factura.proveedor + ' · $' + Number(factura.valor).toLocaleString('es-CO') });
+      } else if (!anterior) {
+        Animo.celebrar({ emoji: '📥', titulo: '¡Factura registrada!', sub: 'Cada registro cuenta. ' + Animo.frase() });
+      } else {
+        Animo.clic();
+      }
     }
 
     // ── EDITAR ──
@@ -1026,6 +1044,11 @@
       f.revisado = !f.revisado;
       localStorage.setItem('facturas_ips', JSON.stringify(facturas));
       renderTabla();
+      if (f.revisado && facturas.length && facturas.every(x => x.revisado)) {
+        Animo.celebrar({ emoji: '✅', titulo: '¡Todo revisado!', sub: 'No queda ninguna factura por revisar', premio: Animo.frase(), grande: true });
+      } else {
+        Animo.clic();
+      }
     }
 
     // ── ELIMINAR ──
@@ -1063,5 +1086,6 @@
     }
   </script>
   <script src="sidebar.js?v=13"></script>
+  <script src="animo.js?v=1"></script>
 </body>
 </html>
