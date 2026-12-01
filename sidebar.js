@@ -192,7 +192,7 @@ function avisoFlotante(msg) {
   var t = document.getElementById('avisoFlotante');
   if (!t) {
     t = document.createElement('div'); t.id = 'avisoFlotante';
-    t.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2b2a26;color:#fff;font-size:13px;padding:11px 18px;border-radius:10px;z-index:10000;box-shadow:0 8px 24px rgba(0,0,0,0.25);max-width:90vw;text-align:center;transition:opacity .3s';
+    t.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2b2a26;color:#fff;font-size:13px;padding:11px 18px;border-radius:10px;z-index:10000;box-shadow:0 8px 24px rgba(0,0,0,0.25);max-width:90vw;text-align:center;transition:opacity .3s;pointer-events:none';
     document.body.appendChild(t);
   }
   t.textContent = msg; t.style.opacity = '1';

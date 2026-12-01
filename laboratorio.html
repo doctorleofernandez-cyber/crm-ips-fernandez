@@ -102,6 +102,14 @@
     .tec-grupo { font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #8a7444; margin: 14px 0 2px; }
     .tec-grupo:first-child { margin-top: 0; }
     .papel { font-size: 11.5px; color: #6b675e; white-space: nowrap; }
+    .cli { font-size: 11.5px; color: #6b675e; margin-top: 2px; }
+    .obs { font-size: 11px; color: #8a867c; margin-top: 2px; max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .env-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; background: rgba(180,154,98,0.10); border: 1px solid rgba(180,154,98,0.3); border-radius: 14px; padding: 4px 10px; margin: 0 6px 6px 0; cursor: pointer; }
+    .env-chip input { margin: 0; }
+    .env-chip.vacio { opacity: 0.5; cursor: default; }
+    .env-n { font-size: 10.5px; color: #8a7444; margin-left: 4px; }
+    .correo-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid rgba(0,0,0,0.06); font-size: 13px; }
+    .correo-row input { width: 100%; background: #fff; border: 1px solid rgba(0,0,0,0.12); border-radius: 7px; padding: 8px 10px; font-size: 12.5px; outline: none; }
 
     .canal-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
     .canal-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
@@ -195,6 +203,7 @@
         <select class="sel" id="yearSelect" onchange="cambiarAnio(this.value)"></select>
         <select class="sel" id="mesSelect" onchange="cambiarMes(this.value)"></select>
         <select class="sel" id="semSelect" onchange="cambiarSem(this.value)" style="display:none"></select>
+        <button class="btn-sec" onclick="abrirModalCorreos()">📧 Correos</button>
         <button class="btn-sec" onclick="abrirModalTecnicos()">👥 Equipo</button>
         <button class="btn-sec" onclick="abrirModalMetas()">🎯 Procedimientos y metas</button>
         <button class="btn-primary" onclick="abrirModalOrden()">＋ Nuevo trabajo</button>
@@ -256,13 +265,19 @@
           <div class="form-group full"><label>Procedimiento</label><select id="oProc"></select></div>
           <div class="form-group"><label>Unidades</label><input type="number" id="oUnid" min="1" step="1" value="1" required /></div>
           <div class="form-group"><label>Fecha</label><input type="date" id="oFecha" required /></div>
-          <div class="form-group full"><label>Referencia del caso</label><input type="text" id="oRef" placeholder="Ej: Orden 0123 · Dr. Leo" /></div>
+          <div class="form-group full"><label>Referencia del caso</label><input type="text" id="oRef" placeholder="Ej: Orden 0123" /></div>
+          <div class="form-group"><label>👤 Cliente o doctor</label><input type="text" id="oCliente" placeholder="Nombre del cliente o del doctor" /></div>
+          <div class="form-group"><label>✉️ Correo del cliente o doctor</label><input type="email" id="oClienteEmail" placeholder="correo@ejemplo.com" /></div>
+          <div class="form-group full"><label>📝 Observaciones</label><textarea id="oObs" rows="3" placeholder="Color, indicaciones, fecha de entrega, detalles del caso…" style="background:rgba(255,255,255,0.75);border:1px solid rgba(0,0,0,0.10);border-radius:8px;padding:10px 14px;font-size:13px;font-family:'Inter',sans-serif;outline:none;resize:vertical"></textarea></div>
           <div class="form-group"><label>🩺 Odontólogo (solicita)</label><select id="oOdo"></select></div>
           <div class="form-group"><label>🖥️ Diseñador digital</label><select id="oDis"></select></div>
           <div class="form-group"><label>🛠️ Técnico dental</label><select id="oTec"></select></div>
           <div class="form-group"><label>🎨 Ceramista dental</label><select id="oCer"></select></div>
           <div class="form-group full"><label>Estado</label><select id="oEstado"></select></div>
         </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#6b675e;margin-top:14px;cursor:pointer">
+          <input type="checkbox" id="oEnviar" /> ✉️ Enviar la orden por correo al guardar
+        </label>
         <div class="modal-footer">
           <button type="button" class="btn-cancel" onclick="cerrar('ovOrden')">Cancelar</button>
           <button type="submit" class="btn-guardar">Guardar</button>
@@ -286,6 +301,49 @@
     </div>
   </div>
 
+  <!-- Modal correos -->
+  <div class="overlay" id="ovCorreos" onclick="cerrarOverlay(event,'ovCorreos')">
+    <div class="modal">
+      <button class="modal-close" onclick="cerrar('ovCorreos')">✕</button>
+      <div class="modal-title">Correos <span>del laboratorio</span></div>
+      <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">Las órdenes y los avances se envían a estos correos, además del cliente o doctor de cada trabajo y del equipo asignado.</p>
+      <div class="form-grid">
+        <div class="form-group full"><label>📧 Correo del laboratorio</label><input type="email" id="cLab" placeholder="laboratorio@ipsfernandez.com" /></div>
+        <div class="form-group full"><label>Copia (CC) — opcional, separe con comas</label><input type="text" id="cCopia" placeholder="gerencia@ipsfernandez.com" /></div>
+      </div>
+      <div class="tec-grupo" style="margin-top:18px">Correos del equipo</div>
+      <div id="correosEquipo"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" onclick="cerrar('ovCorreos')">Cancelar</button>
+        <button type="button" class="btn-guardar" onclick="guardarCorreos()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal enviar por correo -->
+  <div class="overlay" id="ovEnviar" onclick="cerrarOverlay(event,'ovEnviar')">
+    <div class="modal">
+      <button class="modal-close" onclick="cerrar('ovEnviar')">✕</button>
+      <div class="modal-title" id="envTitulo">Enviar <span>por correo</span></div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label>Tipo de mensaje</label>
+        <select id="envTipo" class="sel" onchange="prepararCorreo()" style="width:100%">
+          <option value="orden">📋 Orden de trabajo</option>
+          <option value="avance">📈 Avance del trabajo</option>
+        </select>
+      </div>
+      <div class="tec-grupo">Para</div>
+      <div id="envPara" style="margin:6px 0 12px"></div>
+      <div class="form-group"><label>Asunto</label><input type="text" id="envAsunto" style="background:#fff;border:1px solid rgba(0,0,0,0.12);border-radius:8px;padding:10px 12px;font-size:13px;outline:none" /></div>
+      <div class="form-group" style="margin-top:10px"><label>Mensaje</label><textarea id="envCuerpo" rows="11" style="background:#fff;border:1px solid rgba(0,0,0,0.12);border-radius:8px;padding:10px 12px;font-size:12.5px;font-family:'Inter',sans-serif;outline:none;resize:vertical"></textarea></div>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" onclick="copiarCorreo()">📋 Copiar texto</button>
+        <button type="button" class="btn-guardar" onclick="enviarCorreo()">✉️ Abrir en el correo</button>
+      </div>
+      <div style="font-size:11px;color:#8a867c;margin-top:10px">Se abre su aplicación de correo (Mail, Gmail, Outlook) con todo listo; solo toque Enviar.</div>
+    </div>
+  </div>
+
   <!-- Modal técnicos -->
   <div class="overlay" id="ovTec" onclick="cerrarOverlay(event,'ovTec')">
     <div class="modal">
@@ -304,7 +362,7 @@
     </div>
   </div>
 
-  <script src="sidebar.js?v=20"></script>
+  <script src="sidebar.js?v=21"></script>
   <script src="animo.js?v=3"></script>
   <script>
   /* ════════ MÓDULO DE LABORATORIO DENTAL ════════
@@ -572,7 +630,9 @@
       const p = procInfo(o.proc), f = new Date(o.fecha + 'T00:00:00');
       return `<tr>
         <td>${f.getDate()} ${MESES[f.getMonth()].toLowerCase()}</td>
-        <td style="font-weight:500;color:#2b2a26">${esc(o.ref) || '—'}</td>
+        <td style="font-weight:500;color:#2b2a26">${esc(o.ref) || '—'}${(o.envios || []).length ? `<span class="env-n" title="Correos enviados">✉️ ${o.envios.length}</span>` : ''}
+          ${o.cliente ? `<div class="cli">👤 ${esc(o.cliente)}</div>` : ''}
+          ${o.obs ? `<div class="obs" title="${esc(o.obs)}">📝 ${esc(o.obs)}</div>` : ''}</td>
         <td><span class="canal-tag"><span class="canal-dot" style="background:${p.color}"></span>${p.corto}</span></td>
         <td class="num unid">${o.unidades}</td>
         <td>${o.odontologoId ? esc(nombreTec(o.odontologoId)) : '—'}</td>
@@ -583,6 +643,7 @@
           ${Object.keys(EST_LBL).map(e => `<option value="${e}" ${e === o.estado ? 'selected' : ''}>${EST_LBL[e]}</option>`).join('')}
         </select></td>
         <td class="num" style="white-space:nowrap">
+          <button class="btn-mini" title="Enviar por correo" onclick="abrirEnviar('${o.id}')">✉️</button>
           <button class="btn-mini" title="Editar" onclick="editarOrden('${o.id}')">✎</button>
           <button class="btn-mini" title="Eliminar" onclick="eliminarOrden('${o.id}')">🗑</button>
         </td>
@@ -595,6 +656,7 @@
     const antes = foto(o);
     o.estado = v; guardar(); render();
     animarOrden(o, antes);
+    ofrecerAvance(o);
   }
 
   /* ── ÁNIMO: celebra cada trabajo terminado y cada meta cumplida (animo.js) ── */
@@ -665,6 +727,10 @@
     document.getElementById('oUnid').value = o.unidades;
     document.getElementById('oFecha').value = o.fecha;
     document.getElementById('oRef').value = o.ref || '';
+    document.getElementById('oCliente').value = o.cliente || '';
+    document.getElementById('oClienteEmail').value = o.clienteEmail || '';
+    document.getElementById('oObs').value = o.obs || '';
+    document.getElementById('oEnviar').checked = false;
     // Si la persona ya no está en la lista, se muestra igual para no perderla
     [['oOdo', o.odontologoId], ['oDis', o.disenadorId], ['oTec', o.tecnicoId], ['oCer', o.ceramistaId]].forEach(([sel, id]) => {
       const el = document.getElementById(sel);
@@ -682,6 +748,9 @@
       unidades: Math.max(1, Number(document.getElementById('oUnid').value) || 1),
       fecha: document.getElementById('oFecha').value,
       ref: document.getElementById('oRef').value.trim(),
+      cliente: document.getElementById('oCliente').value.trim(),
+      clienteEmail: document.getElementById('oClienteEmail').value.trim(),
+      obs: document.getElementById('oObs').value.trim(),
       odontologoId: document.getElementById('oOdo').value,
       disenadorId: document.getElementById('oDis').value,
       tecnicoId: document.getElementById('oTec').value,
@@ -693,7 +762,9 @@
     const antes = orden ? foto(orden) : foto(Object.assign({}, datos, { estado: '' }));
     if (orden) Object.assign(orden, datos);
     else { orden = Object.assign({ id: 'o' + Date.now() + Math.random().toString(36).slice(2, 5) }, datos); ordenes.push(orden); }
+    const enviarAhora = document.getElementById('oEnviar').checked;
     guardar(); cerrar('ovOrden'); render();
+    if (enviarAhora) { setTimeout(() => abrirEnviar(orden.id, 'orden'), 250); return; }
     if (!id && !HECHO(orden)) Animo.celebrar({ emoji: '📥', titulo: '¡Trabajo registrado!', sub: procInfo(orden.proc).corto + ' · ' + orden.unidades + ' unid.' });
     else animarOrden(orden, antes);
   }
@@ -748,6 +819,122 @@
     quitarProcs.forEach(id => { const p = todosProcs.find(x => x.id === id); if (p) p.activo = false; delete metasProc[id]; });
     guardarProcs(); guardar(); cerrar('ovMetas'); render();
     Animo.clic();
+  }
+
+  /* ════════ CORREOS: órdenes de trabajo y avances ════════
+     Sin servidor todavía: se arma el correo y se abre en la app de correo del
+     teléfono o computador (mailto:), lista para tocar Enviar. Configuración en
+     'lab_correos': { lab, copia, equipo: { idPersona: correo } }. */
+  const C_KEY = 'lab_correos';
+  function correosCfg() { try { return Object.assign({ lab: '', copia: '', equipo: {} }, JSON.parse(localStorage.getItem(C_KEY)) || {}); } catch (e) { return { lab: '', copia: '', equipo: {} }; } }
+  function correoDe(id) {
+    if (!id) return '';
+    const cfg = correosCfg();
+    if (cfg.equipo[id]) return cfg.equipo[id];
+    try { const u = (JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).find(x => x.id === id); if (u && u.email) return u.email; } catch (e) {}
+    return '';
+  }
+  const esCorreo = (c) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c || '');
+
+  function abrirModalCorreos() {
+    const cfg = correosCfg();
+    document.getElementById('cLab').value = cfg.lab;
+    document.getElementById('cCopia').value = cfg.copia;
+    document.getElementById('correosEquipo').innerHTML = equipo().map(p => `
+      <div class="correo-row"><span>${esc(p.nombre)} <span class="tec-tag">${p.tipos.map(t => TIPOS[t].icon).join('')}</span></span>
+        <input type="email" data-id="${p.id}" value="${esc(correoDe(p.id))}" placeholder="correo@ejemplo.com" /></div>`).join('');
+    document.getElementById('ovCorreos').classList.add('open');
+  }
+  function guardarCorreos() {
+    const cfg = correosCfg();
+    cfg.lab = document.getElementById('cLab').value.trim();
+    cfg.copia = document.getElementById('cCopia').value.trim();
+    document.querySelectorAll('#correosEquipo input[data-id]').forEach(i => { if (i.value.trim()) cfg.equipo[i.dataset.id] = i.value.trim(); else delete cfg.equipo[i.dataset.id]; });
+    localStorage.setItem(C_KEY, JSON.stringify(cfg));
+    cerrar('ovCorreos'); Animo.clic(); avisoFlotante('📧 Correos guardados');
+  }
+
+  let ordenEnvio = null;
+  function abrirEnviar(id, tipo) {
+    ordenEnvio = ordenes.find(x => x.id === id); if (!ordenEnvio) return;
+    document.getElementById('envTipo').value = tipo || (ordenEnvio.estado === 'recibido' ? 'orden' : 'avance');
+    const o = ordenEnvio, cfg = correosCfg();
+    const destinos = [
+      { k: 'cliente', lbl: '👤 ' + (o.cliente || 'Cliente o doctor'), mail: o.clienteEmail },
+      { k: 'lab', lbl: '📧 Laboratorio', mail: cfg.lab },
+      { k: 'odo', lbl: '🩺 ' + (o.odontologoId ? nombreTec(o.odontologoId) : 'Odontólogo'), mail: correoDe(o.odontologoId) },
+      { k: 'dis', lbl: '🖥️ ' + (o.disenadorId ? nombreTec(o.disenadorId) : 'Diseñador'), mail: correoDe(o.disenadorId) },
+      { k: 'tec', lbl: '🛠️ ' + (o.tecnicoId ? nombreTec(o.tecnicoId) : 'Técnico'), mail: correoDe(o.tecnicoId) },
+      { k: 'cer', lbl: '🎨 ' + (o.ceramistaId ? nombreTec(o.ceramistaId) : 'Ceramista'), mail: correoDe(o.ceramistaId) },
+    ];
+    const vistos = {};
+    document.getElementById('envPara').innerHTML = destinos.map(d => {
+      const ok = esCorreo(d.mail) && !vistos[d.mail]; if (ok) vistos[d.mail] = 1;
+      return `<label class="env-chip ${ok ? '' : 'vacio'}" title="${ok ? esc(d.mail) : 'Sin correo registrado'}">
+        <input type="checkbox" value="${ok ? esc(d.mail) : ''}" ${ok ? 'checked' : 'disabled'} /> ${esc(d.lbl)}${ok ? '' : ' (sin correo)'}</label>`;
+    }).join('') + (esCorreo(cfg.copia.split(',')[0].trim()) ? `<div style="font-size:11px;color:#8a867c">Copia (CC): ${esc(cfg.copia)}</div>` : '');
+    document.getElementById('envTitulo').innerHTML = 'Enviar <span>por correo</span> — ' + esc(o.ref || procInfo(o.proc).corto);
+    prepararCorreo();
+    document.getElementById('ovEnviar').classList.add('open');
+  }
+  function textoOrden(o, tipo) {
+    const p = procInfo(o.proc), f = new Date(o.fecha + 'T00:00:00');
+    const fecha = f.getDate() + ' de ' + MESES_LARGO[f.getMonth()].toLowerCase() + ' de ' + f.getFullYear();
+    const pasos = Object.keys(EST_LBL), idx = pasos.indexOf(o.estado);
+    const linea = (lbl, v) => v ? lbl + ': ' + v + '\n' : '';
+    let t = (tipo === 'orden' ? 'ORDEN DE TRABAJO' : 'AVANCE DEL TRABAJO') + ' — Laboratorio IPS Fernández O&M\n';
+    t += '────────────────────────────\n';
+    t += linea('Referencia', o.ref);
+    t += linea('Fecha', fecha);
+    t += linea('Cliente o doctor', o.cliente);
+    t += 'Procedimiento: ' + p.label + '\n';
+    t += 'Unidades: ' + o.unidades + '\n\n';
+    t += linea('Odontólogo', o.odontologoId && nombreTec(o.odontologoId));
+    t += linea('Diseñador digital', o.disenadorId && nombreTec(o.disenadorId));
+    t += linea('Técnico dental', o.tecnicoId && nombreTec(o.tecnicoId));
+    t += linea('Ceramista dental', o.ceramistaId && nombreTec(o.ceramistaId));
+    t += '\nEstado actual: ' + EST_LBL[o.estado] + '\n';
+    if (tipo === 'avance') t += pasos.map((e, k) => (k < idx ? '✔ ' : k === idx ? '▶ ' : '○ ') + EST_LBL[e]).join('\n') + '\n';
+    t += '\nObservaciones:\n' + (o.obs || 'Sin observaciones.') + '\n';
+    t += '\n— Enviado desde el Sistema de Gestión IPS Fernández O&M';
+    return t;
+  }
+  function prepararCorreo() {
+    const o = ordenEnvio, tipo = document.getElementById('envTipo').value, p = procInfo(o.proc);
+    document.getElementById('envAsunto').value = (tipo === 'orden' ? 'Orden de trabajo' : 'Avance: ' + EST_LBL[o.estado]) + ' — ' + p.label + (o.ref ? ' · ' + o.ref : '') + (o.cliente ? ' · ' + o.cliente : '');
+    document.getElementById('envCuerpo').value = textoOrden(o, tipo);
+  }
+  function enviarCorreo() {
+    const para = [...document.querySelectorAll('#envPara input:checked')].map(i => i.value).filter(Boolean);
+    if (!para.length) { avisoFlotante('No hay destinatarios con correo. Agréguelos en 📧 Correos o en el trabajo.'); return; }
+    const cfg = correosCfg(), asunto = document.getElementById('envAsunto').value, cuerpo = document.getElementById('envCuerpo').value;
+    let url = 'mailto:' + para.join(',') + '?subject=' + encodeURIComponent(asunto) + '&body=' + encodeURIComponent(cuerpo);
+    if (cfg.copia.trim()) url += '&cc=' + encodeURIComponent(cfg.copia.trim());
+    const o = ordenEnvio, tipo = document.getElementById('envTipo').value;
+    o.envios = o.envios || [];
+    o.envios.push({ fecha: new Date().toISOString(), tipo, estado: o.estado, para });
+    guardar(); cerrar('ovEnviar'); render();
+    Animo.celebrar({ emoji: '✉️', titulo: tipo === 'orden' ? '¡Orden lista para enviar!' : '¡Avance listo para enviar!', sub: 'Se abrió su correo con ' + para.length + ' destinatario(s)' });
+    abrirMailto(url);
+  }
+  function abrirMailto(url) { window.location.href = url; }
+  function copiarCorreo() {
+    const txt = document.getElementById('envAsunto').value + '\n\n' + document.getElementById('envCuerpo').value;
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => avisoFlotante('📋 Texto copiado: péguelo en WhatsApp o en su correo')).catch(() => avisoFlotante('No se pudo copiar automáticamente'));
+  }
+  /* Tras cambiar el estado, un botón flotante ofrece avisar el avance por correo. */
+  function ofrecerAvance(o) {
+    let b = document.getElementById('btnAvance');
+    if (!b) {
+      b = document.createElement('button'); b.id = 'btnAvance'; b.type = 'button';
+      b.style.cssText = 'position:fixed;right:20px;bottom:20px;z-index:9000;background:#2b2a26;color:#fff;border:none;border-radius:12px;padding:12px 16px;font-size:13px;font-weight:600;box-shadow:0 10px 26px rgba(0,0,0,0.25);cursor:pointer;font-family:Inter,sans-serif;transition:opacity .3s';
+      if (window.innerWidth < 600) { b.style.left = '16px'; b.style.right = '16px'; b.style.bottom = '76px'; }   // en celular: ancho completo, sobre el aviso
+      document.body.appendChild(b);
+    }
+    b.textContent = '✉️ Avisar avance por correo: ' + EST_LBL[o.estado];
+    b.onclick = () => { b.style.display = 'none'; abrirEnviar(o.id, 'avance'); };
+    b.style.display = 'block'; b.style.opacity = '1';
+    clearTimeout(b._t); b._t = setTimeout(() => { b.style.opacity = '0'; setTimeout(() => { b.style.display = 'none'; }, 300); }, 7000);
   }
 
   /* ── Modal técnicos ── */
