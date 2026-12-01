@@ -125,6 +125,16 @@
     .rojo { color: #c0392b; } .ambar { color: #a8741c; } .verde { color: #3f8a3f; }
     .cumple { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(0,0,0,0.06); font-size: 13px; }
     .cumple .dia { width: 44px; height: 44px; border-radius: 12px; background: rgba(180,154,98,0.14); display: grid; place-items: center; font-weight: 800; color: #8a7444; }
+    .doc-slot { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(0,0,0,0.06); font-size: 13px; }
+    .doc-slot .estado { width: 22px; text-align: center; }
+    .doc-slot .nom { flex: 1; min-width: 0; }
+    .doc-slot .arch { font-size: 11.5px; color: #6b675e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+    .doc-slot .btn-mini { width: auto; padding: 0 9px; }
+    .hv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; font-size: 13px; }
+    .hv-grid div b { display: block; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: #8a7444; font-weight: 700; }
+    .hist-row { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px solid rgba(0,0,0,0.05); font-size: 12.5px; }
+    .hist-row .f { width: 92px; color: #8a867c; flex-shrink: 0; }
+    @media (max-width: 760px) { .hv-grid { grid-template-columns: 1fr; } }
     .cat-row { display: grid; grid-template-columns: minmax(0,1fr) 80px 70px 30px; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid rgba(0,0,0,0.06); }
     .cat-row input[type=text], .cat-row input[type=number] { width: 100%; background: #fff; border: 1px solid rgba(0,0,0,0.12); border-radius: 7px; padding: 7px 9px; font-size: 12.5px; outline: none; }
     .cat-row input[type=checkbox] { justify-self: center; width: 18px; height: 18px; }
@@ -441,6 +451,27 @@
     </div>
   </div>
 
+  <!-- Modal carpeta del empleado -->
+  <div class="overlay" id="ovCarpeta" onclick="cerrarOverlay(event,'ovCarpeta')">
+    <div class="modal" style="max-width:720px">
+      <button class="modal-close" onclick="cerrar('ovCarpeta')">✕</button>
+      <div class="modal-title" id="carTitulo">Carpeta</div>
+      <div class="gh-tabs" style="margin-bottom:12px">
+        <button class="gh-tab active" data-ct="docs" onclick="verCarTab('docs')">📄 Documentos</button>
+        <button class="gh-tab" data-ct="hv" onclick="verCarTab('hv')">🧾 Hoja de vida</button>
+        <button class="gh-tab" data-ct="hist" onclick="verCarTab('hist')">📜 Historial</button>
+      </div>
+      <div id="carDocs"></div>
+      <div id="carHv" style="display:none"></div>
+      <div id="carHist" style="display:none"></div>
+      <input type="file" id="carArchivo" accept=".pdf,image/*,.doc,.docx" style="display:none" onchange="subirArchivo(this)" />
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" onclick="imprimirHojaVida()">🖨️ Imprimir hoja de vida</button>
+        <button type="button" class="btn-guardar" onclick="cerrar('ovCarpeta')">Listo</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal permiso -->
   <div class="overlay" id="ovPerm" onclick="cerrarOverlay(event,'ovPerm')">
     <div class="modal">
@@ -726,13 +757,14 @@
       const finTxt = e.contrato === 'fijo' && e.fin ? `<div class="stock-min ${diasEntre(isoHoy(), e.fin) <= 30 ? 'rojo' : ''}">hasta ${fechaTxt(e.fin)}</div>` : '';
       const colDocs = dp.n === dp.total ? 'verde' : (dp.n >= dp.total / 2 ? 'ambar' : 'rojo');
       return `<tr>
-        <td><div style="font-weight:600;color:#2b2a26">${esc(e.nombre)}${e.estado === 'retirado' ? ' <span class="stock-min">(retirado)</span>' : ''}</div><div class="stock-min">${esc(e.tipoDoc === 'Cédula de ciudadanía' ? 'CC' : e.tipoDoc || '')} ${esc(e.doc || '')}${e.tel ? ' · ' + esc(e.tel) : ''}</div></td>
+        <td><div style="font-weight:600;color:#2b2a26;cursor:pointer" onclick="abrirCarpeta('${e.id}')" title="Abrir carpeta">📁 ${esc(e.nombre)}${e.estado === 'retirado' ? ' <span class="stock-min">(retirado)</span>' : ''}</div><div class="stock-min">${esc(e.tipoDoc === 'Cédula de ciudadanía' ? 'CC' : e.tipoDoc || '')} ${esc(e.doc || '')}${e.tel ? ' · ' + esc(e.tel) : ''}</div></td>
         <td>${esc(e.cargo)}${e.area ? `<div class="stock-min">${esc(e.area)}</div>` : ''}</td>
         <td>${CONTRATO_LBL[e.contrato] || ''}${finTxt}<div class="stock-min">desde ${fechaTxt(e.ingreso)}${antig ? ' · ' + antig + (antig === 1 ? ' año' : ' años') : ''}</div></td>
         <td class="num">${money(e.salario)}</td>
         <td>${v ? `<b>${v.saldo}</b> <span class="stock-min">días disponibles</span>` : '<span class="stock-min">No aplica</span>'}</td>
         <td><span class="${colDocs}" style="font-weight:700">${dp.n}/${dp.total}</span> <span class="doc-pct">documentos</span></td>
         <td class="num" style="white-space:nowrap">
+          <button class="btn-mini" title="Carpeta y hoja de vida" onclick="abrirCarpeta('${e.id}')">📁</button>
           <button class="btn-mini" title="Registrar ausencia" onclick="abrirModalAusencia('${e.id}')">📅</button>
           <button class="btn-mini" title="Editar" onclick="editarEmpleado('${e.id}')">✎</button>
           <button class="btn-mini" title="Eliminar" onclick="eliminarEmpleado('${e.id}')">🗑</button>
@@ -955,6 +987,7 @@
     if (!confirm('¿Eliminar a ' + e.nombre + ' y sus ausencias? Si solo se retiró, mejor edítelo y márquelo como "Retirado" para conservar su historial.')) return;
     empleados = empleados.filter(x => x.id !== id); ausencias = ausencias.filter(a => a.empId !== id);
     permisos = permisos.filter(a => a.empId !== id); novedades = novedades.filter(a => a.empId !== id); capacitaciones = capacitaciones.filter(a => a.empId !== id);
+    archivosDe(id).then(l => tx('readwrite').then(st => l.forEach(a => st.delete(a.id)))).catch(() => {});
     guardar(); render();
   }
 
@@ -992,6 +1025,129 @@
     else Animo.clic();
   }
   function eliminarAusencia(id) { if (!confirm('¿Eliminar este registro?')) return; ausencias = ausencias.filter(a => a.id !== id); guardar(); render(); }
+
+  /* ════════ CARPETA DEL EMPLEADO ════════
+     Los archivos (PDF, fotos, Word) se guardan en este dispositivo con IndexedDB,
+     que admite archivos grandes (localStorage no). Base 'gh_archivos'. */
+  const MAX_MB = 10;
+  let dbArch = null;
+  function abrirDB() {
+    if (dbArch) return Promise.resolve(dbArch);
+    return new Promise((ok, mal) => {
+      const r = indexedDB.open('gh_archivos', 1);
+      r.onupgradeneeded = () => { const st = r.result.createObjectStore('archivos', { keyPath: 'id' }); st.createIndex('empId', 'empId'); };
+      r.onsuccess = () => { dbArch = r.result; ok(dbArch); };
+      r.onerror = () => mal(r.error);
+    });
+  }
+  function tx(modo) { return abrirDB().then(db => db.transaction('archivos', modo).objectStore('archivos')); }
+  const pedir = (req) => new Promise((ok, mal) => { req.onsuccess = () => ok(req.result); req.onerror = () => mal(req.error); });
+  const archivosDe = (empId) => tx('readonly').then(st => pedir(st.index('empId').getAll(empId)));
+  const tam = (b) => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+
+  let carEmp = null, carDocKey = null;
+  function abrirCarpeta(id) {
+    carEmp = empleados.find(x => x.id === id); if (!carEmp) return;
+    document.getElementById('carTitulo').innerHTML = '📁 Carpeta de <span>' + esc(carEmp.nombre) + '</span>';
+    verCarTab('docs'); pintarCarpeta();
+    document.getElementById('ovCarpeta').classList.add('open');
+  }
+  function verCarTab(t) {
+    document.querySelectorAll('[data-ct]').forEach(b => b.classList.toggle('active', b.dataset.ct === t));
+    document.getElementById('carDocs').style.display = t === 'docs' ? '' : 'none';
+    document.getElementById('carHv').style.display = t === 'hv' ? '' : 'none';
+    document.getElementById('carHist').style.display = t === 'hist' ? '' : 'none';
+  }
+  // Quien solo puede ver Gestión humana abre la carpeta pero no sube ni borra
+  const soloVer = () => typeof puedeEditar === 'function' && !puedeEditar(ESP === 'lab' ? 'talento_lab' : 'talento_ips');
+  function pintarCarpeta() {
+    const e = carEmp, rw = !soloVer();
+    archivosDe(e.id).catch(() => []).then(arch => {
+      const slots = DOCUMENTOS.concat([['otro', 'Otros documentos']]);
+      const dp = docsPct(e);
+      document.getElementById('carDocs').innerHTML =
+        `<div style="font-size:12.5px;color:#6b675e;margin-bottom:8px">Documentos completos: <b class="${dp.n === dp.total ? 'verde' : 'ambar'}">${dp.n}/${dp.total}</b> · Suba el archivo (PDF, foto o Word, hasta ${MAX_MB} MB) y queda marcado como entregado.</div>` +
+        slots.map(([k, lbl]) => {
+          const fs = arch.filter(a => a.docKey === k), ok = k !== 'otro' && (e.docs || {})[k];
+          return `<div class="doc-slot"><span class="estado">${k === 'otro' ? '📎' : (ok ? '✅' : '⬜')}</span>
+            <span class="nom"><b>${lbl}</b>${fs.map(a => `<span class="arch">📄 <a href="#" onclick="verArchivo('${a.id}');return false">${esc(a.nombre)}</a> · ${tam(a.tamano)} · ${fechaTxt(a.fecha)}${rw ? ` <a href="#" title="Eliminar archivo" onclick="borrarArchivo('${a.id}');return false" style="color:#c0392b;margin-left:4px">✕</a>` : ''}</span>`).join('') || (ok ? '<span class="arch">Entregado (sin archivo digital)</span>' : '')}</span>
+            ${rw && k !== 'otro' ? `<button class="btn-mini" title="${ok ? 'Marcar como pendiente' : 'Marcar como entregado'}" onclick="marcarDoc('${k}')">${ok ? '↩︎' : '✔'}</button>` : ''}
+            ${rw ? `<button class="btn-mini" onclick="elegirArchivo('${k}')">⬆️ Subir</button>` : ''}</div>`;
+        }).join('');
+      pintarHojaVida(); pintarHistorial();
+    });
+  }
+  function marcarDoc(k) { carEmp.docs = carEmp.docs || {}; carEmp.docs[k] = !carEmp.docs[k]; guardar(); render(); pintarCarpeta(); Animo.clic(); }
+  function elegirArchivo(k) { carDocKey = k; const i = document.getElementById('carArchivo'); i.value = ''; i.click(); }
+  function subirArchivo(input) {
+    const f = input.files && input.files[0]; if (!f) return;
+    if (f.size > MAX_MB * 1048576) { avisoFlotante('El archivo pesa ' + tam(f.size) + '. El máximo es ' + MAX_MB + ' MB.'); return; }
+    const reg = { id: nuevoId('f'), empId: carEmp.id, docKey: carDocKey, nombre: f.name, tipo: f.type, tamano: f.size, fecha: isoHoy(), blob: f };
+    tx('readwrite').then(st => pedir(st.put(reg))).then(() => {
+      if (carDocKey !== 'otro') { carEmp.docs = carEmp.docs || {}; carEmp.docs[carDocKey] = true; guardar(); render(); }
+      pintarCarpeta();
+      const dp = docsPct(carEmp);
+      if (dp.n === dp.total) Animo.celebrar({ emoji: '📁', titulo: '¡Carpeta completa!', sub: carEmp.nombre + ' tiene todos sus documentos', premio: Animo.frase(), grande: true });
+      else Animo.celebrar({ emoji: '📄', titulo: '¡Documento guardado!', sub: f.name });
+    }).catch(() => avisoFlotante('No se pudo guardar el archivo en este dispositivo (¿espacio lleno o navegación privada?).'));
+  }
+  function verArchivo(id) {
+    tx('readonly').then(st => pedir(st.get(id))).then(a => {
+      if (!a) return;
+      const url = URL.createObjectURL(a.blob), w = window.open(url, '_blank');
+      if (!w) { const l = document.createElement('a'); l.href = url; l.download = a.nombre; document.body.appendChild(l); l.click(); l.remove(); }
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    });
+  }
+  function borrarArchivo(id) {
+    if (!confirm('¿Eliminar este archivo de la carpeta?')) return;
+    tx('readwrite').then(st => pedir(st.delete(id))).then(() => { pintarCarpeta(); Animo.sonido.borrar(); });
+  }
+  function datosHv(e) {
+    const v = vacaciones(e);
+    return [['Documento', (e.tipoDoc || '') + ' ' + (e.doc || '—')], ['Fecha de nacimiento', fechaTxt(e.nac)], ['Teléfono', e.tel || '—'], ['Correo', e.correo || '—'], ['Dirección', e.dir || '—'], ['Contacto de emergencia', e.emergencia || '—'],
+      ['Cargo', e.cargo || '—'], ['Área', e.area || '—'], ['Contrato', (CONTRATO_LBL[e.contrato] || '') + (e.fin ? ' hasta ' + fechaTxt(e.fin) : '')], ['Fecha de ingreso', fechaTxt(e.ingreso)],
+      ['Salario / honorarios', money(e.salario)], ['Estado', e.estado === 'retirado' ? 'Retirado (' + fechaTxt(e.retiro) + ')' : 'Activo'],
+      ['EPS', e.eps || '—'], ['Pensión', e.afp || '—'], ['ARL', e.arl || '—'], ['Caja de compensación', e.caja || '—'], ['Cuenta para el pago', e.banco || '—'],
+      ['Último examen ocupacional', fechaTxt(e.examen)], ['Próximo examen', fechaTxt(e.examenProx)], ['Vacaciones disponibles', v ? v.saldo + ' días' : 'No aplica']];
+  }
+  function pintarHojaVida() {
+    const e = carEmp;
+    document.getElementById('carHv').innerHTML = `<div class="hv-grid">${datosHv(e).map(([a, b]) => `<div><b>${a}</b>${esc(b)}</div>`).join('')}</div>` +
+      (e.obs ? `<div style="margin-top:12px;font-size:13px"><b style="font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#8a7444">Observaciones</b><br>${esc(e.obs)}</div>` : '') +
+      `<div style="margin-top:12px"><button class="btn-sec" onclick="cerrar('ovCarpeta');editarEmpleado('${e.id}')">✎ Editar datos</button></div>`;
+  }
+  function historial(e) {
+    const h = [];
+    if (e.ingreso) h.push({ f: e.ingreso, t: '🟢 Ingreso como ' + (e.cargo || '') });
+    ausencias.filter(a => a.empId === e.id).forEach(a => h.push({ f: a.desde, t: (TIPOS_AUS[a.tipo] || TIPOS_AUS.otro).lbl + ' · ' + a.dias + ' días' + (a.notas ? ' · ' + a.notas : '') }));
+    permisos.filter(p => p.empId === e.id).forEach(p => h.push({ f: p.fecha, t: '🙋 Permiso ' + p.estado + ' · ' + p.motivo + ' (' + p.cant + ' ' + p.unidad + ')' }));
+    novedades.filter(n => n.empId === e.id).forEach(n => h.push({ f: n.fecha, t: (TIPOS_NOV[n.tipo] || TIPOS_NOV.otro).lbl + (n.cant ? ' · ' + n.cant + ' h' : '') + (n.valor ? ' · ' + money(n.valor) : '') + (n.det ? ' · ' + n.det : '') }));
+    capacitaciones.filter(c => c.empId === e.id).forEach(c => h.push({ f: c.fecha, t: '🎓 ' + c.curso + (c.horas ? ' · ' + c.horas + ' h' : '') + (c.entidad ? ' · ' + c.entidad : '') }));
+    if (e.estado === 'retirado' && e.retiro) h.push({ f: e.retiro, t: '⚪ Retiro' });
+    return h.sort((a, b) => (a.f < b.f ? 1 : -1));
+  }
+  function pintarHistorial() {
+    const h = historial(carEmp);
+    document.getElementById('carHist').innerHTML = h.length ? h.map(x => `<div class="hist-row"><span class="f">${fechaTxt(x.f)}</span><span>${esc(x.t)}</span></div>`).join('') : '<div class="empty">Sin movimientos todavía.</div>';
+  }
+  function imprimirHojaVida() {
+    const e = carEmp; if (!e) return;
+    const docs = DOCUMENTOS.map(([k, l]) => `<li>${(e.docs || {})[k] ? '☑' : '☐'} ${l}</li>`).join('');
+    const hist = historial(e).map(x => `<tr><td>${fechaTxt(x.f)}</td><td>${esc(x.t)}</td></tr>`).join('');
+    const w = window.open('', '_blank'); if (!w) { avisoFlotante('Permita las ventanas emergentes para imprimir.'); return; }
+    w.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Hoja de vida — ${esc(e.nombre)}</title>
+      <style>body{font-family:Inter,Arial,sans-serif;color:#2b2a26;margin:36px;font-size:12.5px}h1{font-family:Georgia,serif;margin:0 0 2px;font-size:22px}h2{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#8a7444;border-bottom:2px solid #b49a62;padding-bottom:4px;margin:22px 0 10px}
+      .g{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px}.g b{display:block;font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:#8a867c}ul{columns:2;padding-left:16px;margin:0}li{margin-bottom:3px;list-style:none}
+      table{width:100%;border-collapse:collapse}td{padding:5px 6px;border-bottom:1px solid #eee;vertical-align:top}td:first-child{width:110px;color:#8a867c}.cab{display:flex;justify-content:space-between;align-items:center}</style></head><body>
+      <div class="cab"><div><h1>${esc(e.nombre)}</h1><div>${esc(e.cargo || '')} · ${esc(ESPACIOS[ESP].nombre)}</div></div><img src="assets/logo.png" style="height:54px" onerror="this.style.display='none'"></div>
+      <h2>Hoja de vida laboral</h2><div class="g">${datosHv(e).map(([a, b]) => `<div><b>${a}</b>${esc(b)}</div>`).join('')}</div>
+      <h2>Documentos de la carpeta</h2><ul>${docs}</ul>
+      <h2>Historial</h2><table>${hist || '<tr><td colspan="2">Sin movimientos</td></tr>'}</table>
+      <p style="margin-top:26px;color:#8a867c;font-size:10.5px">Generado el ${fechaTxt(isoHoy())} · Información confidencial (datos personales protegidos por la Ley 1581 de 2012).</p>
+      <script>setTimeout(function(){window.print()},400)<\/script></body></html>`);
+    w.document.close();
+  }
 
   function cerrar(id) { document.getElementById(id).classList.remove('open'); }
   function cerrarOverlay(e, id) { if (e.target === document.getElementById(id)) cerrar(id); }
