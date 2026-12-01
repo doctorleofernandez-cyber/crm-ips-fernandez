@@ -253,6 +253,7 @@
 
     <div class="gh-tabs">
       <button class="gh-tab active" data-tab="empleados" onclick="verTab('empleados')">👥 Empleados</button>
+      <button class="gh-tab" data-tab="hojas" onclick="verTab('hojas')">📁 Hojas de vida</button>
       <button class="gh-tab" data-tab="alertas" onclick="verTab('alertas')">⚠️ Alertas</button>
       <button class="gh-tab" data-tab="ausencias" onclick="verTab('ausencias')">📅 Vacaciones y ausencias</button>
       <button class="gh-tab" data-tab="permisos" onclick="verTab('permisos')">🙋 Permisos <span id="nPerm"></span></button>
@@ -279,6 +280,15 @@
             <tbody id="empBody"></tbody>
           </table>
         </div>
+      </div>
+    </div>
+
+    <!-- Hojas de vida -->
+    <div class="gh-sec" id="tab-hojas">
+      <div class="panel">
+        <div class="panel-head"><div class="ph-title">📁 Hojas de vida y carpetas del personal</div></div>
+        <div class="canales-grid" id="hojasGrid"></div>
+        <div class="ley">Toque una carpeta para ver o subir la hoja de vida y los demás documentos, ver el historial o imprimir la hoja de vida laboral.</div>
       </div>
     </div>
 
@@ -850,7 +860,20 @@
       : '<tr><td colspan="8" class="empty">Todavía no hay capacitaciones registradas.</td></tr>';
   }
 
-  function render() { renderKPIs(); renderEmpleados(); renderAlertas(); renderAusencias(); renderPermisos(); renderNovedades(); renderCursos(); renderCumples(); }
+  function renderHojas() {
+    const l = misEmpleados().sort((a, b) => (a.estado === 'retirado') - (b.estado === 'retirado') || a.nombre.localeCompare(b.nombre));
+    document.getElementById('hojasGrid').innerHTML = l.length ? l.map(e => {
+      const dp = docsPct(e), pct = Math.round(dp.n / dp.total * 100), col = pct === 100 ? '#4f9d4f' : (pct >= 50 ? '#d4a85a' : '#c0392b');
+      return `<div class="canal-card" style="cursor:pointer" onclick="abrirCarpeta('${e.id}')">
+        <div class="canal-top"><div class="canal-ic" style="background:rgba(180,154,98,0.15)">📁</div>
+          <div><div class="canal-nom">${esc(e.nombre)}</div><div class="stock-min">${esc(e.cargo || '')}${e.estado === 'retirado' ? ' · retirado' : ''}</div></div>
+          <div class="canal-num">${dp.n} / ${dp.total}</div></div>
+        <div class="canal-bar"><div class="canal-bar-fill" style="width:${pct}%;background:${col}"></div></div>
+        <div class="canal-meta"><span>${(e.docs || {}).hv ? '✅ Hoja de vida entregada' : '⬜ Falta la hoja de vida'}</span><span style="color:#8a7444;font-weight:600">Abrir ›</span></div>
+      </div>`; }).join('') : '<div class="empty">Todavía no hay empleados. Agréguelos con “＋ Nuevo empleado” y aquí aparecerá la carpeta de cada uno.</div>';
+  }
+
+  function render() { renderKPIs(); renderEmpleados(); renderHojas(); renderAlertas(); renderAusencias(); renderPermisos(); renderNovedades(); renderCursos(); renderCumples(); }
 
   /* ── Acciones: permisos ── */
   function abrirModalPermiso() {
@@ -1074,7 +1097,7 @@
             ${rw && k !== 'otro' ? `<button class="btn-mini" title="${ok ? 'Marcar como pendiente' : 'Marcar como entregado'}" onclick="marcarDoc('${k}')">${ok ? '↩︎' : '✔'}</button>` : ''}
             ${rw ? `<button class="btn-mini" onclick="elegirArchivo('${k}')">⬆️ Subir</button>` : ''}</div>`;
         }).join('');
-      pintarHojaVida(); pintarHistorial();
+      pintarHojaVida(); pintarHistorial(); renderHojas();
     });
   }
   function marcarDoc(k) { carEmp.docs = carEmp.docs || {}; carEmp.docs[k] = !carEmp.docs[k]; guardar(); render(); pintarCarpeta(); Animo.clic(); }
