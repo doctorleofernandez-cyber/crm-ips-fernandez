@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Inventario | IPS Fernández O&M</title>
+  <script src="tema.js"></script>
+  <link rel="stylesheet" href="light-theme.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --negro: #000000; --negro-panel: rgba(14,14,22,0.82);
+      --dorado: #b49a62; --dorado-claro: #d4c39a; --blanco: #ffffff; --gris: #888888;
+      --verde: #4f9d4f; --rojo: #d07070; --amarillo: #d4a85a;
+    }
+    body { background: #faf9f6; font-family: 'Inter', sans-serif; color: #2b2a26; min-height: 100vh; display: flex; }
+
+    /* Sidebar */
+    .sidebar { width: 220px; flex-shrink: 0; min-height: 100vh; background: var(--negro-panel); border-right: 1px solid rgba(180,154,98,0.15); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; height: 100vh; }
+    .sidebar-logo { padding: 22px 18px; border-bottom: 1px solid rgba(180,154,98,0.12); display: flex; align-items: center; gap: 10px; }
+    .logo-icon { width: 40px; height: auto; flex-shrink: 0; filter: drop-shadow(0 0 6px rgba(180,154,98,0.2)); }
+    .logo-text { font-family: 'Playfair Display', serif; font-size: 13px; font-weight: 700; line-height: 1.3; color: var(--blanco); }
+    .logo-text span { color: var(--dorado); }
+    .logo-sub { font-size: 9px; color: var(--gris); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 1px; }
+    .nav { flex: 1; padding: 14px 10px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+    .nav-section { font-size: 9px; color: #8a867c; letter-spacing: 2px; text-transform: uppercase; padding: 8px 10px 3px; margin-top: 4px; }
+    .nav-item { display: flex; align-items: center; gap: 9px; padding: 9px 10px; border-radius: 7px; cursor: pointer; font-size: 12.5px; color: var(--gris); transition: all 0.2s; text-decoration: none; }
+    .nav-item:hover { background: rgba(180,154,98,0.06); color: var(--blanco); }
+    .nav-item.active { background: rgba(180,154,98,0.12); color: var(--dorado); }
+    .nav-icon { font-size: 14px; width: 18px; text-align: center; flex-shrink: 0; }
+    .sidebar-footer { padding: 14px 18px; border-top: 1px solid rgba(255,255,255,0.06); }
+    .user-info { display: flex; align-items: center; gap: 9px; }
+    .user-avatar { width: 32px; height: 32px; background: rgba(180,154,98,0.15); border: 1px solid rgba(180,154,98,0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--dorado); font-weight: 700; flex-shrink: 0; }
+    .user-name { font-size: 12px; font-weight: 500; }
+    .user-role { font-size: 10px; color: var(--gris); }
+
+    /* Main */
+    .main { margin-left: 220px; flex: 1; padding: 32px 36px; min-height: 100vh; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; gap: 14px; flex-wrap: wrap; }
+    .page-title { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; color: #2b2a26; }
+    .page-title span { color: var(--dorado); }
+    .page-sub { font-size: 12px; color: #8a867c; margin-top: 3px; }
+    .topbar-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .sel { font-size: 13px; font-weight: 600; color: #6b675e; background: rgba(255,255,255,0.62); border: 1px solid rgba(0,0,0,0.12); padding: 9px 12px; border-radius: 8px; cursor: pointer; outline: none; }
+    .sel:focus { border-color: rgba(180,154,98,0.45); }
+    .btn-primary { font-size: 12px; font-weight: 600; background: var(--dorado); color: var(--negro); border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; transition: opacity 0.2s; }
+    .btn-primary:hover { opacity: 0.85; }
+    .btn-sec { font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.62); border: 1px solid rgba(0,0,0,0.12); color: #6b675e; padding: 10px 16px; border-radius: 8px; cursor: pointer; }
+    .btn-sec:hover { background: rgba(180,154,98,0.12); border-color: rgba(180,154,98,0.35); color: #8a7444; }
+
+    .mes-chip { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 12.5px; font-weight: 600; color: #8a7444; background: rgba(180,154,98,0.14); border: 1px solid rgba(180,154,98,0.35); padding: 5px 12px; border-radius: 20px; }
+
+    /* KPIs */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 26px; }
+    .stat-card { background: rgba(255,255,255,0.62); border: 1px solid rgba(0,0,0,0.07); border-radius: 12px; padding: 18px 20px; box-shadow: 0 4px 18px rgba(70,60,40,0.07); }
+    .stat-label { font-size: 11px; color: #8a867c; font-weight: 500; }
+    .stat-value { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: #2b2a26; margin-top: 6px; }
+    .stat-value.ok { color: #4f9d4f; } .stat-value.warn { color: #cc8a2b; }
+
+    .section-title { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 700; color: #2b2a26; margin: 6px 0 14px; }
+
+    /* Tarjetas por canal */
+    .canales-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; margin-bottom: 30px; }
+    .canal-card { background: rgba(255,255,255,0.66); border: 1px solid rgba(0,0,0,0.08); border-radius: 14px; padding: 16px 18px; box-shadow: 0 4px 18px rgba(70,60,40,0.07); }
+    .canal-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .canal-ic { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; font-size: 17px; flex-shrink: 0; }
+    .canal-nom { font-size: 13.5px; font-weight: 600; color: #2b2a26; }
+    .canal-num { font-size: 12px; color: #6b675e; margin-left: auto; font-weight: 600; }
+    .canal-bar { height: 8px; background: rgba(0,0,0,0.07); border-radius: 5px; overflow: hidden; }
+    .canal-bar-fill { height: 100%; border-radius: 5px; transition: width 0.4s; }
+    .canal-meta { display: flex; justify-content: space-between; margin-top: 8px; font-size: 11.5px; color: #8a867c; }
+    .canal-estado { font-weight: 600; }
+    .canal-estado.ok { color: #4f9d4f; } .canal-estado.bad { color: #c0392b; }
+
+    /* Paneles */
+    .panel { background: rgba(255,255,255,0.62); border: 1px solid rgba(0,0,0,0.07); border-radius: 14px; padding: 22px; box-shadow: 0 4px 18px rgba(70,60,40,0.07); margin-bottom: 22px; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+    .ph-title { font-size: 14px; font-weight: 600; color: #2b2a26; }
+    .chart-box { position: relative; height: 300px; }
+
+    /* Tablas */
+    .tbl { width: 100%; border-collapse: collapse; }
+    .tbl th { text-align: left; font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #8a867c; padding: 9px 10px; border-bottom: 1px solid rgba(0,0,0,0.08); }
+    .tbl th.num, .tbl td.num { text-align: right; }
+    .tbl td { padding: 9px 10px; font-size: 13px; color: #3a3228; border-bottom: 1px solid rgba(0,0,0,0.05); vertical-align: middle; }
+    .tbl tr:last-child td { border-bottom: none; }
+    .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 11px; }
+    .resp-nom { font-weight: 600; color: #2b2a26; }
+
+    .estado-sel { font-size: 11.5px; font-weight: 600; border: 1px solid rgba(0,0,0,0.12); border-radius: 7px; padding: 5px 8px; cursor: pointer; outline: none; background: rgba(255,255,255,0.8); }
+    .e-recibido { color: #8a7a52; } .e-diseno { color: #2f6fb0; } .e-fabricacion { color: #b5651d; } .e-terminado { color: #3f8a3f; } .e-entregado { color: #2b2a26; }
+    .unid { font-weight: 700; color: #2b2a26; }
+    .est { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 11px; white-space: nowrap; }
+    .est-ok { background: rgba(79,157,79,0.12); color: #3f8a3f; }
+    .est-bajo { background: rgba(212,168,90,0.18); color: #a8741c; }
+    .est-agotado { background: rgba(192,57,43,0.12); color: #c0392b; }
+    .vence { font-size: 11px; margin-top: 2px; }
+    .vence.pronto { color: #a8741c; } .vence.vencido { color: #c0392b; font-weight: 600; }
+    .stock { font-weight: 700; color: #2b2a26; font-size: 14px; }
+    .stock-min { font-size: 11px; color: #8a867c; }
+    .barra { height: 6px; background: rgba(0,0,0,0.07); border-radius: 4px; overflow: hidden; margin-top: 4px; width: 90px; margin-left: auto; }
+    .barra > div { height: 100%; border-radius: 4px; }
+    .filtros { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .buscar { flex: 1; min-width: 180px; background: rgba(255,255,255,0.8); border: 1px solid rgba(0,0,0,0.12); border-radius: 8px; padding: 9px 12px; font-size: 13px; outline: none; }
+    .mov-ent { color: #3f8a3f; font-weight: 700; } .mov-sal { color: #c0392b; font-weight: 700; }
+    .compra-row { display: grid; grid-template-columns: minmax(0,1fr) 90px 80px; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,0.06); font-size: 13px; }
+    .compra-row input { width: 100%; text-align: right; background: #fff; border: 1px solid rgba(0,0,0,0.12); border-radius: 7px; padding: 7px 9px; font-size: 13px; outline: none; }
+    .proc-row { display: grid; grid-template-columns: 46px minmax(0,1fr) 74px 30px; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,0.06); }
+    .proc-row input { width: 100%; background: #fff; border: 1px solid rgba(0,0,0,0.12); border-radius: 7px; padding: 8px 9px; font-size: 13px; outline: none; font-family: 'Inter', sans-serif; }
+    .proc-row .p-icon { text-align: center; font-size: 16px; padding: 6px 2px; }
+    .proc-row .p-meta { text-align: right; }
+    .proc-head { display: grid; grid-template-columns: 46px minmax(0,1fr) 74px 30px; gap: 8px; font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #8a7444; padding-bottom: 4px; }
+    .tec-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(0,0,0,0.06); font-size: 13px; }
+    .tec-tag { font-size: 10.5px; color: #8a867c; margin-left: 6px; }
+    .tec-grupo { font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #8a7444; margin: 14px 0 2px; }
+    .tec-grupo:first-child { margin-top: 0; }
+    .papel { font-size: 11.5px; color: #6b675e; white-space: nowrap; }
+    .cli { font-size: 11.5px; color: #6b675e; margin-top: 2px; }
+    .obs { font-size: 11px; color: #8a867c; margin-top: 2px; max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .env-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; background: rgba(180,154,98,0.10); border: 1px solid rgba(180,154,98,0.3); border-radius: 14px; padding: 4px 10px; margin: 0 6px 6px 0; cursor: pointer; }
+    .env-chip input { margin: 0; }
+    .env-chip.vacio { opacity: 0.5; cursor: default; }
+    .env-n { font-size: 10.5px; color: #8a7444; margin-left: 4px; }
+    .correo-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid rgba(0,0,0,0.06); font-size: 13px; }
+    .correo-row input { width: 100%; background: #fff; border: 1px solid rgba(0,0,0,0.12); border-radius: 7px; padding: 8px 10px; font-size: 12.5px; outline: none; }
+
+    .canal-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+    .canal-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .btn-mini { background: rgba(255,255,255,0.85); border: 1px solid rgba(0,0,0,0.1); border-radius: 6px; width: 28px; height: 28px; cursor: pointer; font-size: 12px; color: #8a7444; }
+    .btn-mini:hover { background: rgba(180,154,98,0.15); }
+    .empty { text-align: center; padding: 36px 20px; color: #8a867c; font-size: 13px; }
+
+    /* Modal */
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(40,30,12,0.45); z-index: 200; align-items: center; justify-content: center; }
+    .overlay.open { display: flex; }
+    .modal { background: #fdfcfa; border: 1px solid rgba(180,154,98,0.35); border-radius: 14px; width: 100%; max-width: 520px; padding: 32px; position: relative; box-shadow: 0 24px 60px rgba(70,60,40,0.22); max-height: 92vh; overflow-y: auto; }
+    .modal-close { position: absolute; top: 16px; right: 16px; background: none; border: none; color: #8a867c; font-size: 18px; cursor: pointer; }
+    .modal-close:hover { color: #8a7444; }
+    .modal-title { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; margin-bottom: 22px; color: #2b2a26; }
+    .modal-title span { color: #8a7444; }
+    .form-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .form-group.full { grid-column: span 2; }
+    .form-group label { font-size: 10px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: #8a7444; }
+    .form-group input, .form-group select { background: rgba(255,255,255,0.75); border: 1px solid rgba(0,0,0,0.10); border-radius: 8px; padding: 10px 14px; font-size: 13px; color: #2b2a26; font-family: 'Inter', sans-serif; outline: none; }
+    .form-group input:focus, .form-group select:focus { border-color: rgba(180,154,98,0.45); }
+    .form-group select option { background: #fdfcfa; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(0,0,0,0.07); }
+    .btn-cancel { padding: 10px 20px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.12); background: rgba(255,255,255,0.62); color: #6b675e; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-guardar { padding: 10px 24px; border-radius: 8px; border: none; background: linear-gradient(135deg, var(--dorado), var(--dorado-claro)); color: #2b2a26; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .metas-canal-row { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid rgba(0,0,0,0.06); }
+    .metas-canal-row:last-child { border: none; }
+    .metas-canal-row .mc-nom { flex: 1; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+    .metas-canal-row input { width: 90px; text-align: right; background: rgba(255,255,255,0.85); border: 1px solid rgba(0,0,0,0.12); border-radius: 7px; padding: 8px 10px; font-size: 13px; outline: none; }
+
+    .sidebar { background: #f2f0eb !important; }
+
+    @media (max-width: 760px) {
+      .main { margin-left: 0; padding: 70px 14px 28px; max-width: 100vw; overflow-x: hidden; }
+      .main > * { max-width: 100%; min-width: 0; }
+      .topbar { flex-direction: column; align-items: stretch; gap: 12px; }
+      .topbar-actions { width: 100%; }
+      .topbar-actions .sel, .topbar-actions .btn-primary, .topbar-actions .btn-sec { flex: 1; min-height: 44px; }
+      .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .stat-value { font-size: 20px; }
+      .canales-grid { grid-template-columns: 1fr; }
+      .chart-box { height: 260px; }
+      .tbl-wrap { overflow-x: auto; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-group.full { grid-column: span 1; }
+      .form-group input, .form-group select { font-size: 14px; padding: 11px 12px; }
+      .modal-footer { flex-direction: column-reverse; }
+      .btn-cancel, .btn-guardar { width: 100%; min-height: 44px; }
+    }
+  </style>
+<link rel="stylesheet" href="sidebar.css?v=7" />
+<link rel="stylesheet" href="crm.css" />
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <img src="assets/logo.png" alt="IPS Fernández" class="logo-icon" />
+      <div><div class="logo-text">IPS Fernández <span>O&M</span></div><div class="logo-sub">Laboratorio</div></div>
+    </div>
+    <nav class="nav">
+      <a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a>
+      <div class="nav-divider"></div>
+      <div class="nav-section">Laboratorio</div>
+      <a href="laboratorio.html" class="nav-item"><span class="nav-icon">🦷</span> Panel del laboratorio</a>
+      <a href="inventario-lab.html" class="nav-item active"><span class="nav-icon">📦</span> Inventario</a>
+      <div class="nav-divider"></div>
+      <a href="ajustes.html" class="nav-item"><span class="nav-icon">⚙</span> Ajustes</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar">LF</div>
+        <div><div class="user-name">IPS Fernández O & M</div><div class="user-role">doctorleofernandez</div></div>
+      </div>
+      <button class="logout-btn" onclick="cerrarSesion()">→ Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 class="page-title">Inventario <span>del laboratorio</span></h1>
+        <div class="page-sub">Materiales, entradas y salidas, alertas de stock y lista de compras</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn-sec" onclick="abrirModalCompras()">🛒 Lista de compras</button>
+        <button class="btn-sec" onclick="abrirModalMov(null, 'entrada')">📥 Registrar entrada / salida</button>
+        <button class="btn-primary" onclick="abrirModalMaterial()">＋ Nuevo material</button>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">Materiales</div><div class="stat-value" id="kTotal">0</div></div>
+      <div class="stat-card"><div class="stat-label">Stock bajo o agotado</div><div class="stat-value warn" id="kBajo">0</div></div>
+      <div class="stat-card"><div class="stat-label">Por vencer (30 días) o vencidos</div><div class="stat-value warn" id="kVence">0</div></div>
+      <div class="stat-card"><div class="stat-label">Valor del inventario</div><div class="stat-value" id="kValor">$0</div></div>
+    </div>
+
+    <!-- Materiales -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="ph-title">📦 Materiales</div>
+        <div class="filtros" style="flex:1;justify-content:flex-end">
+          <input class="buscar" id="buscar" placeholder="🔍 Buscar material, proveedor o lote…" oninput="renderMateriales()" />
+          <select class="sel" id="filtroCat" onchange="renderMateriales()"></select>
+          <select class="sel" id="filtroEst" onchange="renderMateriales()">
+            <option value="">Todos los estados</option>
+            <option value="bajo">⚠️ Stock bajo o agotado</option>
+            <option value="vence">⏰ Por vencer o vencidos</option>
+          </select>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>Material</th><th>Categoría</th><th class="num">Stock</th><th>Estado</th><th>Proveedor</th><th class="num">Costo unit.</th><th></th></tr></thead>
+          <tbody id="matBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Movimientos -->
+    <div class="panel">
+      <div class="panel-head"><div class="ph-title">🔄 Últimos movimientos</div></div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>Fecha</th><th>Material</th><th>Tipo</th><th class="num">Cantidad</th><th>Motivo / trabajo</th><th>Registró</th></tr></thead>
+          <tbody id="movBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal material -->
+  <div class="overlay" id="ovMat" onclick="cerrarOverlay(event,'ovMat')">
+    <div class="modal">
+      <button class="modal-close" onclick="cerrar('ovMat')">✕</button>
+      <div class="modal-title" id="tituloMat">Nuevo <span>material</span></div>
+      <form id="matForm" onsubmit="guardarMaterial(event)">
+        <input type="hidden" id="mId" />
+        <div class="form-grid">
+          <div class="form-group full"><label>Nombre del material</label><input type="text" id="mNombre" placeholder="Ej: Bloques de disilicato de litio A2 HT" required /></div>
+          <div class="form-group"><label>Categoría</label><select id="mCat"></select></div>
+          <div class="form-group"><label>Unidad de medida</label><select id="mUnidad">
+            <option>unidades</option><option>bloques</option><option>discos</option><option>gramos</option><option>ml</option><option>frascos</option><option>cajas</option><option>kits</option>
+          </select></div>
+          <div class="form-group"><label>Stock actual</label><input type="number" id="mStock" min="0" step="any" value="0" /></div>
+          <div class="form-group"><label>Stock mínimo (alerta)</label><input type="number" id="mMin" min="0" step="any" value="0" /></div>
+          <div class="form-group"><label>Proveedor</label><input type="text" id="mProv" placeholder="Nombre del proveedor" /></div>
+          <div class="form-group"><label>Correo del proveedor</label><input type="email" id="mProvEmail" placeholder="ventas@proveedor.com" /></div>
+          <div class="form-group"><label>Costo por unidad ($)</label><input type="number" id="mCosto" min="0" step="any" value="0" /></div>
+          <div class="form-group"><label>Ubicación</label><input type="text" id="mUbic" placeholder="Ej: Estante 2, nevera" /></div>
+          <div class="form-group"><label>Lote</label><input type="text" id="mLote" placeholder="Opcional" /></div>
+          <div class="form-group"><label>Vencimiento</label><input type="date" id="mVence" /></div>
+          <div class="form-group full"><label>Observaciones</label><input type="text" id="mObs" placeholder="Color, tamaño, referencia…" /></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" onclick="cerrar('ovMat')">Cancelar</button>
+          <button type="submit" class="btn-guardar">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal movimiento -->
+  <div class="overlay" id="ovMov" onclick="cerrarOverlay(event,'ovMov')">
+    <div class="modal">
+      <button class="modal-close" onclick="cerrar('ovMov')">✕</button>
+      <div class="modal-title">Entrada <span>o salida</span></div>
+      <form id="movForm" onsubmit="guardarMov(event)">
+        <div class="form-grid">
+          <div class="form-group full"><label>Material</label><select id="vMat" onchange="pintarStockMov()"></select></div>
+          <div class="form-group"><label>Tipo</label><select id="vTipo" onchange="pintarStockMov()">
+            <option value="entrada">📥 Entrada (compra / llegada)</option>
+            <option value="salida">📤 Salida (uso / consumo)</option>
+            <option value="ajuste">🧮 Ajuste (conteo físico)</option>
+          </select></div>
+          <div class="form-group"><label id="lblCant">Cantidad</label><input type="number" id="vCant" min="0" step="any" required /></div>
+          <div class="form-group"><label>Fecha</label><input type="date" id="vFecha" required /></div>
+          <div class="form-group"><label>Trabajo del laboratorio (opcional)</label><select id="vOrden"></select></div>
+          <div class="form-group full"><label>Motivo / nota</label><input type="text" id="vNota" placeholder="Ej: Factura 123, uso en carillas, conteo mensual…" /></div>
+        </div>
+        <div id="vStockInfo" style="font-size:12.5px;color:#6b675e;margin-top:12px"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" onclick="cerrar('ovMov')">Cancelar</button>
+          <button type="submit" class="btn-guardar">Registrar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal lista de compras -->
+  <div class="overlay" id="ovCompras" onclick="cerrarOverlay(event,'ovCompras')">
+    <div class="modal">
+      <button class="modal-close" onclick="cerrar('ovCompras')">✕</button>
+      <div class="modal-title">Lista <span>de compras</span></div>
+      <p style="font-size:12.5px;color:#6b675e;margin-bottom:12px;line-height:1.5">Materiales en o por debajo del mínimo. La cantidad sugerida deja el stock en el doble del mínimo; puede cambiarla.</p>
+      <div id="comprasCont"></div>
+      <div id="comprasTotal" style="text-align:right;font-weight:700;margin-top:10px;font-size:14px"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" onclick="copiarCompras()">📋 Copiar</button>
+        <button type="button" class="btn-guardar" onclick="enviarCompras()">✉️ Enviar pedido por correo</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="sidebar.js?v=22"></script>
+  <script src="animo.js?v=3"></script>
+  <script>
+  /* ════════ INVENTARIO DEL LABORATORIO ════════
+     Materiales con stock, mínimo, costo, lote y vencimiento, y un registro de
+     movimientos (entradas, salidas y ajustes) que actualiza el stock.
+     Datos: 'lab_inventario' (materiales) y 'lab_movimientos'. */
+
+  const I_KEY = 'lab_inventario', V_KEY = 'lab_movimientos';
+  const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const CATEGORIAS = [
+    { id: 'disilicato', label: 'Disilicato de litio',      icon: '💎' },
+    { id: 'circonio',   label: 'Circonio',                 icon: '👑' },
+    { id: 'feldespato', label: 'Cerámica feldespática',    icon: '🏺' },
+    { id: 'impresion',  label: 'Resinas de impresión 3D',  icon: '🖨️' },
+    { id: 'maquillaje', label: 'Glaseado y maquillajes',   icon: '🎨' },
+    { id: 'modelos',    label: 'Yesos y modelos',          icon: '🧱' },
+    { id: 'fresas',     label: 'Fresas y consumibles CAD/CAM', icon: '⚙️' },
+    { id: 'otros',      label: 'Otros',                    icon: '📦' },
+  ];
+  const TIPO_MOV = { entrada: '📥 Entrada', salida: '📤 Salida', ajuste: '🧮 Ajuste' };
+
+  let materiales = [], movimientos = [];
+  const ANIO_INICIO = 2027;
+  function hoyRef() { return new Date().getFullYear() < ANIO_INICIO ? new Date(ANIO_INICIO, 0, 1) : new Date(); }
+  const isoHoy = () => hoyRef().toISOString().slice(0, 10);
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+  const money = (v) => '$' + Math.round(Number(v) || 0).toLocaleString('es-CO');
+  const num = (v) => (Math.round((Number(v) || 0) * 100) / 100).toLocaleString('es-CO');
+  const catInfo = (id) => CATEGORIAS.find(c => c.id === id) || CATEGORIAS[CATEGORIAS.length - 1];
+  const nuevoId = (p) => p + Date.now() + Math.random().toString(36).slice(2, 5);
+
+  /* ── Datos de ejemplo ── */
+  function seedEjemplo() {
+    const y = hoyRef().getFullYear();
+    const m = (nombre, cat, unidad, stock, min, costo, prov, extra) => Object.assign({ id: nuevoId('m'), nombre, cat, unidad, stock, min, costo, prov, provEmail: '', ubic: '', lote: '', vence: '', obs: '' }, extra || {});
+    materiales = [
+      m('Bloques de disilicato de litio A2 HT', 'disilicato', 'bloques', 12, 10, 95000, 'Proveedor dental', { ubic: 'Estante 1' }),
+      m('Bloques de disilicato de litio A1 LT', 'disilicato', 'bloques', 4, 8, 95000, 'Proveedor dental', { ubic: 'Estante 1' }),
+      m('Discos de circonio multicapa 98 mm', 'circonio', 'discos', 3, 2, 650000, 'Proveedor dental', { ubic: 'Estante 2' }),
+      m('Cerámica feldespática en polvo (dentina A2)', 'feldespato', 'gramos', 180, 100, 900, 'Proveedor dental'),
+      m('Líquido de modelar cerámica', 'feldespato', 'ml', 40, 50, 450, 'Proveedor dental'),
+      m('Resina de impresión para modelos', 'impresion', 'ml', 2500, 1000, 180, 'Distribuidor 3D', { lote: 'R-2207', vence: y + '-03-15', ubic: 'Gabinete oscuro' }),
+      m('Resina para incrustaciones impresas A2', 'impresion', 'ml', 300, 500, 1200, 'Distribuidor 3D', { lote: 'I-118', vence: y + '-01-20', ubic: 'Nevera' }),
+      m('Glaseado en pasta', 'maquillaje', 'frascos', 2, 2, 210000, 'Proveedor dental'),
+      m('Yeso tipo IV', 'modelos', 'gramos', 8000, 5000, 12, 'Depósito dental'),
+      m('Fresas para fresadora (juego)', 'fresas', 'kits', 0, 1, 380000, 'Proveedor CAD/CAM'),
+    ];
+    const f = isoHoy();
+    movimientos = [
+      { id: nuevoId('v'), fecha: f, matId: materiales[0].id, tipo: 'entrada', cant: 10, nota: 'Compra inicial', quien: 'u_owner' },
+      { id: nuevoId('v'), fecha: f, matId: materiales[1].id, tipo: 'salida', cant: 2, nota: 'Uso en carillas', quien: 'u_owner' },
+    ];
+    guardar();
+  }
+  function cargar() {
+    try { materiales = JSON.parse(localStorage.getItem(I_KEY)); } catch (e) { materiales = null; }
+    try { movimientos = JSON.parse(localStorage.getItem(V_KEY)) || []; } catch (e) { movimientos = []; }
+    if (!Array.isArray(materiales)) seedEjemplo();
+  }
+  function guardar() { localStorage.setItem(I_KEY, JSON.stringify(materiales)); localStorage.setItem(V_KEY, JSON.stringify(movimientos)); }
+
+  /* ── Estado de cada material ── */
+  function estado(m) {
+    const s = Number(m.stock) || 0, min = Number(m.min) || 0;
+    if (s <= 0) return 'agotado';
+    if (min > 0 && s <= min) return 'bajo';
+    return 'ok';
+  }
+  function diasParaVencer(m) {
+    if (!m.vence) return null;
+    return Math.ceil((new Date(m.vence + 'T00:00:00') - hoyRef()) / 86400000);
+  }
+  const porVencer = (m) => { const d = diasParaVencer(m); return d !== null && d <= 30; };
+
+  function usuarioNombre(id) {
+    try { const u = (JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).find(x => x.id === id); if (u) return u.nombre; } catch (e) {}
+    return id === 'u_owner' ? 'Dr. Leo Fernández' : '—';
+  }
+  function usuarioId() { return localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario') || 'u_owner'; }
+  function ordenesLab() { try { return JSON.parse(localStorage.getItem('lab_ordenes')) || []; } catch (e) { return []; } }
+
+  /* ── KPIs ── */
+  function renderKPIs() {
+    document.getElementById('kTotal').textContent = materiales.length;
+    document.getElementById('kBajo').textContent = materiales.filter(m => estado(m) !== 'ok').length;
+    document.getElementById('kVence').textContent = materiales.filter(porVencer).length;
+    document.getElementById('kValor').textContent = money(materiales.reduce((a, m) => a + (Number(m.stock) || 0) * (Number(m.costo) || 0), 0));
+  }
+
+  /* ── Tabla de materiales ── */
+  function pintarFiltros() {
+    const s = document.getElementById('filtroCat'), v = s.value;
+    s.innerHTML = '<option value="">Todas las categorías</option>' + CATEGORIAS.map(c => `<option value="${c.id}">${c.icon} ${c.label}</option>`).join('');
+    s.value = v;
+  }
+  function renderMateriales() {
+    const q = document.getElementById('buscar').value.trim().toLowerCase();
+    const cat = document.getElementById('filtroCat').value, fe = document.getElementById('filtroEst').value;
+    let lista = materiales.slice();
+    if (q) lista = lista.filter(m => [m.nombre, m.prov, m.lote, m.ubic, m.obs].join(' ').toLowerCase().includes(q));
+    if (cat) lista = lista.filter(m => m.cat === cat);
+    if (fe === 'bajo') lista = lista.filter(m => estado(m) !== 'ok');
+    if (fe === 'vence') lista = lista.filter(porVencer);
+    // Primero lo urgente: agotados, bajos, por vencer
+    const peso = (m) => ({ agotado: 0, bajo: 1, ok: 2 }[estado(m)]) - (porVencer(m) ? 0.5 : 0);
+    lista.sort((a, b) => peso(a) - peso(b) || a.nombre.localeCompare(b.nombre));
+    if (!lista.length) { document.getElementById('matBody').innerHTML = '<tr><td colspan="7" class="empty">No hay materiales con ese filtro. Use “＋ Nuevo material”.</td></tr>'; return; }
+    document.getElementById('matBody').innerHTML = lista.map(m => {
+      const e = estado(m), c = catInfo(m.cat), d = diasParaVencer(m);
+      const pct = Number(m.min) > 0 ? Math.min(100, Math.round((Number(m.stock) || 0) / (Number(m.min) * 2) * 100)) : 100;
+      const colBarra = e === 'ok' ? '#4f9d4f' : (e === 'bajo' ? '#d4a85a' : '#c0392b');
+      const vence = d === null ? '' : `<div class="vence ${d < 0 ? 'vencido' : (d <= 30 ? 'pronto' : '')}">⏰ ${d < 0 ? 'Vencido hace ' + (-d) + ' días' : (d === 0 ? 'Vence hoy' : 'Vence en ' + d + ' días')}${m.lote ? ' · lote ' + esc(m.lote) : ''}</div>`;
+      return `<tr>
+        <td><div style="font-weight:600;color:#2b2a26">${esc(m.nombre)}</div>${m.ubic ? `<div class="stock-min">📍 ${esc(m.ubic)}</div>` : ''}${vence}</td>
+        <td><span class="canal-tag">${c.icon} ${c.label}</span></td>
+        <td class="num"><div class="stock">${num(m.stock)} <span class="stock-min">${esc(m.unidad)}</span></div><div class="stock-min">mín. ${num(m.min)}</div>
+          <div class="barra"><div style="width:${pct}%;background:${colBarra}"></div></div></td>
+        <td><span class="est est-${e}">${e === 'ok' ? '● Suficiente' : (e === 'bajo' ? '⚠️ Stock bajo' : '⛔ Agotado')}</span></td>
+        <td>${esc(m.prov) || '—'}</td>
+        <td class="num">${money(m.costo)}</td>
+        <td class="num" style="white-space:nowrap">
+          <button class="btn-mini" title="Entrada (sumar)" onclick="abrirModalMov('${m.id}','entrada')" style="color:#3f8a3f;font-weight:800">＋</button>
+          <button class="btn-mini" title="Salida (restar)" onclick="abrirModalMov('${m.id}','salida')" style="color:#c0392b;font-weight:800">－</button>
+          <button class="btn-mini" title="Editar" onclick="editarMaterial('${m.id}')">✎</button>
+          <button class="btn-mini" title="Eliminar" onclick="eliminarMaterial('${m.id}')">🗑</button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  /* ── Movimientos ── */
+  function renderMovimientos() {
+    const lista = movimientos.slice().sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : (a.id < b.id ? 1 : -1))).slice(0, 30);
+    if (!lista.length) { document.getElementById('movBody').innerHTML = '<tr><td colspan="6" class="empty">Todavía no hay movimientos.</td></tr>'; return; }
+    const ords = ordenesLab();
+    document.getElementById('movBody').innerHTML = lista.map(v => {
+      const m = materiales.find(x => x.id === v.matId), f = new Date(v.fecha + 'T00:00:00');
+      const o = v.ordenId ? ords.find(x => x.id === v.ordenId) : null;
+      const cls = v.tipo === 'entrada' ? 'mov-ent' : (v.tipo === 'salida' ? 'mov-sal' : '');
+      const signo = v.tipo === 'entrada' ? '+' : (v.tipo === 'salida' ? '−' : '=');
+      return `<tr>
+        <td>${f.getDate()} ${MESES[f.getMonth()].toLowerCase()} ${f.getFullYear()}</td>
+        <td>${m ? esc(m.nombre) : '<i>Material eliminado</i>'}</td>
+        <td>${TIPO_MOV[v.tipo]}</td>
+        <td class="num ${cls}">${signo}${num(v.cant)} ${m ? esc(m.unidad) : ''}</td>
+        <td>${esc(v.nota) || '—'}${o ? `<div class="stock-min">🦷 ${esc(o.ref || 'Trabajo')}${o.cliente ? ' · ' + esc(o.cliente) : ''}</div>` : ''}</td>
+        <td>${esc(usuarioNombre(v.quien))}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function render() { pintarFiltros(); renderKPIs(); renderMateriales(); renderMovimientos(); }
+
+  /* ── Modal material ── */
+  function llenarCats() { document.getElementById('mCat').innerHTML = CATEGORIAS.map(c => `<option value="${c.id}">${c.icon} ${c.label}</option>`).join(''); }
+  function abrirModalMaterial() {
+    llenarCats(); document.getElementById('matForm').reset(); document.getElementById('mId').value = '';
+    document.getElementById('mStock').disabled = false;
+    document.getElementById('tituloMat').innerHTML = 'Nuevo <span>material</span>';
+    document.getElementById('ovMat').classList.add('open');
+  }
+  const CAMPOS = { mNombre: 'nombre', mCat: 'cat', mUnidad: 'unidad', mStock: 'stock', mMin: 'min', mProv: 'prov', mProvEmail: 'provEmail', mCosto: 'costo', mUbic: 'ubic', mLote: 'lote', mVence: 'vence', mObs: 'obs' };
+  function editarMaterial(id) {
+    const m = materiales.find(x => x.id === id); if (!m) return;
+    llenarCats(); document.getElementById('mId').value = id;
+    Object.keys(CAMPOS).forEach(k => { document.getElementById(k).value = m[CAMPOS[k]] == null ? '' : m[CAMPOS[k]]; });
+    document.getElementById('mStock').disabled = true;   // el stock se cambia con entradas, salidas o ajustes
+    document.getElementById('tituloMat').innerHTML = 'Editar <span>material</span>';
+    document.getElementById('ovMat').classList.add('open');
+  }
+  function guardarMaterial(e) {
+    e.preventDefault();
+    const id = document.getElementById('mId').value, d = {};
+    Object.keys(CAMPOS).forEach(k => { d[CAMPOS[k]] = document.getElementById(k).value.trim(); });
+    ['min', 'costo'].forEach(k => d[k] = Number(d[k]) || 0);
+    if (!d.nombre) return;
+    if (id) { delete d.stock; Object.assign(materiales.find(x => x.id === id), d); Animo.clic(); }
+    else {
+      d.stock = Number(d.stock) || 0;
+      const m = Object.assign({ id: nuevoId('m') }, d); materiales.push(m);
+      if (d.stock > 0) movimientos.push({ id: nuevoId('v'), fecha: isoHoy(), matId: m.id, tipo: 'entrada', cant: d.stock, nota: 'Stock inicial', quien: usuarioId() });
+      Animo.celebrar({ emoji: '📦', titulo: '¡Material agregado!', sub: d.nombre });
+    }
+    guardar(); cerrar('ovMat'); render();
+  }
+  function eliminarMaterial(id) {
+    const m = materiales.find(x => x.id === id); if (!m) return;
+    if (!confirm('¿Eliminar "' + m.nombre + '" del inventario? Sus movimientos quedan en el historial.')) return;
+    materiales = materiales.filter(x => x.id !== id); guardar(); render();
+  }
+
+  /* ── Modal movimiento ── */
+  function abrirModalMov(matId, tipo) {
+    if (!materiales.length) { avisoFlotante('Primero agregue un material.'); return; }
+    document.getElementById('movForm').reset();
+    document.getElementById('vMat').innerHTML = materiales.slice().sort((a, b) => a.nombre.localeCompare(b.nombre)).map(m => `<option value="${m.id}">${esc(m.nombre)} (${num(m.stock)} ${esc(m.unidad)})</option>`).join('');
+    if (matId) document.getElementById('vMat').value = matId;
+    document.getElementById('vTipo').value = tipo || 'entrada';
+    document.getElementById('vFecha').value = isoHoy();
+    const ords = ordenesLab().filter(o => o.estado !== 'entregado').sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
+    document.getElementById('vOrden').innerHTML = '<option value="">— Ninguno —</option>' + ords.map(o => `<option value="${o.id}">${esc(o.ref || 'Trabajo')}${o.cliente ? ' · ' + esc(o.cliente) : ''}</option>`).join('');
+    pintarStockMov();
+    document.getElementById('ovMov').classList.add('open');
+  }
+  function pintarStockMov() {
+    const m = materiales.find(x => x.id === document.getElementById('vMat').value), t = document.getElementById('vTipo').value;
+    document.getElementById('lblCant').textContent = t === 'ajuste' ? 'Cantidad contada (stock real)' : 'Cantidad';
+    document.getElementById('vStockInfo').innerHTML = m ? `Stock actual: <b>${num(m.stock)} ${esc(m.unidad)}</b> · mínimo ${num(m.min)}` : '';
+  }
+  function guardarMov(e) {
+    e.preventDefault();
+    const m = materiales.find(x => x.id === document.getElementById('vMat').value); if (!m) return;
+    const tipo = document.getElementById('vTipo').value, cant = Number(document.getElementById('vCant').value) || 0;
+    if (cant <= 0 && tipo !== 'ajuste') { avisoFlotante('Escriba una cantidad mayor que cero.'); return; }
+    const antes = estado(m), stockAntes = Number(m.stock) || 0;
+    if (tipo === 'salida' && cant > stockAntes && !confirm('La salida (' + num(cant) + ') es mayor que el stock (' + num(stockAntes) + '). ¿Registrarla de todas formas? El stock quedará en 0.')) return;
+    m.stock = tipo === 'entrada' ? stockAntes + cant : (tipo === 'salida' ? Math.max(0, stockAntes - cant) : cant);
+    movimientos.push({ id: nuevoId('v'), fecha: document.getElementById('vFecha').value, matId: m.id, tipo, cant, nota: document.getElementById('vNota').value.trim(), ordenId: document.getElementById('vOrden').value, quien: usuarioId() });
+    guardar(); cerrar('ovMov'); render();
+    const ahora = estado(m);
+    if (ahora !== 'ok' && antes === 'ok') {
+      Animo.sonido.borrar();
+      avisoFlotante((ahora === 'agotado' ? '⛔ Se agotó: ' : '⚠️ Stock bajo: ') + m.nombre + '. Quedó en la lista de compras.');
+    } else if (ahora === 'ok' && antes !== 'ok') {
+      Animo.celebrar({ emoji: '✅', titulo: '¡Stock repuesto!', sub: m.nombre + ': ' + num(m.stock) + ' ' + m.unidad, premio: Animo.frase(), grande: true });
+    } else if (tipo === 'entrada') {
+      Animo.celebrar({ emoji: '📥', titulo: '¡Entrada registrada!', sub: '+' + num(cant) + ' ' + m.unidad + ' · ' + m.nombre });
+    } else Animo.clic();
+  }
+
+  /* ── Lista de compras ── */
+  function aComprar() { return materiales.filter(m => estado(m) !== 'ok'); }
+  function abrirModalCompras() {
+    const lista = aComprar();
+    document.getElementById('comprasCont').innerHTML = lista.length
+      ? '<div class="compra-row" style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#8a7444"><span>Material</span><span style="text-align:right">Cantidad</span><span style="text-align:right">Subtotal</span></div>' +
+        lista.map(m => {
+          const sug = Math.max(Number(m.min) * 2 - (Number(m.stock) || 0), Number(m.min) || 1);
+          return `<div class="compra-row" data-id="${m.id}"><span>${esc(m.nombre)}<div class="stock-min">Hay ${num(m.stock)} · mín. ${num(m.min)} ${esc(m.unidad)}${m.prov ? ' · ' + esc(m.prov) : ''}</div></span>
+            <input type="number" min="0" step="any" value="${sug}" oninput="totalCompras()" /><span class="sub" style="text-align:right">—</span></div>`;
+        }).join('')
+      : '<div class="empty">🎉 Todo el inventario está por encima del mínimo.</div>';
+    totalCompras();
+    document.getElementById('ovCompras').classList.add('open');
+  }
+  function lineasCompra() {
+    return [...document.querySelectorAll('#comprasCont .compra-row[data-id]')].map(r => {
+      const m = materiales.find(x => x.id === r.dataset.id), cant = Number(r.querySelector('input').value) || 0;
+      return { m, cant, sub: cant * (Number(m.costo) || 0), fila: r };
+    }).filter(l => l.cant > 0);
+  }
+  function totalCompras() {
+    let t = 0;
+    document.querySelectorAll('#comprasCont .compra-row[data-id]').forEach(r => {
+      const m = materiales.find(x => x.id === r.dataset.id), sub = (Number(r.querySelector('input').value) || 0) * (Number(m.costo) || 0);
+      r.querySelector('.sub').textContent = money(sub); t += sub;
+    });
+    document.getElementById('comprasTotal').textContent = t ? 'Total estimado: ' + money(t) : '';
+  }
+  function textoCompras() {
+    const l = lineasCompra();
+    return 'PEDIDO DE MATERIALES — Laboratorio IPS Fernández O&M\n' + '────────────────────────────\n' +
+      l.map(x => '• ' + x.m.nombre + ': ' + num(x.cant) + ' ' + x.m.unidad + (x.m.prov ? ' (' + x.m.prov + ')' : '')).join('\n') +
+      '\n\nTotal estimado: ' + money(l.reduce((a, x) => a + x.sub, 0)) + '\n\n— Enviado desde el Sistema de Gestión IPS Fernández O&M';
+  }
+  function copiarCompras() {
+    if (!lineasCompra().length) { avisoFlotante('No hay materiales en la lista.'); return; }
+    (navigator.clipboard ? navigator.clipboard.writeText(textoCompras()) : Promise.reject()).then(() => avisoFlotante('📋 Pedido copiado: péguelo en WhatsApp o en su correo')).catch(() => avisoFlotante('No se pudo copiar automáticamente'));
+  }
+  function enviarCompras() {
+    const l = lineasCompra(); if (!l.length) { avisoFlotante('No hay materiales en la lista.'); return; }
+    let lab = ''; try { lab = (JSON.parse(localStorage.getItem('lab_correos')) || {}).lab || ''; } catch (e) {}
+    const para = [...new Set(l.map(x => x.m.provEmail).filter(Boolean).concat(lab ? [lab] : []))];
+    const url = 'mailto:' + para.join(',') + '?subject=' + encodeURIComponent('Pedido de materiales — Laboratorio IPS Fernández O&M') + '&body=' + encodeURIComponent(textoCompras());
+    cerrar('ovCompras');
+    Animo.celebrar({ emoji: '🛒', titulo: '¡Pedido listo para enviar!', sub: l.length + ' material(es)' + (para.length ? '' : ' · agregue el correo del proveedor en cada material') });
+    abrirMailto(url);
+  }
+  function abrirMailto(url) { window.location.href = url; }
+
+  function cerrar(id) { document.getElementById(id).classList.remove('open'); }
+  function cerrarOverlay(e, id) { if (e.target === document.getElementById(id)) cerrar(id); }
+
+  /* ── Arranque ── */
+  cargar();
+  render();
+  </script>
+</body>
+</html>
