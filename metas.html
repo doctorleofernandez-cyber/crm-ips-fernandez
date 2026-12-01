@@ -215,6 +215,26 @@
     .reto-premio { width: 100%; font-size: 12px; font-weight: 600; color: #8a7444; background: rgba(180,154,98,0.10); border: 1px dashed rgba(180,154,98,0.45); border-radius: 8px; padding: 6px 9px; font-family: 'Inter', sans-serif; outline: none; }
     .reto-premio:focus { border-style: solid; background: #fff; }
 
+    /* ── BONO DEL EQUIPO (1 % al cumplir la meta) ── */
+    .bono-box { margin-top: 16px; border: 1px solid rgba(180,154,98,0.40); border-radius: 12px; padding: 16px; background: linear-gradient(135deg, rgba(180,154,98,0.08), rgba(255,255,255,0.9)); }
+    .bono-titulo { font-size: 14px; font-weight: 700; color: #2b2a26; margin-bottom: 12px; }
+    .bono-config { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .bono-config label { display: flex; flex-direction: column; gap: 4px; font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #8a7444; }
+    .bono-config input, .bono-config select { font-size: 13px; padding: 7px 10px; border: 1px solid rgba(0,0,0,0.12); border-radius: 7px; background: #fff; font-family: 'Inter', sans-serif; color: #2b2a26; outline: none; }
+    .bono-config input { width: 90px; }
+    .bono-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .bono-cifra { background: #fff; border: 1px solid #ebe8e1; border-radius: 10px; padding: 10px 12px; }
+    .bono-cifra .lbl { font-size: 10.5px; color: #8a867c; }
+    .bono-cifra .val { font-family: 'Playfair Display', serif; font-size: 19px; font-weight: 700; color: #2b2a26; margin-top: 2px; }
+    .bono-cifra.ok { border-color: rgba(79,157,79,0.45); background: rgba(79,157,79,0.06); }
+    .bono-cifra.ok .val { color: #3f8a3f; }
+    .bono-estado { font-size: 12.5px; margin: 12px 0 0; color: #6b675e; }
+    .bono-ley { margin-top: 12px; font-size: 12px; color: #4a463e; }
+    .bono-ley summary { cursor: pointer; font-weight: 600; color: #8a7444; }
+    .bono-ley ul { margin: 8px 0 0 18px; line-height: 1.55; }
+    .bono-ley li { margin-bottom: 4px; }
+    .bono-ley .aviso { margin-top: 6px; font-size: 11px; color: #8a867c; font-style: italic; }
+
     .sidebar { background: #f2f0eb !important; }
 
     @media (max-width: 760px) {
@@ -337,6 +357,7 @@
         </div>
         <div class="retos-sub" id="retosSub"></div>
         <div class="retos-grid" id="retosGrid"></div>
+        <div class="bono-box" id="bonoBox" style="display:none"></div>
       </div>
 
       <div class="panel">
@@ -773,6 +794,7 @@
     if (vista === 'semanal') renderDashboardSemanal(meta, d);
     else renderDashboardMensual(meta, d);
     renderRetos(meta, d);
+    renderBono(meta, d, mesDeRetos(d));
     renderProyeccion(meta);
   }
 
@@ -847,13 +869,94 @@
         </div>`;
     }).join('');
   }
+  /* ════════ BONO DEL EQUIPO ════════
+     En las metas de dinero: si se cumple la meta del mes, el equipo gana un bono
+     del 1 % (editable) de lo recaudado ese mes. Puede entregarse en dinero o como
+     salida/actividad del equipo. Configuración por meta en 'metas_bono'. */
+  const BONO_KEY = 'metas_bono';
+  const MODALIDADES = {
+    economico: '💵 Económico (dinero)',
+    salida:    '🎉 Salida o actividad del equipo',
+    elige:     '🎁 Cada empleado elige'
+  };
+  function empleadosPorDefecto() {
+    try {
+      const u = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]');
+      const n = Array.isArray(u) ? u.filter(x => !x.owner).length : 0;
+      return n > 0 ? n : 1;
+    } catch (e) { return 1; }
+  }
+  function bonoConfig(metaId) {
+    let todo = {};
+    try { todo = JSON.parse(localStorage.getItem(BONO_KEY)) || {}; } catch (e) {}
+    return Object.assign({ pct: 1, empleados: empleadosPorDefecto(), modalidad: 'economico' }, todo[metaId] || {});
+  }
+  function setBono(metaId, campo, valor) {
+    let todo = {};
+    try { todo = JSON.parse(localStorage.getItem(BONO_KEY)) || {}; } catch (e) {}
+    todo[metaId] = Object.assign(bonoConfig(metaId), { [campo]: campo === 'modalidad' ? valor : Math.max(0, Number(valor) || 0) });
+    localStorage.setItem(BONO_KEY, JSON.stringify(todo));
+    Animo.clic();
+    renderDashboard();
+  }
+  /* Bono ganado en el mes i (0 si no se cumplió la meta). */
+  function bonoDelMes(meta, d, i) {
+    const cfg = bonoConfig(meta.id), obj = Number(d.objetivos[i]) || 0, logr = Number(d.meses[i]) || 0;
+    return (obj > 0 && logr >= obj) ? Math.round(logr * cfg.pct / 100) : 0;
+  }
+  function renderBono(meta, d, i) {
+    const box = document.getElementById('bonoBox');
+    if (meta.tipo !== 'dinero') { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    const cfg = bonoConfig(meta.id), obj = Number(d.objetivos[i]) || 0, logr = Number(d.meses[i]) || 0;
+    const cumplida = obj > 0 && logr >= obj;
+    const bolsa = cumplida ? bonoDelMes(meta, d, i) : Math.round(obj * cfg.pct / 100);
+    const porPersona = cfg.empleados > 0 ? Math.round(bolsa / cfg.empleados) : bolsa;
+    let ganadoAnio = 0, mesesBono = 0;
+    for (let k = 0; k < 12; k++) { const b = bonoDelMes(meta, d, k); if (b > 0) { ganadoAnio += b; mesesBono++; } }
+    const pctTxt = String(cfg.pct).replace('.', ',') + ' %';
+    const esSalida = cfg.modalidad === 'salida';
+    const opciones = Object.keys(MODALIDADES).map(k => `<option value="${k}" ${k === cfg.modalidad ? 'selected' : ''}>${MODALIDADES[k]}</option>`).join('');
+    box.innerHTML = `
+      <div class="bono-titulo">💰 Bono del equipo por cumplir la meta — ${MESES_LARGO[i]} ${anioActual}</div>
+      <div class="bono-config">
+        <label>Porcentaje del recaudo<input type="number" min="0" step="0.1" value="${cfg.pct}" onchange="setBono('${meta.id}','pct',this.value)" /></label>
+        <label>Empleados<input type="number" min="1" step="1" value="${cfg.empleados}" onchange="setBono('${meta.id}','empleados',this.value)" /></label>
+        <label>Cómo se entrega<select onchange="setBono('${meta.id}','modalidad',this.value)">${opciones}</select></label>
+      </div>
+      <div class="bono-cifras">
+        <div class="bono-cifra"><div class="lbl">Recaudo del mes</div><div class="val">${fmt(meta, logr)}</div></div>
+        <div class="bono-cifra ${cumplida ? 'ok' : ''}"><div class="lbl">${cumplida ? (esSalida ? 'Presupuesto para la salida' : 'Bono ganado (' + pctTxt + ')') : 'Bono si se cumple (mínimo)'}</div><div class="val">${fmt(meta, bolsa)}</div></div>
+        <div class="bono-cifra ${cumplida ? 'ok' : ''}"><div class="lbl">${esSalida ? 'Equivale por persona' : 'Por empleado'} (${cfg.empleados})</div><div class="val">${fmt(meta, porPersona)}</div></div>
+        <div class="bono-cifra"><div class="lbl">Bonos ganados en ${anioActual}</div><div class="val">${fmt(meta, ganadoAnio)}</div></div>
+      </div>
+      <div class="bono-estado">${cumplida
+        ? '✅ ¡Meta del mes cumplida! El equipo ganó ' + fmt(meta, bolsa) + (esSalida ? ' para una salida o actividad juntos (cena, paseo, experiencia).' : (cfg.modalidad === 'elige' ? ': cada empleado elige dinero o salida por ' + fmt(meta, porPersona) + '.' : ', ' + fmt(meta, porPersona) + ' por empleado.'))
+        : '🎯 Faltan ' + fmt(meta, Math.max(0, obj - logr)) + ' para la meta de ' + fmt(meta, obj) + '. Al cumplirla, el equipo gana el ' + pctTxt + ' de lo recaudado.'}
+        ${mesesBono ? ' · Meses con bono este año: ' + mesesBono + '.' : ''}</div>
+      <details class="bono-ley">
+        <summary>⚖️ Cómo entregarlo según la norma colombiana</summary>
+        <ul>
+          <li><b>Empleados con contrato laboral, en dinero:</b> un bono que se paga cada vez que se cumple la meta puede considerarse <b>salario</b> (art. 127 del Código Sustantivo del Trabajo) y sumar para prestaciones sociales y seguridad social.</li>
+          <li><b>Para que no sea salario</b> hay que pactarlo <b>por escrito</b> (en el contrato o en un otrosí) como "pago no constitutivo de salario" (art. 128 del CST).</li>
+          <li><b>Límite del 40 %:</b> aunque se pacte como no salarial, si los pagos no salariales pasan del 40 % del total que recibe el empleado en el mes, el excedente paga seguridad social (Ley 1393 de 2010, art. 30).</li>
+          <li><b>En nómina:</b> se registra en la nómina electrónica del mes y se le aplica retención en la fuente si corresponde.</li>
+          <li><b>Salida o actividad del equipo:</b> es un beneficio en especie (cena, paseo, experiencia) que paga la clínica. Conviene dejarlo en una política escrita de bienestar o pactarlo como no salarial, con sus soportes (facturas).</li>
+          <li><b>Contratistas (prestación de servicios):</b> no es nómina ni salario. Se paga como un valor adicional del contrato, contra su cuenta de cobro, con las retenciones que apliquen.</li>
+        </ul>
+        <div class="aviso">Guía orientativa, no reemplaza la asesoría legal. Antes de aplicarla, confírmela con su contador o abogado laboral.</div>
+      </details>`;
+  }
+
   function trimestreTxt(n) { return ['T1 (ene–mar)', 'T2 (abr–jun)', 'T3 (jul–sep)', 'T4 (oct–dic)'][n - 1]; }
 
   function celebrarReto(reto, meta, i) {
     const alcance = reto.alcance === 'mes' ? MESES_LARGO[i] : (reto.alcance === 'trimestre' ? trimestreTxt(Math.floor(i / 3) + 1) : 'Año ' + anioActual);
     const grande = reto.id !== 'r50';
+    const bono = (reto.id !== 'r50' && meta.tipo === 'dinero') ? bonoDelMes(meta, datosAnio(meta, anioActual), i) : 0;
     Animo.celebrar({ emoji: reto.icono, titulo: grande ? '¡Meta cumplida!' : '¡Sigue adelante!',
-      sub: meta.nombre + ' · ' + alcance + ' — ' + reto.titulo, premio: premioDe(meta, reto), grande });
+      sub: meta.nombre + ' · ' + alcance + ' — ' + reto.titulo,
+      premio: bono ? '💰 Bono del equipo: ' + fmt(meta, bono) : premioDe(meta, reto), grande });
   }
 
   /* Sonidos: vienen de animo.js (compartido por todos los módulos). */
