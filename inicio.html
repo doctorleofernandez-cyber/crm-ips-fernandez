@@ -29,7 +29,7 @@
     .frase-dia { margin-top: 6px; font-size: 13px; color: #8a867c; font-style: italic; }
 
     .modulos { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
-    .modulos .modulo { flex: 0 1 340px; }
+    .modulos .modulo { flex: 0 1 300px; }
 
     .modulo {
       background: #ffffff; border: 1px solid #ebe8e1; box-shadow: 0 1px 2px rgba(70,60,40,0.04);
@@ -72,13 +72,19 @@
         <div class="modulo-icon">🏥</div>
         <div class="modulo-nombre">Clínica Dental</div>
         <div class="modulo-sub">IPS Fernández O&amp;M</div>
-        <div class="modulo-desc">Facturación, metas y bonos, marketing y gestión humana.</div>
+        <div class="modulo-desc">Facturación, metas y bonos, y marketing.</div>
       </a>
       <a class="modulo" id="moduloLab" href="laboratorio.html">
         <div class="modulo-icon">🦷</div>
         <div class="modulo-nombre">Laboratorio Dental</div>
         <div class="modulo-sub">Leo Fernández NU SAS</div>
-        <div class="modulo-desc">Trabajos, inventario, equipos, facturación y gestión humana.</div>
+        <div class="modulo-desc">Trabajos, inventario, equipos y facturación.</div>
+      </a>
+      <a class="modulo" id="moduloGH" href="gestion-humana.html">
+        <div class="modulo-icon">🧑‍💼</div>
+        <div class="modulo-nombre">Gestión Humana</div>
+        <div class="modulo-sub">🔒 Clínica y laboratorio</div>
+        <div class="modulo-desc">Entra con clave aparte. Personal de las dos empresas: hojas de vida, contratos, permisos y cursos.</div>
       </a>
     </div>
 
@@ -87,7 +93,7 @@
     </div>
   </div>
 
-  <script src="sidebar.js?v=27"></script>
+  <script src="sidebar.js?v=28"></script>
   <script src="animo.js?v=3"></script>
   <script>
     // Exige sesión (si no hay, sidebar.js ya redirige; reforzamos por si acaso)
@@ -105,11 +111,10 @@
         // Mostrar cada módulo solo si el usuario tiene permiso
         if (u && u.permisos) {
           // La tarjeta de la IPS abre la primera sección que la persona puede ver
-          var ips = [['facturacion', 'facturacion.html'], ['metas', 'metas.html'], ['contenido', 'marketing.html'], ['talento_ips', 'gestion-humana.html']].filter(function (x) { return u.permisos[x[0]]; });
+          var ips = [['facturacion', 'facturacion.html'], ['metas', 'metas.html'], ['contenido', 'marketing.html']].filter(function (x) { return u.permisos[x[0]]; });
           if (ips.length) document.getElementById('moduloIPS').href = ips[0][1];
           else document.getElementById('moduloIPS').style.display = 'none';
-          if (!u.permisos.laboratorio && u.permisos.talento_lab) document.getElementById('moduloLab').href = 'gestion-humana.html?esp=lab';
-          else if (!u.permisos.laboratorio) document.getElementById('moduloLab').style.display = 'none';
+          if (!u.permisos.laboratorio) document.getElementById('moduloLab').style.display = 'none';
         }
       } catch (e) {}
 

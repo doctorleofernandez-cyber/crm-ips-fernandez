@@ -32,21 +32,21 @@ window.hashClave = function (uid, clave) {
    NU SAS: Laboratorio). Cada espacio tiene sus Ajustes, su administrador, sus
    usuarios y sus roles. El dueño (Dr. Leo) administra los dos. */
 var MODULOS_ESPACIO = {
-  ips: ['facturacion', 'metas', 'contenido', 'talento_ips', 'ajustes_ips'],
-  lab: ['laboratorio', 'talento_lab', 'ajustes_lab']
+  ips: ['facturacion', 'metas', 'contenido', 'ajustes_ips'],
+  lab: ['laboratorio', 'ajustes_lab']
 };
 var TODOS_MODULOS = MODULOS_ESPACIO.ips.concat(MODULOS_ESPACIO.lab);
 /* Nivel de cada rol por módulo: 'editar' (puede modificar) o 'ver' (solo lectura).
    Lo que no aparece = sin acceso. Ajustes → Usuarios permite cambiarlo por persona. */
 var NIVELES_ROL = {
   // IPS
-  admin:         { facturacion:'editar', metas:'editar', contenido:'editar', talento_ips:'editar', ajustes_ips:'editar' },
+  admin:         { facturacion:'editar', metas:'editar', contenido:'editar', ajustes_ips:'editar' },
   marketing:     { contenido:'editar', metas:'ver' },
   auxiliar:      { facturacion:'editar' },
   asistente:     { metas:'ver' },
   recepcionista: { metas:'ver' },
   // Laboratorio
-  admin_lab:     { laboratorio:'editar', talento_lab:'editar', ajustes_lab:'editar' },
+  admin_lab:     { laboratorio:'editar', ajustes_lab:'editar' },
   disenador:     { laboratorio:'editar' },
   tecnico:       { laboratorio:'editar' },
   ceramista:     { laboratorio:'editar' },
@@ -122,7 +122,7 @@ var PAGINA_MODULO = {
 function moduloDePagina(pagina, query) {
   var lab = /(^|[?&])esp=lab/.test(query || '');
   if (pagina === 'ajustes.html') return lab ? 'ajustes_lab' : 'ajustes_ips';
-  if (pagina === 'gestion-humana.html') return lab ? 'talento_lab' : 'talento_ips';
+  // Gestión humana no depende del rol: se abre con su propia clave (ver gestion-humana.html)
   return PAGINA_MODULO[pagina] || null;
 }
 function rolActual() {
