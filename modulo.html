@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <title>IPS Fernández O&M</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet"/>
+  <style>
+    /* Marco fijo de cada módulo: la página del módulo va adentro y la música
+       (ambiente.js) vive aquí, así no se corta al cambiar de menú. */
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #faf9f6; }
+    #marco { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  </style>
+  <script>
+    // Sin sesión, a la entrada
+    if (!(localStorage.getItem('crm_sesion') || sessionStorage.getItem('crm_sesion'))) location.replace('index.html');
+  </script>
+</head>
+<body>
+  <iframe id="marco" name="marco" title="Módulo" allow="autoplay; clipboard-write; fullscreen"></iframe>
+  <script src="ambiente.js?v=7"></script>
+</body>
+</html>

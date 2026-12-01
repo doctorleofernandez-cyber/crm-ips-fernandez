@@ -333,8 +333,8 @@
     </div>
   </div>
 
-  <script src="sidebar.js?v=28"></script>
-  <script src="animo.js?v=7"></script>
+  <script src="sidebar.js?v=29"></script>
+  <script src="animo.js?v=10"></script>
   <script>
   /* ════════ INVENTARIO DEL LABORATORIO ════════
      Materiales con stock, mínimo, costo, lote y vencimiento, y un registro de
@@ -612,7 +612,7 @@
     Animo.celebrar({ emoji: '🛒', titulo: '¡Pedido listo para enviar!', sub: l.length + ' material(es)' + (para.length ? '' : ' · agregue el correo del proveedor en cada material') });
     abrirMailto(url);
   }
-  function abrirMailto(url) { window.location.href = url; }
+  function abrirMailto(url) { (window.top || window).location.href = url; }   // desde el marco del módulo
 
   function cerrar(id) { document.getElementById(id).classList.remove('open'); }
   function cerrarOverlay(e, id) { if (e.target === document.getElementById(id)) cerrar(id); }

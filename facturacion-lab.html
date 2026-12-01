@@ -371,8 +371,8 @@
     </div>
   </div>
 
-  <script src="sidebar.js?v=28"></script>
-  <script src="animo.js?v=7"></script>
+  <script src="sidebar.js?v=29"></script>
+  <script src="animo.js?v=10"></script>
   <script>
   /* ════════ FACTURACIÓN DEL LABORATORIO ════════
      Facturas a clientes/doctores armadas desde los trabajos terminados del
@@ -684,7 +684,7 @@
     Animo.celebrar({ emoji: '✉️', titulo: '¡Factura lista para enviar!', sub: f.numero + (f.email ? ' · ' + f.email : ' · agregue el correo del cliente') });
     abrirMailto('mailto:' + (f.email || '') + '?subject=' + encodeURIComponent('Factura ' + f.numero + ' — Leo Fernández NU SAS') + '&body=' + encodeURIComponent(textoFactura(f)));
   }
-  function abrirMailto(url) { window.location.href = url; }
+  function abrirMailto(url) { (window.top || window).location.href = url; }   // desde el marco del módulo
   function imprimirFactura(id) {
     const f = facturas.find(x => x.id === id); if (!f) return;
     const t = totales(f), c = clinica();

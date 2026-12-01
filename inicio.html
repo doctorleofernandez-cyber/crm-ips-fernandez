@@ -68,19 +68,19 @@
     </div>
 
     <div class="modulos">
-      <a class="modulo" id="moduloIPS" href="facturacion.html">
+      <a class="modulo" id="moduloIPS" href="modulo.html?p=facturacion.html">
         <div class="modulo-icon">🏥</div>
         <div class="modulo-nombre">Clínica Dental</div>
         <div class="modulo-sub">IPS Fernández O&amp;M</div>
         <div class="modulo-desc">Facturación, metas y bonos, y marketing.</div>
       </a>
-      <a class="modulo" id="moduloLab" href="laboratorio.html">
+      <a class="modulo" id="moduloLab" href="modulo.html?p=laboratorio.html">
         <div class="modulo-icon">🦷</div>
         <div class="modulo-nombre">Laboratorio Dental</div>
         <div class="modulo-sub">Leo Fernández NU SAS</div>
         <div class="modulo-desc">Trabajos, inventario, equipos y facturación.</div>
       </a>
-      <a class="modulo" id="moduloGH" href="gestion-humana.html">
+      <a class="modulo" id="moduloGH" href="modulo.html?p=gestion-humana.html">
         <div class="modulo-icon">🧑‍💼</div>
         <div class="modulo-nombre">Gestión Humana</div>
         <div class="modulo-sub">Clínica y laboratorio</div>
@@ -93,8 +93,8 @@
     </div>
   </div>
 
-  <script src="sidebar.js?v=28"></script>
-  <script src="animo.js?v=7"></script>
+  <script src="sidebar.js?v=29"></script>
+  <script src="animo.js?v=10"></script>
   <script>
     // Exige sesión (si no hay, sidebar.js ya redirige; reforzamos por si acaso)
     (function () {
@@ -112,7 +112,7 @@
         if (u && u.permisos) {
           // La tarjeta de la IPS abre la primera sección que la persona puede ver
           var ips = [['facturacion', 'facturacion.html'], ['metas', 'metas.html'], ['contenido', 'marketing.html']].filter(function (x) { return u.permisos[x[0]]; });
-          if (ips.length) document.getElementById('moduloIPS').href = ips[0][1];
+          if (ips.length) document.getElementById('moduloIPS').href = 'modulo.html?p=' + ips[0][1];
           else document.getElementById('moduloIPS').style.display = 'none';
           if (!u.permisos.laboratorio) document.getElementById('moduloLab').style.display = 'none';
         }

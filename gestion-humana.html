@@ -631,7 +631,7 @@
     document.getElementById('candado').style.display = 'none';
     if (window.Animo) Animo.celebrar({ emoji: '🔓', titulo: 'Gestión humana', sub: 'Bienvenido' });
   }
-  function cerrarGH() { sessionStorage.removeItem('gh_abierto'); location.href = 'inicio.html'; }
+  function cerrarGH() { sessionStorage.removeItem('gh_abierto'); (window.top || window).location.href = 'inicio.html'; }
   function cambiarClaveGH() {
     const actual = prompt('Escriba la clave actual de Gestión humana:'); if (actual === null) return;
     if (hashGH(actual) !== localStorage.getItem('gh_clave')) { avisoFlotante('La clave actual no es correcta.'); return; }
@@ -677,8 +677,8 @@
       '<a href="#" class="nav-item" onclick="cerrarGH();return false"><span class="nav-icon">🔒</span> Cerrar Gestión humana</a>' : '');
   })();
   </script>
-  <script src="sidebar.js?v=28"></script>
-  <script src="animo.js?v=7"></script>
+  <script src="sidebar.js?v=29"></script>
+  <script src="animo.js?v=10"></script>
   <script>
   const E_KEY = 'gh_empleados', A_KEY = 'gh_ausencias';
   const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
@@ -1013,7 +1013,7 @@
     const txt = 'NOVEDADES DE NÓMINA — ' + MESES_LARGO[m - 1] + ' ' + y + ' — ' + ESPACIOS[ESP].nombre + '\n────────────────────────────\n' +
       l.sort((a, b) => nombreEmp(a.empId).localeCompare(nombreEmp(b.empId))).map(n => '• ' + nombreEmp(n.empId) + ' — ' + TIPOS_NOV[n.tipo].lbl.replace(/^\S+\s/, '') + (n.cant ? ': ' + n.cant + ' h' : '') + (n.valor ? ' · ' + (n.tipo === 'descuento' ? '−' : '') + money(n.valor) : '') + ' (' + fechaTxt(n.fecha) + ')' + (n.det ? ' · ' + n.det : '')).join('\n') +
       '\n\n— ' + ESPACIOS[ESP].nombre + ' · Gestión humana';
-    window.location.href = 'mailto:?subject=' + encodeURIComponent('Novedades de nómina ' + MESES_LARGO[m - 1] + ' ' + y + ' — ' + ESPACIOS[ESP].nombre) + '&body=' + encodeURIComponent(txt);
+    (window.top || window).location.href = 'mailto:?subject=' + encodeURIComponent('Novedades de nómina ' + MESES_LARGO[m - 1] + ' ' + y + ' — ' + ESPACIOS[ESP].nombre) + '&body=' + encodeURIComponent(txt);
   }
 
   /* ── Acciones: cursos ── */

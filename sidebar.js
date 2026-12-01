@@ -7,7 +7,7 @@ window.cerrarSesion = function () {
   sessionStorage.removeItem('crm_rol');
   localStorage.removeItem('crm_usuario');
   sessionStorage.removeItem('crm_usuario');
-  location.href = 'index.html';
+  (window.top || window).location.href = 'index.html';
 };
 
 /* ════════ CLAVE DE INGRESO ════════
@@ -164,13 +164,13 @@ function puedeAcceder(modulo) {
 (function () {
   var enLogin = /index\.html$/.test(location.pathname) || /\/$/.test(location.pathname);
   var sesion = localStorage.getItem('crm_sesion') || sessionStorage.getItem('crm_sesion');
-  if (!enLogin && !sesion) { location.replace('index.html'); return; }
+  if (!enLogin && !sesion) { (window.top || window).location.replace('index.html'); return; }
 
   /* Guardia por rol: si la página no está permitida para el rol, al dashboard. */
   if (!enLogin) {
     var pagina = location.pathname.split('/').pop().split('?')[0] || 'index.html';
     var modulo = moduloDePagina(pagina, location.search.slice(1));
-    if (modulo && !puedeAcceder(modulo)) { location.replace('inicio.html'); return; }
+    if (modulo && !puedeAcceder(modulo)) { (window.top || window).location.replace('inicio.html'); return; }
     if (modulo && !puedeEditar(modulo)) activarSoloLectura();
   }
 })();
@@ -435,7 +435,8 @@ function avisoFlotante(msg) {
       }
       yaNavegando = true;
       if (e && e.preventDefault) e.preventDefault();
-      window.location.href = href;
+      // Salir del módulo (menú principal) se hace en la ventana principal, fuera del marco
+      (/^(index|inicio)\.html/.test(href) ? (window.top || window) : window).location.href = href;
     }
 
     item.addEventListener('touchend', function (e) {
@@ -470,7 +471,7 @@ function avisoFlotante(msg) {
     logoutBtn.addEventListener('touchend', function (e) {
       if (logoutMoved) return;
       e.preventDefault();
-      window.location.href = 'index.html';
+      window.cerrarSesion();
     }, { passive: false });
   }
 
