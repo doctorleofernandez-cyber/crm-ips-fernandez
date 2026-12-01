@@ -286,7 +286,8 @@
     <!-- Hojas de vida -->
     <div class="gh-sec" id="tab-hojas">
       <div class="panel">
-        <div class="panel-head"><div class="ph-title">📁 Hojas de vida y carpetas del personal</div></div>
+        <div class="panel-head"><div class="ph-title">📁 Hojas de vida y carpetas del personal</div>
+          <button class="btn-sec" id="btnEjemplo" onclick="cargarEjemploHV()">🧪 Ver un ejemplo</button></div>
         <div class="canales-grid" id="hojasGrid"></div>
         <div class="ley">Toque una carpeta para ver o subir la hoja de vida y los demás documentos, ver el historial o imprimir la hoja de vida laboral.</div>
       </div>
@@ -1170,6 +1171,77 @@
       <p style="margin-top:26px;color:#8a867c;font-size:10.5px">Generado el ${fechaTxt(isoHoy())} · Información confidencial (datos personales protegidos por la Ley 1581 de 2012).</p>
       <script>setTimeout(function(){window.print()},400)<\/script></body></html>`);
     w.document.close();
+  }
+
+  /* ════════ EJEMPLO: empleado ficticio con su hoja de vida ════════
+     Crea una persona de ejemplo completa y le dibuja una hoja de vida (imagen PNG)
+     que se guarda en su carpeta, para ver cómo funciona todo. */
+  function hojaDeVidaPNG(d) {
+    return new Promise(ok => {
+      const W = 1240, H = 1754, c = document.createElement('canvas'); c.width = W; c.height = H;
+      const g = c.getContext('2d'), dor = '#b49a62', osc = '#2b2a26', gris = '#6b675e';
+      g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+      g.fillStyle = '#f5efe3'; g.fillRect(0, 0, 400, H);
+      g.fillStyle = dor; g.beginPath(); g.arc(200, 210, 120, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#fff'; g.font = 'bold 96px Georgia'; g.textAlign = 'center'; g.fillText(d.iniciales, 200, 245);
+      g.textAlign = 'left';
+      let y = 400;
+      const tituloIzq = (t) => { g.fillStyle = dor; g.font = 'bold 24px Arial'; g.fillText(t.toUpperCase(), 50, y); y += 14; g.fillRect(50, y, 300, 3); y += 40; };
+      const lineaIzq = (t) => { g.fillStyle = osc; g.font = '24px Arial'; envolver(t, 50, 300, 32).forEach(l => { g.fillText(l, 50, y); y += 32; }); y += 8; };
+      function envolver(t, x, ancho, alto) { g.font = g.font; const pal = t.split(' '), lineas = []; let l = ''; pal.forEach(p => { const prueba = l ? l + ' ' + p : p; if (g.measureText(prueba).width > ancho && l) { lineas.push(l); l = p; } else l = prueba; }); if (l) lineas.push(l); return lineas; }
+      tituloIzq('Contacto'); d.contacto.forEach(lineaIzq);
+      y += 20; tituloIzq('Habilidades'); d.habilidades.forEach(h => lineaIzq('• ' + h));
+      y += 20; tituloIzq('Idiomas'); d.idiomas.forEach(lineaIzq);
+      // Columna derecha
+      g.fillStyle = osc; g.font = 'bold 60px Georgia'; g.fillText(d.nombre, 450, 170);
+      g.fillStyle = dor; g.font = '30px Arial'; g.fillText(d.cargo, 452, 222);
+      g.fillStyle = gris; g.font = 'italic 24px Arial'; let yy = 290;
+      envolver(d.perfil, 450, 740, 34).forEach(l => { g.fillText(l, 450, yy); yy += 34; });
+      const tituloDer = (t) => { yy += 30; g.fillStyle = dor; g.font = 'bold 26px Arial'; g.fillText(t.toUpperCase(), 450, yy); yy += 14; g.fillRect(450, yy, 740, 3); yy += 44; };
+      tituloDer('Experiencia laboral');
+      d.experiencia.forEach(x => {
+        g.fillStyle = osc; g.font = 'bold 27px Arial'; g.fillText(x[0], 450, yy); yy += 34;
+        g.fillStyle = dor; g.font = '22px Arial'; g.fillText(x[1], 450, yy); yy += 32;
+        g.fillStyle = gris; g.font = '23px Arial'; x[2].forEach(t => envolver('• ' + t, 450, 740, 30).forEach(l => { g.fillText(l, 450, yy); yy += 30; })); yy += 18;
+      });
+      tituloDer('Formación académica');
+      d.formacion.forEach(x => { g.fillStyle = osc; g.font = 'bold 26px Arial'; g.fillText(x[0], 450, yy); yy += 32; g.fillStyle = gris; g.font = '23px Arial'; g.fillText(x[1], 450, yy); yy += 44; });
+      tituloDer('Cursos');
+      d.cursos.forEach(t => { g.fillStyle = gris; g.font = '23px Arial'; g.fillText('• ' + t, 450, yy); yy += 32; });
+      g.fillStyle = '#b8b2a5'; g.font = 'italic 20px Arial'; g.fillText('Documento de EJEMPLO generado por el sistema · datos ficticios', 450, H - 50);
+      c.toBlob(ok, 'image/png');
+    });
+  }
+  function cargarEjemploHV() {
+    const lab = ESP === 'lab';
+    const d = lab
+      ? { nombre: 'Julián Andrés Mora', iniciales: 'JM', cargo: 'Ceramista dental', perfil: 'Ceramista dental con 6 años de experiencia en estratificación de feldespato y disilicato de litio, enfocado en estética y caracterización de carillas y coronas.',
+          contacto: ['📞 300 555 0101', '✉️ julian.mora@ejemplo.com', '📍 Medellín, Antioquia'], habilidades: ['Estratificación cerámica', 'Maquillaje y glaseado', 'Disilicato de litio', 'Toma de color', 'Trabajo en equipo'], idiomas: ['Español nativo', 'Inglés básico'],
+          experiencia: [['Ceramista dental', 'Laboratorio Sonrisa Arte · 2021 – 2026', ['Carillas y coronas en feldespato y disilicato', 'Caracterización y ajuste de color con el odontólogo']], ['Técnico dental', 'Dental Lab Andino · 2019 – 2021', ['Coronas metal-cerámica y modelos', 'Apoyo en diseño CAD']]],
+          formacion: [['Técnico laboral en mecánica dental', 'Instituto técnico · 2018'], ['Bachiller académico', 'Colegio San José · 2016']], cursos: ['Estratificación avanzada en feldespato (40 h)', 'Bioseguridad (20 h)', 'Manejo de químicos (8 h)'],
+          emp: { cargo: 'Ceramista dental', area: 'Cerámica', tipoDoc: 'Cédula de ciudadanía', doc: '1000000002', salario: 2600000, nac: '1996-03-18', eps: 'Sura', afp: 'Porvenir', arl: 'Sura ARL', caja: 'Comfama' } }
+      : { nombre: 'María Camila Torres', iniciales: 'MT', cargo: 'Auxiliar de odontología', perfil: 'Auxiliar de odontología con 5 años de experiencia en consulta general y estética, asistencia a cuatro manos, esterilización y atención amable al paciente.',
+          contacto: ['📞 300 555 0100', '✉️ maria.torres@ejemplo.com', '📍 Medellín, Antioquia'], habilidades: ['Asistencia a cuatro manos', 'Esterilización y bioseguridad', 'Manejo de agenda', 'Atención al paciente', 'Fotografía clínica básica'], idiomas: ['Español nativo', 'Inglés intermedio'],
+          experiencia: [['Auxiliar de odontología', 'Clínica Dental Sonríe · 2022 – 2026', ['Asistencia en estética y diseño de sonrisa', 'Esterilización, inventario y control de insumos']], ['Auxiliar de odontología', 'Consultorio Odontológico Central · 2020 – 2022', ['Asistencia en odontología general', 'Recepción y agenda de pacientes']]],
+          formacion: [['Técnico laboral en auxiliar en salud oral', 'Instituto de salud · 2019'], ['Bachiller académico', 'Colegio La Presentación · 2017']], cursos: ['Bioseguridad (20 h)', 'Gestión de residuos hospitalarios (16 h)', 'Soporte vital básico – RCP (8 h)'],
+          emp: { cargo: 'Auxiliar de odontología', area: 'Clínica', tipoDoc: 'Cédula de ciudadanía', doc: '1000000001', salario: 1900000, nac: '1998-07-22', eps: 'Sura', afp: 'Protección', arl: 'Sura ARL', caja: 'Comfama' } };
+    if (misEmpleados().some(e => e.ejemplo)) { const ya = misEmpleados().find(e => e.ejemplo); verTab('hojas'); abrirCarpeta(ya.id); verCarTab('docs'); avisoFlotante('El ejemplo ya está cargado: es la carpeta de ' + ya.nombre + '.'); return; }
+    const hace = (m) => { const x = new Date(); x.setMonth(x.getMonth() - m); return iso(x); };
+    const e = Object.assign({ id: nuevoId('h'), espacio: ESP, ejemplo: true, nombre: d.nombre + ' (ejemplo)', tel: '300 555 01' + (lab ? '01' : '00'), correo: d.contacto[1].replace('✉️ ', ''), dir: 'Calle 10 # 20-30, Medellín',
+      emergencia: 'Ana Torres (madre) · 300 555 0199', contrato: 'fijo', ingreso: hace(14), fin: sumarMeses(hace(14), 24), estado: 'activo', banco: 'Bancolombia ahorros 000-000000-00',
+      examen: hace(13), examenProx: sumarMeses(hace(13), 12), vacPrev: 5, obs: 'Empleado de EJEMPLO con datos ficticios. Puede eliminarlo cuando quiera.',
+      docs: { hv: true, cedula: true, contrato: true, titulos: true, eps: true, afp: true, arl: true, caja: true, examen: true, datos: true } }, d.emp);
+    empleados.push(e);
+    novedades.push({ id: nuevoId('n'), empId: e.id, tipo: 'felicitacion', fecha: hace(2), cant: 0, valor: 0, det: 'Reconocimiento por excelente atención' });
+    novedades.push({ id: nuevoId('n'), empId: e.id, tipo: 'hora_extra', fecha: hace(1), cant: 4, valor: 60000, det: 'Jornada extendida' });
+    d.cursos.slice(0, 2).forEach((c, i) => capacitaciones.push({ id: nuevoId('c'), empId: e.id, curso: (catalogo[ESP] || [])[i + 1] ? catalogo[ESP][i + 1].nombre : c, fecha: hace(6 + i), horas: [20, 16][i], entidad: 'Entidad de formación', vence: '', cert: true }));
+    ausencias.push({ id: nuevoId('a'), empId: e.id, tipo: 'vacaciones', desde: hace(4), hasta: hace(4).slice(0, 8) + '15', dias: 5, notas: 'Vacaciones de mitad de año' });
+    guardar(); render();
+    hojaDeVidaPNG(d).then(blob => tx('readwrite').then(st => pedir(st.put({ id: nuevoId('f'), empId: e.id, docKey: 'hv', nombre: 'Hoja de vida - ' + d.nombre + ' (ejemplo).png', tipo: 'image/png', tamano: blob.size, fecha: isoHoy(), blob }))))
+      .catch(() => {}).then(() => {
+        verTab('hojas'); abrirCarpeta(e.id);
+        Animo.celebrar({ emoji: '📁', titulo: '¡Ejemplo listo!', sub: 'Toque el archivo de la hoja de vida para verla', grande: true });
+      });
   }
 
   function cerrar(id) { document.getElementById(id).classList.remove('open'); }
