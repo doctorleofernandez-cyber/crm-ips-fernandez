@@ -1232,11 +1232,12 @@
         <div class="config-card" data-esp="lab">
           <div class="config-card-title">🦷 Laboratorio Dental</div>
           <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">
-            Carga 8 trabajos de ejemplo (carillas, coronas e incrustaciones en distintos estados) con metas por procedimiento, 10 materiales de ejemplo en el inventario y 6 equipos con su mantenimiento.
+            <b>📥 Poner ejemplos:</b> carga 8 trabajos (con clientes ficticios), metas por procedimiento, tarifas, 10 materiales en el inventario y 6 equipos con su mantenimiento. Reemplaza lo que haya.<br>
+            <b>🧹 Quitar ejemplos:</b> deja vacíos los trabajos, el inventario, los equipos y la facturación del laboratorio. Conserva los procedimientos, las metas, las tarifas, el equipo de trabajo, los correos y los datos de la empresa.
           </p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px">
-            <button class="btn-save" style="margin-top:0" onclick="cargarDemoLaboratorio()">📥 &nbsp;Cargar trabajos</button>
-            <button class="btn-danger" onclick="limpiarLaboratorio()">🧹 &nbsp;Limpiar laboratorio</button>
+            <button class="btn-save" style="margin-top:0" onclick="cargarDemoLaboratorio()">📥 &nbsp;Poner ejemplos</button>
+            <button class="btn-danger" onclick="limpiarLaboratorio()">🧹 &nbsp;Quitar ejemplos</button>
           </div>
         </div>
 
@@ -1847,9 +1848,9 @@
     }
     // ── Laboratorio: el ejemplo se crea solo al abrir el módulo sin datos ──
     function cargarDemoLaboratorio() {
-      const existen = JSON.parse(localStorage.getItem('lab_ordenes') || '[]');
-      if (Array.isArray(existen) && existen.length > 0 &&
-          !confirm(`Ya hay ${existen.length} trabajo(s). ¿Reemplazarlos por los de ejemplo?`)) return;
+      const n = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(v) ? v.length : 0; } catch (e) { return 0; } };
+      const hay = n('lab_ordenes') + n('lab_inventario') + n('lab_equipos') + n('lab_facturas');
+      if (hay > 0 && !confirm('El laboratorio ya tiene datos (' + n('lab_ordenes') + ' trabajos, ' + n('lab_inventario') + ' materiales, ' + n('lab_equipos') + ' equipos, ' + n('lab_facturas') + ' facturas).\n\n¿Reemplazarlos por los ejemplos?')) return;
       localStorage.removeItem('lab_ordenes');
       localStorage.removeItem('lab_metas');
       localStorage.removeItem('lab_procs');
@@ -1859,13 +1860,14 @@
       localStorage.removeItem('lab_mantenimientos');
       localStorage.removeItem('lab_facturas');
       localStorage.removeItem('lab_precios');
-      showToast('Laboratorio: abra el módulo para ver el ejemplo');
+      showToast('Ejemplos listos: abra el Laboratorio para verlos');
     }
     function limpiarLaboratorio() {
-      if (!confirm('¿Borrar todos los trabajos del laboratorio?\n\nLas metas por procedimiento se conservan.')) return;
-      localStorage.setItem('lab_ordenes', '[]');
+      if (!confirm('¿Quitar los ejemplos del laboratorio?\n\nSe vacían: trabajos, inventario (materiales y movimientos), equipos (y su historial de mantenimiento) y facturas.\n\nSe conservan: procedimientos, metas, tarifas, equipo de trabajo, correos y datos de la empresa.')) return;
+      // Listas vacías (no se borran las claves, para que no vuelvan a aparecer los ejemplos solos)
+      ['lab_ordenes', 'lab_inventario', 'lab_movimientos', 'lab_equipos', 'lab_mantenimientos', 'lab_facturas'].forEach(k => localStorage.setItem(k, '[]'));
       if (!localStorage.getItem('lab_metas')) localStorage.setItem('lab_metas', '{}');
-      showToast('Laboratorio limpio');
+      showToast('Ejemplos quitados: el laboratorio quedó listo para sus datos reales');
     }
 
     function limpiarMetas() {
