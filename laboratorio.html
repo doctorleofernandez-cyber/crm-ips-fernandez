@@ -99,6 +99,9 @@
     .proc-head { display: grid; grid-template-columns: 46px minmax(0,1fr) 74px 30px; gap: 8px; font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #8a7444; padding-bottom: 4px; }
     .tec-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(0,0,0,0.06); font-size: 13px; }
     .tec-tag { font-size: 10.5px; color: #8a867c; margin-left: 6px; }
+    .tec-grupo { font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #8a7444; margin: 14px 0 2px; }
+    .tec-grupo:first-child { margin-top: 0; }
+    .papel { font-size: 11.5px; color: #6b675e; white-space: nowrap; }
 
     .canal-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
     .canal-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
@@ -192,7 +195,7 @@
         <select class="sel" id="yearSelect" onchange="cambiarAnio(this.value)"></select>
         <select class="sel" id="mesSelect" onchange="cambiarMes(this.value)"></select>
         <select class="sel" id="semSelect" onchange="cambiarSem(this.value)" style="display:none"></select>
-        <button class="btn-sec" onclick="abrirModalTecnicos()">👥 Técnicos</button>
+        <button class="btn-sec" onclick="abrirModalTecnicos()">👥 Equipo</button>
         <button class="btn-sec" onclick="abrirModalMetas()">🎯 Procedimientos y metas</button>
         <button class="btn-primary" onclick="abrirModalOrden()">＋ Nuevo trabajo</button>
       </div>
@@ -216,12 +219,12 @@
       <div class="chart-box"><canvas id="chartProc"></canvas></div>
     </div>
 
-    <!-- Por técnico -->
+    <!-- Por persona -->
     <div class="panel">
-      <div class="panel-head"><div class="ph-title">👥 Producción por técnico</div></div>
+      <div class="panel-head"><div class="ph-title">👥 Producción por persona</div></div>
       <div class="tbl-wrap">
         <table class="tbl">
-          <thead><tr><th>Técnico</th><th class="num">Terminadas</th><th class="num">En proceso</th><th class="num">Total unidades</th><th class="num">Avance</th></tr></thead>
+          <thead><tr><th>Persona</th><th>Papel</th><th class="num">Listas</th><th class="num">Pendientes</th><th class="num">Total unidades</th><th class="num">Avance</th></tr></thead>
           <tbody id="tecBody"></tbody>
         </table>
       </div>
@@ -235,7 +238,7 @@
       </div>
       <div class="tbl-wrap">
         <table class="tbl">
-          <thead><tr><th>Fecha</th><th>Referencia</th><th>Procedimiento</th><th class="num">Unidades</th><th>Técnico</th><th>Estado</th><th></th></tr></thead>
+          <thead><tr><th>Fecha</th><th>Referencia</th><th>Procedimiento</th><th class="num">Unid.</th><th>Odontólogo</th><th>Diseño digital</th><th>Técnico</th><th>Estado</th><th></th></tr></thead>
           <tbody id="ordenesBody"></tbody>
         </table>
       </div>
@@ -254,7 +257,9 @@
           <div class="form-group"><label>Unidades</label><input type="number" id="oUnid" min="1" step="1" value="1" required /></div>
           <div class="form-group"><label>Fecha</label><input type="date" id="oFecha" required /></div>
           <div class="form-group full"><label>Referencia del caso</label><input type="text" id="oRef" placeholder="Ej: Orden 0123 · Dr. Leo" /></div>
-          <div class="form-group"><label>Técnico</label><select id="oTec"></select></div>
+          <div class="form-group"><label>🩺 Odontólogo (solicita)</label><select id="oOdo"></select></div>
+          <div class="form-group"><label>🖥️ Diseñador digital</label><select id="oDis"></select></div>
+          <div class="form-group"><label>🛠️ Técnico (fabrica)</label><select id="oTec"></select></div>
           <div class="form-group"><label>Estado</label><select id="oEstado"></select></div>
         </div>
         <div class="modal-footer">
@@ -284,11 +289,12 @@
   <div class="overlay" id="ovTec" onclick="cerrarOverlay(event,'ovTec')">
     <div class="modal">
       <button class="modal-close" onclick="cerrar('ovTec')">✕</button>
-      <div class="modal-title">Técnicos <span>del laboratorio</span></div>
-      <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">Agregue aquí a los técnicos para asignarles trabajos. Si un técnico también debe <b>entrar al sistema</b>, créelo en <b>Ajustes → Usuarios</b> con el rol "Técnico de laboratorio": aparecerá aquí solo.</p>
+      <div class="modal-title">Equipo <span>del laboratorio</span></div>
+      <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">Agregue a los odontólogos, diseñadores digitales y técnicos para asignarles trabajos. Si alguien también debe <b>entrar al sistema</b>, créelo en <b>Ajustes → Usuarios</b> con su rol (Odontólogo, Diseñador digital o Técnico de laboratorio): aparecerá aquí solo.</p>
       <div id="tecCont"></div>
-      <div style="display:flex;gap:8px;margin-top:12px">
-        <input type="text" id="tecNuevo" placeholder="Nombre del técnico" style="flex:1;background:#fff;border:1px solid rgba(0,0,0,0.12);border-radius:8px;padding:10px 12px;font-size:13px;outline:none" onkeydown="if(event.key==='Enter'){event.preventDefault();agregarTecnico();}" />
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <input type="text" id="tecNuevo" placeholder="Nombre" style="flex:1;min-width:140px;background:#fff;border:1px solid rgba(0,0,0,0.12);border-radius:8px;padding:10px 12px;font-size:13px;outline:none" onkeydown="if(event.key==='Enter'){event.preventDefault();agregarTecnico();}" />
+        <select id="tecTipo" class="sel"><option value="odontologo">🩺 Odontólogo</option><option value="disenador">🖥️ Diseñador digital</option><option value="tecnico" selected>🛠️ Técnico</option></select>
         <button type="button" class="btn-primary" onclick="agregarTecnico()">＋ Agregar</button>
       </div>
       <div class="modal-footer">
@@ -297,7 +303,7 @@
     </div>
   </div>
 
-  <script src="sidebar.js?v=18"></script>
+  <script src="sidebar.js?v=19"></script>
   <script src="animo.js?v=3"></script>
   <script>
   /* ════════ MÓDULO DE LABORATORIO DENTAL ════════
@@ -352,15 +358,29 @@
   function semanasDelMes(anio, mesIdx) { return Math.ceil(new Date(anio, mesIdx + 1, 0).getDate() / 7); }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
-  /* ── Técnicos: usuarios del sistema con acceso al laboratorio + los agregados aquí ── */
+  /* ── Equipo: odontólogos, diseñadores digitales y técnicos ──
+     Vienen de dos lados: usuarios del sistema (según su rol; el administrador
+     aparece en los tres papeles) y personas agregadas aquí en 'lab_tecnicos'. */
+  const TIPOS = {
+    odontologo: { label: 'Odontólogo',        plural: 'Odontólogos',          icon: '🩺' },
+    disenador:  { label: 'Diseñador digital', plural: 'Diseñadores digitales', icon: '🖥️' },
+    tecnico:    { label: 'Técnico',           plural: 'Técnicos',             icon: '🛠️' },
+  };
+  const ROL_TIPO = { odontologo: 'odontologo', disenador: 'disenador', tecnico: 'tecnico' };
   function usuariosLab() {
     try {
       const u = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]');
-      if (Array.isArray(u) && u.length) return u.filter(x => x.owner || x.rol === 'tecnico' || (x.permisos && x.permisos.laboratorio)).map(x => ({ id: x.id, nombre: x.nombre, sistema: true }));
+      if (Array.isArray(u) && u.length) return u
+        .filter(x => x.owner || ROL_TIPO[x.rol] || (x.permisos && x.permisos.laboratorio))
+        .map(x => ({ id: x.id, nombre: x.nombre, sistema: true, tipos: x.owner || x.rol === 'admin' ? Object.keys(TIPOS) : [ROL_TIPO[x.rol] || 'tecnico'] }));
     } catch (e) {}
-    return [{ id: 'u_owner', nombre: 'Dr. Leo Fernández', sistema: true }];
+    return [{ id: 'u_owner', nombre: 'Dr. Leo Fernández', sistema: true, tipos: Object.keys(TIPOS) }];
   }
-  function getUsuarios() { return usuariosLab().concat(tecnicosLab.filter(t => t.activo !== false)); }
+  function equipo() {
+    return usuariosLab().concat(tecnicosLab.filter(t => t.activo !== false).map(t => Object.assign({ tipos: [t.tipo || 'tecnico'] }, t)));
+  }
+  function personasDe(tipo) { return equipo().filter(p => p.tipos.indexOf(tipo) !== -1); }
+  function getUsuarios() { return personasDe('tecnico'); }
   function nombreTec(id) {
     const u = usuariosLab().concat(tecnicosLab).find(x => x.id === id);
     if (u) return u.nombre;
@@ -375,14 +395,14 @@
     const r = () => Math.random().toString(36).slice(2, 6);
     const t = 'u_owner';
     ordenes = [
-      { id:'o'+r(), fecha:iso(3),  proc:'carilla_feld', unidades:6, ref:'Orden 001 · diseño de sonrisa', tecnicoId:t, estado:'entregado' },
-      { id:'o'+r(), fecha:iso(5),  proc:'carilla_disi', unidades:8, ref:'Orden 002',                     tecnicoId:t, estado:'terminado' },
-      { id:'o'+r(), fecha:iso(6),  proc:'corona_zirc',  unidades:3, ref:'Orden 003',                     tecnicoId:t, estado:'entregado' },
-      { id:'o'+r(), fecha:iso(8),  proc:'corona_disi',  unidades:2, ref:'Orden 004',                     tecnicoId:t, estado:'terminado' },
-      { id:'o'+r(), fecha:iso(10), proc:'incrust_imp',  unidades:4, ref:'Orden 005',                     tecnicoId:t, estado:'entregado' },
-      { id:'o'+r(), fecha:iso(12), proc:'carilla_feld', unidades:4, ref:'Orden 006',                     tecnicoId:t, estado:'fabricacion' },
-      { id:'o'+r(), fecha:iso(14), proc:'corona_feld',  unidades:2, ref:'Orden 007',                     tecnicoId:t, estado:'diseno' },
-      { id:'o'+r(), fecha:iso(16), proc:'corona_zirc',  unidades:4, ref:'Orden 008',                     tecnicoId:t, estado:'recibido' },
+      { id:'o'+r(), fecha:iso(3),  proc:'carilla_feld', unidades:6, ref:'Orden 001 · diseño de sonrisa', odontologoId:t, tecnicoId:t, estado:'entregado' },
+      { id:'o'+r(), fecha:iso(5),  proc:'carilla_disi', unidades:8, ref:'Orden 002',                     odontologoId:t, tecnicoId:t, estado:'terminado' },
+      { id:'o'+r(), fecha:iso(6),  proc:'corona_zirc',  unidades:3, ref:'Orden 003',                     odontologoId:t, tecnicoId:t, estado:'entregado' },
+      { id:'o'+r(), fecha:iso(8),  proc:'corona_disi',  unidades:2, ref:'Orden 004',                     odontologoId:t, tecnicoId:t, estado:'terminado' },
+      { id:'o'+r(), fecha:iso(10), proc:'incrust_imp',  unidades:4, ref:'Orden 005',                     odontologoId:t, tecnicoId:t, estado:'entregado' },
+      { id:'o'+r(), fecha:iso(12), proc:'carilla_feld', unidades:4, ref:'Orden 006',                     odontologoId:t, tecnicoId:t, estado:'fabricacion' },
+      { id:'o'+r(), fecha:iso(14), proc:'corona_feld',  unidades:2, ref:'Orden 007',                     odontologoId:t, tecnicoId:t, estado:'diseno' },
+      { id:'o'+r(), fecha:iso(16), proc:'corona_zirc',  unidades:4, ref:'Orden 008',                     odontologoId:t, tecnicoId:t, estado:'recibido' },
     ];
     metasProc = { carilla_feld:20, carilla_disi:20, corona_zirc:10, corona_disi:8, corona_feld:6, incrust_imp:10 };
     guardar();
@@ -509,20 +529,31 @@
     });
   }
 
-  /* ── Producción por técnico ── */
+  /* ── Producción por persona ──
+     Técnico: listas = terminadas/entregadas. Diseñador: listas = diseño terminado
+     (ya pasó a fabricación o después). Odontólogo: listas = trabajos entregados. */
+  const DISENO_LISTO = (o) => ['fabricacion', 'terminado', 'entregado'].indexOf(o.estado) !== -1;
+  const PAPELES = [
+    { campo: 'odontologoId', tipo: 'odontologo', listo: (o) => o.estado === 'entregado' },
+    { campo: 'disenadorId',  tipo: 'disenador',  listo: DISENO_LISTO },
+    { campo: 'tecnicoId',    tipo: 'tecnico',    listo: HECHO },
+  ];
   function renderTecnicos() {
-    const mapa = {};
-    ordenes.filter(enPeriodo).forEach(o => {
-      const k = o.tecnicoId || 'sin';
-      if (!mapa[k]) mapa[k] = { hechas: 0, proceso: 0 };
-      if (HECHO(o)) mapa[k].hechas += Number(o.unidades) || 0; else mapa[k].proceso += Number(o.unidades) || 0;
+    const filas = [];
+    PAPELES.forEach(pp => {
+      const mapa = {};
+      ordenes.filter(enPeriodo).forEach(o => {
+        const k = o[pp.campo]; if (!k) return;
+        if (!mapa[k]) mapa[k] = { listas: 0, pend: 0 };
+        mapa[k][pp.listo(o) ? 'listas' : 'pend'] += Number(o.unidades) || 0;
+      });
+      Object.keys(mapa).forEach(k => filas.push({ k, tipo: pp.tipo, m: mapa[k] }));
     });
-    const ks = Object.keys(mapa);
-    if (!ks.length) { document.getElementById('tecBody').innerHTML = '<tr><td colspan="5" class="empty">Sin trabajos en este período</td></tr>'; return; }
-    document.getElementById('tecBody').innerHTML = ks.map(k => {
-      const m = mapa[k], tot = m.hechas + m.proceso, pct = tot > 0 ? Math.round(m.hechas / tot * 100) : 0;
-      const col = pct >= 70 ? '#4f9d4f' : (pct >= 40 ? '#cc8a2b' : '#c0392b');
-      return `<tr><td class="resp-nom">${esc(nombreTec(k))}</td><td class="num">${m.hechas}</td><td class="num">${m.proceso}</td><td class="num">${tot}</td><td class="num"><b style="color:${col}">${pct}%</b></td></tr>`;
+    if (!filas.length) { document.getElementById('tecBody').innerHTML = '<tr><td colspan="6" class="empty">Sin trabajos asignados en este período</td></tr>'; return; }
+    document.getElementById('tecBody').innerHTML = filas.map(f => {
+      const tot = f.m.listas + f.m.pend, pct = tot > 0 ? Math.round(f.m.listas / tot * 100) : 0;
+      const col = pct >= 70 ? '#4f9d4f' : (pct >= 40 ? '#cc8a2b' : '#c0392b'), t = TIPOS[f.tipo];
+      return `<tr><td class="resp-nom">${esc(nombreTec(f.k))}</td><td class="papel">${t.icon} ${t.label}</td><td class="num">${f.m.listas}</td><td class="num">${f.m.pend}</td><td class="num">${tot}</td><td class="num"><b style="color:${col}">${pct}%</b></td></tr>`;
     }).join('');
   }
 
@@ -533,7 +564,7 @@
     let lista = ordenes.filter(enPeriodo);
     if (filtro) lista = lista.filter(o => o.proc === filtro);
     lista.sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
-    if (!lista.length) { document.getElementById('ordenesBody').innerHTML = '<tr><td colspan="7" class="empty">No hay trabajos en este período. Use “＋ Nuevo trabajo”.</td></tr>'; return; }
+    if (!lista.length) { document.getElementById('ordenesBody').innerHTML = '<tr><td colspan="9" class="empty">No hay trabajos en este período. Use “＋ Nuevo trabajo”.</td></tr>'; return; }
     document.getElementById('ordenesBody').innerHTML = lista.map(o => {
       const p = procInfo(o.proc), f = new Date(o.fecha + 'T00:00:00');
       return `<tr>
@@ -541,7 +572,9 @@
         <td style="font-weight:500;color:#2b2a26">${esc(o.ref) || '—'}</td>
         <td><span class="canal-tag"><span class="canal-dot" style="background:${p.color}"></span>${p.corto}</span></td>
         <td class="num unid">${o.unidades}</td>
-        <td>${esc(nombreTec(o.tecnicoId))}</td>
+        <td>${o.odontologoId ? esc(nombreTec(o.odontologoId)) : '—'}</td>
+        <td>${o.disenadorId ? esc(nombreTec(o.disenadorId)) : '—'}</td>
+        <td>${o.tecnicoId ? esc(nombreTec(o.tecnicoId)) : '—'}</td>
         <td><select class="estado-sel e-${o.estado}" onchange="setEstado('${o.id}', this.value)">
           ${Object.keys(EST_LBL).map(e => `<option value="${e}" ${e === o.estado ? 'selected' : ''}>${EST_LBL[e]}</option>`).join('')}
         </select></td>
@@ -574,6 +607,7 @@
     const p = procInfo(o.proc), meta = Number(metasProc[o.proc]) || 0;
     if (!HECHO(o) || antes.hecho) {
       if (o.estado === 'entregado' && antes.estado !== 'entregado') Animo.celebrar({ emoji: '📦', titulo: '¡Entregado!', sub: p.corto + ' · ' + o.unidades + ' unid.' });
+      else if (o.estado === 'fabricacion' && (antes.estado === 'recibido' || antes.estado === 'diseno')) Animo.celebrar({ emoji: '🖥️', titulo: '¡Diseño listo!', sub: p.corto + (o.disenadorId ? ' · ' + nombreTec(o.disenadorId) : '') + ' → pasa a fabricación' });
       else Animo.clic();
       return;
     }
@@ -601,7 +635,10 @@
   /* ── Modal trabajo ── */
   function llenarSelects() {
     document.getElementById('oProc').innerHTML = PROCS.map(p => `<option value="${p.id}">${p.icon} ${p.label}</option>`).join('');
-    document.getElementById('oTec').innerHTML = getUsuarios().map(u => `<option value="${u.id}">${esc(u.nombre)}</option>`).join('');
+    const opciones = (tipo) => '<option value="">— Sin asignar —</option>' + personasDe(tipo).map(u => `<option value="${u.id}">${esc(u.nombre)}</option>`).join('');
+    document.getElementById('oOdo').innerHTML = opciones('odontologo');
+    document.getElementById('oDis').innerHTML = opciones('disenador');
+    document.getElementById('oTec').innerHTML = opciones('tecnico');
     document.getElementById('oEstado').innerHTML = Object.keys(EST_LBL).map(e => `<option value="${e}">${EST_LBL[e]}</option>`).join('');
   }
   function abrirModalOrden() {
@@ -623,7 +660,12 @@
     document.getElementById('oUnid').value = o.unidades;
     document.getElementById('oFecha').value = o.fecha;
     document.getElementById('oRef').value = o.ref || '';
-    document.getElementById('oTec').value = o.tecnicoId;
+    // Si la persona ya no está en la lista, se muestra igual para no perderla
+    [['oOdo', o.odontologoId], ['oDis', o.disenadorId], ['oTec', o.tecnicoId]].forEach(([sel, id]) => {
+      const el = document.getElementById(sel);
+      if (id && ![...el.options].some(op => op.value === id)) el.insertAdjacentHTML('beforeend', `<option value="${id}">${esc(nombreTec(id))}</option>`);
+      el.value = id || '';
+    });
     document.getElementById('oEstado').value = o.estado;
     document.getElementById('ovOrden').classList.add('open');
   }
@@ -635,6 +677,8 @@
       unidades: Math.max(1, Number(document.getElementById('oUnid').value) || 1),
       fecha: document.getElementById('oFecha').value,
       ref: document.getElementById('oRef').value.trim(),
+      odontologoId: document.getElementById('oOdo').value,
+      disenadorId: document.getElementById('oDis').value,
       tecnicoId: document.getElementById('oTec').value,
       estado: document.getElementById('oEstado').value,
     };
@@ -642,7 +686,7 @@
     let orden = id ? ordenes.find(x => x.id === id) : null;
     const antes = orden ? foto(orden) : foto(Object.assign({}, datos, { estado: '' }));
     if (orden) Object.assign(orden, datos);
-    else { orden = Object.assign({ id: 'o' + Date.now() }, datos); ordenes.push(orden); }
+    else { orden = Object.assign({ id: 'o' + Date.now() + Math.random().toString(36).slice(2, 5) }, datos); ordenes.push(orden); }
     guardar(); cerrar('ovOrden'); render();
     if (!id && !HECHO(orden)) Animo.celebrar({ emoji: '📥', titulo: '¡Trabajo registrado!', sub: procInfo(orden.proc).corto + ' · ' + orden.unidades + ' unid.' });
     else animarOrden(orden, antes);
@@ -672,7 +716,7 @@
     document.getElementById('ovMetas').classList.add('open');
   }
   function agregarFilaProc() {
-    const id = 'p' + Date.now();
+    const id = 'p' + Date.now() + Math.random().toString(36).slice(2, 5);
     document.getElementById('metasProcCont').insertAdjacentHTML('beforeend', filaProc({ id, icon: '🦷', label: '' }));
     const filas = document.querySelectorAll('#metasProcCont .proc-row');
     filas[filas.length - 1].querySelector('.p-nom').focus();
@@ -703,14 +747,18 @@
   /* ── Modal técnicos ── */
   function abrirModalTecnicos() { pintarTecnicos(); document.getElementById('tecNuevo').value = ''; document.getElementById('ovTec').classList.add('open'); }
   function pintarTecnicos() {
-    const sis = usuariosLab().map(t => `<div class="tec-row"><span>${esc(t.nombre)}<span class="tec-tag">usuario del sistema</span></span></div>`);
-    const lab = tecnicosLab.filter(t => t.activo !== false).map(t => `<div class="tec-row"><span>${esc(t.nombre)}</span><button type="button" class="btn-mini" title="Quitar" onclick="quitarTecnico('${t.id}')">🗑</button></div>`);
-    document.getElementById('tecCont').innerHTML = sis.concat(lab).join('');
+    document.getElementById('tecCont').innerHTML = Object.keys(TIPOS).map(tipo => {
+      const gente = personasDe(tipo);
+      return `<div class="tec-grupo">${TIPOS[tipo].icon} ${TIPOS[tipo].plural} (${gente.length})</div>` + (gente.length ? gente.map(t => `
+        <div class="tec-row"><span>${esc(t.nombre)}${t.sistema ? '<span class="tec-tag">usuario del sistema</span>' : ''}</span>
+          ${t.sistema ? '' : `<button type="button" class="btn-mini" title="Quitar" onclick="quitarTecnico('${t.id}')">🗑</button>`}</div>`).join('')
+        : '<div class="tec-row" style="color:#8a867c">Nadie todavía</div>');
+    }).join('');
   }
   function agregarTecnico() {
     const nombre = document.getElementById('tecNuevo').value.trim();
     if (!nombre) return;
-    tecnicosLab.push({ id: 't' + Date.now(), nombre });
+    tecnicosLab.push({ id: 't' + Date.now() + Math.random().toString(36).slice(2, 5), nombre, tipo: document.getElementById('tecTipo').value });
     guardarTecnicos(); pintarTecnicos(); render();
     document.getElementById('tecNuevo').value = '';
     Animo.celebrar({ emoji: '👋', titulo: '¡Bienvenido al equipo!', sub: nombre });

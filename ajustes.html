@@ -360,6 +360,8 @@
     .perm-nivel.nivel-no { color: #8a867c; }
     .perm-nivel:disabled { opacity: 0.6; cursor: default; }
     .u-niveles { font-size: 11px; color: #6b675e; margin-left: 8px; }
+    .u-role-badge.disenador { background: rgba(47,111,176,0.10); color: #2f6fb0; border: 1px solid rgba(47,111,176,0.25); }
+    .u-role-badge.odontologo { background: rgba(138,116,68,0.10); color: #8a7444; border: 1px solid rgba(138,116,68,0.25); }
     .u-role-badge.tecnico { background: rgba(22,160,133,0.10); color: #16a085; border: 1px solid rgba(22,160,133,0.25); }
     .role-card { cursor: pointer; transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s; }
     .role-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(70,60,40,0.12); }
@@ -916,6 +918,16 @@
               <div style="font-size:12px;font-weight:600;color:#16a085">Técnico de laboratorio</div>
               <div style="font-size:10px;color:#8a867c;margin-top:4px">Edita el laboratorio · ve metas</div>
             </div>
+            <div class="role-card" onclick="abrirRolPermisos('disenador')" style="background:rgba(47,111,176,0.06);border:1px solid rgba(47,111,176,0.18);border-radius:8px;padding:14px;text-align:center">
+              <div style="font-size:18px;margin-bottom:6px">🖥️</div>
+              <div style="font-size:12px;font-weight:600;color:#2f6fb0">Diseñador digital</div>
+              <div style="font-size:10px;color:#8a867c;margin-top:4px">Edita el laboratorio · ve metas</div>
+            </div>
+            <div class="role-card" onclick="abrirRolPermisos('odontologo')" style="background:rgba(138,116,68,0.06);border:1px solid rgba(138,116,68,0.18);border-radius:8px;padding:14px;text-align:center">
+              <div style="font-size:18px;margin-bottom:6px">🩺</div>
+              <div style="font-size:12px;font-weight:600;color:#8a7444">Odontólogo</div>
+              <div style="font-size:10px;color:#8a867c;margin-top:4px">Ve laboratorio y metas</div>
+            </div>
           </div>
         </div>
       </div>
@@ -1251,6 +1263,8 @@
           <option value="auxiliar">Auxiliar administrativa — facturación</option>
           <option value="asistente">Asistente — metas y bonos del equipo</option>
           <option value="recepcionista">Recepcionista — metas y bonos del equipo</option>
+          <option value="odontologo">Odontólogo — ve el laboratorio y las metas</option>
+          <option value="disenador">Diseñador digital — trabajos del laboratorio</option>
           <option value="tecnico">Técnico de laboratorio — trabajos del laboratorio</option>
         </select>
         <div style="font-size:11px;color:#8a867c;margin-top:6px">El rol define los permisos por defecto. Puedes personalizarlos abajo: <b>Solo ver</b> deja mirar sin modificar; <b>Puede editar</b> deja crear, cambiar y borrar.</div>
@@ -1388,6 +1402,8 @@
       asistente:     { label: 'Asistente',     badge: 'asistente', color: '168,137,63' },
       recepcionista: { label: 'Recepcionista', badge: 'recep',     color: '155,89,182' },
       tecnico:       { label: 'Técnico de laboratorio', badge: 'tecnico', color: '22,160,133' },
+      disenador:     { label: 'Diseñador digital', badge: 'disenador', color: '47,111,176' },
+      odontologo:    { label: 'Odontólogo', badge: 'odontologo', color: '138,116,68' },
     };
     // Módulos (secciones) que se pueden prender/apagar por usuario
     const MODULOS = [
@@ -1404,6 +1420,8 @@
       marketing:     { contenido:'editar', metas:'ver' },
       auxiliar:      { facturacion:'editar' },
       tecnico:       { laboratorio:'editar', metas:'ver' },
+      disenador:     { laboratorio:'editar', metas:'ver' },
+      odontologo:    { laboratorio:'ver', metas:'ver' },
       asistente:     { metas:'ver' },
       recepcionista: { metas:'ver' },
     };
@@ -1588,7 +1606,7 @@
           if (clave) u[i].claveHash = window.hashClave(u[i].id, clave);
         }
       } else {
-        const id = 'u_' + Date.now();
+        const id = 'u_' + Date.now() + Math.random().toString(36).slice(2, 6);
         u.push(Object.assign({ id, nombre, email, rol, niveles, permisos }, clave ? { claveHash: window.hashClave(id, clave) } : {}));
       }
       guardarUsuarios(u);
@@ -1817,7 +1835,7 @@
       setTimeout(() => t.classList.remove('show'), 2800);
     }
   </script>
-  <script src="sidebar.js?v=18"></script>
+  <script src="sidebar.js?v=19"></script>
   <script src="animo.js?v=3"></script>
 </body>
 </html>

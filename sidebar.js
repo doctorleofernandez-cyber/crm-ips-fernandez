@@ -34,6 +34,8 @@ var NIVELES_ROL = {
   marketing:     { contenido:'editar', metas:'ver' },
   auxiliar:      { facturacion:'editar' },
   tecnico:       { laboratorio:'editar', metas:'ver' },
+  disenador:     { laboratorio:'editar', metas:'ver' },
+  odontologo:    { laboratorio:'ver', metas:'ver' },
   asistente:     { metas:'ver' },
   recepcionista: { metas:'ver' }
 };
