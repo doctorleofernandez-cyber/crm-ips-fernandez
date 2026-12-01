@@ -593,9 +593,13 @@
      mientras no se cierre el navegador o se toque "Cerrar Gestión humana",
      y se cierra solo tras 20 minutos sin uso. */
   const GH_MIN = 20;
+  /* PAUSADA mientras se termina de programar el sistema (pedido del Dr. Leo, 1 dic 2026).
+     Para volver a pedir la clave, cambie a true. */
+  const GH_CLAVE_ACTIVA = false;
+  if (!GH_CLAVE_ACTIVA) document.getElementById('candado').style.display = 'none';
   function hashGH(c) { return window.hashClave ? window.hashClave('gestion-humana', c) : c; }
   function esDueno() { try { const uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario'); const l = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]'); return !l.length || l.some(u => u.id === uid && u.owner); } catch (e) { return false; } }
-  function ghAbierto() { const t = Number(sessionStorage.getItem('gh_abierto') || 0); return t && (Date.now() - t) < GH_MIN * 60000; }
+  function ghAbierto() { if (!GH_CLAVE_ACTIVA) return true; const t = Number(sessionStorage.getItem('gh_abierto') || 0); return t && (Date.now() - t) < GH_MIN * 60000; }
   function prepararCandado() {
     const hay = !!localStorage.getItem('gh_clave'), err = document.getElementById('ghError');
     if (!hay) {
@@ -669,8 +673,8 @@
       `<a href="gestion-humana.html" class="nav-item${ESP === 'ips' ? ' active' : ''}"><span class="nav-icon">🏥</span> Clínica Dental <span style="font-size:10px;color:#8a867c;margin-left:4px">IPS</span></a>` +
       `<a href="gestion-humana.html?esp=lab" class="nav-item${ESP === 'lab' ? ' active' : ''}"><span class="nav-icon">🦷</span> Laboratorio Dental <span style="font-size:10px;color:#8a867c;margin-left:4px">NU SAS</span></a>` +
       '<div class="nav-divider"></div>' +
-      '<a href="#" class="nav-item" onclick="cambiarClaveGH();return false"><span class="nav-icon">🔑</span> Cambiar clave</a>' +
-      '<a href="#" class="nav-item" onclick="cerrarGH();return false"><span class="nav-icon">🔒</span> Cerrar Gestión humana</a>';
+      (GH_CLAVE_ACTIVA ? '<a href="#" class="nav-item" onclick="cambiarClaveGH();return false"><span class="nav-icon">🔑</span> Cambiar clave</a>' +
+      '<a href="#" class="nav-item" onclick="cerrarGH();return false"><span class="nav-icon">🔒</span> Cerrar Gestión humana</a>' : '');
   })();
   </script>
   <script src="sidebar.js?v=28"></script>
