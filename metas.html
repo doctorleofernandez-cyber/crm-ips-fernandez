@@ -439,6 +439,21 @@
   }
   function guardarMetas() { localStorage.setItem(METAS_KEY, JSON.stringify(metas)); }
 
+  /* ── Proyección de recaudo 2027 (crecimiento del 10 %) ──
+     Recaudo 2026 estimado: $1.634.447.080 (ene–nov) ÷ 11 × 12 = $1.783.033.178.
+     Meta 2027 = $1.783.033.178 × 1,10 = $1.961.336.496 → $163.444.708 por mes.
+     Se agrega una sola vez; después cada mes se edita en la tabla como cualquier meta.
+     Si se borra, no vuelve a aparecer. */
+  function agregarProyeccion2027() {
+    if (localStorage.getItem('metas_proy2027_cargada')) return;
+    if (!metas.some(m => m.id === 'meta_recaudo')) {
+      metas.unshift({ id:'meta_recaudo', nombre:'Recaudo', tipo:'dinero', unidad:'$', color:'#b49a62',
+        anios:{ '2027':{ objetivos:Array(12).fill(163444708), meses:Array(12).fill(null) } } });
+      guardarMetas();
+    }
+    localStorage.setItem('metas_proy2027_cargada', '1');
+  }
+
   /* Convierte un color hex a rgba con transparencia (para atenuar barras). */
   function hexAlpha(hex, a) {
     hex = (hex || '#b49a62').replace('#', '');
@@ -931,6 +946,7 @@
 
   /* ── Arranque ── */
   cargarMetas();
+  agregarProyeccion2027();
   if (metas.length) metaSelId = metas[0].id;
   render();
   guardarMetas();  // persiste el formato nuevo si se migró algo viejo
