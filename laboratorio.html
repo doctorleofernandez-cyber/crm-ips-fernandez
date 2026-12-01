@@ -217,7 +217,7 @@
     <div class="stats-grid">
       <div class="stat-card"><div class="stat-label">Unidades terminadas <span id="lblPer1">este mes</span></div><div class="stat-value" id="kUnid">0</div></div>
       <div class="stat-card"><div class="stat-label">Cumplimiento</div><div class="stat-value" id="kCump">0%</div></div>
-      <div class="stat-card"><div class="stat-label">Procedimientos al día</div><div class="stat-value ok" id="kProc">0</div></div>
+      <div class="stat-card"><div class="stat-label">Procedimientos al día</div><div class="stat-value ok" id="kProc">0</div><div class="stock-min" id="kProcSub" style="margin-top:2px"></div></div>
       <div class="stat-card"><div class="stat-label">Unidades en proceso</div><div class="stat-value warn" id="kProceso">0</div></div>
     </div>
 
@@ -543,7 +543,10 @@
     document.getElementById('lblPer1').textContent = vista === 'anual' ? 'este año' : (vista === 'mensual' ? 'este mes' : 'esta semana');
     document.getElementById('kUnid').textContent = hechas;
     document.getElementById('kCump').textContent = (metaTot > 0 ? Math.round(hechas / metaTot * 100) : 0) + '%';
-    document.getElementById('kProc').textContent = alDia + '/' + conMeta;
+    // Al día sobre el TOTAL de procedimientos registrados (los que no tienen meta no cuentan como al día)
+    document.getElementById('kProc').textContent = alDia + '/' + PROCS.length;
+    const sinMeta = PROCS.length - conMeta;
+    document.getElementById('kProcSub').textContent = PROCS.length + ' procedimiento' + (PROCS.length === 1 ? '' : 's') + ' registrado' + (PROCS.length === 1 ? '' : 's') + (sinMeta ? ' · ' + sinMeta + ' sin meta' : '');
     document.getElementById('kProceso').textContent = proceso;
   }
 
