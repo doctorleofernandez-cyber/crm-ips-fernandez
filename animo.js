@@ -42,7 +42,10 @@
     /* Tarjetas que "se levantan" al pasar el mouse y se hunden al tocarlas */
     '.stat-card,.meta-card,.canal-card,.reto,.bono-cifra{transition:transform .18s ease,box-shadow .18s ease}',
     '.stat-card:hover,.meta-card:hover,.canal-card:hover,.reto:hover,.bono-cifra:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(70,60,40,0.10)}',
-    'button:active,.meta-card:active,.modulo:active,.nav-item:active{transform:scale(0.97)}'
+    'button:active,.meta-card:active,.modulo:active,.nav-item:active{transform:scale(0.97)}',
+    '.animo-latido{animation:animoLatido .35s ease}',
+    '@keyframes animoLatido{0%{transform:scale(1)}40%{transform:scale(1.035)}100%{transform:scale(1)}}',
+    '.stat-card,.canal-card,.reto,.bono-cifra,.ingresos-banner{cursor:pointer}'
   ].join('\n');
   document.head.appendChild(css);
 
@@ -95,8 +98,13 @@
     abrir:   function () { barrido(420, 840, 0.16, 0.06); },
     cerrar:  function () { barrido(760, 380, 0.14, 0.05); },
     borrar:  function () { notas([440, 330], 0.09, 0.16, 0.07, 'triangle'); },
-    navegar: function () { notas([659.25, 880], 0.07, 0.14, 0.06, 'sine'); }
+    navegar: function () { notas([659.25, 880], 0.07, 0.14, 0.06, 'sine'); },
+    caja:    function () { notas([783.99, 1174.66], 0.05, 0.12, 0.05, 'sine'); },
+    enfocar: function () { notas([1318.5], 0, 0.07, 0.035, 'sine'); },
+    tecla:   function () { notas([1600 + Math.random() * 300], 0, 0.025, 0.018, 'square'); }
   };
+  // Cajas (tarjetas de cifras, canales, retos, bono…) que suenan y "laten" al tocarlas
+  var CAJAS = '.stat-card, .canal-card, .reto, .bono-cifra, .ingresos-banner, .metas-canal-row, .danger-row, .int-card, .notif-row';
   // Arpegio ascendente alegre (Do-Mi-Sol[-Do]), más largo si es un gran logro
   function exito(grande) {
     notas(grande ? [523.25, 659.25, 783.99, 1046.50] : [523.25, 659.25, 783.99], 0.10, 0.38, 0.20, 'triangle');
@@ -166,8 +174,18 @@
      Eliminar suena distinto (dos notas que bajan). */
   var ultimoToque = 0;
   document.addEventListener('pointerdown', function (e) {
-    var el = e.target.closest && e.target.closest('button, a, select, label, input[type=checkbox], input[type=radio], [onclick], .meta-card, .modulo');
+    if (!e.target.closest) return;
+    var el = e.target.closest('button, a, select, label, input, textarea, [onclick], .meta-card, .modulo');
+    var caja = e.target.closest(CAJAS);
+    if (!el && caja) {
+      if (Date.now() - ultimoToque < 60) return;
+      ultimoToque = Date.now();
+      SONIDOS.caja();
+      caja.classList.remove('animo-latido'); void caja.offsetWidth; caja.classList.add('animo-latido');
+      return;
+    }
     if (!el || el.classList.contains('animo-btn-sonido')) return;
+    if ((el.tagName === 'INPUT' && !/checkbox|radio|button|submit/.test(el.type)) || el.tagName === 'TEXTAREA') return; // las suena el foco
     if (Date.now() - ultimoToque < 60) return;
     ultimoToque = Date.now();
     var txt = (el.getAttribute('title') || '') + ' ' + (el.textContent || '');
@@ -176,6 +194,20 @@
     else if (el.tagName === 'A' && el.getAttribute('href') && /\.html/.test(el.getAttribute('href'))) SONIDOS.navegar();
     else SONIDOS.toque();
   }, true);
+
+  /* Cajas de texto: un "tin" al entrar y teclas suaves al escribir. */
+  document.addEventListener('focusin', function (e) {
+    var t = e.target;
+    if ((t.tagName === 'INPUT' && !/checkbox|radio|button|submit|hidden/.test(t.type)) || t.tagName === 'TEXTAREA') SONIDOS.enfocar();
+  });
+  var ultimaTecla = 0;
+  document.addEventListener('keydown', function (e) {
+    var t = e.target;
+    if (!(t.tagName === 'INPUT' || t.tagName === 'TEXTAREA') || e.key.length > 1 && e.key !== 'Backspace') return;
+    if (Date.now() - ultimaTecla < 35) return;
+    ultimaTecla = Date.now();
+    SONIDOS.tecla();
+  });
 
   /* Al ir a otra página, espera un instante para que alcance a sonar. */
   document.addEventListener('click', function (e) {
