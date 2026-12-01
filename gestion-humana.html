@@ -125,6 +125,12 @@
     .rojo { color: #c0392b; } .ambar { color: #a8741c; } .verde { color: #3f8a3f; }
     .cumple { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(0,0,0,0.06); font-size: 13px; }
     .cumple .dia { width: 44px; height: 44px; border-radius: 12px; background: rgba(180,154,98,0.14); display: grid; place-items: center; font-weight: 800; color: #8a7444; }
+    .cat-row { display: grid; grid-template-columns: minmax(0,1fr) 80px 70px 30px; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid rgba(0,0,0,0.06); }
+    .cat-row input[type=text], .cat-row input[type=number] { width: 100%; background: #fff; border: 1px solid rgba(0,0,0,0.12); border-radius: 7px; padding: 7px 9px; font-size: 12.5px; outline: none; }
+    .cat-row input[type=checkbox] { justify-self: center; width: 18px; height: 18px; }
+    .mz td, .mz th { text-align: center; } .mz td:first-child, .mz th:first-child { text-align: left; }
+    .pill-est { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 11px; }
+    .p-pendiente { background: rgba(212,168,90,0.18); color: #a8741c; } .p-aprobado { background: rgba(79,157,79,0.12); color: #3f8a3f; } .p-rechazado { background: rgba(192,57,43,0.12); color: #c0392b; }
     .ley { font-size: 11.5px; color: #8a867c; margin-top: 10px; line-height: 1.5; }
     @media (max-width: 760px) { .docs { grid-template-columns: 1fr; } }
     .proc-row { display: grid; grid-template-columns: 46px minmax(0,1fr) 74px 30px; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,0.06); }
@@ -239,6 +245,9 @@
       <button class="gh-tab active" data-tab="empleados" onclick="verTab('empleados')">👥 Empleados</button>
       <button class="gh-tab" data-tab="alertas" onclick="verTab('alertas')">⚠️ Alertas</button>
       <button class="gh-tab" data-tab="ausencias" onclick="verTab('ausencias')">📅 Vacaciones y ausencias</button>
+      <button class="gh-tab" data-tab="permisos" onclick="verTab('permisos')">🙋 Permisos <span id="nPerm"></span></button>
+      <button class="gh-tab" data-tab="novedades" onclick="verTab('novedades')">📝 Novedades</button>
+      <button class="gh-tab" data-tab="cursos" onclick="verTab('cursos')">🎓 Cursos y capacitaciones</button>
       <button class="gh-tab" data-tab="cumples" onclick="verTab('cumples')">🎂 Cumpleaños y aniversarios</button>
     </div>
 
@@ -280,6 +289,68 @@
           <table class="tbl">
             <thead><tr><th>Empleado</th><th>Tipo</th><th>Desde</th><th>Hasta</th><th class="num">Días</th><th>Notas</th><th></th></tr></thead>
             <tbody id="ausBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Permisos -->
+    <div class="gh-sec" id="tab-permisos">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="ph-title">🙋 Solicitudes de permiso</div>
+          <button class="btn-primary" onclick="abrirModalPermiso()">＋ Nueva solicitud</button>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Empleado</th><th>Fecha</th><th>Duración</th><th>Motivo</th><th>Remunerado</th><th>Estado</th><th></th></tr></thead>
+            <tbody id="permBody"></tbody>
+          </table>
+        </div>
+        <div class="ley">Al aprobar un permiso de uno o más días, queda registrado también en "Vacaciones y ausencias".</div>
+      </div>
+    </div>
+
+    <!-- Novedades -->
+    <div class="gh-sec" id="tab-novedades">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="ph-title">📝 Novedades — <span id="novMesTxt"></span></div>
+          <div class="filtros">
+            <input type="month" class="sel libre" id="novMes" onchange="renderNovedades()" />
+            <button class="btn-sec" onclick="enviarNovedades()">✉️ Enviar al contador</button>
+            <button class="btn-primary" onclick="abrirModalNovedad()">＋ Nueva novedad</button>
+          </div>
+        </div>
+        <div id="novResumen" class="bono-cifras" style="margin-bottom:14px"></div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Fecha</th><th>Empleado</th><th>Novedad</th><th class="num">Cantidad</th><th class="num">Valor</th><th>Detalle</th><th></th></tr></thead>
+            <tbody id="novBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cursos -->
+    <div class="gh-sec" id="tab-cursos">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="ph-title">✅ Cumplimiento de cursos obligatorios</div>
+          <div class="filtros">
+            <button class="btn-sec" onclick="abrirModalCatalogo()">📚 Catálogo de cursos</button>
+            <button class="btn-primary" onclick="abrirModalCapacitacion(null)">＋ Registrar curso</button>
+          </div>
+        </div>
+        <div class="tbl-wrap"><table class="tbl" id="matrizCursos"></table></div>
+        <div class="ley">✔ vigente · ⏰ vence en 30 días o menos · ⛔ vencido · ✗ falta. Los cursos y su vigencia se configuran en el catálogo.</div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="ph-title">🎓 Historial de capacitaciones</div></div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Fecha</th><th>Empleado</th><th>Curso</th><th class="num">Horas</th><th>Entidad</th><th>Certificado</th><th>Vence</th><th></th></tr></thead>
+            <tbody id="capBody"></tbody>
           </table>
         </div>
       </div>
@@ -370,6 +441,92 @@
     </div>
   </div>
 
+  <!-- Modal permiso -->
+  <div class="overlay" id="ovPerm" onclick="cerrarOverlay(event,'ovPerm')">
+    <div class="modal">
+      <button class="modal-close" onclick="cerrar('ovPerm')">✕</button>
+      <div class="modal-title">Solicitud <span>de permiso</span></div>
+      <form id="permForm" onsubmit="guardarPermiso(event)">
+        <div class="form-grid">
+          <div class="form-group full"><label>Empleado</label><select id="pEmp"></select></div>
+          <div class="form-group"><label>Fecha</label><input type="date" id="pFecha" required /></div>
+          <div class="form-group"><label>Hasta (si es de varios días)</label><input type="date" id="pHasta" /></div>
+          <div class="form-group"><label>Unidad</label><select id="pUnidad"><option value="horas">Horas</option><option value="dias">Días</option></select></div>
+          <div class="form-group"><label>Cantidad</label><input type="number" id="pCant" min="0" step="0.5" value="2" /></div>
+          <div class="form-group full"><label>Motivo</label><select id="pMotivo"><option>Cita médica</option><option>Diligencia personal</option><option>Asunto familiar</option><option>Estudio / examen</option><option>Calamidad</option><option>Otro</option></select></div>
+          <div class="form-group"><label>Remunerado</label><select id="pRem"><option value="si">Sí</option><option value="no">No</option><option value="compensa">Se compensa con tiempo</option></select></div>
+          <div class="form-group"><label>Detalle</label><input type="text" id="pDet" placeholder="Opcional" /></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" onclick="cerrar('ovPerm')">Cancelar</button>
+          <button type="submit" class="btn-guardar">Registrar solicitud</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal novedad -->
+  <div class="overlay" id="ovNov" onclick="cerrarOverlay(event,'ovNov')">
+    <div class="modal">
+      <button class="modal-close" onclick="cerrar('ovNov')">✕</button>
+      <div class="modal-title">Nueva <span>novedad</span></div>
+      <form id="novForm" onsubmit="guardarNovedad(event)">
+        <div class="form-grid">
+          <div class="form-group full"><label>Empleado</label><select id="nEmp"></select></div>
+          <div class="form-group full"><label>Tipo de novedad</label><select id="nTipo" onchange="ayudaNovedad()"></select></div>
+          <div class="form-group"><label>Fecha</label><input type="date" id="nFecha" required /></div>
+          <div class="form-group"><label id="lblNCant">Cantidad</label><input type="number" id="nCant" min="0" step="0.5" /></div>
+          <div class="form-group full"><label>Valor ($)</label><input type="number" id="nValor" min="0" step="any" placeholder="Si aplica" /></div>
+          <div class="form-group full"><label>Detalle</label><input type="text" id="nDet" placeholder="Descripción de la novedad" /></div>
+        </div>
+        <div id="nAyuda" style="font-size:12px;color:#6b675e;margin-top:10px"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" onclick="cerrar('ovNov')">Cancelar</button>
+          <button type="submit" class="btn-guardar">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal capacitación -->
+  <div class="overlay" id="ovCap" onclick="cerrarOverlay(event,'ovCap')">
+    <div class="modal">
+      <button class="modal-close" onclick="cerrar('ovCap')">✕</button>
+      <div class="modal-title">Registrar <span>curso o capacitación</span></div>
+      <form id="capForm" onsubmit="guardarCapacitacion(event)">
+        <div class="form-grid">
+          <div class="form-group full"><label>Empleado(s)</label><div id="cEmps" class="docs" style="max-height:160px;overflow:auto;border:1px solid rgba(0,0,0,0.08);border-radius:8px;padding:8px"></div></div>
+          <div class="form-group full"><label>Curso</label><input type="text" id="cCurso" list="listaCursos" required placeholder="Elija del catálogo o escriba uno nuevo" oninput="sugerirVence()" /><datalist id="listaCursos"></datalist></div>
+          <div class="form-group"><label>Fecha</label><input type="date" id="cFecha" required onchange="sugerirVence()" /></div>
+          <div class="form-group"><label>Horas</label><input type="number" id="cHoras" min="0" step="0.5" /></div>
+          <div class="form-group"><label>Entidad / quién lo dictó</label><input type="text" id="cEntidad" /></div>
+          <div class="form-group"><label>Vence</label><input type="date" id="cVence" /></div>
+          <div class="form-group full"><label style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:13px;color:#2b2a26"><input type="checkbox" id="cCert" checked /> Tiene certificado</label></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" onclick="cerrar('ovCap')">Cancelar</button>
+          <button type="submit" class="btn-guardar">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal catálogo -->
+  <div class="overlay" id="ovCat" onclick="cerrarOverlay(event,'ovCat')">
+    <div class="modal">
+      <button class="modal-close" onclick="cerrar('ovCat')">✕</button>
+      <div class="modal-title">Catálogo <span>de cursos</span></div>
+      <p style="font-size:12.5px;color:#6b675e;margin-bottom:10px;line-height:1.5">Marque los <b>obligatorios</b> (aparecen en la tabla de cumplimiento y en las alertas) y cada cuánto se deben renovar (0 = no vence). Vienen sugerencias que puede cambiar.</p>
+      <div class="proc-head" style="grid-template-columns:minmax(0,1fr) 80px 70px 30px"><span>Curso</span><span style="text-align:center">Obligatorio</span><span style="text-align:right">Meses</span><span></span></div>
+      <div id="catCont"></div>
+      <button type="button" class="btn-sec" style="margin-top:10px;width:100%" onclick="agregarCurso()">＋ Agregar curso</button>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" onclick="cerrar('ovCat')">Cancelar</button>
+        <button type="button" class="btn-guardar" onclick="guardarCatalogo()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
   <script>
   /* ════════ GESTIÓN HUMANA (una por espacio) ════════
      gestion-humana.html → personal de la IPS · gestion-humana.html?esp=lab → personal
@@ -398,7 +555,7 @@
       `<div class="nav-divider"></div><a href="ajustes.html${ESP === 'lab' ? '?esp=lab' : ''}" class="nav-item"><span class="nav-icon">⚙</span> Ajustes</a>`;
   })();
   </script>
-  <script src="sidebar.js?v=26"></script>
+  <script src="sidebar.js?v=27"></script>
   <script src="animo.js?v=3"></script>
   <script>
   const E_KEY = 'gh_empleados', A_KEY = 'gh_ausencias';
@@ -417,7 +574,25 @@
     calamidad: { lbl: '⚠️ Calamidad doméstica', habiles: true }, otro: { lbl: '📌 Otro', habiles: true },
   };
 
-  let empleados = [], ausencias = [];
+  let empleados = [], ausencias = [], permisos = [], novedades = [], capacitaciones = [], catalogo = {};
+  const P_KEY = 'gh_permisos', N_KEY = 'gh_novedades', C_KEY = 'gh_capacitaciones', K_KEY = 'gh_cursos';
+  /* Cursos sugeridos por espacio (editables en el catálogo). meses = vigencia; 0 = no vence. */
+  const CURSOS_BASE = {
+    ips: [['Inducción y reinducción SG-SST', true, 12], ['Bioseguridad', true, 12], ['Gestión de residuos hospitalarios', true, 12], ['Soporte vital básico (RCP)', true, 24], ['Atención humanizada al paciente', false, 0], ['Protección de datos personales', false, 0]],
+    lab: [['Inducción y reinducción SG-SST', true, 12], ['Bioseguridad', true, 12], ['Manejo seguro de químicos y materiales', true, 12], ['Uso seguro de equipos (hornos, fresadora)', true, 0], ['Software de diseño CAD', false, 0], ['Estratificación cerámica', false, 0]],
+  };
+  const TIPOS_NOV = {
+    hora_extra:   { lbl: '⏱️ Horas extra',               cant: 'Horas', nomina: true },
+    recargo:      { lbl: '🌙 Recargo nocturno / dominical', cant: 'Horas', nomina: true },
+    bonificacion: { lbl: '💰 Bonificación',               cant: '',      nomina: true },
+    comision:     { lbl: '📈 Comisión',                   cant: '',      nomina: true },
+    descuento:    { lbl: '➖ Descuento / préstamo',        cant: '',      nomina: true },
+    salario:      { lbl: '💵 Cambio de salario',           cant: '',      nomina: true },
+    cargo:        { lbl: '🔄 Cambio de cargo',             cant: '',      nomina: false },
+    llamado:      { lbl: '⚠️ Llamado de atención',         cant: '',      nomina: false },
+    felicitacion: { lbl: '🌟 Felicitación / reconocimiento', cant: '',    nomina: false },
+    otro:         { lbl: '📌 Otro',                        cant: '',      nomina: false },
+  };
   // Gestión humana trabaja con la fecha real de hoy (contratos, vacaciones, cumpleaños)
   function hoyRef() { return new Date(); }
   const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -438,8 +613,26 @@
   function cargar() {
     try { empleados = JSON.parse(localStorage.getItem(E_KEY)) || []; } catch (e) { empleados = []; }
     try { ausencias = JSON.parse(localStorage.getItem(A_KEY)) || []; } catch (e) { ausencias = []; }
+    try { permisos = JSON.parse(localStorage.getItem(P_KEY)) || []; } catch (e) { permisos = []; }
+    try { novedades = JSON.parse(localStorage.getItem(N_KEY)) || []; } catch (e) { novedades = []; }
+    try { capacitaciones = JSON.parse(localStorage.getItem(C_KEY)) || []; } catch (e) { capacitaciones = []; }
+    try { catalogo = JSON.parse(localStorage.getItem(K_KEY)) || {}; } catch (e) { catalogo = {}; }
+    if (!Array.isArray(catalogo[ESP])) catalogo[ESP] = CURSOS_BASE[ESP].map(c => ({ id: nuevoId('k'), nombre: c[0], obligatorio: c[1], meses: c[2] }));
   }
-  function guardar() { localStorage.setItem(E_KEY, JSON.stringify(empleados)); localStorage.setItem(A_KEY, JSON.stringify(ausencias)); }
+  function guardar() {
+    localStorage.setItem(E_KEY, JSON.stringify(empleados)); localStorage.setItem(A_KEY, JSON.stringify(ausencias));
+    localStorage.setItem(P_KEY, JSON.stringify(permisos)); localStorage.setItem(N_KEY, JSON.stringify(novedades));
+    localStorage.setItem(C_KEY, JSON.stringify(capacitaciones)); localStorage.setItem(K_KEY, JSON.stringify(catalogo));
+  }
+  const deMios = (lista) => { const ids = misEmpleados().map(e => e.id); return lista.filter(x => ids.includes(x.empId)); };
+  const nombreEmp = (id) => { const e = empleados.find(x => x.id === id); return e ? e.nombre : '—'; };
+  function sumarMeses(f, m) { if (!f || !(Number(m) > 0)) return ''; const d = fecha(f), dia = d.getDate(); d.setMonth(d.getMonth() + Number(m)); if (d.getDate() !== dia) d.setDate(0); return iso(d); }
+  function opcionesEmpleados(sel, empId) {
+    const act = misEmpleados().filter(e => e.estado !== 'retirado').sort((a, b) => a.nombre.localeCompare(b.nombre));
+    document.getElementById(sel).innerHTML = act.map(e => `<option value="${e.id}">${esc(e.nombre)}</option>`).join('');
+    if (empId) document.getElementById(sel).value = empId;
+    return act.length;
+  }
   const misEmpleados = () => empleados.filter(e => (e.espacio || 'ips') === ESP);
   const misAusencias = () => { const ids = misEmpleados().map(e => e.id); return ausencias.filter(a => ids.includes(a.empId)); };
 
@@ -469,10 +662,33 @@
       }
       const dp = docsPct(e);
       if (dp.n < dp.total) lista.push({ ic: '📁', nivel: 'ambar', txt: `A <b>${esc(e.nombre)}</b> le faltan ${dp.total - dp.n} documento(s) en la carpeta: ${DOCUMENTOS.filter(x => !(e.docs || {})[x[0]]).map(x => x[1].toLowerCase()).join(', ')}`, cuando: dp.n + '/' + dp.total, orden: 200 });
+      estadoCursos(e).forEach(c => {
+        if (c.est === 'falta') lista.push({ ic: '🎓', nivel: 'ambar', txt: `<b>${esc(e.nombre)}</b> no tiene el curso obligatorio <b>${esc(c.curso.nombre)}</b>`, cuando: 'falta', orden: 120 });
+        else if (c.est === 'vencido') lista.push({ ic: '🎓', nivel: 'rojo', txt: `Curso <b>${esc(c.curso.nombre)}</b> de <b>${esc(e.nombre)}</b> venció el ${fechaTxt(c.vence)}`, cuando: 'vencido', orden: -1 });
+        else if (c.est === 'pronto') lista.push({ ic: '🎓', nivel: 'ambar', txt: `Curso <b>${esc(c.curso.nombre)}</b> de <b>${esc(e.nombre)}</b> vence el ${fechaTxt(c.vence)}`, cuando: 'en ' + diasEntre(hoy, c.vence) + ' días', orden: diasEntre(hoy, c.vence) });
+      });
       const v = vacaciones(e);
       if (v && v.saldo >= 15) lista.push({ ic: '🏖️', nivel: 'ambar', txt: `<b>${esc(e.nombre)}</b> tiene ${v.saldo} días de vacaciones pendientes por disfrutar`, cuando: 'programarlas', orden: 150 });
     });
+    const pend = deMios(permisos).filter(p => p.estado === 'pendiente').length;
+    if (pend) lista.push({ ic: '🙋', nivel: 'ambar', txt: `Hay <b>${pend}</b> solicitud(es) de permiso esperando aprobación`, cuando: 'revisar', orden: -2 });
     return lista.sort((a, b) => a.orden - b.orden);
+  }
+
+  /* ── Cursos: estado de los obligatorios por empleado ── */
+  function ultimaCap(empId, nombre) {
+    return capacitaciones.filter(c => c.empId === empId && c.curso.toLowerCase() === nombre.toLowerCase()).sort((a, b) => (a.fecha < b.fecha ? 1 : -1))[0];
+  }
+  function estadoCursos(e) {
+    const hoy = isoHoy();
+    return (catalogo[ESP] || []).filter(c => c.obligatorio).map(c => {
+      const u = ultimaCap(e.id, c.nombre);
+      if (!u) return { curso: c, est: 'falta' };
+      const vence = u.vence || sumarMeses(u.fecha, c.meses);
+      if (!vence) return { curso: c, est: 'ok', u };
+      const d = diasEntre(hoy, vence);
+      return { curso: c, est: d < 0 ? 'vencido' : (d <= 30 ? 'pronto' : 'ok'), vence, u };
+    });
   }
 
   /* ── Cumpleaños y aniversarios ── */
@@ -547,7 +763,157 @@
         <b class="${x.d === 0 ? 'verde' : ''}">${x.d === 0 ? '¡Hoy!' : (x.d === 1 ? 'Mañana' : 'En ' + x.d + ' días')}</b></div>`).join('')
       : '<div class="empty">No hay cumpleaños ni aniversarios en los próximos 60 días.</div>';
   }
-  function render() { renderKPIs(); renderEmpleados(); renderAlertas(); renderAusencias(); renderCumples(); }
+  /* ── Permisos ── */
+  function renderPermisos() {
+    const l = deMios(permisos).sort((a, b) => (a.estado === 'pendiente' ? -1 : 0) - (b.estado === 'pendiente' ? -1 : 0) || (a.fecha < b.fecha ? 1 : -1));
+    const pend = l.filter(p => p.estado === 'pendiente').length;
+    document.getElementById('nPerm').textContent = pend ? '(' + pend + ')' : '';
+    if (!l.length) { document.getElementById('permBody').innerHTML = '<tr><td colspan="7" class="empty">No hay solicitudes de permiso.</td></tr>'; return; }
+    document.getElementById('permBody').innerHTML = l.map(p => `<tr>
+      <td style="font-weight:600">${esc(nombreEmp(p.empId))}</td>
+      <td>${fechaTxt(p.fecha)}${p.hasta && p.hasta !== p.fecha ? ' → ' + fechaTxt(p.hasta) : ''}</td>
+      <td>${p.cant} ${p.unidad === 'dias' ? (p.cant == 1 ? 'día' : 'días') : (p.cant == 1 ? 'hora' : 'horas')}</td>
+      <td>${esc(p.motivo)}${p.det ? `<div class="stock-min">${esc(p.det)}</div>` : ''}</td>
+      <td>${{ si: 'Sí', no: 'No', compensa: 'Se compensa' }[p.rem] || ''}</td>
+      <td><span class="pill-est p-${p.estado}">${{ pendiente: '● Pendiente', aprobado: '✓ Aprobado', rechazado: '✗ Rechazado' }[p.estado]}</span>${p.decidio ? `<div class="stock-min">${esc(p.decidio)}</div>` : ''}</td>
+      <td class="num" style="white-space:nowrap">${p.estado === 'pendiente' ? `<button class="btn-mini" title="Aprobar" onclick="decidirPermiso('${p.id}','aprobado')" style="color:#3f8a3f;font-weight:800">✓</button><button class="btn-mini" title="Rechazar" onclick="decidirPermiso('${p.id}','rechazado')" style="color:#c0392b;font-weight:800">✗</button>` : ''}
+        <button class="btn-mini" title="Eliminar" onclick="eliminarPermiso('${p.id}')">🗑</button></td>
+    </tr>`).join('');
+  }
+  /* ── Novedades del mes ── */
+  function renderNovedades() {
+    const inp = document.getElementById('novMes');
+    if (!inp.value) inp.value = isoHoy().slice(0, 7);
+    const mes = inp.value, [y, m] = mes.split('-').map(Number);
+    document.getElementById('novMesTxt').textContent = MESES_LARGO[m - 1] + ' ' + y;
+    const l = deMios(novedades).filter(n => (n.fecha || '').startsWith(mes)).sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
+    const suma = (t) => l.filter(n => n.tipo === t).reduce((s, n) => s + (Number(n.valor) || 0), 0);
+    const horas = l.filter(n => n.tipo === 'hora_extra' || n.tipo === 'recargo').reduce((s, n) => s + (Number(n.cant) || 0), 0);
+    document.getElementById('novResumen').innerHTML = [
+      ['Horas extra y recargos', horas + ' h'], ['Bonificaciones y comisiones', money(suma('bonificacion') + suma('comision'))],
+      ['Descuentos y préstamos', money(suma('descuento'))], ['Reconocimientos', l.filter(n => n.tipo === 'felicitacion').length],
+    ].map(([a, b]) => `<div class="bono-cifra"><div class="lbl">${a}</div><div class="val" style="font-size:17px">${b}</div></div>`).join('');
+    if (!l.length) { document.getElementById('novBody').innerHTML = '<tr><td colspan="7" class="empty">No hay novedades en este mes.</td></tr>'; return; }
+    document.getElementById('novBody').innerHTML = l.map(n => `<tr>
+      <td>${fechaTxt(n.fecha)}</td><td style="font-weight:600">${esc(nombreEmp(n.empId))}</td><td>${(TIPOS_NOV[n.tipo] || TIPOS_NOV.otro).lbl}</td>
+      <td class="num">${n.cant ? n.cant + ' h' : '—'}</td><td class="num">${n.valor ? (n.tipo === 'descuento' ? '−' : '') + money(n.valor) : '—'}</td>
+      <td>${esc(n.det) || '—'}</td><td class="num"><button class="btn-mini" title="Eliminar" onclick="eliminarNovedad('${n.id}')">🗑</button></td></tr>`).join('');
+  }
+  /* ── Cursos ── */
+  function renderCursos() {
+    const obl = (catalogo[ESP] || []).filter(c => c.obligatorio), act = misEmpleados().filter(e => e.estado !== 'retirado').sort((a, b) => a.nombre.localeCompare(b.nombre));
+    const tabla = document.getElementById('matrizCursos');
+    tabla.className = 'tbl mz';
+    if (!obl.length || !act.length) { tabla.innerHTML = `<tr><td class="empty">${!act.length ? 'Agregue empleados para ver su cumplimiento.' : 'No hay cursos obligatorios en el catálogo.'}</td></tr>`; }
+    else {
+      const ic = { ok: '<span class="verde">✔</span>', pronto: '<span class="ambar">⏰</span>', vencido: '<span class="rojo">⛔</span>', falta: '<span class="rojo">✗</span>' };
+      tabla.innerHTML = `<thead><tr><th>Empleado</th>${obl.map(c => `<th title="${esc(c.nombre)}">${esc(c.nombre.length > 18 ? c.nombre.slice(0, 17) + '…' : c.nombre)}</th>`).join('')}<th>Cumple</th></tr></thead><tbody>` +
+        act.map(e => { const st = estadoCursos(e), ok = st.filter(x => x.est === 'ok' || x.est === 'pronto').length;
+          return `<tr><td style="font-weight:600">${esc(e.nombre)}</td>${st.map(x => `<td title="${esc(x.curso.nombre)}${x.vence ? ' · vence ' + fechaTxt(x.vence) : ''}" style="cursor:pointer" onclick="abrirModalCapacitacion('${e.id}','${esc(x.curso.nombre).replace(/'/g, '')}')">${ic[x.est]}</td>`).join('')}<td><b class="${ok === st.length ? 'verde' : 'ambar'}">${ok}/${st.length}</b></td></tr>`; }).join('') + '</tbody>';
+    }
+    const l = deMios(capacitaciones).sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
+    document.getElementById('capBody').innerHTML = l.length ? l.map(c => { const k = (catalogo[ESP] || []).find(x => x.nombre.toLowerCase() === c.curso.toLowerCase()), vence = c.vence || (k ? sumarMeses(c.fecha, k.meses) : '');
+      return `<tr><td>${fechaTxt(c.fecha)}</td><td style="font-weight:600">${esc(nombreEmp(c.empId))}</td><td>${esc(c.curso)}</td><td class="num">${c.horas || '—'}</td><td>${esc(c.entidad) || '—'}</td><td>${c.cert ? '📜 Sí' : '—'}</td><td>${vence ? fechaTxt(vence) : 'No vence'}</td>
+        <td class="num"><button class="btn-mini" title="Eliminar" onclick="eliminarCapacitacion('${c.id}')">🗑</button></td></tr>`; }).join('')
+      : '<tr><td colspan="8" class="empty">Todavía no hay capacitaciones registradas.</td></tr>';
+  }
+
+  function render() { renderKPIs(); renderEmpleados(); renderAlertas(); renderAusencias(); renderPermisos(); renderNovedades(); renderCursos(); renderCumples(); }
+
+  /* ── Acciones: permisos ── */
+  function abrirModalPermiso() {
+    if (!opcionesEmpleados('pEmp')) { avisoFlotante('Primero agregue un empleado.'); return; }
+    document.getElementById('permForm').reset(); opcionesEmpleados('pEmp');
+    document.getElementById('pFecha').value = isoHoy();
+    document.getElementById('ovPerm').classList.add('open');
+  }
+  function guardarPermiso(ev) {
+    ev.preventDefault();
+    const p = { id: nuevoId('p'), empId: document.getElementById('pEmp').value, fecha: document.getElementById('pFecha').value, hasta: document.getElementById('pHasta').value || document.getElementById('pFecha').value,
+      unidad: document.getElementById('pUnidad').value, cant: Number(document.getElementById('pCant').value) || 0, motivo: document.getElementById('pMotivo').value,
+      rem: document.getElementById('pRem').value, det: document.getElementById('pDet').value.trim(), estado: 'pendiente' };
+    permisos.push(p); guardar(); cerrar('ovPerm'); render(); Animo.celebrar({ emoji: '🙋', titulo: '¡Solicitud registrada!', sub: nombreEmp(p.empId) + ' · queda pendiente de aprobación' });
+  }
+  function quienSoy() { try { const uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario'); const u = (JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).find(x => x.id === uid); return u ? u.nombre : ''; } catch (e) { return ''; } }
+  function decidirPermiso(id, estado) {
+    const p = permisos.find(x => x.id === id); if (!p) return;
+    p.estado = estado; p.decidio = (estado === 'aprobado' ? 'Aprobó ' : 'Rechazó ') + (quienSoy() || 'administrador') + ' · ' + fechaTxt(isoHoy());
+    if (estado === 'aprobado' && p.unidad === 'dias') ausencias.push({ id: nuevoId('a'), empId: p.empId, tipo: 'permiso', desde: p.fecha, hasta: p.hasta, dias: p.cant, notas: p.motivo + (p.rem === 'no' ? ' (no remunerado)' : ''), permisoId: p.id });
+    guardar(); render();
+    if (estado === 'aprobado') Animo.celebrar({ emoji: '✅', titulo: 'Permiso aprobado', sub: nombreEmp(p.empId) + ' · ' + p.motivo }); else Animo.sonido.borrar();
+  }
+  function eliminarPermiso(id) { if (!confirm('¿Eliminar esta solicitud?')) return; permisos = permisos.filter(x => x.id !== id); ausencias = ausencias.filter(a => a.permisoId !== id); guardar(); render(); }
+
+  /* ── Acciones: novedades ── */
+  function abrirModalNovedad() {
+    if (!opcionesEmpleados('nEmp')) { avisoFlotante('Primero agregue un empleado.'); return; }
+    document.getElementById('novForm').reset(); opcionesEmpleados('nEmp');
+    document.getElementById('nTipo').innerHTML = Object.keys(TIPOS_NOV).map(k => `<option value="${k}">${TIPOS_NOV[k].lbl}</option>`).join('');
+    document.getElementById('nFecha').value = isoHoy(); ayudaNovedad();
+    document.getElementById('ovNov').classList.add('open');
+  }
+  function ayudaNovedad() {
+    const t = TIPOS_NOV[document.getElementById('nTipo').value];
+    document.getElementById('lblNCant').textContent = t.cant || 'Cantidad (opcional)';
+    document.getElementById('nAyuda').textContent = t.nomina ? '💼 Esta novedad afecta la nómina del mes: aparecerá en el resumen para el contador.' : 'ℹ️ Queda en la hoja de vida laboral del empleado.';
+  }
+  function guardarNovedad(ev) {
+    ev.preventDefault();
+    const n = { id: nuevoId('n'), empId: document.getElementById('nEmp').value, tipo: document.getElementById('nTipo').value, fecha: document.getElementById('nFecha').value,
+      cant: Number(document.getElementById('nCant').value) || 0, valor: Number(document.getElementById('nValor').value) || 0, det: document.getElementById('nDet').value.trim() };
+    novedades.push(n);
+    if (n.tipo === 'salario' && n.valor) { const e = empleados.find(x => x.id === n.empId); if (e) e.salario = n.valor; }
+    if (n.tipo === 'cargo' && n.det) { const e = empleados.find(x => x.id === n.empId); if (e && confirm('¿Actualizar el cargo de ' + e.nombre + ' a "' + n.det + '"?')) e.cargo = n.det; }
+    document.getElementById('novMes').value = n.fecha.slice(0, 7);
+    guardar(); cerrar('ovNov'); render();
+    if (n.tipo === 'felicitacion') Animo.celebrar({ emoji: '🌟', titulo: '¡Reconocimiento!', sub: nombreEmp(n.empId) + (n.det ? ' · ' + n.det : ''), premio: Animo.frase(), grande: true });
+    else Animo.clic();
+  }
+  function eliminarNovedad(id) { if (!confirm('¿Eliminar esta novedad?')) return; novedades = novedades.filter(x => x.id !== id); guardar(); render(); }
+  function enviarNovedades() {
+    const mes = document.getElementById('novMes').value, l = deMios(novedades).filter(n => n.fecha.startsWith(mes) && (TIPOS_NOV[n.tipo] || {}).nomina);
+    if (!l.length) { avisoFlotante('No hay novedades de nómina en este mes.'); return; }
+    const [y, m] = mes.split('-').map(Number);
+    const txt = 'NOVEDADES DE NÓMINA — ' + MESES_LARGO[m - 1] + ' ' + y + ' — ' + ESPACIOS[ESP].nombre + '\n────────────────────────────\n' +
+      l.sort((a, b) => nombreEmp(a.empId).localeCompare(nombreEmp(b.empId))).map(n => '• ' + nombreEmp(n.empId) + ' — ' + TIPOS_NOV[n.tipo].lbl.replace(/^\S+\s/, '') + (n.cant ? ': ' + n.cant + ' h' : '') + (n.valor ? ' · ' + (n.tipo === 'descuento' ? '−' : '') + money(n.valor) : '') + ' (' + fechaTxt(n.fecha) + ')' + (n.det ? ' · ' + n.det : '')).join('\n') +
+      '\n\n— ' + ESPACIOS[ESP].nombre + ' · Gestión humana';
+    window.location.href = 'mailto:?subject=' + encodeURIComponent('Novedades de nómina ' + MESES_LARGO[m - 1] + ' ' + y + ' — ' + ESPACIOS[ESP].nombre) + '&body=' + encodeURIComponent(txt);
+  }
+
+  /* ── Acciones: cursos ── */
+  function abrirModalCapacitacion(empId, curso) {
+    const act = misEmpleados().filter(e => e.estado !== 'retirado').sort((a, b) => a.nombre.localeCompare(b.nombre));
+    if (!act.length) { avisoFlotante('Primero agregue un empleado.'); return; }
+    document.getElementById('capForm').reset();
+    document.getElementById('cEmps').innerHTML = act.map(e => `<label><input type="checkbox" value="${e.id}" ${e.id === empId ? 'checked' : ''} /> ${esc(e.nombre)}</label>`).join('');
+    document.getElementById('listaCursos').innerHTML = (catalogo[ESP] || []).map(c => `<option value="${esc(c.nombre)}">`).join('');
+    document.getElementById('cFecha').value = isoHoy();
+    if (curso) document.getElementById('cCurso').value = curso;
+    sugerirVence();
+    document.getElementById('ovCap').classList.add('open');
+  }
+  function sugerirVence() {
+    const k = (catalogo[ESP] || []).find(c => c.nombre.toLowerCase() === document.getElementById('cCurso').value.trim().toLowerCase());
+    document.getElementById('cVence').value = k ? sumarMeses(document.getElementById('cFecha').value, k.meses) : '';
+  }
+  function guardarCapacitacion(ev) {
+    ev.preventDefault();
+    const ids = [...document.querySelectorAll('#cEmps input:checked')].map(i => i.value);
+    if (!ids.length) { avisoFlotante('Marque al menos un empleado.'); return; }
+    const base = { curso: document.getElementById('cCurso').value.trim(), fecha: document.getElementById('cFecha').value, horas: Number(document.getElementById('cHoras').value) || 0,
+      entidad: document.getElementById('cEntidad').value.trim(), vence: document.getElementById('cVence').value, cert: document.getElementById('cCert').checked };
+    ids.forEach(id => capacitaciones.push(Object.assign({ id: nuevoId('c'), empId: id }, base)));
+    guardar(); cerrar('ovCap'); render();
+    Animo.celebrar({ emoji: '🎓', titulo: '¡Capacitación registrada!', sub: base.curso + ' · ' + ids.length + ' persona(s)', premio: Animo.frase(), grande: ids.length > 1 });
+  }
+  function eliminarCapacitacion(id) { if (!confirm('¿Eliminar este registro?')) return; capacitaciones = capacitaciones.filter(x => x.id !== id); guardar(); render(); }
+  function filaCurso(c) { return `<div class="cat-row" data-id="${c.id}"><input type="text" class="k-nom" value="${esc(c.nombre)}" placeholder="Nombre del curso" /><input type="checkbox" class="k-obl" ${c.obligatorio ? 'checked' : ''} /><input type="number" class="k-mes" min="0" value="${c.meses || 0}" /><button type="button" class="btn-mini" title="Quitar" onclick="this.closest('.cat-row').remove()">🗑</button></div>`; }
+  function abrirModalCatalogo() { document.getElementById('catCont').innerHTML = (catalogo[ESP] || []).map(filaCurso).join(''); document.getElementById('ovCat').classList.add('open'); }
+  function agregarCurso() { document.getElementById('catCont').insertAdjacentHTML('beforeend', filaCurso({ id: nuevoId('k'), nombre: '', obligatorio: false, meses: 0 })); const f = document.querySelectorAll('#catCont .k-nom'); f[f.length - 1].focus(); }
+  function guardarCatalogo() {
+    catalogo[ESP] = [...document.querySelectorAll('#catCont .cat-row')].map(r => ({ id: r.dataset.id, nombre: r.querySelector('.k-nom').value.trim(), obligatorio: r.querySelector('.k-obl').checked, meses: Number(r.querySelector('.k-mes').value) || 0 })).filter(c => c.nombre);
+    guardar(); cerrar('ovCat'); render(); Animo.clic(); avisoFlotante('📚 Catálogo guardado');
+  }
   function verTab(t) {
     document.querySelectorAll('.gh-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
     document.querySelectorAll('.gh-sec').forEach(s => s.classList.toggle('active', s.id === 'tab-' + t));
@@ -587,7 +953,9 @@
   function eliminarEmpleado(id) {
     const e = empleados.find(x => x.id === id); if (!e) return;
     if (!confirm('¿Eliminar a ' + e.nombre + ' y sus ausencias? Si solo se retiró, mejor edítelo y márquelo como "Retirado" para conservar su historial.')) return;
-    empleados = empleados.filter(x => x.id !== id); ausencias = ausencias.filter(a => a.empId !== id); guardar(); render();
+    empleados = empleados.filter(x => x.id !== id); ausencias = ausencias.filter(a => a.empId !== id);
+    permisos = permisos.filter(a => a.empId !== id); novedades = novedades.filter(a => a.empId !== id); capacitaciones = capacitaciones.filter(a => a.empId !== id);
+    guardar(); render();
   }
 
   /* ── Modal ausencia ── */

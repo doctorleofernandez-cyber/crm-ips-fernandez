@@ -180,8 +180,8 @@ function puedeAcceder(modulo) {
    (cambiar de mes, año, vista o filtro) pero no crear, editar ni borrar. */
 function activarSoloLectura() {
   // Controles que SÍ se pueden usar en solo lectura (navegar y filtrar)
-  var LIBRES = ['vistaSelect','yearSelect','mesSelect','semSelect','filtroCanal','filtroProc','metaPick','searchInput','buscar','filtroCat','filtroEst','vistaSelect'];
-  var ACCION = /editar|eliminar|abrir(Modal|Usuario|Rol|Enviar)|nuev|guardar|toggle|setEstado|setBono|setPremio|setMes|setObjetivo|cargarDemo|limpiar|conectar|exportar|enviar|facturar|imprimir/i;
+  var LIBRES = ['vistaSelect','yearSelect','mesSelect','semSelect','filtroCanal','filtroProc','metaPick','searchInput','buscar','filtroCat','filtroEst','vistaSelect','novMes'];
+  var ACCION = /editar|eliminar|abrir(Modal|Usuario|Rol|Enviar)|nuev|guardar|toggle|setEstado|setBono|setPremio|setMes|setObjetivo|cargarDemo|limpiar|conectar|exportar|enviar|facturar|imprimir|decidir|registrar/i;
   var css = document.createElement('style');
   css.textContent = [
     'body.solo-lectura .main .btn-primary, body.solo-lectura .main .btn-sec, body.solo-lectura .main .btn-mini,',
