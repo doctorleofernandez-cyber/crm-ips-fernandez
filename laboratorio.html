@@ -152,7 +152,7 @@
       .btn-cancel, .btn-guardar { width: 100%; min-height: 44px; }
     }
   </style>
-<link rel="stylesheet" href="sidebar.css?v=6" />
+<link rel="stylesheet" href="sidebar.css?v=7" />
 <link rel="stylesheet" href="crm.css" />
 </head>
 <body>
@@ -238,7 +238,7 @@
       </div>
       <div class="tbl-wrap">
         <table class="tbl">
-          <thead><tr><th>Fecha</th><th>Referencia</th><th>Procedimiento</th><th class="num">Unid.</th><th>Odontólogo</th><th>Diseño digital</th><th>Técnico</th><th>Estado</th><th></th></tr></thead>
+          <thead><tr><th>Fecha</th><th>Referencia</th><th>Procedimiento</th><th class="num">Unid.</th><th>Odontólogo</th><th>Diseño digital</th><th>Técnico dental</th><th>Ceramista</th><th>Estado</th><th></th></tr></thead>
           <tbody id="ordenesBody"></tbody>
         </table>
       </div>
@@ -259,8 +259,9 @@
           <div class="form-group full"><label>Referencia del caso</label><input type="text" id="oRef" placeholder="Ej: Orden 0123 · Dr. Leo" /></div>
           <div class="form-group"><label>🩺 Odontólogo (solicita)</label><select id="oOdo"></select></div>
           <div class="form-group"><label>🖥️ Diseñador digital</label><select id="oDis"></select></div>
-          <div class="form-group"><label>🛠️ Técnico (fabrica)</label><select id="oTec"></select></div>
-          <div class="form-group"><label>Estado</label><select id="oEstado"></select></div>
+          <div class="form-group"><label>🛠️ Técnico dental</label><select id="oTec"></select></div>
+          <div class="form-group"><label>🎨 Ceramista dental</label><select id="oCer"></select></div>
+          <div class="form-group full"><label>Estado</label><select id="oEstado"></select></div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn-cancel" onclick="cerrar('ovOrden')">Cancelar</button>
@@ -290,11 +291,11 @@
     <div class="modal">
       <button class="modal-close" onclick="cerrar('ovTec')">✕</button>
       <div class="modal-title">Equipo <span>del laboratorio</span></div>
-      <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">Agregue a los odontólogos, diseñadores digitales y técnicos para asignarles trabajos. Si alguien también debe <b>entrar al sistema</b>, créelo en <b>Ajustes → Usuarios</b> con su rol (Odontólogo, Diseñador digital o Técnico de laboratorio): aparecerá aquí solo.</p>
+      <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">Agregue a los odontólogos, diseñadores digitales, técnicos dentales y ceramistas para asignarles trabajos. Si alguien también debe <b>entrar al sistema</b>, créelo en <b>Ajustes → Usuarios</b> con su rol (Odontólogo, Diseñador digital, Técnico dental o Ceramista dental): aparecerá aquí solo.</p>
       <div id="tecCont"></div>
       <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
         <input type="text" id="tecNuevo" placeholder="Nombre" style="flex:1;min-width:140px;background:#fff;border:1px solid rgba(0,0,0,0.12);border-radius:8px;padding:10px 12px;font-size:13px;outline:none" onkeydown="if(event.key==='Enter'){event.preventDefault();agregarTecnico();}" />
-        <select id="tecTipo" class="sel"><option value="odontologo">🩺 Odontólogo</option><option value="disenador">🖥️ Diseñador digital</option><option value="tecnico" selected>🛠️ Técnico</option></select>
+        <select id="tecTipo" class="sel"><option value="odontologo">🩺 Odontólogo</option><option value="disenador">🖥️ Diseñador digital</option><option value="tecnico" selected>🛠️ Técnico dental</option><option value="ceramista">🎨 Ceramista dental</option></select>
         <button type="button" class="btn-primary" onclick="agregarTecnico()">＋ Agregar</button>
       </div>
       <div class="modal-footer">
@@ -303,7 +304,7 @@
     </div>
   </div>
 
-  <script src="sidebar.js?v=19"></script>
+  <script src="sidebar.js?v=20"></script>
   <script src="animo.js?v=3"></script>
   <script>
   /* ════════ MÓDULO DE LABORATORIO DENTAL ════════
@@ -358,15 +359,16 @@
   function semanasDelMes(anio, mesIdx) { return Math.ceil(new Date(anio, mesIdx + 1, 0).getDate() / 7); }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
-  /* ── Equipo: odontólogos, diseñadores digitales y técnicos ──
+  /* ── Equipo: odontólogos, diseñadores digitales, técnicos dentales y ceramistas ──
      Vienen de dos lados: usuarios del sistema (según su rol; el administrador
      aparece en los tres papeles) y personas agregadas aquí en 'lab_tecnicos'. */
   const TIPOS = {
     odontologo: { label: 'Odontólogo',        plural: 'Odontólogos',          icon: '🩺' },
     disenador:  { label: 'Diseñador digital', plural: 'Diseñadores digitales', icon: '🖥️' },
-    tecnico:    { label: 'Técnico',           plural: 'Técnicos',             icon: '🛠️' },
+    tecnico:    { label: 'Técnico dental',    plural: 'Técnicos dentales',    icon: '🛠️' },
+    ceramista:  { label: 'Ceramista dental',  plural: 'Ceramistas dentales',  icon: '🎨' },
   };
-  const ROL_TIPO = { odontologo: 'odontologo', disenador: 'disenador', tecnico: 'tecnico' };
+  const ROL_TIPO = { odontologo: 'odontologo', disenador: 'disenador', tecnico: 'tecnico', ceramista: 'ceramista' };
   function usuariosLab() {
     try {
       const u = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]');
@@ -530,13 +532,14 @@
   }
 
   /* ── Producción por persona ──
-     Técnico: listas = terminadas/entregadas. Diseñador: listas = diseño terminado
+     Técnico dental y ceramista: listas = terminadas/entregadas. Diseñador: listas = diseño terminado
      (ya pasó a fabricación o después). Odontólogo: listas = trabajos entregados. */
   const DISENO_LISTO = (o) => ['fabricacion', 'terminado', 'entregado'].indexOf(o.estado) !== -1;
   const PAPELES = [
     { campo: 'odontologoId', tipo: 'odontologo', listo: (o) => o.estado === 'entregado' },
     { campo: 'disenadorId',  tipo: 'disenador',  listo: DISENO_LISTO },
     { campo: 'tecnicoId',    tipo: 'tecnico',    listo: HECHO },
+    { campo: 'ceramistaId',  tipo: 'ceramista',  listo: HECHO },
   ];
   function renderTecnicos() {
     const filas = [];
@@ -564,7 +567,7 @@
     let lista = ordenes.filter(enPeriodo);
     if (filtro) lista = lista.filter(o => o.proc === filtro);
     lista.sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
-    if (!lista.length) { document.getElementById('ordenesBody').innerHTML = '<tr><td colspan="9" class="empty">No hay trabajos en este período. Use “＋ Nuevo trabajo”.</td></tr>'; return; }
+    if (!lista.length) { document.getElementById('ordenesBody').innerHTML = '<tr><td colspan="10" class="empty">No hay trabajos en este período. Use “＋ Nuevo trabajo”.</td></tr>'; return; }
     document.getElementById('ordenesBody').innerHTML = lista.map(o => {
       const p = procInfo(o.proc), f = new Date(o.fecha + 'T00:00:00');
       return `<tr>
@@ -575,6 +578,7 @@
         <td>${o.odontologoId ? esc(nombreTec(o.odontologoId)) : '—'}</td>
         <td>${o.disenadorId ? esc(nombreTec(o.disenadorId)) : '—'}</td>
         <td>${o.tecnicoId ? esc(nombreTec(o.tecnicoId)) : '—'}</td>
+        <td>${o.ceramistaId ? esc(nombreTec(o.ceramistaId)) : '—'}</td>
         <td><select class="estado-sel e-${o.estado}" onchange="setEstado('${o.id}', this.value)">
           ${Object.keys(EST_LBL).map(e => `<option value="${e}" ${e === o.estado ? 'selected' : ''}>${EST_LBL[e]}</option>`).join('')}
         </select></td>
@@ -639,6 +643,7 @@
     document.getElementById('oOdo').innerHTML = opciones('odontologo');
     document.getElementById('oDis').innerHTML = opciones('disenador');
     document.getElementById('oTec').innerHTML = opciones('tecnico');
+    document.getElementById('oCer').innerHTML = opciones('ceramista');
     document.getElementById('oEstado').innerHTML = Object.keys(EST_LBL).map(e => `<option value="${e}">${EST_LBL[e]}</option>`).join('');
   }
   function abrirModalOrden() {
@@ -661,7 +666,7 @@
     document.getElementById('oFecha').value = o.fecha;
     document.getElementById('oRef').value = o.ref || '';
     // Si la persona ya no está en la lista, se muestra igual para no perderla
-    [['oOdo', o.odontologoId], ['oDis', o.disenadorId], ['oTec', o.tecnicoId]].forEach(([sel, id]) => {
+    [['oOdo', o.odontologoId], ['oDis', o.disenadorId], ['oTec', o.tecnicoId], ['oCer', o.ceramistaId]].forEach(([sel, id]) => {
       const el = document.getElementById(sel);
       if (id && ![...el.options].some(op => op.value === id)) el.insertAdjacentHTML('beforeend', `<option value="${id}">${esc(nombreTec(id))}</option>`);
       el.value = id || '';
@@ -680,6 +685,7 @@
       odontologoId: document.getElementById('oOdo').value,
       disenadorId: document.getElementById('oDis').value,
       tecnicoId: document.getElementById('oTec').value,
+      ceramistaId: document.getElementById('oCer').value,
       estado: document.getElementById('oEstado').value,
     };
     if (!datos.fecha) return;

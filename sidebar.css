@@ -366,3 +366,7 @@
      conocido). `clip` clipea igual pero NO crea contexto de scroll. */
   html, body { max-width: 100%; overflow-x: clip; }
 }
+
+/* Con una ventana abierta, el botón del menú se esconde para no taparla */
+body:has(.overlay.open) .mobile-menu-btn,
+body:has(.umodal-overlay.open) .mobile-menu-btn { display: none !important; }
