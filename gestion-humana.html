@@ -662,7 +662,7 @@
   (function prepararEspacio() {
     const e = ESPACIOS[ESP];
     document.title = 'Gestión humana · ' + e.nombre;
-    document.querySelector('.logo-text').innerHTML = 'Gestión <span>Humana</span>';
+    document.querySelector('.logo-text').innerHTML = 'Gestión<br><span>Humana</span>';   // en dos renglones, como en el laboratorio
     document.querySelector('.logo-sub').textContent = 'Clínica y laboratorio';
     document.querySelector('.user-name').textContent = 'Gestión Humana';
     document.getElementById('subtitulo').textContent = e.nombre + ' · personal, contratos, afiliaciones, vacaciones y ausencias';
