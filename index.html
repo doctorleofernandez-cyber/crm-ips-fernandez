@@ -336,6 +336,8 @@
           // Guardar la sesión + usuario + rol: si "mantener" está marcado, persiste
           // aunque cierre el navegador (localStorage); si no, solo hasta cerrar.
           var store = document.getElementById('mantenerSesion').checked ? localStorage : sessionStorage;
+          // Música de ambiente: si está activada, arranca al entrar (este clic cuenta como permiso del navegador)
+          try { var amb = JSON.parse(localStorage.getItem('ambiente') || '{}'); if (amb.auto !== false) { amb.playing = true; localStorage.setItem('ambiente', JSON.stringify(amb)); } } catch (e3) {}
           store.setItem('crm_sesion', 'activa');
           store.setItem('crm_usuario', uid);
           store.setItem('crm_rol', rol);
