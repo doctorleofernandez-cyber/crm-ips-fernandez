@@ -16,6 +16,7 @@
   var FUERA = /^(index|inicio)\.html$/;                    // páginas sin música
   function moduloDe(pag, query) {
     if (/gestion-humana/.test(pag) || /esp=gh/.test(query || '')) return 'gh';
+    if (/^marketing\.html$/.test(pag) || /esp=mkt/.test(query || '')) return 'mkt';
     if (/(^laboratorio|-lab)\.html$/.test(pag) || /esp=lab/.test(query || '')) return 'lab';
     return 'ips';
   }
@@ -49,7 +50,7 @@
     { id: 'clasica',       icon: '🎻', nombre: 'Clásica',       url: '' },
     { id: 'frecuencias',   icon: '🔔', nombre: 'Frecuencias',   url: '' }
   ];
-  var NOMBRES = { ips: 'Clínica Dental', lab: 'Laboratorio Dental', gh: 'Gestión Humana' };
+  var NOMBRES = { ips: 'Clínica Dental', lab: 'Laboratorio Dental', gh: 'Gestión Humana', mkt: 'Marketing' };
   var UID = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario') || 'u_owner';
   var MODULO = null, KEY = '', POS = '', pref = {};
   var player = null, listo = false, bloqueado = false, sonando = false;

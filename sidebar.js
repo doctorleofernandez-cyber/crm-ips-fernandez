@@ -32,22 +32,22 @@ window.hashClave = function (uid, clave) {
    NU SAS: Laboratorio). Cada espacio tiene sus Ajustes, su administrador, sus
    usuarios y sus roles. El dueño (Dr. Leo) administra los dos. */
 var MODULOS_ESPACIO = {
-  ips: ['facturacion', 'metas', 'contenido', 'ajustes_ips'],
-  lab: ['laboratorio', 'mkt_lab', 'ajustes_lab'],
-  gh:  ['talento', 'ajustes_gh']
+  ips: ['facturacion', 'metas', 'ajustes_ips'],
+  lab: ['laboratorio', 'ajustes_lab'],
+  gh:  ['talento', 'ajustes_gh'],
+  mkt: ['mkt', 'ajustes_mkt']
 };
-var TODOS_MODULOS = MODULOS_ESPACIO.ips.concat(MODULOS_ESPACIO.lab, MODULOS_ESPACIO.gh);
+var TODOS_MODULOS = MODULOS_ESPACIO.ips.concat(MODULOS_ESPACIO.lab, MODULOS_ESPACIO.gh, MODULOS_ESPACIO.mkt);
 /* Nivel de cada rol por módulo: 'editar' (puede modificar) o 'ver' (solo lectura).
    Lo que no aparece = sin acceso. Ajustes → Usuarios permite cambiarlo por persona. */
 var NIVELES_ROL = {
   // IPS
-  admin:         { facturacion:'editar', metas:'editar', contenido:'editar', ajustes_ips:'editar' },
-  marketing:     { contenido:'editar', metas:'ver' },
+  admin:         { facturacion:'editar', metas:'editar', ajustes_ips:'editar' },
   auxiliar:      { facturacion:'editar' },
   asistente:     { metas:'ver' },
   recepcionista: { metas:'ver' },
   // Laboratorio
-  admin_lab:     { laboratorio:'editar', mkt_lab:'editar', ajustes_lab:'editar' },
+  admin_lab:     { laboratorio:'editar', ajustes_lab:'editar' },
   disenador:     { laboratorio:'editar' },
   tecnico:       { laboratorio:'editar' },
   ceramista:     { laboratorio:'editar' },
@@ -55,9 +55,13 @@ var NIVELES_ROL = {
   // Gestión Humana
   admin_gh:      { talento:'editar', ajustes_gh:'editar' },
   auxiliar_gh:   { talento:'editar' },
-  consulta_gh:   { talento:'ver' }
+  consulta_gh:   { talento:'ver' },
+  // Marketing (las dos empresas)
+  admin_mkt:     { mkt:'editar', ajustes_mkt:'editar' },
+  auxiliar_mkt:  { mkt:'editar' },
+  consulta_mkt:  { mkt:'ver' }
 };
-var ESPACIO_ROL = { admin_lab:'lab', disenador:'lab', tecnico:'lab', ceramista:'lab', odontologo:'lab', admin_gh:'gh', auxiliar_gh:'gh', consulta_gh:'gh' };
+var ESPACIO_ROL = { admin_lab:'lab', disenador:'lab', tecnico:'lab', ceramista:'lab', odontologo:'lab', admin_gh:'gh', auxiliar_gh:'gh', consulta_gh:'gh', admin_mkt:'mkt', auxiliar_mkt:'mkt', consulta_mkt:'mkt' };
 function espacioDeRol(rol) { return ESPACIO_ROL[rol] || 'ips'; }
 var NIVELES_DUENO = {};
 TODOS_MODULOS.forEach(function (k) { NIVELES_DUENO[k] = 'editar'; });
@@ -73,6 +77,9 @@ Object.keys(NIVELES_ROL).forEach(function (r) { PERMISOS[r] = Object.keys(NIVELE
     var cambio = false;
     users.forEach(function (u) {
       if (!u.permisos) return; // si no tiene, Ajustes lo crea completo
+      // Marketing pasó a ser un módulo aparte: el antiguo rol "Marketing" de la IPS es ahora el encargado de marketing
+      if (u.rol === 'marketing' && !u.owner) { u.rol = 'admin_mkt'; u.espacio = 'mkt'; u.permisos = {}; u.niveles = {}; cambio = true; }
+      ['contenido', 'mkt_lab'].forEach(function (k) { if (u.permisos && k in u.permisos) { delete u.permisos[k]; if (u.niveles) delete u.niveles[k]; cambio = true; } });
       if (!u.espacio) { u.espacio = u.owner ? 'ambos' : espacioDeRol(u.rol); cambio = true; }
       ['permisos', 'niveles'].forEach(function (c) {
         if (u[c] && 'ajustes' in u[c]) { if (!('ajustes_ips' in u[c])) u[c].ajustes_ips = u[c].ajustes; delete u[c].ajustes; cambio = true; }
@@ -119,16 +126,17 @@ function permisosActuales() {
 var PAGINA_MODULO = {
   'facturacion.html':'facturacion', 'reportes-facturacion.html':'facturacion',
   'metas.html':'metas',
-  'marketing.html':'contenido',
+  'marketing.html':'mkt',
   'laboratorio.html':'laboratorio', 'inventario-lab.html':'laboratorio', 'equipos-lab.html':'laboratorio', 'facturacion-lab.html':'laboratorio',
   'ajustes.html':'ajustes_ips'
 };
 /* Ajustes es una sola página para los dos espacios: ajustes.html (IPS) o ajustes.html?esp=lab */
 function moduloDePagina(pagina, query) {
-  var lab = /(^|[?&])esp=lab/.test(query || ''), gh = /(^|[?&])esp=gh/.test(query || '');
-  if (pagina === 'ajustes.html') return gh ? 'ajustes_gh' : (lab ? 'ajustes_lab' : 'ajustes_ips');
+  var lab = /(^|[?&])esp=lab/.test(query || ''), gh = /(^|[?&])esp=gh/.test(query || ''), mk = /(^|[?&])esp=mkt/.test(query || '');
+  if (pagina === 'ajustes.html') return mk ? 'ajustes_mkt' : (gh ? 'ajustes_gh' : (lab ? 'ajustes_lab' : 'ajustes_ips'));
+  if (pagina === 'marketing.html') return 'mkt';   // Marketing de las dos empresas
   if (pagina === 'gestion-humana.html') return 'talento';
-  if (pagina === 'marketing.html' && lab) return 'mkt_lab';   // y, si está activada, además pide su propia clave
+   // y, si está activada, además pide su propia clave
   return PAGINA_MODULO[pagina] || null;
 }
 function rolActual() {
@@ -156,6 +164,7 @@ function nivelDe(modulo) {
   if (u.rol === 'admin' && MODULOS_ESPACIO.ips.indexOf(modulo) !== -1) return 'editar';
   if (u.rol === 'admin_lab' && MODULOS_ESPACIO.lab.indexOf(modulo) !== -1) return 'editar';
   if (u.rol === 'admin_gh' && MODULOS_ESPACIO.gh.indexOf(modulo) !== -1) return 'editar';
+  if (u.rol === 'admin_mkt' && MODULOS_ESPACIO.mkt.indexOf(modulo) !== -1) return 'editar';
   if (u.niveles && u.niveles[modulo]) return u.niveles[modulo];
   return (NIVELES_ROL[u.rol] || {})[modulo] || 'ver';
 }
@@ -170,7 +179,7 @@ window.esDuenoActual = function () {
 };
 /* Página de entrada del módulo de cada usuario (la primera que puede ver) */
 window.paginaDeEntrada = function () {
-  var orden = [['facturacion', 'facturacion.html'], ['metas', 'metas.html'], ['contenido', 'marketing.html'], ['laboratorio', 'laboratorio.html'], ['talento', 'gestion-humana.html'], ['ajustes_ips', 'ajustes.html'], ['ajustes_lab', 'ajustes.html?esp=lab'], ['ajustes_gh', 'ajustes.html?esp=gh']];
+  var orden = [['facturacion', 'facturacion.html'], ['metas', 'metas.html'], ['laboratorio', 'laboratorio.html'], ['mkt', 'marketing.html'], ['talento', 'gestion-humana.html'], ['ajustes_ips', 'ajustes.html'], ['ajustes_lab', 'ajustes.html?esp=lab'], ['ajustes_gh', 'ajustes.html?esp=gh'], ['ajustes_mkt', 'ajustes.html?esp=mkt']];
   for (var i = 0; i < orden.length; i++) if (puedeAcceder(orden[i][0])) return orden[i][1];
   return null;
 };

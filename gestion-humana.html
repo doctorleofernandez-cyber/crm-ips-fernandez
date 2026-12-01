@@ -671,15 +671,15 @@
     document.querySelector('.sidebar .nav').innerHTML =
       '<a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a><div class="nav-divider"></div>' +
       '<div class="nav-section">Empresas</div>' +
-      `<a href="gestion-humana.html" class="nav-item${ESP === 'ips' ? ' active' : ''}"><span class="nav-icon">🏥</span> Clínica Dental <span style="font-size:10px;color:#8a867c;margin-left:4px">IPS</span></a>` +
-      `<a href="gestion-humana.html?esp=lab" class="nav-item${ESP === 'lab' ? ' active' : ''}"><span class="nav-icon">🦷</span> Laboratorio Dental <span style="font-size:10px;color:#8a867c;margin-left:4px">NU SAS</span></a>` +
+      `<a href="gestion-humana.html" class="nav-item${ESP === 'ips' ? ' active' : ''}"><span class="nav-icon">🏥</span> <span style="display:flex;flex-direction:column;line-height:1.25">Clínica Dental<span style="font-size:10px;color:#8a867c;letter-spacing:.3px">IPS Fernández O&amp;M</span></span></a>` +
+      `<a href="gestion-humana.html?esp=lab" class="nav-item${ESP === 'lab' ? ' active' : ''}"><span class="nav-icon">🦷</span> <span style="display:flex;flex-direction:column;line-height:1.25">Laboratorio Dental<span style="font-size:10px;color:#8a867c;letter-spacing:.3px">Leo Fernández NU SAS</span></span></a>` +
       '<div class="nav-divider"></div>' +
       '<a href="ajustes.html?esp=gh" class="nav-item"><span class="nav-icon">⚙</span> Ajustes</a>' +
       (GH_CLAVE_ACTIVA ? '<a href="#" class="nav-item" onclick="cerrarGH();return false"><span class="nav-icon">🔒</span> Cerrar Gestión humana</a>' : '');
   })();
   </script>
-  <script src="sidebar.js?v=33"></script>
-  <script src="animo.js?v=13"></script>
+  <script src="sidebar.js?v=34"></script>
+  <script src="animo.js?v=14"></script>
   <script>
   const E_KEY = 'gh_empleados', A_KEY = 'gh_ausencias';
   const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];

@@ -78,7 +78,9 @@
     .esp-chip { display: inline-block; margin: -6px 0 14px; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; color: #8a7444; background: rgba(180,154,98,0.12); border: 1px solid rgba(180,154,98,0.3); padding: 4px 10px; border-radius: 12px; }
     body.esp-ips [data-esp="lab"], body.esp-lab [data-esp="ips"],
     body.esp-ips [data-esp="gh"], body.esp-lab [data-esp="gh"],
-    body.esp-gh [data-esp="ips"], body.esp-gh [data-esp="lab"], body.esp-gh [data-sin-gh] { display: none !important; }
+    body.esp-gh [data-esp="ips"], body.esp-gh [data-esp="lab"], body.esp-gh [data-sin-gh],
+    body.esp-ips [data-esp="mkt"], body.esp-lab [data-esp="mkt"], body.esp-gh [data-esp="mkt"],
+    body.esp-mkt [data-esp="ips"], body.esp-mkt [data-esp="lab"], body.esp-mkt [data-esp="gh"], body.esp-mkt [data-sin-gh] { display: none !important; }
 
     .s-section { font-size: 9px; color: #8a867c; letter-spacing: 2px; text-transform: uppercase; padding: 10px 8px 4px; margin-top: 6px; }
 
@@ -906,10 +908,14 @@
               <div style="font-size:12px;font-weight:600;color:var(--dorado)">Administrador IPS</div>
               <div style="font-size:10px;color:#8a867c;margin-top:4px">Edita toda la IPS</div>
             </div>
-            <div class="role-card" data-esp="ips" onclick="abrirRolPermisos('marketing')" style="background:rgba(230,126,34,0.06);border:1px solid rgba(230,126,34,0.18);border-radius:8px;padding:14px;text-align:center">
-              <div style="font-size:18px;margin-bottom:6px">📣</div>
-              <div style="font-size:12px;font-weight:600;color:#c46a1c">Marketing</div>
-              <div style="font-size:10px;color:#8a867c;margin-top:4px">Edita marketing · ve metas</div>
+            <div class="role-card" data-esp="mkt" onclick="abrirRolPermisos('admin_mkt')" style="background:rgba(230,126,34,0.06);border:1px solid rgba(230,126,34,0.18);border-radius:8px;padding:14px;text-align:center">
+              <div style="font-size:18px;margin-bottom:6px">📣</div><div style="font-size:12px;font-weight:600;color:#c46a1c">Encargado de marketing</div><div style="font-size:10px;color:#8a867c;margin-top:4px">Edita todo y sus ajustes</div>
+            </div>
+            <div class="role-card" data-esp="mkt" onclick="abrirRolPermisos('auxiliar_mkt')" style="background:rgba(111,147,189,0.06);border:1px solid rgba(111,147,189,0.18);border-radius:8px;padding:14px;text-align:center">
+              <div style="font-size:18px;margin-bottom:6px">✍️</div><div style="font-size:12px;font-weight:600;color:#3d6f9e">Auxiliar de marketing</div><div style="font-size:10px;color:#8a867c;margin-top:4px">Edita la parrilla de contenido</div>
+            </div>
+            <div class="role-card" data-esp="mkt" onclick="abrirRolPermisos('consulta_mkt')" style="background:rgba(160,138,88,0.06);border:1px solid rgba(160,138,88,0.15);border-radius:8px;padding:14px;text-align:center">
+              <div style="font-size:18px;margin-bottom:6px">👁</div><div style="font-size:12px;font-weight:600;color:#8a7444">Consulta</div><div style="font-size:10px;color:#8a867c;margin-top:4px">Solo ve la información</div>
             </div>
             <div class="role-card" data-esp="ips" onclick="abrirRolPermisos('auxiliar')" style="background:rgba(111,147,189,0.06);border:1px solid rgba(111,147,189,0.18);border-radius:8px;padding:14px;text-align:center">
               <div style="font-size:18px;margin-bottom:6px">🧾</div>
@@ -1255,7 +1261,7 @@
           </div>
         </div>
 
-        <div class="config-card" data-esp="ips">
+        <div class="config-card" data-esp="mkt">
           <div class="config-card-title">📣 Marketing</div>
           <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">
             Carga 10 publicaciones de ejemplo en distintos canales (Instagram, YouTube, Google Ads, TikTok, Blogs, Noticias) y estados, con metas por canal, para explorar la parrilla y el dashboard de cumplimiento.
@@ -1385,27 +1391,29 @@
        Ajustes es independiente en cada espacio: ajustes.html (IPS) o
        ajustes.html?esp=lab (Laboratorio · Leo Fernández NU SAS). Cada uno tiene
        su perfil, sus usuarios con sus roles y sus datos de prueba. */
-    const ESP = ({ lab: 'lab', gh: 'gh' })[new URLSearchParams(location.search).get('esp')] || 'ips';
+    const ESP = ({ lab: 'lab', gh: 'gh', mkt: 'mkt' })[new URLSearchParams(location.search).get('esp')] || 'ips';
     const ESPACIOS = {
       ips: { nombre: 'IPS Fernández O&M', marca: 'IPS Fernández <span>O&M</span>', icon: '🏥',
-             menu: [['facturacion.html', '🧾', 'Facturación'], ['reportes-facturacion.html', '📊', 'Reportes de facturación'], ['metas.html', '🎯', 'Metas'], ['marketing.html', '📣', 'Marketing']] },
+             menu: [['facturacion.html', '🧾', 'Facturación'], ['reportes-facturacion.html', '📊', 'Reportes de facturación'], ['metas.html', '🎯', 'Metas']] },
       lab: { nombre: 'Leo Fernández NU SAS · Laboratorio', marca: 'Leo Fernández <span>NU SAS</span>', icon: '🦷',
-             menu: [['laboratorio.html', '🦷', 'Panel del laboratorio'], ['inventario-lab.html', '📦', 'Inventario'], ['equipos-lab.html', '🔧', 'Equipos y mantenimiento'], ['facturacion-lab.html', '🧾', 'Facturación del laboratorio'], ['marketing.html?esp=lab', '📣', 'Marketing']] },
+             menu: [['laboratorio.html', '🦷', 'Panel del laboratorio'], ['inventario-lab.html', '📦', 'Inventario'], ['equipos-lab.html', '🔧', 'Equipos y mantenimiento'], ['facturacion-lab.html', '🧾', 'Facturación del laboratorio']] },
       gh:  { nombre: 'Gestión Humana', marca: 'Gestión <span>Humana</span>', icon: '🧑‍💼',
              menu: [['gestion-humana.html', '🏥', 'Clínica Dental'], ['gestion-humana.html?esp=lab', '🦷', 'Laboratorio Dental']] },
+      mkt: { nombre: 'Marketing', marca: 'Marketing', icon: '📣',
+             menu: [['marketing.html', '🏥', 'Clínica Dental'], ['marketing.html?esp=lab', '🦷', 'Laboratorio Dental']] },
     };
-    const SUF = { ips: '', lab: '?esp=lab', gh: '?esp=gh' }[ESP];
+    const SUF = { ips: '', lab: '?esp=lab', gh: '?esp=gh', mkt: '?esp=mkt' }[ESP];
     (function prepararEspacio() {
       const e = ESPACIOS[ESP];
       document.body.classList.add('esp-' + ESP);
-      document.title = 'Ajustes · ' + ({ ips: 'IPS Fernández O&M', lab: 'Leo Fernández NU SAS', gh: 'Gestión Humana' })[ESP];
+      document.title = 'Ajustes · ' + ({ ips: 'IPS Fernández O&M', lab: 'Leo Fernández NU SAS', gh: 'Gestión Humana', mkt: 'Marketing' })[ESP];
       const lt = document.querySelector('.sidebar .logo-text'); lt.innerHTML = e.marca;
       if (ESP !== 'ips') { lt.style.whiteSpace = 'nowrap'; if (ESP === 'lab') lt.style.fontSize = '12.5px'; }   // nombre en un renglón
-      const lsub = document.querySelector('.sidebar .logo-sub'); lsub.textContent = ({ ips: 'Ajustes', lab: 'Laboratorio · Ajustes', gh: 'Ajustes' })[ESP]; lsub.style.whiteSpace = 'nowrap';
-      const un = document.querySelector('.sidebar .user-name'); if (un) un.textContent = ({ ips: 'IPS Fernández O & M', lab: 'Leo Fernández NU SAS', gh: 'Gestión Humana' })[ESP];
+      const lsub = document.querySelector('.sidebar .logo-sub'); lsub.textContent = ({ ips: 'Ajustes', lab: 'Laboratorio · Ajustes', gh: 'Ajustes', mkt: 'Ajustes' })[ESP]; lsub.style.whiteSpace = 'nowrap';
+      const un = document.querySelector('.sidebar .user-name'); if (un) un.textContent = ({ ips: 'IPS Fernández O & M', lab: 'Leo Fernández NU SAS', gh: 'Gestión Humana', mkt: 'Marketing' })[ESP];
       document.querySelector('.sidebar .nav').innerHTML =
         '<a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a><div class="nav-divider"></div>' +
-        '<div class="nav-section">' + ({ ips: 'IPS Fernández O&amp;M', lab: 'Laboratorio', gh: 'Empresas' })[ESP] + '</div>' +
+        '<div class="nav-section">' + ({ ips: 'IPS Fernández O&amp;M', lab: 'Laboratorio', gh: 'Empresas', mkt: 'Empresas' })[ESP] + '</div>' +
         e.menu.map(m => `<a href="${m[0]}" class="nav-item"><span class="nav-icon">${m[1]}</span> ${m[2]}</a>`).join('') +
         `<div class="nav-divider"></div><a href="ajustes.html${SUF}" class="nav-item active"><span class="nav-icon">⚙</span> Ajustes</a>`;
       document.getElementById('espChip').textContent = e.icon + ' ' + e.nombre;
@@ -1419,11 +1427,14 @@
         const tb = document.querySelector('.s-tab[onclick*="\'clinica\'"]'); if (tb) tb.innerHTML = '<span class="s-tab-icon">🦷</span> Perfil de la empresa';
         const sec = document.querySelector('.settings-sidebar .s-section'); if (sec) sec.textContent = 'Empresa';
         const grp = document.querySelector('.msel-group'); if (grp) grp.textContent = 'Empresa';
+      } else if (ESP === 'mkt') {
+        document.getElementById('usuariosSub').textContent = 'Quién puede entrar a Marketing (de la clínica y del laboratorio): el encargado de marketing, sus auxiliares y quienes solo consultan.';
+        if (!location.hash || location.hash === '#clinica' || location.hash === '#integraciones') history.replaceState(null, '', location.pathname + location.search + '#usuarios');
       } else if (ESP === 'gh') {
         document.getElementById('usuariosSub').textContent = 'Quién puede entrar a Gestión Humana: su administrador, auxiliares y personas que solo consultan.';
         if (!location.hash || location.hash === '#clinica' || location.hash === '#integraciones') history.replaceState(null, '', location.pathname + location.search + '#usuarios');
       } else {
-        document.getElementById('usuariosSub').textContent = 'Gestiona el equipo de la IPS: administrador, marketing, auxiliar, asistentes y recepción.';
+        document.getElementById('usuariosSub').textContent = 'Gestiona el equipo de la IPS: administrador, auxiliar administrativa, asistentes y recepción.';
       }
     })();
 
@@ -1521,7 +1532,9 @@
     const ROLES_INFO = {
       admin:         { label: 'Administrador IPS', badge: 'admin', color: '201,168,76' },
       admin_lab:     { label: 'Administrador del laboratorio', badge: 'admin', color: '201,168,76' },
-      marketing:     { label: 'Marketing',     badge: 'marketing', color: '230,126,34' },
+      admin_mkt:     { label: 'Encargado de marketing', badge: 'marketing', color: '230,126,34' },
+      auxiliar_mkt:  { label: 'Auxiliar de marketing', badge: 'auxiliar', color: '76,143,202' },
+      consulta_mkt:  { label: 'Consulta de marketing', badge: 'asistente', color: '168,137,63' },
       auxiliar:      { label: 'Auxiliar administrativa', badge: 'auxiliar', color: '76,143,202' },
       asistente:     { label: 'Asistente',     badge: 'asistente', color: '168,137,63' },
       recepcionista: { label: 'Recepcionista', badge: 'recep',     color: '155,89,182' },
@@ -1539,13 +1552,15 @@
       ips: [
         { id: 'facturacion',  label: 'Facturación' },
         { id: 'metas',        label: 'Metas (objetivos y bonos)' },
-        { id: 'contenido',    label: 'Marketing (parrilla de contenido)' },
         { id: 'ajustes_ips',  label: 'Ajustes de la IPS' },
       ],
       lab: [
         { id: 'laboratorio',  label: 'Laboratorio (trabajos, inventario, equipos y facturación)' },
-        { id: 'mkt_lab',      label: 'Marketing del laboratorio (contenido, metas y proyecciones)' },
         { id: 'ajustes_lab',  label: 'Ajustes del laboratorio' },
+      ],
+      mkt: [
+        { id: 'mkt',          label: 'Marketing (clínica y laboratorio: contenido, metas y proyecciones)' },
+        { id: 'ajustes_mkt',  label: 'Ajustes de Marketing' },
       ],
       gh: [
         { id: 'talento',      label: 'Gestión Humana (personal de la clínica y el laboratorio)' },
@@ -1554,23 +1569,23 @@
     };
     const MODULOS = MODULOS_POR_ESP[ESP];
     const ROLES_POR_ESP = {
-      ips: [['admin', 'Administrador IPS — edita toda la IPS'], ['marketing', 'Marketing — parrilla de contenido y metas'], ['auxiliar', 'Auxiliar administrativa — facturación'], ['asistente', 'Asistente — metas y bonos del equipo'], ['recepcionista', 'Recepcionista — metas y bonos del equipo']],
+      ips: [['admin', 'Administrador IPS — edita toda la IPS'], ['auxiliar', 'Auxiliar administrativa — facturación'], ['asistente', 'Asistente — metas y bonos del equipo'], ['recepcionista', 'Recepcionista — metas y bonos del equipo']],
+      mkt: [['admin_mkt', 'Encargado de marketing — edita todo y sus ajustes'], ['auxiliar_mkt', 'Auxiliar de marketing — edita la parrilla de contenido'], ['consulta_mkt', 'Consulta — solo ve la información']],
       gh: [['admin_gh', 'Administrador de Gestión Humana — edita todo y sus ajustes'], ['auxiliar_gh', 'Auxiliar de Gestión Humana — edita empleados, permisos y cursos'], ['consulta_gh', 'Consulta — solo ve la información']],
       lab: [['admin_lab', 'Administrador del laboratorio — edita todo el laboratorio'], ['odontologo', 'Odontólogo — ve el laboratorio'], ['disenador', 'Diseñador digital — trabajos del laboratorio'], ['tecnico', 'Técnico dental — trabajos del laboratorio'], ['ceramista', 'Ceramista dental — trabajos del laboratorio']],
     };
-    const ROL_INICIAL = { ips: 'recepcionista', lab: 'tecnico', gh: 'auxiliar_gh' };
-    const espacioDeRolA = (rol) => ROLES_POR_ESP.lab.some(r => r[0] === rol) ? 'lab' : (ROLES_POR_ESP.gh.some(r => r[0] === rol) ? 'gh' : 'ips');
+    const ROL_INICIAL = { ips: 'recepcionista', lab: 'tecnico', gh: 'auxiliar_gh', mkt: 'auxiliar_mkt' };
+    const espacioDeRolA = (rol) => ['lab', 'gh', 'mkt'].find(e => ROLES_POR_ESP[e].some(r => r[0] === rol)) || 'ips';
     // Opciones del selector de rol: solo las del espacio
     document.getElementById('uRol').innerHTML = ROLES_POR_ESP[ESP].map(r => `<option value="${r[0]}">${r[1]}</option>`).join('');
     /* Nivel por módulo: 'editar' (puede modificar), 'ver' (solo lectura) o '' (sin acceso).
        Debe coincidir con NIVELES_ROL de sidebar.js. */
     const NIVELES_POR_ROL = {
-      admin:         { facturacion:'editar', metas:'editar', contenido:'editar', ajustes_ips:'editar' },
-      marketing:     { contenido:'editar', metas:'ver' },
+      admin:         { facturacion:'editar', metas:'editar', ajustes_ips:'editar' },
       auxiliar:      { facturacion:'editar' },
       asistente:     { metas:'ver' },
       recepcionista: { metas:'ver' },
-      admin_lab:     { laboratorio:'editar', mkt_lab:'editar', ajustes_lab:'editar' },
+      admin_lab:     { laboratorio:'editar', ajustes_lab:'editar' },
       disenador:     { laboratorio:'editar' },
       tecnico:       { laboratorio:'editar' },
       ceramista:     { laboratorio:'editar' },
@@ -1578,6 +1593,9 @@
       admin_gh:      { talento:'editar', ajustes_gh:'editar' },
       auxiliar_gh:   { talento:'editar' },
       consulta_gh:   { talento:'ver' },
+      admin_mkt:     { mkt:'editar', ajustes_mkt:'editar' },
+      auxiliar_mkt:  { mkt:'editar' },
+      consulta_mkt:  { mkt:'ver' },
     };
     const NIVEL_LBL = { '': '🚫 Sin acceso', ver: '👁 Solo ver', editar: '✏️ Puede editar' };
     function permisosRolesGuardados() {
@@ -1606,7 +1624,7 @@
     }
     const DEFAULT_USUARIOS = [
       { id: 'u_owner', nombre: 'Dr. Leo Fernández',   email: 'doctorleofernandez@gmail.com', rol: 'admin', owner: true, espacio: 'ambos' },
-      { id: 'u_mkt',   nombre: 'Equipo de Marketing', email: 'marketing@ipsfernandez.com',   rol: 'marketing' },
+      { id: 'u_mkt',   nombre: 'Encargado de Marketing', email: 'marketing@ipsfernandez.com', rol: 'admin_mkt', espacio: 'mkt' },
       { id: 'u_aux',   nombre: 'Auxiliar Administrativa', email: 'auxiliar@ipsfernandez.com', rol: 'auxiliar' },
       { id: 'u_asis',  nombre: 'Asistente Clínica',   email: 'asistente@ipsfernandez.com',   rol: 'asistente' },
       { id: 'u_recep', nombre: 'Recepcionista',       email: 'recepcion@ipsfernandez.com',   rol: 'recepcionista' },
@@ -1665,7 +1683,7 @@
       rolEditando = rol;
       const info = ROLES_INFO[rol] || { label: rol };
       document.getElementById('rmodalTitulo').innerHTML = 'Permisos: <span>' + info.label + '</span>';
-      const esAdmin = rol === 'admin' || rol === 'admin_lab' || rol === 'admin_gh';   // el administrador de cada espacio tiene acceso total a su espacio
+      const esAdmin = ['admin', 'admin_lab', 'admin_gh', 'admin_mkt'].includes(rol);   // el administrador de cada espacio tiene acceso total a su espacio
       renderPermisosToggles('rPermisos', nivelesDeRol(rol), esAdmin);
       document.getElementById('rmodalOverlay').classList.add('open');
     }
@@ -1674,7 +1692,7 @@
       document.getElementById('rmodalOverlay').classList.remove('open');
     }
     function guardarRol() {
-      if (rolEditando === 'admin' || rolEditando === 'admin_lab' || rolEditando === 'admin_gh') { cerrarRol(); return; }
+      if (['admin', 'admin_lab', 'admin_gh', 'admin_mkt'].includes(rolEditando)) { cerrarRol(); return; }
       const niveles = leerNiveles('rPermisos');
       // Guardar los niveles del rol
       const guardados = permisosRolesGuardados();
@@ -1693,7 +1711,7 @@
 
     // Resumen corto de qué puede hacer: ✏️ módulos que edita · 👁 los que solo ve
     function resumenNiveles(x) {
-      const n = nivelesDeUsuario(x), corto = { facturacion:'Facturación', metas:'Metas', contenido:'Marketing', laboratorio:'Laboratorio', talento_ips:'Gestión humana', talento_lab:'Gestión humana', ajustes_ips:'Ajustes', ajustes_lab:'Ajustes', talento:'Gestión Humana', ajustes_gh:'Ajustes', mkt_lab:'Marketing' };
+      const n = nivelesDeUsuario(x), corto = { facturacion:'Facturación', metas:'Metas', laboratorio:'Laboratorio', mkt:'Marketing', ajustes_mkt:'Ajustes', talento_ips:'Gestión humana', talento_lab:'Gestión humana', ajustes_ips:'Ajustes', ajustes_lab:'Ajustes', talento:'Gestión Humana', ajustes_gh:'Ajustes', mkt_lab:'Marketing' };
       const ed = MODULOS.filter(m => n[m.id] === 'editar').map(m => corto[m.id]);
       const ve = MODULOS.filter(m => n[m.id] === 'ver').map(m => corto[m.id]);
       return (ed.length ? '✏️ ' + ed.join(', ') : '') + (ed.length && ve.length ? ' · ' : '') + (ve.length ? '👁 ' + ve.join(', ') : '') || '🚫 Sin acceso';
@@ -1810,6 +1828,12 @@
         return;
       }
 
+      if (ESP === 'mkt') {
+        ['mkt_contenido', 'mkt_metas', 'lab_mkt_contenido', 'lab_mkt_metas', 'lab_mkt_proy'].forEach(k => localStorage.removeItem(k));
+        showToast('Marketing: datos limpios (clínica y laboratorio)');
+        setTimeout(() => { window.location.reload(); }, 1200);
+        return;
+      }
       if (ESP === 'gh') {
         ['gh_empleados', 'gh_ausencias', 'gh_permisos', 'gh_novedades', 'gh_capacitaciones', 'gh_cursos'].forEach(k => localStorage.removeItem(k));
         try { indexedDB.deleteDatabase('gh_archivos'); } catch (e) {}
@@ -1818,12 +1842,12 @@
         return;
       }
       const datosOperacionales = ESP === 'lab'
-        ? ['lab_mkt_contenido', 'lab_mkt_metas', 'lab_mkt_proy', 'lab_ordenes', 'lab_metas', 'lab_procs', 'lab_tecnicos', 'lab_correos', 'lab_inventario', 'lab_movimientos', 'lab_equipos', 'lab_mantenimientos', 'lab_facturas', 'lab_precios', 'lab_empresa']
+        ? ['lab_ordenes', 'lab_metas', 'lab_procs', 'lab_tecnicos', 'lab_correos', 'lab_inventario', 'lab_movimientos', 'lab_equipos', 'lab_mantenimientos', 'lab_facturas', 'lab_precios', 'lab_empresa']
         : ['pacientes_ips', 'citas_ips', 'facturas_ips', 'tratamientos_ips',
            'difusiones_ips', 'bots_ips', 'plantillas_ips', 'tareas_ips',
            'etapas_pipeline_ips', 'vista_pipeline_ips', 'horarios_ips',
            'agente_ia_config', 'agente_ia_activo', 'config_clinica',
-           'gamificacion_ips', 'metas_ips', 'mkt_contenido', 'mkt_metas', 'metas_bono', 'metas_premios'];
+           'gamificacion_ips', 'metas_ips', 'metas_bono', 'metas_premios'];
       datosOperacionales.forEach(k => localStorage.removeItem(k));
 
       // Restos del antiguo CRM: notas por contacto "notas_pac_<id>"
@@ -1940,7 +1964,8 @@
       showToast('Marketing: 10 publicaciones de ejemplo cargadas');
     }
     function limpiarMarketing() {
-      if (!confirm('¿Borrar la parrilla de contenido y las metas por canal?\n\nNo afecta los otros módulos.')) return;
+      if (!confirm('¿Borrar la parrilla de contenido y las metas por canal de la clínica y del laboratorio?\n\nNo afecta los otros módulos.')) return;
+      localStorage.setItem('lab_mkt_contenido', '[]');
       localStorage.removeItem('mkt_contenido');
       localStorage.removeItem('mkt_metas');
       showToast('Marketing limpio');
@@ -1966,13 +1991,12 @@
       localStorage.removeItem('lab_mantenimientos');
       localStorage.removeItem('lab_facturas');
       localStorage.removeItem('lab_precios');
-      localStorage.removeItem('lab_mkt_contenido'); localStorage.removeItem('lab_mkt_metas');
       showToast('Ejemplos listos: abra el Laboratorio para verlos');
     }
     function limpiarLaboratorio() {
-      if (!confirm('¿Quitar los ejemplos del laboratorio?\n\nSe vacían: trabajos, inventario (materiales y movimientos), equipos (y su historial de mantenimiento), facturas y contenido de marketing.\n\nSe conservan: procedimientos, metas, tarifas, equipo de trabajo, correos y datos de la empresa.')) return;
+      if (!confirm('¿Quitar los ejemplos del laboratorio?\n\nSe vacían: trabajos, inventario (materiales y movimientos), equipos (y su historial de mantenimiento) y facturas.\n\nSe conservan: procedimientos, metas, tarifas, equipo de trabajo, correos y datos de la empresa.')) return;
       // Listas vacías (no se borran las claves, para que no vuelvan a aparecer los ejemplos solos)
-      ['lab_ordenes', 'lab_inventario', 'lab_movimientos', 'lab_equipos', 'lab_mantenimientos', 'lab_facturas', 'lab_mkt_contenido'].forEach(k => localStorage.setItem(k, '[]'));
+      ['lab_ordenes', 'lab_inventario', 'lab_movimientos', 'lab_equipos', 'lab_mantenimientos', 'lab_facturas'].forEach(k => localStorage.setItem(k, '[]'));
       if (!localStorage.getItem('lab_metas')) localStorage.setItem('lab_metas', '{}');
       showToast('Ejemplos quitados: el laboratorio quedó listo para sus datos reales');
     }
@@ -2038,7 +2062,7 @@
       setTimeout(() => t.classList.remove('show'), 2800);
     }
   </script>
-  <script src="sidebar.js?v=33"></script>
-  <script src="animo.js?v=13"></script>
+  <script src="sidebar.js?v=34"></script>
+  <script src="animo.js?v=14"></script>
 </body>
 </html>

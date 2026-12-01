@@ -335,23 +335,24 @@
   <script>
   /* Marketing de la clínica (marketing.html) o del laboratorio (marketing.html?esp=lab) */
   const ESP = new URLSearchParams(location.search).get('esp') === 'lab' ? 'lab' : 'ips';
-  if (ESP === 'lab') (function () {
-    document.title = 'Marketing | Leo Fernández NU SAS';
-    const lt = document.querySelector('.logo-text'); lt.innerHTML = 'Leo Fernández <span>NU SAS</span>'; lt.style.whiteSpace = 'nowrap'; lt.style.fontSize = '12.5px';
-    document.querySelector('.logo-sub').textContent = 'Laboratorio';
-    document.querySelector('.user-name').textContent = 'Leo Fernández NU SAS';
-    document.querySelector('.page-title').innerHTML = 'Marketing del <span>Laboratorio</span>';
-    document.querySelector('.page-sub').textContent = 'Contenido para odontólogos y clínicas, metas comerciales y proyecciones';
+  /* Marketing es un módulo aparte para las dos empresas: menú propio con Clínica y Laboratorio */
+  (function () {
+    document.title = 'Marketing · ' + (ESP === 'lab' ? 'Laboratorio Dental' : 'Clínica Dental');
+    const lt = document.querySelector('.logo-text'); lt.innerHTML = 'Marketing'; lt.style.whiteSpace = 'nowrap';
+    const ls = document.querySelector('.logo-sub'); ls.textContent = 'Clínica y laboratorio'; ls.style.whiteSpace = 'nowrap'; ls.style.letterSpacing = '0.8px';
+    document.querySelector('.user-name').textContent = 'Marketing';
+    document.querySelector('.page-title').innerHTML = 'Marketing · <span>' + (ESP === 'lab' ? 'Laboratorio Dental' : 'Clínica Dental') + '</span>';
+    document.querySelector('.page-sub').textContent = ESP === 'lab' ? 'Leo Fernández NU SAS · contenido para odontólogos y clínicas, metas comerciales y proyecciones' : 'IPS Fernández O&M · parrilla de contenido y cumplimiento por canal';
     document.querySelector('.sidebar .nav').innerHTML =
-      '<a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a><div class="nav-divider"></div><div class="nav-section">Laboratorio</div>' +
-      [['laboratorio.html', '🦷', 'Panel del laboratorio'], ['inventario-lab.html', '📦', 'Inventario'], ['equipos-lab.html', '🔧', 'Equipos y mantenimiento'], ['facturacion-lab.html', '🧾', 'Facturación del laboratorio'], ['marketing.html?esp=lab', '📣', 'Marketing']]
-        .map(m => `<a href="${m[0]}" class="nav-item${m[0] === 'marketing.html?esp=lab' ? ' active' : ''}"><span class="nav-icon">${m[1]}</span> ${m[2]}</a>`).join('') +
-      '<div class="nav-divider"></div><a href="ajustes.html?esp=lab" class="nav-item"><span class="nav-icon">⚙</span> Ajustes</a>';
-    document.getElementById('labProy').style.display = '';
+      '<a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a><div class="nav-divider"></div><div class="nav-section">Empresas</div>' +
+      `<a href="marketing.html" class="nav-item${ESP === 'ips' ? ' active' : ''}"><span class="nav-icon">🏥</span> <span style="display:flex;flex-direction:column;line-height:1.25">Clínica Dental<span style="font-size:10px;color:#8a867c;letter-spacing:.3px">IPS Fernández O&amp;M</span></span></a>` +
+      `<a href="marketing.html?esp=lab" class="nav-item${ESP === 'lab' ? ' active' : ''}"><span class="nav-icon">🦷</span> <span style="display:flex;flex-direction:column;line-height:1.25">Laboratorio Dental<span style="font-size:10px;color:#8a867c;letter-spacing:.3px">Leo Fernández NU SAS</span></span></a>` +
+      '<div class="nav-divider"></div><a href="ajustes.html?esp=mkt" class="nav-item"><span class="nav-icon">⚙</span> Ajustes</a>';
+    if (ESP === 'lab') document.getElementById('labProy').style.display = '';
   })();
   </script>
-  <script src="sidebar.js?v=33"></script>
-  <script src="animo.js?v=13"></script>
+  <script src="sidebar.js?v=34"></script>
+  <script src="animo.js?v=14"></script>
   <script>
   /* ════════ MÓDULO DE MARKETING ════════
      Parrilla de contenido (pieza por pieza) + cumplimiento por canal,
@@ -402,7 +403,8 @@
     try {
       const u = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]');
       // Solo personas de la IPS (el laboratorio es otro espacio)
-      if (Array.isArray(u) && u.length) return u.filter(x => (x.espacio || 'ips') === ESP || x.owner).map(x => ({ id: x.id, nombre: x.nombre }));
+      // Responsables: el equipo de Marketing (y el dueño)
+      if (Array.isArray(u) && u.length) return u.filter(x => x.espacio === 'mkt' || x.owner).map(x => ({ id: x.id, nombre: x.nombre }));
     } catch (e) {}
     return [{ id: 'u_owner', nombre: 'Dr. Leo Fernández' }, { id: 'u_mkt', nombre: 'Equipo de Marketing' }];
   }
@@ -737,7 +739,7 @@
   function render() {
     const hoy = new Date();
     document.getElementById('mesChip').textContent = enInicio
-      ? '📅 ' + (ESP === 'lab' ? 'Marketing del laboratorio' : 'Marketing') + ' desde enero ' + ANIO_INICIO
+      ? '📅 Marketing desde enero ' + ANIO_INICIO
       : '📅 ' + MESES_LARGO[hoy.getMonth()] + ' ' + hoy.getFullYear();
     pintarYear(); pintarMes(); pintarSem(); pintarFiltroCanal();
     renderKPIs(); renderCanales(); renderChart(); renderResp(); renderParrilla(); renderProy();
