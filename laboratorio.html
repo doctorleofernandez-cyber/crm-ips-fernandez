@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Laboratorio | IPS Fernández O&M</title>
+  <script src="tema.js"></script>
+  <link rel="stylesheet" href="light-theme.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --negro: #000000; --negro-panel: rgba(14,14,22,0.82);
+      --dorado: #b49a62; --dorado-claro: #d4c39a; --blanco: #ffffff; --gris: #888888;
+      --verde: #4f9d4f; --rojo: #d07070; --amarillo: #d4a85a;
+    }
+    body { background: #faf9f6; font-family: 'Inter', sans-serif; color: #2b2a26; min-height: 100vh; display: flex; }
+
+    /* Sidebar */
+    .sidebar { width: 220px; flex-shrink: 0; min-height: 100vh; background: var(--negro-panel); border-right: 1px solid rgba(180,154,98,0.15); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; height: 100vh; }
+    .sidebar-logo { padding: 22px 18px; border-bottom: 1px solid rgba(180,154,98,0.12); display: flex; align-items: center; gap: 10px; }
+    .logo-icon { width: 40px; height: auto; flex-shrink: 0; filter: drop-shadow(0 0 6px rgba(180,154,98,0.2)); }
+    .logo-text { font-family: 'Playfair Display', serif; font-size: 13px; font-weight: 700; line-height: 1.3; color: var(--blanco); }
+    .logo-text span { color: var(--dorado); }
+    .logo-sub { font-size: 9px; color: var(--gris); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 1px; }
+    .nav { flex: 1; padding: 14px 10px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+    .nav-section { font-size: 9px; color: #8a867c; letter-spacing: 2px; text-transform: uppercase; padding: 8px 10px 3px; margin-top: 4px; }
+    .nav-item { display: flex; align-items: center; gap: 9px; padding: 9px 10px; border-radius: 7px; cursor: pointer; font-size: 12.5px; color: var(--gris); transition: all 0.2s; text-decoration: none; }
+    .nav-item:hover { background: rgba(180,154,98,0.06); color: var(--blanco); }
+    .nav-item.active { background: rgba(180,154,98,0.12); color: var(--dorado); }
+    .nav-icon { font-size: 14px; width: 18px; text-align: center; flex-shrink: 0; }
+    .sidebar-footer { padding: 14px 18px; border-top: 1px solid rgba(255,255,255,0.06); }
+    .user-info { display: flex; align-items: center; gap: 9px; }
+    .user-avatar { width: 32px; height: 32px; background: rgba(180,154,98,0.15); border: 1px solid rgba(180,154,98,0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--dorado); font-weight: 700; flex-shrink: 0; }
+    .user-name { font-size: 12px; font-weight: 500; }
+    .user-role { font-size: 10px; color: var(--gris); }
+
+    /* Main */
+    .main { margin-left: 220px; flex: 1; padding: 32px 36px; min-height: 100vh; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; gap: 14px; flex-wrap: wrap; }
+    .page-title { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; color: #2b2a26; }
+    .page-title span { color: var(--dorado); }
+    .page-sub { font-size: 12px; color: #8a867c; margin-top: 3px; }
+    .topbar-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .sel { font-size: 13px; font-weight: 600; color: #6b675e; background: rgba(255,255,255,0.62); border: 1px solid rgba(0,0,0,0.12); padding: 9px 12px; border-radius: 8px; cursor: pointer; outline: none; }
+    .sel:focus { border-color: rgba(180,154,98,0.45); }
+    .btn-primary { font-size: 12px; font-weight: 600; background: var(--dorado); color: var(--negro); border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; transition: opacity 0.2s; }
+    .btn-primary:hover { opacity: 0.85; }
+    .btn-sec { font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.62); border: 1px solid rgba(0,0,0,0.12); color: #6b675e; padding: 10px 16px; border-radius: 8px; cursor: pointer; }
+    .btn-sec:hover { background: rgba(180,154,98,0.12); border-color: rgba(180,154,98,0.35); color: #8a7444; }
+
+    .mes-chip { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 12.5px; font-weight: 600; color: #8a7444; background: rgba(180,154,98,0.14); border: 1px solid rgba(180,154,98,0.35); padding: 5px 12px; border-radius: 20px; }
+
+    /* KPIs */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 26px; }
+    .stat-card { background: rgba(255,255,255,0.62); border: 1px solid rgba(0,0,0,0.07); border-radius: 12px; padding: 18px 20px; box-shadow: 0 4px 18px rgba(70,60,40,0.07); }
+    .stat-label { font-size: 11px; color: #8a867c; font-weight: 500; }
+    .stat-value { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: #2b2a26; margin-top: 6px; }
+    .stat-value.ok { color: #4f9d4f; } .stat-value.warn { color: #cc8a2b; }
+
+    .section-title { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 700; color: #2b2a26; margin: 6px 0 14px; }
+
+    /* Tarjetas por canal */
+    .canales-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; margin-bottom: 30px; }
+    .canal-card { background: rgba(255,255,255,0.66); border: 1px solid rgba(0,0,0,0.08); border-radius: 14px; padding: 16px 18px; box-shadow: 0 4px 18px rgba(70,60,40,0.07); }
+    .canal-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .canal-ic { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; font-size: 17px; flex-shrink: 0; }
+    .canal-nom { font-size: 13.5px; font-weight: 600; color: #2b2a26; }
+    .canal-num { font-size: 12px; color: #6b675e; margin-left: auto; font-weight: 600; }
+    .canal-bar { height: 8px; background: rgba(0,0,0,0.07); border-radius: 5px; overflow: hidden; }
+    .canal-bar-fill { height: 100%; border-radius: 5px; transition: width 0.4s; }
+    .canal-meta { display: flex; justify-content: space-between; margin-top: 8px; font-size: 11.5px; color: #8a867c; }
+    .canal-estado { font-weight: 600; }
+    .canal-estado.ok { color: #4f9d4f; } .canal-estado.bad { color: #c0392b; }
+
+    /* Paneles */
+    .panel { background: rgba(255,255,255,0.62); border: 1px solid rgba(0,0,0,0.07); border-radius: 14px; padding: 22px; box-shadow: 0 4px 18px rgba(70,60,40,0.07); margin-bottom: 22px; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+    .ph-title { font-size: 14px; font-weight: 600; color: #2b2a26; }
+    .chart-box { position: relative; height: 300px; }
+
+    /* Tablas */
+    .tbl { width: 100%; border-collapse: collapse; }
+    .tbl th { text-align: left; font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #8a867c; padding: 9px 10px; border-bottom: 1px solid rgba(0,0,0,0.08); }
+    .tbl th.num, .tbl td.num { text-align: right; }
+    .tbl td { padding: 9px 10px; font-size: 13px; color: #3a3228; border-bottom: 1px solid rgba(0,0,0,0.05); vertical-align: middle; }
+    .tbl tr:last-child td { border-bottom: none; }
+    .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 11px; }
+    .resp-nom { font-weight: 600; color: #2b2a26; }
+
+    .estado-sel { font-size: 11.5px; font-weight: 600; border: 1px solid rgba(0,0,0,0.12); border-radius: 7px; padding: 5px 8px; cursor: pointer; outline: none; background: rgba(255,255,255,0.8); }
+    .e-recibido { color: #8a7a52; } .e-diseno { color: #2f6fb0; } .e-fabricacion { color: #b5651d; } .e-terminado { color: #3f8a3f; } .e-entregado { color: #2b2a26; }
+    .unid { font-weight: 700; color: #2b2a26; }
+
+    .canal-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+    .canal-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .btn-mini { background: rgba(255,255,255,0.85); border: 1px solid rgba(0,0,0,0.1); border-radius: 6px; width: 28px; height: 28px; cursor: pointer; font-size: 12px; color: #8a7444; }
+    .btn-mini:hover { background: rgba(180,154,98,0.15); }
+    .empty { text-align: center; padding: 36px 20px; color: #8a867c; font-size: 13px; }
+
+    /* Modal */
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(40,30,12,0.45); z-index: 200; align-items: center; justify-content: center; }
+    .overlay.open { display: flex; }
+    .modal { background: #fdfcfa; border: 1px solid rgba(180,154,98,0.35); border-radius: 14px; width: 100%; max-width: 520px; padding: 32px; position: relative; box-shadow: 0 24px 60px rgba(70,60,40,0.22); max-height: 92vh; overflow-y: auto; }
+    .modal-close { position: absolute; top: 16px; right: 16px; background: none; border: none; color: #8a867c; font-size: 18px; cursor: pointer; }
+    .modal-close:hover { color: #8a7444; }
+    .modal-title { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; margin-bottom: 22px; color: #2b2a26; }
+    .modal-title span { color: #8a7444; }
+    .form-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .form-group.full { grid-column: span 2; }
+    .form-group label { font-size: 10px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: #8a7444; }
+    .form-group input, .form-group select { background: rgba(255,255,255,0.75); border: 1px solid rgba(0,0,0,0.10); border-radius: 8px; padding: 10px 14px; font-size: 13px; color: #2b2a26; font-family: 'Inter', sans-serif; outline: none; }
+    .form-group input:focus, .form-group select:focus { border-color: rgba(180,154,98,0.45); }
+    .form-group select option { background: #fdfcfa; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(0,0,0,0.07); }
+    .btn-cancel { padding: 10px 20px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.12); background: rgba(255,255,255,0.62); color: #6b675e; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-guardar { padding: 10px 24px; border-radius: 8px; border: none; background: linear-gradient(135deg, var(--dorado), var(--dorado-claro)); color: #2b2a26; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .metas-canal-row { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid rgba(0,0,0,0.06); }
+    .metas-canal-row:last-child { border: none; }
+    .metas-canal-row .mc-nom { flex: 1; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+    .metas-canal-row input { width: 90px; text-align: right; background: rgba(255,255,255,0.85); border: 1px solid rgba(0,0,0,0.12); border-radius: 7px; padding: 8px 10px; font-size: 13px; outline: none; }
+
+    .sidebar { background: #f2f0eb !important; }
+
+    @media (max-width: 760px) {
+      .main { margin-left: 0; padding: 70px 14px 28px; max-width: 100vw; overflow-x: hidden; }
+      .main > * { max-width: 100%; min-width: 0; }
+      .topbar { flex-direction: column; align-items: stretch; gap: 12px; }
+      .topbar-actions { width: 100%; }
+      .topbar-actions .sel, .topbar-actions .btn-primary, .topbar-actions .btn-sec { flex: 1; min-height: 44px; }
+      .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .stat-value { font-size: 20px; }
+      .canales-grid { grid-template-columns: 1fr; }
+      .chart-box { height: 260px; }
+      .tbl-wrap { overflow-x: auto; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-group.full { grid-column: span 1; }
+      .form-group input, .form-group select { font-size: 14px; padding: 11px 12px; }
+      .modal-footer { flex-direction: column-reverse; }
+      .btn-cancel, .btn-guardar { width: 100%; min-height: 44px; }
+    }
+  </style>
+<link rel="stylesheet" href="sidebar.css?v=6" />
+<link rel="stylesheet" href="crm.css" />
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <img src="assets/logo.png" alt="IPS Fernández" class="logo-icon" />
+      <div><div class="logo-text">IPS Fernández <span>O&M</span></div><div class="logo-sub">Laboratorio</div></div>
+    </div>
+    <nav class="nav">
+      <a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a>
+      <div class="nav-divider"></div>
+      <div class="nav-section">Laboratorio</div>
+      <a href="laboratorio.html" class="nav-item active"><span class="nav-icon">🦷</span> Panel del laboratorio</a>
+      <div class="nav-divider"></div>
+      <a href="ajustes.html" class="nav-item"><span class="nav-icon">⚙</span> Ajustes</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar">LF</div>
+        <div><div class="user-name">IPS Fernández O & M</div><div class="user-role">doctorleofernandez</div></div>
+      </div>
+      <button class="logout-btn" onclick="cerrarSesion()">→ Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 class="page-title">Laboratorio <span>Dental</span></h1>
+        <div class="page-sub">Metas de producción por procedimiento y seguimiento de trabajos</div>
+        <div class="mes-chip" id="mesChip">📅 —</div>
+      </div>
+      <div class="topbar-actions">
+        <select class="sel" id="vistaSelect" onchange="cambiarVista(this.value)">
+          <option value="semanal">📆 Semanal</option>
+          <option value="mensual" selected>🗓️ Mensual</option>
+          <option value="anual">📅 Anual</option>
+        </select>
+        <select class="sel" id="yearSelect" onchange="cambiarAnio(this.value)"></select>
+        <select class="sel" id="mesSelect" onchange="cambiarMes(this.value)"></select>
+        <select class="sel" id="semSelect" onchange="cambiarSem(this.value)" style="display:none"></select>
+        <button class="btn-sec" onclick="abrirModalMetas()">🎯 Metas por procedimiento</button>
+        <button class="btn-primary" onclick="abrirModalOrden()">＋ Nuevo trabajo</button>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">Unidades terminadas <span id="lblPer1">este mes</span></div><div class="stat-value" id="kUnid">0</div></div>
+      <div class="stat-card"><div class="stat-label">Cumplimiento</div><div class="stat-value" id="kCump">0%</div></div>
+      <div class="stat-card"><div class="stat-label">Procedimientos al día</div><div class="stat-value ok" id="kProc">0</div></div>
+      <div class="stat-card"><div class="stat-label">Unidades en proceso</div><div class="stat-value warn" id="kProceso">0</div></div>
+    </div>
+
+    <!-- Cumplimiento por procedimiento -->
+    <div class="section-title" id="procTitle">Metas por procedimiento</div>
+    <div class="canales-grid" id="procGrid"></div>
+
+    <!-- Gráfico -->
+    <div class="panel">
+      <div class="panel-head"><div class="ph-title" id="chartTitulo">📊 Unidades por procedimiento</div></div>
+      <div class="chart-box"><canvas id="chartProc"></canvas></div>
+    </div>
+
+    <!-- Por técnico -->
+    <div class="panel">
+      <div class="panel-head"><div class="ph-title">👥 Producción por técnico</div></div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>Técnico</th><th class="num">Terminadas</th><th class="num">En proceso</th><th class="num">Total unidades</th><th class="num">Avance</th></tr></thead>
+          <tbody id="tecBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Trabajos -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="ph-title">📋 Trabajos del laboratorio — <span id="ordenesPer">—</span></div>
+        <select class="sel" id="filtroProc" onchange="render()"><option value="">Todos los procedimientos</option></select>
+      </div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>Fecha</th><th>Referencia</th><th>Procedimiento</th><th class="num">Unidades</th><th>Técnico</th><th>Estado</th><th></th></tr></thead>
+          <tbody id="ordenesBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal trabajo -->
+  <div class="overlay" id="ovOrden" onclick="cerrarOverlay(event,'ovOrden')">
+    <div class="modal">
+      <button class="modal-close" onclick="cerrar('ovOrden')">✕</button>
+      <div class="modal-title" id="tituloOrden">Nuevo <span>trabajo</span></div>
+      <form id="ordenForm" onsubmit="guardarOrden(event)">
+        <input type="hidden" id="oId" />
+        <div class="form-grid">
+          <div class="form-group full"><label>Procedimiento</label><select id="oProc"></select></div>
+          <div class="form-group"><label>Unidades</label><input type="number" id="oUnid" min="1" step="1" value="1" required /></div>
+          <div class="form-group"><label>Fecha</label><input type="date" id="oFecha" required /></div>
+          <div class="form-group full"><label>Referencia del caso</label><input type="text" id="oRef" placeholder="Ej: Orden 0123 · Dr. Leo" /></div>
+          <div class="form-group"><label>Técnico</label><select id="oTec"></select></div>
+          <div class="form-group"><label>Estado</label><select id="oEstado"></select></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" onclick="cerrar('ovOrden')">Cancelar</button>
+          <button type="submit" class="btn-guardar">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal metas por procedimiento -->
+  <div class="overlay" id="ovMetas" onclick="cerrarOverlay(event,'ovMetas')">
+    <div class="modal">
+      <button class="modal-close" onclick="cerrar('ovMetas')">✕</button>
+      <div class="modal-title">Metas <span>por procedimiento</span></div>
+      <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">Cuántas <b>unidades al mes</b> quiere producir de cada procedimiento. La meta de la semana y del año se calculan solas.</p>
+      <div id="metasProcCont"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" onclick="cerrar('ovMetas')">Cancelar</button>
+        <button type="button" class="btn-guardar" onclick="guardarMetasProc()">Guardar metas</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="sidebar.js?v=15"></script>
+  <script src="animo.js?v=3"></script>
+  <script>
+  /* ════════ MÓDULO DE LABORATORIO DENTAL ════════
+     Trabajos del laboratorio (orden por orden, en unidades) + metas mensuales
+     de unidades por procedimiento, con vistas semanal/mensual/anual.
+     Cuenta como logrado lo TERMINADO o ENTREGADO. */
+
+  const O_KEY = 'lab_ordenes';     // trabajos del laboratorio
+  const M_KEY = 'lab_metas';       // meta MENSUAL de unidades por procedimiento
+  const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const MESES_LARGO = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const PROCS = [
+    { id:'carilla_feld', label:'Carillas cerámicas en feldespato',      corto:'Carillas feldespato', icon:'🦷', color:'#b49a62' },
+    { id:'carilla_disi', label:'Carillas cerámicas en disilicato de litio', corto:'Carillas disilicato', icon:'✨', color:'#6f93bd' },
+    { id:'corona_zirc',  label:'Coronas en circonio',                   corto:'Coronas circonio',    icon:'👑', color:'#7ab648' },
+    { id:'corona_disi',  label:'Coronas en disilicato de litio',        corto:'Coronas disilicato',  icon:'💎', color:'#9b59b6' },
+    { id:'corona_feld',  label:'Coronas en feldespato',                 corto:'Coronas feldespato',  icon:'🏺', color:'#d4a85a' },
+    { id:'incrust_imp',  label:'Incrustaciones impresas',               corto:'Incrustaciones',      icon:'🖨️', color:'#16a085' },
+  ];
+  const EST_LBL = { recibido:'Recibido', diseno:'En diseño', fabricacion:'En fabricación', terminado:'Terminado', entregado:'Entregado' };
+  const HECHO = (o) => o.estado === 'terminado' || o.estado === 'entregado';
+
+  let ordenes = [];
+  let metasProc = {};
+  /* El módulo arranca en 2027 y ofrece 20 años. */
+  const ANIO_INICIO = 2027;
+  const enInicio = new Date().getFullYear() < ANIO_INICIO;
+  let anioActual = Math.max(new Date().getFullYear(), ANIO_INICIO);
+  let mesSel = enInicio ? 0 : new Date().getMonth();
+  let semSel = enInicio ? 0 : Math.floor((new Date().getDate() - 1) / 7);
+  function hoyRef() { return enInicio ? new Date(ANIO_INICIO, 0, 1) : new Date(); }
+  let vista = 'mensual';
+  let chartProc = null;
+
+  function procInfo(id) { return PROCS.find(p => p.id === id) || { label: id, corto: id, icon: '•', color: '#999' }; }
+  function semanasDelMes(anio, mesIdx) { return Math.ceil(new Date(anio, mesIdx + 1, 0).getDate() / 7); }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+  /* ── Usuarios del sistema (técnicos) ── */
+  function getUsuarios() {
+    try {
+      const u = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]');
+      if (Array.isArray(u) && u.length) return u.map(x => ({ id: x.id, nombre: x.nombre }));
+    } catch (e) {}
+    return [{ id: 'u_owner', nombre: 'Dr. Leo Fernández' }];
+  }
+  function nombreTec(id) { const u = getUsuarios().find(x => x.id === id); return u ? u.nombre : 'Sin asignar'; }
+
+  /* ── Datos de ejemplo (para no arrancar en blanco) ── */
+  function seedEjemplo() {
+    const hoy = hoyRef(), y = hoy.getFullYear(), mo = hoy.getMonth();
+    const iso = (d) => new Date(y, mo, d).toISOString().slice(0, 10);
+    const r = () => Math.random().toString(36).slice(2, 6);
+    const t = 'u_owner';
+    ordenes = [
+      { id:'o'+r(), fecha:iso(3),  proc:'carilla_feld', unidades:6, ref:'Orden 001 · diseño de sonrisa', tecnicoId:t, estado:'entregado' },
+      { id:'o'+r(), fecha:iso(5),  proc:'carilla_disi', unidades:8, ref:'Orden 002',                     tecnicoId:t, estado:'terminado' },
+      { id:'o'+r(), fecha:iso(6),  proc:'corona_zirc',  unidades:3, ref:'Orden 003',                     tecnicoId:t, estado:'entregado' },
+      { id:'o'+r(), fecha:iso(8),  proc:'corona_disi',  unidades:2, ref:'Orden 004',                     tecnicoId:t, estado:'terminado' },
+      { id:'o'+r(), fecha:iso(10), proc:'incrust_imp',  unidades:4, ref:'Orden 005',                     tecnicoId:t, estado:'entregado' },
+      { id:'o'+r(), fecha:iso(12), proc:'carilla_feld', unidades:4, ref:'Orden 006',                     tecnicoId:t, estado:'fabricacion' },
+      { id:'o'+r(), fecha:iso(14), proc:'corona_feld',  unidades:2, ref:'Orden 007',                     tecnicoId:t, estado:'diseno' },
+      { id:'o'+r(), fecha:iso(16), proc:'corona_zirc',  unidades:4, ref:'Orden 008',                     tecnicoId:t, estado:'recibido' },
+    ];
+    metasProc = { carilla_feld:20, carilla_disi:20, corona_zirc:10, corona_disi:8, corona_feld:6, incrust_imp:10 };
+    guardar();
+  }
+  function cargar() {
+    try { ordenes = JSON.parse(localStorage.getItem(O_KEY)); } catch (e) { ordenes = null; }
+    try { metasProc = JSON.parse(localStorage.getItem(M_KEY)); } catch (e) { metasProc = null; }
+    if (!Array.isArray(ordenes) || !metasProc) seedEjemplo();
+  }
+  function guardar() { localStorage.setItem(O_KEY, JSON.stringify(ordenes)); localStorage.setItem(M_KEY, JSON.stringify(metasProc)); }
+
+  /* ── Período ── */
+  function enPeriodo(o) {
+    const f = new Date(o.fecha + 'T00:00:00');
+    if (f.getFullYear() !== anioActual) return false;
+    if (vista === 'anual') return true;
+    if (f.getMonth() !== mesSel) return false;
+    if (vista === 'mensual') return true;
+    return Math.floor((f.getDate() - 1) / 7) === semSel;
+  }
+  function metaPeriodo(procId) {
+    const mm = Number(metasProc[procId]) || 0;
+    if (vista === 'anual') return mm * 12;
+    if (vista === 'mensual') return mm;
+    return Math.max(1, Math.round(mm / semanasDelMes(anioActual, mesSel)));
+  }
+  function etiquetaPeriodo() {
+    if (vista === 'anual') return String(anioActual);
+    if (vista === 'mensual') return MESES_LARGO[mesSel] + ' ' + anioActual;
+    return 'Semana ' + (semSel + 1) + ' de ' + MESES_LARGO[mesSel] + ' ' + anioActual;
+  }
+  const unidades = (lista) => lista.reduce((a, o) => a + (Number(o.unidades) || 0), 0);
+
+  /* ── Selectores ── */
+  function pintarYear() {
+    const a = Math.max(new Date().getFullYear(), ANIO_INICIO);
+    const set = new Set(Array.from({ length: 20 }, (_, k) => a + k));
+    ordenes.forEach(o => { const y = new Date(o.fecha + 'T00:00:00').getFullYear(); if (y) set.add(y); });
+    const lista = Array.from(set).filter(x => x >= ANIO_INICIO).sort((x, y) => x - y);
+    document.getElementById('yearSelect').innerHTML = lista.map(x => `<option value="${x}" ${x === anioActual ? 'selected' : ''}>${x}</option>`).join('');
+  }
+  function pintarMes() {
+    const s = document.getElementById('mesSelect');
+    s.innerHTML = MESES_LARGO.map((m, i) => `<option value="${i}" ${i === mesSel ? 'selected' : ''}>${m}</option>`).join('');
+    s.style.display = (vista === 'anual') ? 'none' : '';
+  }
+  function pintarSem() {
+    const s = document.getElementById('semSelect');
+    const n = semanasDelMes(anioActual, mesSel);
+    if (semSel >= n) semSel = n - 1;
+    s.innerHTML = Array.from({ length: n }, (_, i) => `<option value="${i}" ${i === semSel ? 'selected' : ''}>Semana ${i + 1}</option>`).join('');
+    s.style.display = (vista === 'semanal') ? '' : 'none';
+  }
+  function pintarFiltro() {
+    const s = document.getElementById('filtroProc'), val = s.value;
+    s.innerHTML = '<option value="">Todos los procedimientos</option>' + PROCS.map(p => `<option value="${p.id}">${p.icon} ${p.corto}</option>`).join('');
+    s.value = val;
+  }
+  function cambiarVista(v) { vista = v; render(); }
+  function cambiarAnio(v) { anioActual = Number(v); render(); }
+  function cambiarMes(v) { mesSel = Number(v); render(); }
+  function cambiarSem(v) { semSel = Number(v); render(); }
+
+  /* ── KPIs ── */
+  function renderKPIs() {
+    const lista = ordenes.filter(enPeriodo);
+    const hechas = unidades(lista.filter(HECHO));
+    const proceso = unidades(lista.filter(o => !HECHO(o)));
+    let metaTot = 0, alDia = 0, conMeta = 0;
+    PROCS.forEach(p => {
+      const mp = metaPeriodo(p.id), hp = unidades(lista.filter(o => o.proc === p.id && HECHO(o)));
+      metaTot += mp;
+      if (mp > 0) { conMeta++; if (hp >= mp) alDia++; }
+    });
+    document.getElementById('lblPer1').textContent = vista === 'anual' ? 'este año' : (vista === 'mensual' ? 'este mes' : 'esta semana');
+    document.getElementById('kUnid').textContent = hechas;
+    document.getElementById('kCump').textContent = (metaTot > 0 ? Math.round(hechas / metaTot * 100) : 0) + '%';
+    document.getElementById('kProc').textContent = alDia + '/' + conMeta;
+    document.getElementById('kProceso').textContent = proceso;
+  }
+
+  /* ── Tarjetas por procedimiento ── */
+  function renderProcs() {
+    const lista = ordenes.filter(enPeriodo);
+    document.getElementById('procGrid').innerHTML = PROCS.map(p => {
+      const mp = metaPeriodo(p.id), hp = unidades(lista.filter(o => o.proc === p.id && HECHO(o)));
+      const pct = mp > 0 ? Math.round(hp / mp * 100) : 0, ok = mp > 0 && hp >= mp;
+      return `
+        <div class="canal-card">
+          <div class="canal-top">
+            <div class="canal-ic" style="background:${hexA(p.color,0.15)};color:${p.color}">${p.icon}</div>
+            <div class="canal-nom">${p.label}</div>
+            <div class="canal-num">${hp} / ${mp}</div>
+          </div>
+          <div class="canal-bar"><div class="canal-bar-fill" style="width:${Math.min(100,pct)}%;background:${p.color}"></div></div>
+          <div class="canal-meta">
+            <span>${pct}% de la meta</span>
+            <span class="canal-estado ${ok?'ok':'bad'}">${mp === 0 ? 'Sin meta' : (ok ? '● Al día' : '● Faltan ' + (mp - hp) + ' unid.')}</span>
+          </div>
+        </div>`;
+    }).join('');
+    document.getElementById('procTitle').textContent = 'Metas por procedimiento — ' + etiquetaPeriodo();
+  }
+  function hexA(hex, a) { hex = hex.replace('#',''); const r=parseInt(hex.substr(0,2),16),g=parseInt(hex.substr(2,2),16),b=parseInt(hex.substr(4,2),16); return `rgba(${r},${g},${b},${a})`; }
+
+  /* ── Gráfico ── */
+  function renderChart() {
+    const lista = ordenes.filter(enPeriodo);
+    document.getElementById('chartTitulo').textContent = '📊 Unidades terminadas por procedimiento — ' + etiquetaPeriodo();
+    if (chartProc) chartProc.destroy();
+    chartProc = new Chart(document.getElementById('chartProc'), {
+      data: {
+        labels: PROCS.map(p => p.corto),
+        datasets: [
+          { type:'bar', label:'Terminadas', data: PROCS.map(p => unidades(lista.filter(o => o.proc === p.id && HECHO(o)))), backgroundColor: PROCS.map(p => p.color), borderRadius: 6, maxBarThickness: 40, order: 2 },
+          { type:'line', label:'Meta', data: PROCS.map(p => metaPeriodo(p.id)), borderColor:'#c0392b', borderWidth:2, borderDash:[6,5], pointRadius:3, pointBackgroundColor:'#c0392b', tension:0, order:1 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { labels: { color:'#6b675e', usePointStyle:true } } },
+        scales: { x:{ grid:{display:false}, ticks:{color:'#8a867c'} }, y:{ beginAtZero:true, grid:{color:'rgba(0,0,0,0.06)'}, ticks:{color:'#8a867c', precision:0} } }
+      }
+    });
+  }
+
+  /* ── Producción por técnico ── */
+  function renderTecnicos() {
+    const mapa = {};
+    ordenes.filter(enPeriodo).forEach(o => {
+      const k = o.tecnicoId || 'sin';
+      if (!mapa[k]) mapa[k] = { hechas: 0, proceso: 0 };
+      if (HECHO(o)) mapa[k].hechas += Number(o.unidades) || 0; else mapa[k].proceso += Number(o.unidades) || 0;
+    });
+    const ks = Object.keys(mapa);
+    if (!ks.length) { document.getElementById('tecBody').innerHTML = '<tr><td colspan="5" class="empty">Sin trabajos en este período</td></tr>'; return; }
+    document.getElementById('tecBody').innerHTML = ks.map(k => {
+      const m = mapa[k], tot = m.hechas + m.proceso, pct = tot > 0 ? Math.round(m.hechas / tot * 100) : 0;
+      const col = pct >= 70 ? '#4f9d4f' : (pct >= 40 ? '#cc8a2b' : '#c0392b');
+      return `<tr><td class="resp-nom">${esc(nombreTec(k))}</td><td class="num">${m.hechas}</td><td class="num">${m.proceso}</td><td class="num">${tot}</td><td class="num"><b style="color:${col}">${pct}%</b></td></tr>`;
+    }).join('');
+  }
+
+  /* ── Trabajos ── */
+  function renderOrdenes() {
+    document.getElementById('ordenesPer').textContent = etiquetaPeriodo();
+    const filtro = document.getElementById('filtroProc').value;
+    let lista = ordenes.filter(enPeriodo);
+    if (filtro) lista = lista.filter(o => o.proc === filtro);
+    lista.sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
+    if (!lista.length) { document.getElementById('ordenesBody').innerHTML = '<tr><td colspan="7" class="empty">No hay trabajos en este período. Use “＋ Nuevo trabajo”.</td></tr>'; return; }
+    document.getElementById('ordenesBody').innerHTML = lista.map(o => {
+      const p = procInfo(o.proc), f = new Date(o.fecha + 'T00:00:00');
+      return `<tr>
+        <td>${f.getDate()} ${MESES[f.getMonth()].toLowerCase()}</td>
+        <td style="font-weight:500;color:#2b2a26">${esc(o.ref) || '—'}</td>
+        <td><span class="canal-tag"><span class="canal-dot" style="background:${p.color}"></span>${p.corto}</span></td>
+        <td class="num unid">${o.unidades}</td>
+        <td>${esc(nombreTec(o.tecnicoId))}</td>
+        <td><select class="estado-sel e-${o.estado}" onchange="setEstado('${o.id}', this.value)">
+          ${Object.keys(EST_LBL).map(e => `<option value="${e}" ${e === o.estado ? 'selected' : ''}>${EST_LBL[e]}</option>`).join('')}
+        </select></td>
+        <td class="num" style="white-space:nowrap">
+          <button class="btn-mini" title="Editar" onclick="editarOrden('${o.id}')">✎</button>
+          <button class="btn-mini" title="Eliminar" onclick="eliminarOrden('${o.id}')">🗑</button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  function setEstado(id, v) {
+    const o = ordenes.find(x => x.id === id); if (!o) return;
+    const antes = foto(o);
+    o.estado = v; guardar(); render();
+    animarOrden(o, antes);
+  }
+
+  /* ── ÁNIMO: celebra cada trabajo terminado y cada meta cumplida (animo.js) ── */
+  // Unidades terminadas del procedimiento en el mes del trabajo, y procedimientos al día ese mes.
+  function foto(o) {
+    const f = new Date(o.fecha + 'T00:00:00'), a = f.getFullYear(), m = f.getMonth();
+    const delMes = ordenes.filter(x => { const d = new Date(x.fecha + 'T00:00:00'); return HECHO(x) && d.getFullYear() === a && d.getMonth() === m; });
+    const hechasProc = unidades(delMes.filter(x => x.proc === o.proc));
+    const conMeta = PROCS.filter(p => (Number(metasProc[p.id]) || 0) > 0);
+    const alDia = conMeta.filter(p => unidades(delMes.filter(x => x.proc === p.id)) >= Number(metasProc[p.id])).length;
+    return { hecho: HECHO(o), estado: o.estado, hechasProc, alDia, total: conMeta.length };
+  }
+  function animarOrden(o, antes) {
+    const p = procInfo(o.proc), meta = Number(metasProc[o.proc]) || 0;
+    if (!HECHO(o) || antes.hecho) {
+      if (o.estado === 'entregado' && antes.estado !== 'entregado') Animo.celebrar({ emoji: '📦', titulo: '¡Entregado!', sub: p.corto + ' · ' + o.unidades + ' unid.' });
+      else Animo.clic();
+      return;
+    }
+    const ahora = foto(o);
+    if (ahora.total > 0 && ahora.alDia === ahora.total && antes.alDia < antes.total) {
+      Animo.celebrar({ emoji: '👑', titulo: '¡Todas las metas del laboratorio!', sub: 'Se cumplió la meta del mes en cada procedimiento', premio: Animo.frase(), grande: true });
+    } else if (meta > 0 && ahora.hechasProc >= meta && antes.hechasProc < meta) {
+      Animo.celebrar({ emoji: p.icon, titulo: '¡Meta cumplida!', sub: p.label + ': ' + ahora.hechasProc + ' de ' + meta + ' unidades este mes', premio: Animo.frase(), grande: true });
+    } else {
+      const falta = meta > ahora.hechasProc ? ' · faltan ' + (meta - ahora.hechasProc) + ' para la meta' : '';
+      Animo.celebrar({ emoji: '✅', titulo: '¡Trabajo terminado!', sub: p.corto + ' · ' + o.unidades + ' unid.' + falta });
+    }
+  }
+
+  /* ── Render general ── */
+  function render() {
+    const hoy = new Date();
+    document.getElementById('mesChip').textContent = enInicio
+      ? '📅 Laboratorio desde enero ' + ANIO_INICIO
+      : '📅 ' + MESES_LARGO[hoy.getMonth()] + ' ' + hoy.getFullYear();
+    pintarYear(); pintarMes(); pintarSem(); pintarFiltro();
+    renderKPIs(); renderProcs(); renderChart(); renderTecnicos(); renderOrdenes();
+  }
+
+  /* ── Modal trabajo ── */
+  function llenarSelects() {
+    document.getElementById('oProc').innerHTML = PROCS.map(p => `<option value="${p.id}">${p.icon} ${p.label}</option>`).join('');
+    document.getElementById('oTec').innerHTML = getUsuarios().map(u => `<option value="${u.id}">${esc(u.nombre)}</option>`).join('');
+    document.getElementById('oEstado').innerHTML = Object.keys(EST_LBL).map(e => `<option value="${e}">${EST_LBL[e]}</option>`).join('');
+  }
+  function abrirModalOrden() {
+    llenarSelects();
+    document.getElementById('ordenForm').reset();
+    document.getElementById('oId').value = '';
+    document.getElementById('tituloOrden').innerHTML = 'Nuevo <span>trabajo</span>';
+    document.getElementById('oFecha').value = hoyRef().toISOString().slice(0, 10);
+    document.getElementById('ovOrden').classList.add('open');
+  }
+  function editarOrden(id) {
+    const o = ordenes.find(x => x.id === id); if (!o) return;
+    llenarSelects();
+    document.getElementById('oId').value = o.id;
+    document.getElementById('tituloOrden').innerHTML = 'Editar <span>trabajo</span>';
+    document.getElementById('oProc').value = o.proc;
+    document.getElementById('oUnid').value = o.unidades;
+    document.getElementById('oFecha').value = o.fecha;
+    document.getElementById('oRef').value = o.ref || '';
+    document.getElementById('oTec').value = o.tecnicoId;
+    document.getElementById('oEstado').value = o.estado;
+    document.getElementById('ovOrden').classList.add('open');
+  }
+  function guardarOrden(e) {
+    e.preventDefault();
+    const id = document.getElementById('oId').value;
+    const datos = {
+      proc: document.getElementById('oProc').value,
+      unidades: Math.max(1, Number(document.getElementById('oUnid').value) || 1),
+      fecha: document.getElementById('oFecha').value,
+      ref: document.getElementById('oRef').value.trim(),
+      tecnicoId: document.getElementById('oTec').value,
+      estado: document.getElementById('oEstado').value,
+    };
+    if (!datos.fecha) return;
+    let orden = id ? ordenes.find(x => x.id === id) : null;
+    const antes = orden ? foto(orden) : foto(Object.assign({}, datos, { estado: '' }));
+    if (orden) Object.assign(orden, datos);
+    else { orden = Object.assign({ id: 'o' + Date.now() }, datos); ordenes.push(orden); }
+    guardar(); cerrar('ovOrden'); render();
+    if (!id && !HECHO(orden)) Animo.celebrar({ emoji: '📥', titulo: '¡Trabajo registrado!', sub: procInfo(orden.proc).corto + ' · ' + orden.unidades + ' unid.' });
+    else animarOrden(orden, antes);
+  }
+  function eliminarOrden(id) {
+    const o = ordenes.find(x => x.id === id); if (!o) return;
+    if (!confirm('¿Eliminar el trabajo "' + (o.ref || procInfo(o.proc).corto) + '"?')) return;
+    ordenes = ordenes.filter(x => x.id !== id); guardar(); render();
+  }
+
+  /* ── Modal metas por procedimiento ── */
+  function abrirModalMetas() {
+    document.getElementById('metasProcCont').innerHTML = PROCS.map(p => `
+      <div class="metas-canal-row">
+        <div class="mc-nom"><span>${p.icon}</span> ${p.label}</div>
+        <input type="number" min="0" id="mp_${p.id}" value="${Number(metasProc[p.id]) || 0}" /> <span style="font-size:11px;color:#8a867c">unid. / mes</span>
+      </div>`).join('');
+    document.getElementById('ovMetas').classList.add('open');
+  }
+  function guardarMetasProc() {
+    PROCS.forEach(p => { metasProc[p.id] = Number(document.getElementById('mp_' + p.id).value) || 0; });
+    guardar(); cerrar('ovMetas'); render();
+    Animo.clic();
+  }
+
+  function cerrar(id) { document.getElementById(id).classList.remove('open'); }
+  function cerrarOverlay(e, id) { if (e.target === document.getElementById(id)) cerrar(id); }
+
+  /* ── Arranque ── */
+  cargar();
+  render();
+  </script>
+</body>
+</html>

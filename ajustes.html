@@ -1192,9 +1192,20 @@
         </div>
 
         <div class="config-card">
+          <div class="config-card-title">🦷 Laboratorio Dental</div>
+          <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">
+            Carga 8 trabajos de ejemplo (carillas, coronas e incrustaciones en distintos estados) con metas por procedimiento, para explorar el módulo del laboratorio.
+          </p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px">
+            <button class="btn-save" style="margin-top:0" onclick="cargarDemoLaboratorio()">📥 &nbsp;Cargar trabajos</button>
+            <button class="btn-danger" onclick="limpiarLaboratorio()">🧹 &nbsp;Limpiar laboratorio</button>
+          </div>
+        </div>
+
+        <div class="config-card">
           <div class="config-card-title">🧹 Limpiar todo</div>
           <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">
-            Borra de una vez los datos de los tres módulos (Facturación, Metas y Marketing) y la configuración operativa, para empezar una prueba desde cero. Conserva el tema y las preferencias visuales.
+            Borra de una vez los datos de los módulos (Facturación, Metas, Marketing y Laboratorio) y la configuración operativa, para empezar una prueba desde cero. Conserva el tema y las preferencias visuales.
           </p>
           <button class="btn-danger" onclick="limpiarDatos()">🧹 &nbsp;Limpiar todo</button>
         </div>
@@ -1364,10 +1375,11 @@
       { id: 'facturacion',  label: 'Facturación' },
       { id: 'metas',        label: 'Metas (objetivos y bonos)' },
       { id: 'contenido',    label: 'Marketing (parrilla de contenido)' },
+      { id: 'laboratorio',  label: 'Laboratorio Dental' },
       { id: 'ajustes',      label: 'Ajustes (configuración)' },
     ];
     const PERMISOS_ROL = {
-      admin:         ['facturacion','metas','contenido','ajustes'],
+      admin:         ['facturacion','metas','contenido','laboratorio','ajustes'],
       marketing:     ['contenido','metas'],
       auxiliar:      ['facturacion'],
       asistente:     ['metas'],
@@ -1571,7 +1583,7 @@
         'difusiones_ips', 'bots_ips', 'plantillas_ips', 'tareas_ips',
         'etapas_pipeline_ips', 'vista_pipeline_ips', 'horarios_ips',
         'agente_ia_config', 'agente_ia_activo', 'config_clinica',
-        'gamificacion_ips', 'metas_ips', 'mkt_contenido', 'mkt_metas'
+        'gamificacion_ips', 'metas_ips', 'mkt_contenido', 'mkt_metas', 'lab_ordenes', 'lab_metas'
       ];
       datosOperacionales.forEach(k => localStorage.removeItem(k));
 
@@ -1670,6 +1682,22 @@
       localStorage.removeItem('facturas_ips');
       showToast('Facturación limpia');
     }
+    // ── Laboratorio: el ejemplo se crea solo al abrir el módulo sin datos ──
+    function cargarDemoLaboratorio() {
+      const existen = JSON.parse(localStorage.getItem('lab_ordenes') || '[]');
+      if (Array.isArray(existen) && existen.length > 0 &&
+          !confirm(`Ya hay ${existen.length} trabajo(s). ¿Reemplazarlos por los de ejemplo?`)) return;
+      localStorage.removeItem('lab_ordenes');
+      localStorage.removeItem('lab_metas');
+      showToast('Laboratorio: abra el módulo para ver el ejemplo');
+    }
+    function limpiarLaboratorio() {
+      if (!confirm('¿Borrar todos los trabajos del laboratorio?\n\nLas metas por procedimiento se conservan.')) return;
+      localStorage.setItem('lab_ordenes', '[]');
+      if (!localStorage.getItem('lab_metas')) localStorage.setItem('lab_metas', '{}');
+      showToast('Laboratorio limpio');
+    }
+
     function limpiarMetas() {
       if (!confirm('¿Borrar todas las metas y su avance mes a mes?\n\nNo afecta Facturación ni Marketing.')) return;
       localStorage.removeItem('metas_ips');
@@ -1731,7 +1759,7 @@
       setTimeout(() => t.classList.remove('show'), 2800);
     }
   </script>
-  <script src="sidebar.js?v=14"></script>
+  <script src="sidebar.js?v=15"></script>
   <script src="animo.js?v=3"></script>
 </body>
 </html>

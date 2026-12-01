@@ -29,7 +29,7 @@
     .frase-dia { margin-top: 6px; font-size: 13px; color: #8a867c; font-style: italic; }
 
     .modulos { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
-    .modulos .modulo { flex: 0 1 300px; }
+    .modulos .modulo { flex: 0 1 260px; }
 
     .modulo {
       background: #ffffff; border: 1px solid #ebe8e1; box-shadow: 0 1px 2px rgba(70,60,40,0.04);
@@ -77,6 +77,11 @@
         <div class="modulo-nombre">Metas</div>
         <div class="modulo-desc">Objetivos mes a mes y por año, con dashboard de avance.</div>
       </a>
+      <a class="modulo" id="moduloLab" href="laboratorio.html">
+        <div class="modulo-icon">🦷</div>
+        <div class="modulo-nombre">Laboratorio Dental</div>
+        <div class="modulo-desc">Metas de carillas, coronas e incrustaciones, y seguimiento de trabajos.</div>
+      </a>
       <a class="modulo" id="moduloMkt" href="marketing.html">
         <div class="modulo-icon">📣</div>
         <div class="modulo-nombre">Marketing</div>
@@ -89,7 +94,7 @@
     </div>
   </div>
 
-  <script src="sidebar.js?v=14"></script>
+  <script src="sidebar.js?v=15"></script>
   <script src="animo.js?v=3"></script>
   <script>
     // Exige sesión (si no hay, sidebar.js ya redirige; reforzamos por si acaso)
@@ -109,6 +114,7 @@
           if (!u.permisos.facturacion) document.getElementById('moduloFact').style.display = 'none';
           if (!u.permisos.metas) document.getElementById('moduloMetas').style.display = 'none';
           if (!u.permisos.contenido) document.getElementById('moduloMkt').style.display = 'none';
+          if (!u.permisos.laboratorio) document.getElementById('moduloLab').style.display = 'none';
         }
       } catch (e) {}
 

@@ -15,14 +15,14 @@ window.cerrarSesion = function () {
    Como respaldo, si no hay usuario, se usan los permisos por rol.
    (Seguridad "blanda": organiza el acceso; el blindaje real llega con Supabase.) */
 var PERMISOS = {
-  admin:         ['facturacion','metas','contenido','ajustes'],
+  admin:         ['facturacion','metas','contenido','laboratorio','ajustes'],
   marketing:     ['contenido','metas'],
   asistente:     ['metas'],
   recepcionista: ['metas'],
   auxiliar:      ['facturacion']
 };
 /* Lista maestra de módulos (para migrar permisos al agregar funciones nuevas). */
-var TODOS_MODULOS = ['facturacion','metas','contenido','ajustes'];
+var TODOS_MODULOS = ['facturacion','metas','contenido','laboratorio','ajustes'];
 
 /* Migración: si un usuario guardado no tiene una clave de permiso nueva
    (p. ej. 'metas' recién creado), se la agregamos según su rol. Así no
@@ -65,6 +65,7 @@ var PAGINA_MODULO = {
   'facturacion.html':'facturacion', 'reportes-facturacion.html':'facturacion',
   'metas.html':'metas',
   'marketing.html':'contenido',
+  'laboratorio.html':'laboratorio',
   'ajustes.html':'ajustes'
 };
 function rolActual() {
