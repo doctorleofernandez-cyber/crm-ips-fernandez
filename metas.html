@@ -414,7 +414,7 @@
         <div class="form-grid">
           <div class="form-group full">
             <label>Nombre de la meta</label>
-            <input type="text" id="mNombre" placeholder="Ej: Pacientes nuevos, Ingresos, Citas…" required />
+            <input type="text" id="mNombre" placeholder="Ej: Recaudo, Ventas, Publicaciones…" required />
           </div>
           <div class="form-group">
             <label>Tipo</label>
@@ -425,7 +425,7 @@
           </div>
           <div class="form-group" id="grpUnidad">
             <label>Unidad</label>
-            <input type="text" id="mUnidad" placeholder="pacientes, citas, llamadas…" />
+            <input type="text" id="mUnidad" placeholder="ventas, publicaciones, tratamientos…" />
           </div>
           <div class="form-group full">
             <label>Cómo programas la meta de <span id="lblAnio">2026</span></label>
@@ -462,7 +462,7 @@
     </div>
   </div>
 
-  <script src="sidebar.js?v=13"></script>
+  <script src="sidebar.js?v=14"></script>
   <script src="animo.js?v=3"></script>
   <script>
   /* ════════ MÓDULO DE METAS ════════
@@ -486,21 +486,15 @@
   let chartMeta = null;
 
   /* ── Datos de ejemplo (solo la primera vez, para que se vea funcionando) ── */
-  function metasEjemplo() {
-    const y = String(Math.max(new Date().getFullYear(), ANIO_INICIO));
-    return [
-      { id:'meta_pac', nombre:'Pacientes nuevos', tipo:'numero', unidad:'pacientes', color:'#b49a62',
-        anios:{ [y]:{ objetivos:Array(12).fill(20), meses:[18,22,19,25,21,17,null,null,null,null,null,null] } } },
-      { id:'meta_ing', nombre:'Ingresos', tipo:'dinero', unidad:'$', color:'#6f93bd',
-        anios:{ [y]:{ objetivos:Array(12).fill(10000000), meses:[8500000,9200000,7800000,11000000,9500000,8000000,null,null,null,null,null,null] } } },
-      { id:'meta_cit', nombre:'Citas agendadas', tipo:'numero', unidad:'citas', color:'#7ab648',
-        anios:{ [y]:{ objetivos:Array(12).fill(50), meses:[42,55,48,60,52,45,null,null,null,null,null,null] } } },
-    ];
-  }
+  /* ── Primer uso: arranca vacío (la meta de Recaudo se agrega sola, ver abajo) ── */
+  function metasEjemplo() { return []; }
 
   function cargarMetas() {
     try { metas = JSON.parse(localStorage.getItem(METAS_KEY)); } catch (e) { metas = null; }
     if (!Array.isArray(metas)) { metas = metasEjemplo(); guardarMetas(); }
+    // El CRM se eliminó: quita las metas de ejemplo que venían de él (pacientes y citas)
+    const sinCRM = metas.filter(m => !(/^meta_(pac|cit)/.test(m.id) && /^(Pacientes nuevos|Citas agendadas)$/.test(m.nombre)));
+    if (sinCRM.length !== metas.length) { metas = sinCRM; guardarMetas(); }
   }
   function guardarMetas() { localStorage.setItem(METAS_KEY, JSON.stringify(metas)); }
 

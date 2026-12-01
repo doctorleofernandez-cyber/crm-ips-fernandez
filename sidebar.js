@@ -15,14 +15,14 @@ window.cerrarSesion = function () {
    Como respaldo, si no hay usuario, se usan los permisos por rol.
    (Seguridad "blanda": organiza el acceso; el blindaje real llega con Supabase.) */
 var PERMISOS = {
-  admin:         ['dashboard','contactos','calendario','comunicacion','facturacion','metas','contenido','reportes','marketing','ajustes'],
-  marketing:     ['dashboard','contactos','calendario','comunicacion','contenido','reportes','marketing'],
-  asistente:     ['dashboard','contactos','calendario','comunicacion'],
-  recepcionista: ['dashboard','contactos','calendario','comunicacion'],
+  admin:         ['facturacion','metas','contenido','ajustes'],
+  marketing:     ['contenido','metas'],
+  asistente:     ['metas'],
+  recepcionista: ['metas'],
   auxiliar:      ['facturacion']
 };
 /* Lista maestra de módulos (para migrar permisos al agregar funciones nuevas). */
-var TODOS_MODULOS = ['dashboard','contactos','calendario','comunicacion','facturacion','metas','contenido','reportes','marketing','ajustes'];
+var TODOS_MODULOS = ['facturacion','metas','contenido','ajustes'];
 
 /* Migración: si un usuario guardado no tiene una clave de permiso nueva
    (p. ej. 'metas' recién creado), se la agregamos según su rol. Así no
@@ -38,6 +38,9 @@ var TODOS_MODULOS = ['dashboard','contactos','calendario','comunicacion','factur
       TODOS_MODULOS.forEach(function (k) {
         if (!(k in u.permisos)) { u.permisos[k] = def.indexOf(k) !== -1; cambio = true; }
       });
+      // El CRM se eliminó: quien solo tenía acceso al CRM recibe los módulos de su rol
+      var alguno = TODOS_MODULOS.some(function (k) { return u.permisos[k]; });
+      if (!alguno && def.length) { def.forEach(function (k) { u.permisos[k] = true; }); cambio = true; }
     });
     if (cambio) localStorage.setItem('usuarios_sistema', JSON.stringify(users));
   } catch (e) {}

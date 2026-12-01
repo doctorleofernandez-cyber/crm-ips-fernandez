@@ -717,9 +717,6 @@
       <button class="s-tab active" onclick="setTab(this,'clinica')">
         <span class="s-tab-icon">🏥</span> Perfil clínica
       </button>
-      <button class="s-tab" onclick="setTab(this,'horarios')">
-        <span class="s-tab-icon">🕐</span> Horarios
-      </button>
 
       <div class="s-section">Sistema</div>
       <button class="s-tab" onclick="setTab(this,'apariencia')">
@@ -760,7 +757,6 @@
         <div class="msel-panel" id="msel-panel">
           <div class="msel-group">Clínica</div>
           <button type="button" class="msel-opt" data-id="clinica" onclick="pickMsel('clinica')">🏥 Perfil clínica</button>
-          <button type="button" class="msel-opt" data-id="horarios" onclick="pickMsel('horarios')">🕐 Horarios</button>
           <div class="msel-group">Sistema</div>
           <button type="button" class="msel-opt" data-id="apariencia" onclick="pickMsel('apariencia')">🎨 Apariencia</button>
           <button type="button" class="msel-opt" data-id="usuarios" onclick="pickMsel('usuarios')">👥 Usuarios</button>
@@ -858,70 +854,17 @@
                 <option>Gran contribuyente</option>
               </select>
             </div>
-            <div class="form-group full">
-              <label>Mensaje de bienvenida (WhatsApp / chat)</label>
-              <textarea id="cMensaje" rows="3" placeholder="Ej: ¡Hola! Gracias por contactar a IPS Fernández. ¿En qué podemos ayudarle hoy?"></textarea>
-            </div>
           </div>
           <button class="btn-save" onclick="guardar('info')">✓ &nbsp;Guardar</button>
         </div>
       </div>
 
-      <!-- ── HORARIOS ── -->
-      <div class="section" id="sec-horarios">
-        <div class="section-header">
-          <h2><span>Horarios</span> de atención</h2>
-          <p>Define los días y horas en que la clínica atiende contactos.</p>
-        </div>
-
-        <div class="config-card">
-          <div class="config-card-title">🕐 Horario semanal</div>
-
-          <div class="horario-grid">
-            <div class="horario-header">Día</div>
-            <div class="horario-header">Apertura</div>
-            <div class="horario-header">Cierre</div>
-            <div class="horario-header">Abierto</div>
-          </div>
-
-          <div id="horariosWrap"></div>
-
-          <button class="btn-save" onclick="guardarHorarios()">✓ &nbsp;Guardar horarios</button>
-        </div>
-
-        <div class="config-card">
-          <div class="config-card-title">📅 Duración de cita por defecto</div>
-          <div class="form-grid" style="max-width:400px">
-            <div class="form-group">
-              <label>Duración (minutos)</label>
-              <select id="duracionCita">
-                <option>15</option>
-                <option>20</option>
-                <option selected>30</option>
-                <option>45</option>
-                <option>60</option>
-                <option>90</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>Intervalo entre citas</label>
-              <select id="intervaloCita">
-                <option>0 min</option>
-                <option selected>10 min</option>
-                <option>15 min</option>
-                <option>30 min</option>
-              </select>
-            </div>
-          </div>
-          <button class="btn-save" onclick="guardar('horarios-extra')">✓ &nbsp;Guardar</button>
-        </div>
-      </div>
 
       <!-- ── USUARIOS ── -->
       <div class="section" id="sec-usuarios">
         <div class="section-header">
           <h2><span>Usuarios</span> del sistema</h2>
-          <p>Gestiona el equipo que tiene acceso al CRM de la clínica.</p>
+          <p>Gestiona el equipo que tiene acceso al sistema de la clínica.</p>
         </div>
 
         <div class="config-card">
@@ -944,7 +887,7 @@
             <div class="role-card" onclick="abrirRolPermisos('marketing')" style="background:rgba(230,126,34,0.06);border:1px solid rgba(230,126,34,0.18);border-radius:8px;padding:14px;text-align:center">
               <div style="font-size:18px;margin-bottom:6px">📣</div>
               <div style="font-size:12px;font-weight:600;color:#c46a1c">Marketing</div>
-              <div style="font-size:10px;color:#8a867c;margin-top:4px">Campañas, pipeline y reportes</div>
+              <div style="font-size:10px;color:#8a867c;margin-top:4px">Parrilla de contenido y metas</div>
             </div>
             <div class="role-card" onclick="abrirRolPermisos('auxiliar')" style="background:rgba(111,147,189,0.06);border:1px solid rgba(111,147,189,0.18);border-radius:8px;padding:14px;text-align:center">
               <div style="font-size:18px;margin-bottom:6px">🧾</div>
@@ -954,12 +897,12 @@
             <div class="role-card" onclick="abrirRolPermisos('asistente')" style="background:rgba(160,138,88,0.06);border:1px solid rgba(160,138,88,0.15);border-radius:8px;padding:14px;text-align:center">
               <div style="font-size:18px;margin-bottom:6px">🦷</div>
               <div style="font-size:12px;font-weight:600;color:var(--verde)">Asistente</div>
-              <div style="font-size:10px;color:#8a867c;margin-top:4px">Citas y contactos</div>
+              <div style="font-size:10px;color:#8a867c;margin-top:4px">Metas y bonos del equipo</div>
             </div>
             <div class="role-card" onclick="abrirRolPermisos('recepcionista')" style="background:rgba(155,89,182,0.06);border:1px solid rgba(155,89,182,0.15);border-radius:8px;padding:14px;text-align:center">
               <div style="font-size:18px;margin-bottom:6px">📋</div>
               <div style="font-size:12px;font-weight:600;color:#9B59B6">Recepcionista</div>
-              <div style="font-size:10px;color:#8a867c;margin-top:4px">Agenda y chat</div>
+              <div style="font-size:10px;color:#8a867c;margin-top:4px">Metas y bonos del equipo</div>
             </div>
           </div>
         </div>
@@ -969,7 +912,7 @@
       <div class="section" id="sec-apariencia">
         <div class="section-header">
           <h2>Apariencia <span>🎨</span></h2>
-          <p>Personaliza el aspecto visual del CRM según tu preferencia.</p>
+          <p>Personaliza el aspecto visual del sistema según tu preferencia.</p>
         </div>
 
         <div class="config-card">
@@ -1057,67 +1000,13 @@
       <div class="section" id="sec-integraciones">
         <div class="section-header">
           <h2><span>Integraciones</span></h2>
-          <p>Conecta los canales de comunicación y herramientas externas.</p>
+          <p>Conecta herramientas externas.</p>
         </div>
 
         <div class="config-card">
-          <div class="config-card-title">📡 Canales de mensajería</div>
+          <div class="config-card-title">🔧 Herramientas</div>
 
-          <div class="integration-row">
-            <div class="int-icon wa">📱</div>
-            <div class="int-info">
-              <div class="int-name">WhatsApp Cloud API</div>
-              <div class="int-desc">Recibe y envía mensajes de WhatsApp Business directamente desde el CRM.</div>
-            </div>
-            <span class="int-status desconectado"><span class="int-dot"></span> Sin conectar</span>
-            <button class="btn-conectar" onclick="conectarIntegracion(this)">Conectar</button>
-          </div>
-
-          <div class="integration-row">
-            <div class="int-icon ig">📸</div>
-            <div class="int-info">
-              <div class="int-name">Instagram Direct</div>
-              <div class="int-desc">Centraliza los mensajes de Instagram en el inbox del CRM.</div>
-            </div>
-            <span class="int-status desconectado"><span class="int-dot"></span> Sin conectar</span>
-            <button class="btn-conectar" onclick="conectarIntegracion(this)">Conectar</button>
-          </div>
-
-          <div class="integration-row">
-            <div class="int-icon tk">🎵</div>
-            <div class="int-info">
-              <div class="int-name">TikTok Business</div>
-              <div class="int-desc">Recibe leads y mensajes desde tus anuncios de TikTok.</div>
-            </div>
-            <span class="int-status desconectado"><span class="int-dot"></span> Sin conectar</span>
-            <button class="btn-conectar" onclick="conectarIntegracion(this)">Conectar</button>
-          </div>
-
-          <div class="integration-row">
-            <div class="int-icon mail">✉️</div>
-            <div class="int-info">
-              <div class="int-name">Gmail</div>
-              <div class="int-desc">Sincroniza tu correo de Google para gestionar desde el CRM.</div>
-            </div>
-            <span class="int-status desconectado"><span class="int-dot"></span> Sin conectar</span>
-            <button class="btn-conectar" onclick="conectarIntegracion(this)">Conectar</button>
-          </div>
-        </div>
-
-        <div class="config-card">
-          <div class="config-card-title">🔧 Otras herramientas</div>
-
-          <div class="integration-row">
-            <div class="int-icon cal">📅</div>
-            <div class="int-info">
-              <div class="int-name">Google Calendar</div>
-              <div class="int-desc">Sincroniza las citas del CRM con tu calendario de Google.</div>
-            </div>
-            <span class="int-status desconectado"><span class="int-dot"></span> Sin conectar</span>
-            <button class="btn-conectar" onclick="conectarIntegracion(this)">Conectar</button>
-          </div>
-
-          <div class="integration-row">
+          <div class="integration-row" style="border-bottom:none">
             <div class="int-icon" style="background:rgba(180,154,98,0.08);font-size:18px">🧾</div>
             <div class="int-info">
               <div class="int-name">DIAN / Facturación electrónica</div>
@@ -1127,15 +1016,6 @@
             <button class="btn-conectar" onclick="conectarIntegracion(this)">Configurar</button>
           </div>
 
-          <div class="integration-row" style="border-bottom:none">
-            <div class="int-icon" style="background:rgba(160,138,88,0.08);font-size:18px">🤖</div>
-            <div class="int-info">
-              <div class="int-name">Bot de respuestas (IA)</div>
-              <div class="int-desc">Responde automáticamente mensajes frecuentes por WhatsApp e Instagram.</div>
-            </div>
-            <span class="int-status desconectado"><span class="int-dot"></span> Inactivo</span>
-            <button class="btn-conectar" onclick="conectarIntegracion(this)">Activar</button>
-          </div>
         </div>
       </div>
 
@@ -1143,27 +1023,11 @@
       <div class="section" id="sec-notificaciones">
         <div class="section-header">
           <h2><span>Notificaciones</span></h2>
-          <p>Configura qué alertas y recordatorios recibe el equipo y los contactos.</p>
+          <p>Configura qué alertas recibe el equipo.</p>
         </div>
 
         <div class="config-card">
           <div class="config-card-title">🔔 Alertas del sistema</div>
-
-          <div class="notif-row">
-            <div class="notif-info">
-              <div class="notif-name">Recordatorio de cita al contacto</div>
-              <div class="notif-desc">Envía WhatsApp automático 24h antes de la cita.</div>
-            </div>
-            <label class="toggle"><input type="checkbox" checked /><span class="toggle-slider"></span></label>
-          </div>
-
-          <div class="notif-row">
-            <div class="notif-info">
-              <div class="notif-name">Nueva cita agendada</div>
-              <div class="notif-desc">Notifica al doctor cuando se agenda una nueva cita.</div>
-            </div>
-            <label class="toggle"><input type="checkbox" checked /><span class="toggle-slider"></span></label>
-          </div>
 
           <div class="notif-row">
             <div class="notif-info">
@@ -1175,26 +1039,10 @@
 
           <div class="notif-row">
             <div class="notif-info">
-              <div class="notif-name">Nuevo mensaje en inbox</div>
-              <div class="notif-desc">Alerta de sonido cuando llega un mensaje nuevo al chat.</div>
-            </div>
-            <label class="toggle"><input type="checkbox" /><span class="toggle-slider"></span></label>
-          </div>
-
-          <div class="notif-row">
-            <div class="notif-info">
               <div class="notif-name">Reporte semanal automático</div>
               <div class="notif-desc">Envía un resumen de la semana al correo del administrador.</div>
             </div>
             <label class="toggle"><input type="checkbox" /><span class="toggle-slider"></span></label>
-          </div>
-
-          <div class="notif-row" style="border-bottom:none">
-            <div class="notif-info">
-              <div class="notif-name">Cumpleaños de contactos</div>
-              <div class="notif-desc">Recordatorio para felicitar contactos en su cumpleaños.</div>
-            </div>
-            <label class="toggle"><input type="checkbox" checked /><span class="toggle-slider"></span></label>
           </div>
 
           <button class="btn-save" onclick="guardar('notificaciones')">✓ &nbsp;Guardar preferencias</button>
@@ -1293,7 +1141,7 @@
         <div class="danger-zone">
           <div class="danger-title">⚠️ Zona de peligro</div>
           <div class="danger-row">
-            <div class="danger-row-info">Borrar todos los datos del CRM (contactos, citas, facturas, difusiones, plantillas, bots, tareas y configuración). Conserva tema y preferencias visuales.</div>
+            <div class="danger-row-info">Borrar todos los datos del sistema (facturas, metas, contenido de marketing y configuración). Conserva tema y preferencias visuales.</div>
             <button class="btn-danger" onclick="limpiarDatos()">Limpiar todo</button>
           </div>
           <div class="danger-row">
@@ -1311,17 +1159,6 @@
         </div>
 
         <div class="config-card">
-          <div class="config-card-title">🏥 CRM Comercial</div>
-          <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">
-            Carga un caso de ejemplo completo: 20 contactos en todas las etapas del pipeline (con servicio, canal de origen, intención y objeción), 11 citas, 11 tareas de seguimiento y notas, para probar pipeline, calendario, tareas, dashboard y reportes.
-          </p>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px">
-            <button class="btn-save" style="margin-top:0" onclick="cargarDemoCRM()">📥 &nbsp;Cargar datos del CRM</button>
-            <button class="btn-danger" onclick="limpiarCRM()">🧹 &nbsp;Limpiar CRM</button>
-          </div>
-        </div>
-
-        <div class="config-card">
           <div class="config-card-title">🧾 Facturación</div>
           <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">
             Carga 6 facturas de proveedores de ejemplo (pagadas, pendientes y vencidas) para explorar el módulo de facturación y sus reportes financieros.
@@ -1335,7 +1172,7 @@
         <div class="config-card">
           <div class="config-card-title">🎯 Metas</div>
           <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">
-            Carga 3 metas de ejemplo (pacientes, ingresos y citas) con avance mes a mes, para explorar el panel de metas.
+            Carga una meta de ejemplo de ingresos con avance mes a mes, para explorar el panel de metas.
           </p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px">
             <button class="btn-save" style="margin-top:0" onclick="cargarDemoMetas()">📥 &nbsp;Cargar metas</button>
@@ -1357,7 +1194,7 @@
         <div class="config-card">
           <div class="config-card-title">🧹 Limpiar todo</div>
           <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">
-            Borra de una vez los datos de los tres módulos (CRM, Facturación y Metas) y la configuración operativa, para empezar una prueba desde cero. Conserva el tema y las preferencias visuales.
+            Borra de una vez los datos de los tres módulos (Facturación, Metas y Marketing) y la configuración operativa, para empezar una prueba desde cero. Conserva el tema y las preferencias visuales.
           </p>
           <button class="btn-danger" onclick="limpiarDatos()">🧹 &nbsp;Limpiar todo</button>
         </div>
@@ -1382,10 +1219,10 @@
         <label>Rol</label>
         <select id="uRol" onchange="rolCambioUsuario()">
           <option value="admin">Administrador — acceso total</option>
-          <option value="marketing">Marketing — campañas, pipeline y reportes</option>
+          <option value="marketing">Marketing — parrilla de contenido y metas</option>
           <option value="auxiliar">Auxiliar administrativa — facturación</option>
-          <option value="asistente">Asistente — citas y contactos</option>
-          <option value="recepcionista">Recepcionista — agenda y chat</option>
+          <option value="asistente">Asistente — metas y bonos del equipo</option>
+          <option value="recepcionista">Recepcionista — metas y bonos del equipo</option>
         </select>
         <div style="font-size:11px;color:#8a867c;margin-top:6px">El rol define los permisos por defecto. Puedes personalizarlos abajo.</div>
       </div>
@@ -1406,7 +1243,7 @@
       <h3>Conectar <span id="intModalNombre">…</span></h3>
       <p style="font-size:13px;color:#6b675e;line-height:1.6;margin-bottom:8px">Para conectar esta herramienta de verdad necesitamos:</p>
       <ul style="font-size:13px;color:#6b675e;line-height:1.7;margin:0 0 4px 18px">
-        <li>Activar el <b>servidor (backend)</b> del CRM con Supabase.</li>
+        <li>Activar el <b>servidor (backend)</b> del sistema con Supabase.</li>
         <li>Vincular tu cuenta real del servicio, con su autorización segura.</li>
       </ul>
       <p style="font-size:12px;color:#8a867c;margin-top:12px">Lo dejaremos funcionando en la etapa de conexión real. Por ahora es una vista previa de cómo se verá.</p>
@@ -1485,55 +1322,6 @@
       activateSection(id);
     })();
 
-    // ── HORARIOS ──
-    const dias = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
-    const horariosDefault = [
-      { open: '07:00', close: '18:00', activo: true },
-      { open: '07:00', close: '18:00', activo: true },
-      { open: '07:00', close: '18:00', activo: true },
-      { open: '07:00', close: '18:00', activo: true },
-      { open: '07:00', close: '17:00', activo: true },
-      { open: '08:00', close: '13:00', activo: true },
-      { open: '08:00', close: '12:00', activo: false },
-    ];
-
-    const horariosSaved = JSON.parse(localStorage.getItem('horarios_ips') || 'null') || horariosDefault;
-
-    document.getElementById('horariosWrap').innerHTML = dias.map((dia, i) => `
-      <div class="horario-grid">
-        <div class="horario-day">${dia}</div>
-        <div class="horario-campo"><span class="horario-mini">Abre</span><input type="time" id="h_open_${i}" value="${horariosSaved[i].open}" ${!horariosSaved[i].activo ? 'disabled style="opacity:.3"' : ''} /></div>
-        <div class="horario-campo"><span class="horario-mini">Cierra</span><input type="time" id="h_close_${i}" value="${horariosSaved[i].close}" ${!horariosSaved[i].activo ? 'disabled style="opacity:.3"' : ''} /></div>
-        <div class="toggle-wrap">
-          <label class="toggle">
-            <input type="checkbox" id="h_active_${i}" ${horariosSaved[i].activo ? 'checked' : ''}
-              onchange="toggleDia(${i})" />
-            <span class="toggle-slider"></span>
-          </label>
-          <span class="toggle-label" id="h_label_${i}">${horariosSaved[i].activo ? 'Abierto' : 'Cerrado'}</span>
-        </div>
-      </div>
-    `).join('');
-
-    function toggleDia(i) {
-      const activo = document.getElementById(`h_active_${i}`).checked;
-      document.getElementById(`h_open_${i}`).disabled  = !activo;
-      document.getElementById(`h_close_${i}`).disabled = !activo;
-      document.getElementById(`h_open_${i}`).style.opacity  = activo ? '1' : '0.3';
-      document.getElementById(`h_close_${i}`).style.opacity = activo ? '1' : '0.3';
-      document.getElementById(`h_label_${i}`).textContent   = activo ? 'Abierto' : 'Cerrado';
-    }
-
-    function guardarHorarios() {
-      const datos = dias.map((_, i) => ({
-        open:   document.getElementById(`h_open_${i}`).value,
-        close:  document.getElementById(`h_close_${i}`).value,
-        activo: document.getElementById(`h_active_${i}`).checked,
-      }));
-      localStorage.setItem('horarios_ips', JSON.stringify(datos));
-      showToast('Horarios guardados');
-    }
-
     // ── GUARDAR GENÉRICO ──
     function guardar(seccion) {
       // Guardar datos de clínica en localStorage
@@ -1573,23 +1361,17 @@
     };
     // Módulos (secciones) que se pueden prender/apagar por usuario
     const MODULOS = [
-      { id: 'dashboard',    label: 'Inicio / Dashboard' },
-      { id: 'contactos',    label: 'Pipeline y Contactos' },
-      { id: 'calendario',   label: 'Calendario (citas)' },
-      { id: 'comunicacion', label: 'Chat, Correo y Equipo' },
       { id: 'facturacion',  label: 'Facturación' },
-      { id: 'metas',        label: 'Metas (objetivos)' },
+      { id: 'metas',        label: 'Metas (objetivos y bonos)' },
       { id: 'contenido',    label: 'Marketing (parrilla de contenido)' },
-      { id: 'reportes',     label: 'Reportes e Insights' },
-      { id: 'marketing',    label: 'Difusiones, Bots y Agente IA' },
       { id: 'ajustes',      label: 'Ajustes (configuración)' },
     ];
     const PERMISOS_ROL = {
-      admin:         ['dashboard','contactos','calendario','comunicacion','facturacion','metas','contenido','reportes','marketing','ajustes'],
-      marketing:     ['dashboard','contactos','calendario','comunicacion','contenido','reportes','marketing'],
+      admin:         ['facturacion','metas','contenido','ajustes'],
+      marketing:     ['contenido','metas'],
       auxiliar:      ['facturacion'],
-      asistente:     ['dashboard','contactos','calendario','comunicacion'],
-      recepcionista: ['dashboard','contactos','calendario','comunicacion'],
+      asistente:     ['metas'],
+      recepcionista: ['metas'],
     };
     function permisosRolesGuardados() {
       try { return JSON.parse(localStorage.getItem('permisos_roles')) || {}; } catch (e) { return {}; }
@@ -1771,13 +1553,13 @@
     }
 
     // ── LIMPIAR DATOS ──
-    // Borra TODOS los datos del CRM (contactos, citas, facturas, difusiones,
-    // bots, plantillas, tareas, notas, configuración de clínica, etapas del
-    // pipeline, horarios, agente IA). Conserva solo las preferencias visuales
+    // Borra TODOS los datos del sistema (facturas, metas, marketing y
+    // configuración de clínica; también restos del antiguo CRM si quedaron
+    // guardados). Conserva solo las preferencias visuales
     // (tema, tamaño de fuente, estado del menú lateral).
     function limpiarDatos() {
       // Protección doble: hay que ESCRIBIR la palabra BORRAR para evitar borrados por error.
-      const r = prompt('⚠️ Esto borra TODOS los datos del CRM (contactos, citas, facturas, difusiones, plantillas, bots, tareas, notas y configuración). No se puede deshacer.\n\nPara confirmar, escribe la palabra:  BORRAR');
+      const r = prompt('⚠️ Esto borra TODOS los datos del sistema (facturas, metas, contenido de marketing y configuración). No se puede deshacer.\n\nPara confirmar, escribe la palabra:  BORRAR');
       if (r === null) return;                       // canceló
       if (r.trim().toUpperCase() !== 'BORRAR') {
         showToast('Cancelado — debes escribir BORRAR para limpiar');
@@ -1793,124 +1575,17 @@
       ];
       datosOperacionales.forEach(k => localStorage.removeItem(k));
 
-      // Notas de pacientes: cada paciente tiene su propia llave "notas_pac_<id>"
+      // Restos del antiguo CRM: notas por contacto "notas_pac_<id>"
       Object.keys(localStorage)
         .filter(k => k.startsWith('notas_pac_'))
         .forEach(k => localStorage.removeItem(k));
 
-      showToast('CRM limpio — listo para una prueba nueva');
+      showToast('Sistema limpio — listo para una prueba nueva');
       setTimeout(() => { window.location.reload(); }, 1200);
     }
 
     // ════════ DATOS DE PRUEBA (por módulo) ════════
 
-    // ── CRM Comercial: contactos + citas ──
-    function cargarDemoCRM() {
-      const existentes = JSON.parse(localStorage.getItem('pacientes_ips') || '[]');
-      if (existentes.length > 0 &&
-          !confirm(`Ya tiene ${existentes.length} contacto(s) registrados. ¿Agregar los 20 de ejemplo de todas formas?`)) return;
-
-      // Fechas en hora local (evita que "hoy" salte a mañana por la zona horaria)
-      const iso = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-      const dia = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
-      const momento = (n, h) => { const d = new Date(); d.setDate(d.getDate() + n); d.setHours(h, 15, 0, 0); return d.toISOString(); };
-      const sfx = Date.now().toString(36);
-      let k = 0;
-      const uid = (p) => p + sfx + (k++);
-
-      // [nombres, apellidos, doc, teléfono, email, ciudad, etapa, respondido, servicio, origen, intención, objeción, tags, días desde registro]
-      const filas = [
-        ['Valentina',      'Ospina Restrepo',   '1037654321', '3015550101', 'valeospina@gmail.com',     'Medellín',     'contacto',    false, 'Diseño de sonrisa',   'Instagram',       'frio',     '',                              'Reel carillas',            0],
-        ['Santiago',       'Mejía Arango',      '1020456789', '3105550102', '',                         'Envigado',     'contacto',    false, 'Blanqueamiento Zoom', 'TikTok',          'tibio',    'Precio',                        'Promo octubre',            0],
-        ['Isabella',       'Gómez Zapata',      '1001234567', '3185550103', 'isagomez@hotmail.com',     'Bogotá',       'contacto',    true,  'Valoración virtual',  'Página web',      'frio',     'Viaje / distancia',             'Paciente de otra ciudad',  1],
-        ['Andrés Felipe',  'Cardona Ríos',      '71789456',   '3125550104', 'afcardona@gmail.com',      'Medellín',     'contacto',    false, 'Implantes',           'Google Ads',      'tibio',    '',                              '',                         2],
-        ['Mariana',        'Henao Vélez',       '1036987412', '3005550105', 'marianahv@gmail.com',      'Sabaneta',     'interesado',  true,  'Diseño de sonrisa',   'Instagram',       'caliente', 'Financiación',                  'Quiere cuotas, VIP',       3],
-        ['Daniel',         'Restrepo Toro',     '1152345678', '3165550106', '',                         'Medellín',     'interesado',  true,  'Ortodoncia',          'WhatsApp',        'tibio',    'Comparación con otra clínica',  'Pidió cotización',         4],
-        ['Laura',          'Montoya Salazar',   '43987654',   '3205550107', 'lauramontoya@outlook.com', 'Itagüí',       'interesado',  false, 'Cerámica',            'Facebook',        'tibio',    'Miedo',                         '',                         5],
-        ['Camilo',         'Agudelo Pérez',     '1017123987', '3045550108', 'camiloagudelo@gmail.com',  'Rionegro',     'interesado',  true,  'Rehabilitación oral', 'Referido',        'caliente', 'Tiempo',                        'Referido por paciente',    6],
-        ['Sofía',          'Londoño Castaño',   '1000987654', '3175550109', 'sofilondono@gmail.com',    'Medellín',     'interesado',  true,  'Resina',              'Google Business', 'frio',     'Precio',                        '',                         9],
-        ['Juliana',        'Betancur Gil',      '1039456123', '3135550110', 'julibetancur@gmail.com',   'Envigado',     'agendada',    true,  'Diseño de sonrisa',   'Instagram',       'caliente', '',                              'Boda en diciembre, VIP',   7],
-        ['Mateo',          'Uribe Correa',      '1026789123', '3025550111', '',                         'Medellín',     'agendada',    true,  'Implantes',           'Google Ads',      'caliente', 'Financiación',                  '',                         8],
-        ['Paula Andrea',   'Vásquez Mesa',      '32654987',   '3155550112', 'paulavasquez@gmail.com',   'Bello',        'agendada',    true,  'Blanqueamiento Zoom', 'TikTok',          'tibio',    '',                              'Promo octubre',            10],
-        ['Esteban',        'Marín Osorio',      '1045321654', '3195550113', 'estebanmarin@yahoo.com',   'Medellín',     'agendada',    false, 'Urgencia',            'Llamada',         'caliente', '',                              'Dolor, urgente',           1],
-        ['Natalia',        'Ramírez Duque',     '1152987321', '3115550114', 'nataliard@gmail.com',      'Miami (EE. UU.)', 'agendada', true,  'Diseño de sonrisa',   'Página web',      'caliente', 'Viaje / distancia',             'Turismo dental, VIP',      12],
-        ['Ricardo',        'Álvarez Echeverri', '70123456',   '3145550115', 'ricardoalvarez@gmail.com', 'Medellín',     'paciente',    true,  'Rehabilitación oral', 'Referido',        'caliente', '',                              'Referido por paciente',    25],
-        ['Catalina',       'Jaramillo Ruiz',    '1037111222', '3005550116', 'catajaramillo@gmail.com',  'Envigado',     'paciente',    true,  'Diseño de sonrisa',   'Instagram',       'caliente', '',                              'Caso para redes',          40],
-        ['Sebastián',      'Posada Lopera',     '1020333444', '3215550117', '',                         'Medellín',     'paciente',    true,  'Ortodoncia',          'WhatsApp',        'tibio',    '',                              '',                         55],
-        ['Manuela',        'Arango Hoyos',      '1001555666', '3165550118', 'manuarango@gmail.com',     'La Estrella',  'paciente',    true,  'Blanqueamiento Zoom', 'Facebook',        'tibio',    '',                              '',                         70],
-        ['Laboratorio',    'Dental Sonríe',     '811234567',  '6045550119', 'pedidos@labsonrie.co',     'Medellín',     'profesional', true,  'Otro',                'Correo',          '',         '',                              'Proveedor',                90],
-        ['Dra. Carolina',  'Peña (Periodoncista)', '43222333', '3105550120', 'carolinapena@gmail.com', 'Medellín',     'profesional', true,  'Periodoncia',         'Referido',        '',         '',                              'Aliada, remite pacientes', 120],
-      ];
-
-      const contactos = filas.map(f => ({
-        id: uid('p'), nombres: f[0], apellidos: f[1], tipoDoc: 'CC',
-        numDoc: f[2], telefono: f[3], email: f[4], ciudad: f[5], estado: 'activo',
-        etapa: f[6], respondido: f[7], servicio: f[8], origen: f[9], intencion: f[10], objecion: f[11],
-        tags: f[12], fechaRegistro: dia(-f[13])
-      }));
-      const P = (nombre) => contactos.find(c => c.nombres === nombre).id;
-
-      // Citas de valoración (próximas, de hoy y pasadas)
-      const cita = (nombre, n, hora, tipoCita, estado, notas) =>
-        ({ id: uid('c'), pacienteId: P(nombre), fecha: dia(n), hora, duracion: '60', tipoCita, doctor: 'Dr. Fernández', estado, notas: notas || '' });
-      const citas = [
-        cita('Esteban',     0,  '08:00', 'Urgencia odontológica', 'confirmada', 'Dolor fuerte en muela superior'),
-        cita('Juliana',     0,  '10:30', 'Carillas / Estética',   'confirmada', 'Valoración diseño de sonrisa — trae fotos de referencia'),
-        cita('Paula Andrea',0,  '15:00', 'Blanqueamiento dental', 'pendiente',  'Confirmar por WhatsApp en la mañana'),
-        cita('Mateo',       1,  '09:00', 'Implante dental',       'confirmada', 'Viene con su esposa'),
-        cita('Natalia',     4,  '11:00', 'Carillas / Estética',   'pendiente',  'Llega de Miami el día anterior'),
-        cita('Mariana',     6,  '16:00', 'Carillas / Estética',   'pendiente',  'Explicar opciones de financiación'),
-        cita('Ricardo',    -20, '14:00', 'Consulta general',      'completada', 'Valoración de rehabilitación — aceptó plan'),
-        cita('Catalina',   -35, '10:00', 'Carillas / Estética',   'completada', ''),
-        cita('Sebastián',  -50, '17:00', 'Ortodoncia — Control',  'completada', ''),
-        cita('Manuela',    -65, '09:30', 'Blanqueamiento dental', 'completada', ''),
-        cita('Daniel',     -3,  '11:00', 'Consulta general',      'cancelada',  'Canceló, quiere reagendar'),
-      ];
-
-      // Tareas de seguimiento (vencidas, de hoy y próximas)
-      const tarea = (nombre, n, hora, tipo, titulo, nota, estado) =>
-        ({ id: uid('t_'), pacienteId: P(nombre), titulo, tipo, fechaVencimiento: dia(n), horaVencimiento: hora,
-           nota: nota || '', estado: estado || 'pendiente', fechaCreacion: momento(-2, 9) });
-      const tareas = [
-        tarea('Valentina',  0,  '09:00', 'whatsapp', 'Responder mensaje de Instagram', 'Preguntó precio de carillas'),
-        tarea('Santiago',   0,  '10:00', 'whatsapp', 'Enviar promo de blanqueamiento'),
-        tarea('Andrés Felipe', 0, '11:30', 'llamada', 'Llamar para explicar implantes', 'Prefiere llamada después de las 11'),
-        tarea('Mariana',   -1,  '16:00', 'whatsapp', 'Enviar plan de cuotas', 'Quedamos de enviarlo ayer'),
-        tarea('Laura',     -2,  '15:00', 'llamada',  'Llamar para resolver miedo al procedimiento'),
-        tarea('Daniel',     1,  '10:00', 'whatsapp', 'Reagendar valoración cancelada'),
-        tarea('Camilo',     1,  '12:00', 'llamada',  'Ofrecer cita de valoración'),
-        tarea('Paula Andrea', 0, '08:30', 'whatsapp', 'Confirmar cita de hoy'),
-        tarea('Natalia',    2,  '09:00', 'correo',   'Enviar indicaciones de llegada y hotel'),
-        tarea('Sofía',      3,  '14:00', 'whatsapp', 'Recordar promo de resinas'),
-        tarea('Isabella',  -4,  '10:00', 'correo',   'Enviar link de valoración virtual', '', 'completada'),
-      ];
-
-      // Notas por contacto (cada contacto tiene su propia llave)
-      const notas = {
-        Mariana:  ['Quiere 10 carillas. Le preocupa el pago: pidió opción a 12 meses.', 'Vio el caso de Catalina en Instagram y le encantó.'],
-        Juliana:  ['Se casa en diciembre, necesita el tratamiento listo antes del 10.'],
-        Natalia:  ['Vive en Miami, viene a Medellín 2 semanas. Coordinar todo en pocas citas.'],
-        Daniel:   ['Le cotizaron más barato en otra clínica. Resaltar garantía y experiencia.'],
-        Laura:    ['Tuvo una mala experiencia con un odontólogo de niña. Ir con calma.'],
-        Ricardo:  ['Llegó referido por Catalina. Aceptó el plan en la valoración.'],
-      };
-
-      const existenContactos = JSON.parse(localStorage.getItem('pacientes_ips') || '[]');
-      const existenCitas     = JSON.parse(localStorage.getItem('citas_ips')      || '[]');
-      const existenTareas    = JSON.parse(localStorage.getItem('tareas_ips')     || '[]');
-      localStorage.setItem('pacientes_ips', JSON.stringify([...existenContactos, ...contactos]));
-      localStorage.setItem('citas_ips',     JSON.stringify([...existenCitas, ...citas]));
-      localStorage.setItem('tareas_ips',    JSON.stringify([...tareas, ...existenTareas]));
-      Object.entries(notas).forEach(([nombre, textos]) => {
-        localStorage.setItem('notas_pac_' + P(nombre), JSON.stringify(
-          textos.map((texto, i) => ({ id: Date.now() + k++, texto, fecha: momento(-(i + 1), 10 + i) }))
-        ));
-      });
-
-      showToast(`CRM: ${contactos.length} contactos, ${citas.length} citas y ${tareas.length} tareas cargados`);
-    }
-
-    // ── Facturación: facturas de PROVEEDORES ──
     function cargarDemoFacturacion() {
       const existen = JSON.parse(localStorage.getItem('facturas_ips') || '[]');
       if (existen.length > 0 &&
@@ -1936,25 +1611,21 @@
       showToast('Facturación: 6 facturas de proveedores cargadas');
     }
 
-    // ── Metas: 3 metas de ejemplo con avance mes a mes ──
+    // ── Metas: una meta de ejemplo de ingresos con avance mes a mes ──
     function cargarDemoMetas() {
       const existen = JSON.parse(localStorage.getItem('metas_ips') || '[]');
       if (Array.isArray(existen) && existen.length > 0 &&
-          !confirm(`Ya tiene ${existen.length} meta(s). ¿Agregar las 3 de prueba de todas formas?`)) return;
+          !confirm(`Ya tiene ${existen.length} meta(s). ¿Agregar la de prueba de todas formas?`)) return;
 
-      const y = String(Math.max(new Date().getFullYear(), 2027))  // las metas arrancan en 2027;
+      const y = String(Math.max(new Date().getFullYear(), 2027));  // las metas arrancan en 2027
       const r = () => Math.random().toString(36).slice(2, 6);
       const nuevas = [
-        { id:'meta_pac'+r(), nombre:'Pacientes nuevos', tipo:'numero', unidad:'pacientes', color:'#b49a62',
-          anios:{ [y]:{ objetivos:Array(12).fill(20),       meses:[18,22,19,25,21,17,null,null,null,null,null,null] } } },
         { id:'meta_ing'+r(), nombre:'Ingresos', tipo:'dinero', unidad:'$', color:'#6f93bd',
           anios:{ [y]:{ objetivos:Array(12).fill(10000000), meses:[8500000,9200000,7800000,11000000,9500000,8000000,null,null,null,null,null,null] } } },
-        { id:'meta_cit'+r(), nombre:'Citas agendadas', tipo:'numero', unidad:'citas', color:'#7ab648',
-          anios:{ [y]:{ objetivos:Array(12).fill(50),       meses:[42,55,48,60,52,45,null,null,null,null,null,null] } } },
       ];
       const base = Array.isArray(existen) ? existen : [];
       localStorage.setItem('metas_ips', JSON.stringify([...base, ...nuevas]));
-      showToast('Metas: 3 metas de ejemplo cargadas');
+      showToast('Metas: meta de ejemplo cargada');
     }
 
     // ── Marketing: parrilla de contenido + metas por canal ──
@@ -1994,21 +1665,13 @@
     }
 
     // ── Limpiezas por módulo ──
-    function limpiarCRM() {
-      if (!confirm('¿Borrar todos los datos del CRM (contactos, citas, pipeline, difusiones, plantillas, bots, tareas, notas y puntos)?\n\nNo afecta Facturación ni Metas.')) return;
-      ['pacientes_ips','citas_ips','etapas_pipeline_ips','vista_pipeline_ips','horarios_ips',
-       'difusiones_ips','bots_ips','plantillas_ips','tareas_ips','gamificacion_ips',
-       'agente_ia_config','agente_ia_activo'].forEach(k => localStorage.removeItem(k));
-      Object.keys(localStorage).filter(k => k.startsWith('notas_pac_')).forEach(k => localStorage.removeItem(k));
-      showToast('CRM limpio');
-    }
     function limpiarFacturacion() {
-      if (!confirm('¿Borrar todas las facturas del módulo de Facturación?\n\nNo afecta el CRM ni las Metas.')) return;
+      if (!confirm('¿Borrar todas las facturas del módulo de Facturación?\n\nNo afecta Metas ni Marketing.')) return;
       localStorage.removeItem('facturas_ips');
       showToast('Facturación limpia');
     }
     function limpiarMetas() {
-      if (!confirm('¿Borrar todas las metas y su avance mes a mes?\n\nNo afecta el CRM ni la Facturación.')) return;
+      if (!confirm('¿Borrar todas las metas y su avance mes a mes?\n\nNo afecta Facturación ni Marketing.')) return;
       localStorage.removeItem('metas_ips');
       showToast('Metas limpias');
     }
@@ -2068,7 +1731,7 @@
       setTimeout(() => t.classList.remove('show'), 2800);
     }
   </script>
-  <script src="sidebar.js?v=13"></script>
+  <script src="sidebar.js?v=14"></script>
   <script src="animo.js?v=3"></script>
 </body>
 </html>
