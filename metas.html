@@ -197,6 +197,40 @@
     .btn-guardar { padding: 10px 24px; border-radius: 8px; border: none; background: linear-gradient(135deg, var(--dorado), var(--dorado-claro)); color: #2b2a26; font-size: 13px; font-weight: 600; cursor: pointer; }
     .btn-guardar:hover { opacity: 0.85; }
 
+    /* ── RETOS CON PREMIO (bonos) ── */
+    .retos-sub { font-size: 12px; color: #8a867c; margin: -6px 0 14px; }
+    .retos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+    .reto { border: 1px solid #ebe8e1; border-radius: 12px; padding: 14px; background: #fff; transition: border-color 0.2s, box-shadow 0.2s; }
+    .reto.logrado { border-color: rgba(79,157,79,0.45); background: rgba(79,157,79,0.05); }
+    .reto-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .reto-icono { font-size: 22px; line-height: 1; }
+    .reto-titulo { font-size: 13px; font-weight: 600; color: #2b2a26; flex: 1; }
+    .reto-check { font-size: 11px; font-weight: 700; color: #4f9d4f; white-space: nowrap; }
+    .reto-bar { height: 7px; border-radius: 999px; background: rgba(0,0,0,0.07); overflow: hidden; }
+    .reto-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--dorado), var(--dorado-claro)); transition: width 0.5s ease; }
+    .reto.logrado .reto-bar-fill { background: #4f9d4f; }
+    .reto-avance { font-size: 11px; color: #8a867c; margin: 6px 0 8px; }
+    .reto-premio { width: 100%; font-size: 12px; font-weight: 600; color: #8a7444; background: rgba(180,154,98,0.10); border: 1px dashed rgba(180,154,98,0.45); border-radius: 8px; padding: 6px 9px; font-family: 'Inter', sans-serif; outline: none; }
+    .reto-premio:focus { border-style: solid; background: #fff; }
+    .btn-sonido { background: #fff; border: 1px solid rgba(0,0,0,0.12); border-radius: 8px; padding: 0 12px; font-size: 16px; cursor: pointer; min-height: 38px; }
+    .btn-sonido:hover { border-color: rgba(180,154,98,0.5); }
+
+    /* ── CELEBRACIÓN AL CUMPLIR UN RETO ── */
+    .celebracion { position: fixed; inset: 0; z-index: 9999; display: none; align-items: center; justify-content: center; pointer-events: none; }
+    .celebracion.show { display: flex; }
+    .cele-card { background: rgba(26,18,8,0.93); border: 1px solid rgba(180,154,98,0.55); border-radius: 18px; padding: 26px 36px; text-align: center; box-shadow: 0 24px 70px rgba(0,0,0,0.45); animation: celePop 0.45s cubic-bezier(.2,1.3,.4,1); max-width: 90vw; }
+    .cele-emoji { font-size: 56px; line-height: 1; margin-bottom: 10px; animation: celeBounce 0.6s ease; }
+    .cele-titulo { font-family: 'Playfair Display', serif; font-size: 27px; font-weight: 700; color: #b49a62; margin-bottom: 6px; }
+    .cele-sub { font-size: 14px; color: #efece5; max-width: 280px; margin: 0 auto; }
+    .cele-pts { margin-top: 12px; display: inline-block; background: #b49a62; color: #2b2a26; font-weight: 800; font-size: 15px; padding: 5px 16px; border-radius: 999px; }
+    @keyframes celePop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    @keyframes celeBounce { 0% { transform: scale(0); } 60% { transform: scale(1.28); } 100% { transform: scale(1); } }
+    .cele-star { position: fixed; left: 50%; top: 50%; font-size: 26px; pointer-events: none; animation: celeStar 1.15s ease-out forwards; }
+    @keyframes celeStar {
+      0%   { transform: translate(-50%,-50%) scale(0.4) rotate(0deg); opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.1) rotate(var(--rot)); opacity: 0; }
+    }
+
     .sidebar { background: #f2f0eb !important; }
 
     @media (max-width: 760px) {
@@ -214,6 +248,7 @@
       .ib-cifra { font-size: 24px; }
       .ib-pct { font-size: 28px; }
       .metas-grid { grid-template-columns: 1fr; }
+      .retos-grid { grid-template-columns: 1fr; }
       .chart-box { height: 260px; }
       .inp-logrado { width: 92px; }
       .month-table th, .month-table td { padding: 6px; font-size: 12px; }
@@ -281,6 +316,7 @@
         </select>
         <select class="year-select" id="yearSelect" onchange="cambiarAnio(this.value)"></select>
         <select class="year-select" id="mesSelect" onchange="cambiarMes(this.value)" style="display:none"></select>
+        <button class="btn-sonido" id="btnSonido" onclick="alternarSonido()" title="Sonidos">🔊</button>
         <button class="btn-primary" onclick="abrirModalMeta()">＋ Nueva meta</button>
       </div>
     </div>
@@ -314,6 +350,14 @@
     <div id="dashWrap">
       <div class="panel">
         <div class="panel-head">
+          <div class="ph-title" id="retosTitulo">🎁 Retos con premio</div>
+        </div>
+        <div class="retos-sub" id="retosSub"></div>
+        <div class="retos-grid" id="retosGrid"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
           <div class="ph-title" id="dashTitulo">📈 Avance — <span id="dashMetaNom">—</span></div>
           <select class="meta-pick" id="metaPick" onchange="seleccionarMeta(this.value)"></select>
         </div>
@@ -343,6 +387,9 @@
   </main>
 
   <!-- ── MODAL NUEVA / EDITAR META ── -->
+  <!-- Capa de celebración (al cumplir un reto) -->
+  <div class="celebracion" id="celebracion" aria-hidden="true"></div>
+
   <div class="overlay" id="overlay" onclick="cerrarOverlay(event)">
     <div class="modal">
       <button class="modal-close" onclick="cerrarModalMeta()">✕</button>
@@ -663,6 +710,7 @@
     sel.innerHTML = metas.map(m => `<option value="${m.id}" ${m.id === metaSelId ? 'selected' : ''}>${m.nombre}</option>`).join('');
   }
   function seleccionarMeta(id) {
+    if (id !== metaSelId) sonidoClic();
     metaSelId = id;
     renderTarjetas();
     pintarMetaPick();
@@ -680,6 +728,155 @@
 
     if (vista === 'semanal') renderDashboardSemanal(meta, d);
     else renderDashboardMensual(meta, d);
+    renderRetos(meta, d);
+  }
+
+  /* ════════ RETOS CON PREMIO (bonos) ════════
+     Cada meta tiene 5 retos que se miden con lo LOGRADO frente a la META.
+     El texto del premio se puede editar y se guarda en 'metas_premios'.
+     Al cumplir un reto sale la celebración con estrellas y sonido. */
+  const RETOS = [
+    { id: 'r50',  icono: '⭐', titulo: 'Llegar al 50 % de la meta del mes', alcance: 'mes',       pct: 50,  premio: '¡Vas por buen camino! ⭐' },
+    { id: 'r100', icono: '🎁', titulo: 'Cumplir la meta del mes',           alcance: 'mes',       pct: 100, premio: '¡Bono del mes! 🎁' },
+    { id: 'r110', icono: '💎', titulo: 'Superar la meta del mes en 10 %',   alcance: 'mes',       pct: 110, premio: '¡Súper bono! 💎' },
+    { id: 'rtri', icono: '🏆', titulo: 'Cumplir la meta del trimestre',     alcance: 'trimestre', pct: 100, premio: '¡Bono trimestral! 🏆' },
+    { id: 'ranio',icono: '👑', titulo: 'Cumplir la meta del año',           alcance: 'anio',      pct: 100, premio: '¡Gran bono anual! 👑' },
+  ];
+  const PREMIOS_KEY = 'metas_premios';
+  function premiosGuardados() { try { return JSON.parse(localStorage.getItem(PREMIOS_KEY)) || {}; } catch (e) { return {}; } }
+  function premioDe(meta, reto) { const p = premiosGuardados(); return (p[meta.id] && p[meta.id][reto.id]) || reto.premio; }
+  function setPremio(metaId, retoId, texto) {
+    const p = premiosGuardados();
+    p[metaId] = p[metaId] || {};
+    p[metaId][retoId] = texto.trim();
+    localStorage.setItem(PREMIOS_KEY, JSON.stringify(p));
+    sonidoClic();
+  }
+
+  /* Mes que miden los retos: el elegido en vista mensual/semanal; en la anual,
+     el mes actual (si es este año) o el último con avance cargado. */
+  function mesDeRetos(d) {
+    if (vista !== 'anual') return mesSel;
+    if (anioActual === new Date().getFullYear()) return new Date().getMonth();
+    let ultimo = 0;
+    d.meses.forEach((v, k) => { if (v !== null && v !== undefined && v !== '') ultimo = k; });
+    return ultimo;
+  }
+  /* Meta y logrado del alcance de un reto (mes, trimestre o año) para el mes i. */
+  function avanceReto(d, reto, i) {
+    let desde = i, hasta = i;
+    if (reto.alcance === 'trimestre') { desde = Math.floor(i / 3) * 3; hasta = desde + 2; }
+    if (reto.alcance === 'anio') { desde = 0; hasta = 11; }
+    let obj = 0, logr = 0;
+    for (let k = desde; k <= hasta; k++) { obj += Number(d.objetivos[k]) || 0; logr += Number(d.meses[k]) || 0; }
+    return { obj: obj * reto.pct / 100, logr };
+  }
+  function retosLogrados(meta, d, i) {
+    const set = new Set();
+    RETOS.forEach(r => { const a = avanceReto(d, r, i); if (a.obj > 0 && a.logr >= a.obj) set.add(r.id); });
+    return set;
+  }
+
+  function renderRetos(meta, d) {
+    const i = mesDeRetos(d);
+    const trim = Math.floor(i / 3) + 1;
+    document.getElementById('retosTitulo').innerHTML = '🎁 Retos con premio — <b>' + meta.nombre + '</b>';
+    document.getElementById('retosSub').textContent = 'Se miden con ' + MESES_LARGO[i] + ', el trimestre ' + trimestreTxt(trim) + ' y el año ' + anioActual + '. Toca el premio para cambiarlo.';
+    const logrados = retosLogrados(meta, d, i);
+    document.getElementById('retosGrid').innerHTML = RETOS.map(r => {
+      const a = avanceReto(d, r, i);
+      const pct = a.obj > 0 ? Math.min(100, Math.round(a.logr / a.obj * 100)) : 0;
+      const ok = logrados.has(r.id);
+      const premio = premioDe(meta, r).replace(/"/g, '&quot;');
+      return `
+        <div class="reto ${ok ? 'logrado' : ''}">
+          <div class="reto-top">
+            <span class="reto-icono">${r.icono}</span>
+            <span class="reto-titulo">${r.titulo}</span>
+            ${ok ? '<span class="reto-check">✓ Logrado</span>' : ''}
+          </div>
+          <div class="reto-bar"><div class="reto-bar-fill" style="width:${pct}%"></div></div>
+          <div class="reto-avance">${fmtCorto(meta, a.logr)} de ${fmtCorto(meta, Math.round(a.obj))} · ${pct}%</div>
+          <input class="reto-premio" value="${premio}" title="Premio (editable)"
+                 onchange="setPremio('${meta.id}', '${r.id}', this.value)" />
+        </div>`;
+    }).join('');
+  }
+  function trimestreTxt(n) { return ['T1 (ene–mar)', 'T2 (abr–jun)', 'T3 (jul–sep)', 'T4 (oct–dic)'][n - 1]; }
+
+  function celebrarReto(reto, meta, i) {
+    const cont = document.getElementById('celebracion');
+    const grande = reto.id !== 'r50';
+    const alcance = reto.alcance === 'mes' ? MESES_LARGO[i] : (reto.alcance === 'trimestre' ? trimestreTxt(Math.floor(i / 3) + 1) : 'Año ' + anioActual);
+    const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    cont.innerHTML = `
+      <div class="cele-card">
+        <div class="cele-emoji">${reto.icono}</div>
+        <div class="cele-titulo">${grande ? '¡Meta cumplida!' : '¡Sigue adelante!'}</div>
+        <div class="cele-sub">${esc(meta.nombre)} · ${alcance}<br>${esc(reto.titulo)}</div>
+        <div class="cele-pts">${esc(premioDe(meta, reto))}</div>
+      </div>`;
+    lanzarEstrellas(cont, grande ? 34 : 16);
+    cont.classList.add('show');
+    sonidoExito(grande);
+    clearTimeout(cont._timer);
+    cont._timer = setTimeout(() => { cont.classList.remove('show'); cont.innerHTML = ''; }, grande ? 2800 : 2000);
+  }
+  // Lluvia de estrellitas saliendo del centro
+  function lanzarEstrellas(cont, cantidad) {
+    const estrellas = ['⭐','🌟','✨','💫','🎊'];
+    for (let k = 0; k < cantidad; k++) {
+      const s = document.createElement('div');
+      s.className = 'cele-star';
+      s.textContent = estrellas[Math.floor(Math.random() * estrellas.length)];
+      const ang = Math.random() * Math.PI * 2, dist = 90 + Math.random() * 180;
+      s.style.setProperty('--dx', `${Math.cos(ang) * dist}px`);
+      s.style.setProperty('--dy', `${Math.sin(ang) * dist}px`);
+      s.style.setProperty('--rot', `${(Math.random() < 0.5 ? -1 : 1) * (120 + Math.random() * 240)}deg`);
+      s.style.fontSize = `${18 + Math.random() * 18}px`;
+      s.style.animationDelay = `${Math.random() * 0.15}s`;
+      cont.appendChild(s);
+    }
+  }
+
+  /* ════════ SONIDOS (Web Audio, sin archivos) ════════
+     Clic suave al guardar o elegir, arpegio al cumplir un reto.
+     Se pueden apagar con el botón 🔊 (se recuerda en 'metas_sonido'). */
+  let audioCtx = null;
+  function sonidoActivo() { return localStorage.getItem('metas_sonido') !== 'off'; }
+  function alternarSonido() {
+    localStorage.setItem('metas_sonido', sonidoActivo() ? 'off' : 'on');
+    pintarBotonSonido();
+    sonidoClic();
+  }
+  function pintarBotonSonido() {
+    const b = document.getElementById('btnSonido');
+    b.textContent = sonidoActivo() ? '🔊' : '🔇';
+    b.title = sonidoActivo() ? 'Sonidos activados (tocar para apagar)' : 'Sonidos apagados (tocar para activar)';
+  }
+  function tocarNotas(notas, paso, dur, vol, tipo) {
+    if (!sonidoActivo()) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = audioCtx || new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      notas.forEach((f, k) => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = tipo; o.frequency.value = f;
+        const t = audioCtx.currentTime + k * paso;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(t); o.stop(t + dur + 0.04);
+      });
+    } catch (e) { /* si el navegador bloquea el audio, no pasa nada */ }
+  }
+  function sonidoClic() { tocarNotas([880], 0, 0.09, 0.06, 'sine'); }
+  // Arpegio ascendente alegre (Do-Mi-Sol[-Do]), más largo si es un gran logro
+  function sonidoExito(grande) {
+    tocarNotas(grande ? [523.25, 659.25, 783.99, 1046.50] : [523.25, 659.25, 783.99], 0.10, 0.38, 0.20, 'triangle');
   }
 
   /* Vista anual y mensual: gráfico de 12 meses + tabla editable mes a mes. */
@@ -782,6 +979,7 @@
     const d = datosAnio(meta, anioActual);
     d.objetivos[i] = (valor === '' || valor === null) ? 0 : Number(valor);
     guardarMetas();
+    sonidoClic();
     renderKPIs();
     renderTarjetas();
     renderDashboard();
@@ -791,8 +989,11 @@
     const meta = metas.find(m => m.id === metaId);
     if (!meta) return;
     const d = datosAnio(meta, anioActual);
+    const antes = retosLogrados(meta, d, i);
     d.meses[i] = (valor === '' || valor === null) ? null : Number(valor);
     guardarMetas();
+    const nuevo = RETOS.filter(r => retosLogrados(meta, d, i).has(r.id) && !antes.has(r.id)).pop();
+    if (nuevo) celebrarReto(nuevo, meta, i); else sonidoClic();
     renderKPIs();
     renderTarjetas();
     renderDashboard();
@@ -947,6 +1148,7 @@
   /* ── Arranque ── */
   cargarMetas();
   agregarProyeccion2027();
+  pintarBotonSonido();
   if (metas.length) metaSelId = metas[0].id;
   render();
   guardarMetas();  // persiste el formato nuevo si se migró algo viejo
