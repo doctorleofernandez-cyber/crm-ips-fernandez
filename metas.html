@@ -388,6 +388,14 @@
         <div class="tabla-hint" id="tablaHint">💡 Escribe el valor logrado en cada mes y se guarda solo. El gráfico y el progreso se actualizan al instante.</div>
       </div>
 
+      <div class="panel" id="baseWrap" style="display:none">
+        <div class="panel-head">
+          <div class="ph-title">📌 Base 2026 — recaudo real guardado como referencia</div>
+        </div>
+        <div class="bono-cifras" id="baseCifras"></div>
+        <div class="tabla-hint">💡 Es el punto de partida de la proyección: 2027 = estimado 2026 × 1,10. Fuente: Dentalink, flujos de dinero (flujo pagado), consultado el 1 dic 2026. Cuando cierre diciembre, se reemplaza el estimado por el recaudo real.</div>
+      </div>
+
       <div class="panel" id="proyWrap" style="display:none">
         <div class="panel-head">
           <div class="ph-title" id="proyTitulo">📅 Proyección por año</div>
@@ -534,6 +542,39 @@
 
   /* Cuadro con todos los años que tienen meta (p. ej. la proyección a 20 años).
      Tocar un año lo abre en el panel. */
+  /* ── Base 2026: el recaudo real de 2026 queda guardado como referencia ──
+     Fuente: reporte "Flujos de dinero" de Dentalink, fila de Ingresos (flujo pagado),
+     consultado el 1 dic 2026 (documentos de proyección 2027 del Dr. Leo).
+     No es un año editable: es el punto de partida de la proyección. */
+  const BASE_2026 = {
+    recaudoEneNov: 1634447080,      // enero–noviembre 2026
+    promedioMes:   148586098,       // 1.634.447.080 ÷ 11
+    estimadoAnio:  1783033178,      // promedio × 12 (diciembre sin cerrar)
+    ultimos6:      960381080,       // junio–noviembre
+    promedio6:     160063513,
+    mejorMes:      'Febrero · $225,7 millones',
+    peorMes:       'Mayo · $81,0 millones',
+    meta2026:      2600000000,
+  };
+
+  function renderBase2026(meta) {
+    const box = document.getElementById('baseWrap');
+    if (meta.id !== 'meta_recaudo') { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    const b = BASE_2026, money = v => fmt(meta, v);
+    const avance = Math.round(b.recaudoEneNov / b.meta2026 * 100);
+    document.getElementById('baseCifras').innerHTML = [
+      ['Recaudo enero–noviembre', money(b.recaudoEneNov)],
+      ['Promedio mensual', money(b.promedioMes)],
+      ['Estimado del año (×12)', money(b.estimadoAnio)],
+      ['Promedio últimos 6 meses', money(b.promedio6)],
+      ['Mejor mes', b.mejorMes],
+      ['Mes más bajo', b.peorMes],
+      ['Meta 2026', money(b.meta2026)],
+      ['Avance frente a la meta 2026', avance + ' % (faltando diciembre)'],
+    ].map(([l, v]) => `<div class="bono-cifra"><div class="lbl">${l}</div><div class="val" style="font-size:16px">${v}</div></div>`).join('');
+  }
+
   function renderProyeccion(meta) {
     const box = document.getElementById('proyWrap');
     const anios = Object.keys(meta.anios || {}).map(Number)
@@ -542,6 +583,19 @@
     box.style.display = 'block';
     document.getElementById('proyTitulo').innerHTML = '📅 Proyección por año — <b>' + meta.nombre + '</b> (' + anios[0] + '–' + anios[anios.length - 1] + ')';
     let prev = null, filas = '';
+    // Fila de referencia: base 2026 (solo en la meta de Recaudo)
+    if (meta.id === 'meta_recaudo') {
+      prev = BASE_2026.estimadoAnio;
+      filas += `
+        <tr style="background:rgba(0,0,0,0.03)">
+          <td class="mes-nombre">2026 <span style="font-weight:400;color:#8a867c">(base)</span></td>
+          <td class="num">${fmt(meta, BASE_2026.estimadoAnio)}</td>
+          <td class="num">${fmt(meta, BASE_2026.promedioMes)}</td>
+          <td class="num">—</td>
+          <td class="num">${fmt(meta, BASE_2026.recaudoEneNov)} <span style="color:#8a867c">(ene–nov)</span></td>
+          <td class="num">${Math.round(BASE_2026.recaudoEneNov / BASE_2026.meta2026 * 100)}% de $2.600 M</td>
+        </tr>`;
+    }
     anios.forEach(a => {
       const obj = objetivoAnual(meta, a), logr = sumaLograda(meta, a);
       const crec = prev ? Math.round((obj / prev - 1) * 1000) / 10 : null;
@@ -791,6 +845,7 @@
     renderRetos(meta, d);
     renderBono(meta, d, mesDeRetos(d));
     renderProyeccion(meta);
+    renderBase2026(meta);
   }
 
   /* ════════ RETOS CON PREMIO (bonos) ════════
