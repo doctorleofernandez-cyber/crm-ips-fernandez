@@ -66,11 +66,6 @@
     </div>
 
     <div class="modulos">
-      <a class="modulo" id="moduloCRM" href="dashboard.html">
-        <div class="modulo-icon">📊</div>
-        <div class="modulo-nombre">CRM Comercial</div>
-        <div class="modulo-desc">Leads, pipeline, citas, chat y reportes comerciales.</div>
-      </a>
       <a class="modulo" id="moduloFact" href="facturacion.html">
         <div class="modulo-icon">🧾</div>
         <div class="modulo-nombre">Facturación</div>
@@ -112,7 +107,6 @@
           if (!u.permisos.facturacion) document.getElementById('moduloFact').style.display = 'none';
           if (!u.permisos.metas) document.getElementById('moduloMetas').style.display = 'none';
           if (!u.permisos.contenido) document.getElementById('moduloMkt').style.display = 'none';
-          if (!u.permisos.dashboard && !u.permisos.contactos) document.getElementById('moduloCRM').style.display = 'none';
         }
       } catch (e) {}
     })();

@@ -59,15 +59,9 @@ function permisosActuales() {
   return PERMISOS[rolActual()] || PERMISOS.admin;
 }
 var PAGINA_MODULO = {
-  'index.html':'dashboard', 'dashboard.html':'dashboard',
-  'pipeline.html':'contactos', 'contactos.html':'contactos', 'contacto-perfil.html':'contactos',
-  'citas.html':'calendario',
-  'chat.html':'comunicacion', 'correo.html':'comunicacion', 'chats-equipo.html':'comunicacion', 'plantillas.html':'comunicacion',
   'facturacion.html':'facturacion', 'reportes-facturacion.html':'facturacion',
   'metas.html':'metas',
   'marketing.html':'contenido',
-  'reportes.html':'reportes', 'insights.html':'reportes',
-  'difusiones.html':'marketing', 'bots.html':'marketing', 'agente-ia.html':'marketing',
   'ajustes.html':'ajustes'
 };
 function rolActual() {
