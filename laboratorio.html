@@ -92,6 +92,13 @@
     .estado-sel { font-size: 11.5px; font-weight: 600; border: 1px solid rgba(0,0,0,0.12); border-radius: 7px; padding: 5px 8px; cursor: pointer; outline: none; background: rgba(255,255,255,0.8); }
     .e-recibido { color: #8a7a52; } .e-diseno { color: #2f6fb0; } .e-fabricacion { color: #b5651d; } .e-terminado { color: #3f8a3f; } .e-entregado { color: #2b2a26; }
     .unid { font-weight: 700; color: #2b2a26; }
+    .proc-row { display: grid; grid-template-columns: 46px minmax(0,1fr) 74px 30px; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,0.06); }
+    .proc-row input { width: 100%; background: #fff; border: 1px solid rgba(0,0,0,0.12); border-radius: 7px; padding: 8px 9px; font-size: 13px; outline: none; font-family: 'Inter', sans-serif; }
+    .proc-row .p-icon { text-align: center; font-size: 16px; padding: 6px 2px; }
+    .proc-row .p-meta { text-align: right; }
+    .proc-head { display: grid; grid-template-columns: 46px minmax(0,1fr) 74px 30px; gap: 8px; font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #8a7444; padding-bottom: 4px; }
+    .tec-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(0,0,0,0.06); font-size: 13px; }
+    .tec-tag { font-size: 10.5px; color: #8a867c; margin-left: 6px; }
 
     .canal-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
     .canal-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
@@ -185,7 +192,8 @@
         <select class="sel" id="yearSelect" onchange="cambiarAnio(this.value)"></select>
         <select class="sel" id="mesSelect" onchange="cambiarMes(this.value)"></select>
         <select class="sel" id="semSelect" onchange="cambiarSem(this.value)" style="display:none"></select>
-        <button class="btn-sec" onclick="abrirModalMetas()">🎯 Metas por procedimiento</button>
+        <button class="btn-sec" onclick="abrirModalTecnicos()">👥 Técnicos</button>
+        <button class="btn-sec" onclick="abrirModalMetas()">🎯 Procedimientos y metas</button>
         <button class="btn-primary" onclick="abrirModalOrden()">＋ Nuevo trabajo</button>
       </div>
     </div>
@@ -261,12 +269,30 @@
   <div class="overlay" id="ovMetas" onclick="cerrarOverlay(event,'ovMetas')">
     <div class="modal">
       <button class="modal-close" onclick="cerrar('ovMetas')">✕</button>
-      <div class="modal-title">Metas <span>por procedimiento</span></div>
-      <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">Cuántas <b>unidades al mes</b> quiere producir de cada procedimiento. La meta de la semana y del año se calculan solas.</p>
+      <div class="modal-title">Procedimientos <span>y metas</span></div>
+      <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">Edite el nombre, el ícono y cuántas <b>unidades al mes</b> quiere producir de cada procedimiento. La meta de la semana y del año se calculan solas.</p>
       <div id="metasProcCont"></div>
+      <button type="button" class="btn-sec" style="margin-top:12px;width:100%" onclick="agregarFilaProc()">＋ Agregar procedimiento</button>
       <div class="modal-footer">
         <button type="button" class="btn-cancel" onclick="cerrar('ovMetas')">Cancelar</button>
-        <button type="button" class="btn-guardar" onclick="guardarMetasProc()">Guardar metas</button>
+        <button type="button" class="btn-guardar" onclick="guardarMetasProc()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal técnicos -->
+  <div class="overlay" id="ovTec" onclick="cerrarOverlay(event,'ovTec')">
+    <div class="modal">
+      <button class="modal-close" onclick="cerrar('ovTec')">✕</button>
+      <div class="modal-title">Técnicos <span>del laboratorio</span></div>
+      <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">Agregue aquí a los técnicos para asignarles trabajos. Si un técnico también debe <b>entrar al sistema</b>, créelo en <b>Ajustes → Usuarios</b> con el rol "Técnico de laboratorio": aparecerá aquí solo.</p>
+      <div id="tecCont"></div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <input type="text" id="tecNuevo" placeholder="Nombre del técnico" style="flex:1;background:#fff;border:1px solid rgba(0,0,0,0.12);border-radius:8px;padding:10px 12px;font-size:13px;outline:none" onkeydown="if(event.key==='Enter'){event.preventDefault();agregarTecnico();}" />
+        <button type="button" class="btn-primary" onclick="agregarTecnico()">＋ Agregar</button>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-guardar" onclick="cerrar('ovTec')">Listo</button>
       </div>
     </div>
   </div>
@@ -283,7 +309,7 @@
   const M_KEY = 'lab_metas';       // meta MENSUAL de unidades por procedimiento
   const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
   const MESES_LARGO = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-  const PROCS = [
+  const PROCS_BASE = [
     { id:'carilla_feld', label:'Carillas cerámicas en feldespato',      corto:'Carillas feldespato', icon:'🦷', color:'#b49a62' },
     { id:'carilla_disi', label:'Carillas cerámicas en disilicato de litio', corto:'Carillas disilicato', icon:'✨', color:'#6f93bd' },
     { id:'corona_zirc',  label:'Coronas en circonio',                   corto:'Coronas circonio',    icon:'👑', color:'#7ab648' },
@@ -291,6 +317,22 @@
     { id:'corona_feld',  label:'Coronas en feldespato',                 corto:'Coronas feldespato',  icon:'🏺', color:'#d4a85a' },
     { id:'incrust_imp',  label:'Incrustaciones impresas',               corto:'Incrustaciones',      icon:'🖨️', color:'#16a085' },
   ];
+  /* Procedimientos editables (se guardan en 'lab_procs'). Los que se quitan quedan
+     "archivados" (activo:false) para no perder el nombre en los trabajos viejos. */
+  const P_KEY = 'lab_procs', T_KEY = 'lab_tecnicos';
+  const PALETA = ['#b49a62','#6f93bd','#7ab648','#9b59b6','#d4a85a','#16a085','#e67e22','#d07070','#2f6fb0','#8a7444'];
+  let todosProcs = [];
+  let PROCS = [];        // solo los activos
+  function cargarProcs() {
+    try { todosProcs = JSON.parse(localStorage.getItem(P_KEY)); } catch (e) { todosProcs = null; }
+    if (!Array.isArray(todosProcs) || !todosProcs.length) todosProcs = PROCS_BASE.map(p => Object.assign({ activo: true }, p));
+    PROCS = todosProcs.filter(p => p.activo !== false);
+  }
+  function guardarProcs() { localStorage.setItem(P_KEY, JSON.stringify(todosProcs)); PROCS = todosProcs.filter(p => p.activo !== false); }
+  /* Técnicos propios del laboratorio (sin usuario del sistema) en 'lab_tecnicos'. */
+  let tecnicosLab = [];
+  function cargarTecnicos() { try { tecnicosLab = JSON.parse(localStorage.getItem(T_KEY)) || []; } catch (e) { tecnicosLab = []; } }
+  function guardarTecnicos() { localStorage.setItem(T_KEY, JSON.stringify(tecnicosLab)); }
   const EST_LBL = { recibido:'Recibido', diseno:'En diseño', fabricacion:'En fabricación', terminado:'Terminado', entregado:'Entregado' };
   const HECHO = (o) => o.estado === 'terminado' || o.estado === 'entregado';
 
@@ -306,19 +348,25 @@
   let vista = 'mensual';
   let chartProc = null;
 
-  function procInfo(id) { return PROCS.find(p => p.id === id) || { label: id, corto: id, icon: '•', color: '#999' }; }
+  function procInfo(id) { return todosProcs.find(p => p.id === id) || { label: 'Procedimiento eliminado', corto: 'Eliminado', icon: '•', color: '#999' }; }
   function semanasDelMes(anio, mesIdx) { return Math.ceil(new Date(anio, mesIdx + 1, 0).getDate() / 7); }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
-  /* ── Usuarios del sistema (técnicos) ── */
-  function getUsuarios() {
+  /* ── Técnicos: usuarios del sistema con acceso al laboratorio + los agregados aquí ── */
+  function usuariosLab() {
     try {
       const u = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]');
-      if (Array.isArray(u) && u.length) return u.map(x => ({ id: x.id, nombre: x.nombre }));
+      if (Array.isArray(u) && u.length) return u.filter(x => x.owner || x.rol === 'tecnico' || (x.permisos && x.permisos.laboratorio)).map(x => ({ id: x.id, nombre: x.nombre, sistema: true }));
     } catch (e) {}
-    return [{ id: 'u_owner', nombre: 'Dr. Leo Fernández' }];
+    return [{ id: 'u_owner', nombre: 'Dr. Leo Fernández', sistema: true }];
   }
-  function nombreTec(id) { const u = getUsuarios().find(x => x.id === id); return u ? u.nombre : 'Sin asignar'; }
+  function getUsuarios() { return usuariosLab().concat(tecnicosLab.filter(t => t.activo !== false)); }
+  function nombreTec(id) {
+    const u = usuariosLab().concat(tecnicosLab).find(x => x.id === id);
+    if (u) return u.nombre;
+    try { const s = (JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).find(x => x.id === id); if (s) return s.nombre; } catch (e) {}
+    return 'Sin asignar';
+  }
 
   /* ── Datos de ejemplo (para no arrancar en blanco) ── */
   function seedEjemplo() {
@@ -569,6 +617,8 @@
     llenarSelects();
     document.getElementById('oId').value = o.id;
     document.getElementById('tituloOrden').innerHTML = 'Editar <span>trabajo</span>';
+    // Si el procedimiento fue quitado de la lista, se muestra igual para no cambiarlo por error
+    if (!PROCS.some(p => p.id === o.proc)) { const p = procInfo(o.proc); document.getElementById('oProc').insertAdjacentHTML('beforeend', `<option value="${o.proc}">${p.icon} ${esc(p.label)} (archivado)</option>`); }
     document.getElementById('oProc').value = o.proc;
     document.getElementById('oUnid').value = o.unidades;
     document.getElementById('oFecha').value = o.fecha;
@@ -604,24 +654,79 @@
   }
 
   /* ── Modal metas por procedimiento ── */
+  let quitarProcs = [];
+  function filaProc(p) {
+    return `
+      <div class="proc-row" data-id="${p.id}">
+        <input class="p-icon" maxlength="4" value="${esc(p.icon)}" title="Ícono (emoji)" />
+        <input class="p-nom" value="${esc(p.label)}" placeholder="Nombre del procedimiento" />
+        <input class="p-meta" type="number" min="0" value="${Number(metasProc[p.id]) || 0}" title="Unidades por mes" />
+        <button type="button" class="btn-mini" title="Quitar" onclick="quitarFilaProc(this)">🗑</button>
+      </div>`;
+  }
   function abrirModalMetas() {
-    document.getElementById('metasProcCont').innerHTML = PROCS.map(p => `
-      <div class="metas-canal-row">
-        <div class="mc-nom"><span>${p.icon}</span> ${p.label}</div>
-        <input type="number" min="0" id="mp_${p.id}" value="${Number(metasProc[p.id]) || 0}" /> <span style="font-size:11px;color:#8a867c">unid. / mes</span>
-      </div>`).join('');
+    quitarProcs = [];
+    document.getElementById('metasProcCont').innerHTML =
+      '<div class="proc-head"><span>Ícono</span><span>Procedimiento</span><span style="text-align:right">Meta/mes</span><span></span></div>' +
+      PROCS.map(filaProc).join('');
     document.getElementById('ovMetas').classList.add('open');
   }
+  function agregarFilaProc() {
+    const id = 'p' + Date.now();
+    document.getElementById('metasProcCont').insertAdjacentHTML('beforeend', filaProc({ id, icon: '🦷', label: '' }));
+    const filas = document.querySelectorAll('#metasProcCont .proc-row');
+    filas[filas.length - 1].querySelector('.p-nom').focus();
+  }
+  function quitarFilaProc(btn) {
+    const fila = btn.closest('.proc-row'), id = fila.dataset.id;
+    const n = ordenes.filter(o => o.proc === id).length;
+    if (n && !confirm('Este procedimiento tiene ' + n + ' trabajo(s). Se quitará de la lista y de las metas, pero esos trabajos se conservan. ¿Continuar?')) return;
+    quitarProcs.push(id); fila.remove();
+  }
   function guardarMetasProc() {
-    PROCS.forEach(p => { metasProc[p.id] = Number(document.getElementById('mp_' + p.id).value) || 0; });
-    guardar(); cerrar('ovMetas'); render();
+    const filas = [...document.querySelectorAll('#metasProcCont .proc-row')];
+    if (filas.some(f => !f.querySelector('.p-nom').value.trim())) { avisoFlotante('Escriba el nombre de cada procedimiento.'); return; }
+    filas.forEach((f, k) => {
+      const id = f.dataset.id, label = f.querySelector('.p-nom').value.trim(), icon = f.querySelector('.p-icon').value.trim() || '🦷';
+      let p = todosProcs.find(x => x.id === id);
+      if (!p) { p = { id, color: PALETA[todosProcs.length % PALETA.length] }; todosProcs.push(p); }
+      // El nombre corto (gráfica) solo se recalcula si el nombre cambió
+      if (p.label !== label || !p.corto) p.corto = label.length > 22 ? label.slice(0, 21) + '…' : label;
+      Object.assign(p, { label, icon, activo: true });
+      metasProc[id] = Number(f.querySelector('.p-meta').value) || 0;
+    });
+    quitarProcs.forEach(id => { const p = todosProcs.find(x => x.id === id); if (p) p.activo = false; delete metasProc[id]; });
+    guardarProcs(); guardar(); cerrar('ovMetas'); render();
     Animo.clic();
+  }
+
+  /* ── Modal técnicos ── */
+  function abrirModalTecnicos() { pintarTecnicos(); document.getElementById('tecNuevo').value = ''; document.getElementById('ovTec').classList.add('open'); }
+  function pintarTecnicos() {
+    const sis = usuariosLab().map(t => `<div class="tec-row"><span>${esc(t.nombre)}<span class="tec-tag">usuario del sistema</span></span></div>`);
+    const lab = tecnicosLab.filter(t => t.activo !== false).map(t => `<div class="tec-row"><span>${esc(t.nombre)}</span><button type="button" class="btn-mini" title="Quitar" onclick="quitarTecnico('${t.id}')">🗑</button></div>`);
+    document.getElementById('tecCont').innerHTML = sis.concat(lab).join('');
+  }
+  function agregarTecnico() {
+    const nombre = document.getElementById('tecNuevo').value.trim();
+    if (!nombre) return;
+    tecnicosLab.push({ id: 't' + Date.now(), nombre });
+    guardarTecnicos(); pintarTecnicos(); render();
+    document.getElementById('tecNuevo').value = '';
+    Animo.celebrar({ emoji: '👋', titulo: '¡Bienvenido al equipo!', sub: nombre });
+  }
+  function quitarTecnico(id) {
+    const t = tecnicosLab.find(x => x.id === id); if (!t) return;
+    if (!confirm('¿Quitar a ' + t.nombre + ' de la lista? Sus trabajos se conservan.')) return;
+    t.activo = false; guardarTecnicos(); pintarTecnicos(); render();
   }
 
   function cerrar(id) { document.getElementById(id).classList.remove('open'); }
   function cerrarOverlay(e, id) { if (e.target === document.getElementById(id)) cerrar(id); }
 
   /* ── Arranque ── */
+  cargarProcs();
+  cargarTecnicos();
   cargar();
   render();
   </script>

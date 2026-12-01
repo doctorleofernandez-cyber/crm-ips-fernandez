@@ -1640,7 +1640,7 @@
         'difusiones_ips', 'bots_ips', 'plantillas_ips', 'tareas_ips',
         'etapas_pipeline_ips', 'vista_pipeline_ips', 'horarios_ips',
         'agente_ia_config', 'agente_ia_activo', 'config_clinica',
-        'gamificacion_ips', 'metas_ips', 'mkt_contenido', 'mkt_metas', 'lab_ordenes', 'lab_metas'
+        'gamificacion_ips', 'metas_ips', 'mkt_contenido', 'mkt_metas', 'lab_ordenes', 'lab_metas', 'lab_procs', 'lab_tecnicos'
       ];
       datosOperacionales.forEach(k => localStorage.removeItem(k));
 
@@ -1746,6 +1746,7 @@
           !confirm(`Ya hay ${existen.length} trabajo(s). ¿Reemplazarlos por los de ejemplo?`)) return;
       localStorage.removeItem('lab_ordenes');
       localStorage.removeItem('lab_metas');
+      localStorage.removeItem('lab_procs');
       showToast('Laboratorio: abra el módulo para ver el ejemplo');
     }
     function limpiarLaboratorio() {
