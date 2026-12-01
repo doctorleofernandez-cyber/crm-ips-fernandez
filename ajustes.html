@@ -354,6 +354,13 @@
     .perm-row:last-child { border-bottom: none; }
     .perm-label { font-size: 13px; color: #2b2a26; }
     .perm-row input:disabled + .toggle-slider { opacity: 0.5; }
+    .perm-nivel { font-size: 12.5px; font-weight: 600; padding: 7px 10px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.12); background: #fff; font-family: 'Inter', sans-serif; outline: none; cursor: pointer; }
+    .perm-nivel.nivel-editar { color: #3f8a3f; border-color: rgba(79,157,79,0.45); background: rgba(79,157,79,0.06); }
+    .perm-nivel.nivel-ver { color: #2f5a85; border-color: rgba(111,147,189,0.45); background: rgba(111,147,189,0.07); }
+    .perm-nivel.nivel-no { color: #8a867c; }
+    .perm-nivel:disabled { opacity: 0.6; cursor: default; }
+    .u-niveles { font-size: 11px; color: #6b675e; margin-left: 8px; }
+    .u-role-badge.tecnico { background: rgba(22,160,133,0.10); color: #16a085; border: 1px solid rgba(22,160,133,0.25); }
     .role-card { cursor: pointer; transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s; }
     .role-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(70,60,40,0.12); }
 
@@ -882,27 +889,32 @@
             <div class="role-card" onclick="abrirRolPermisos('admin')" style="background:rgba(180,154,98,0.06);border:1px solid rgba(180,154,98,0.15);border-radius:8px;padding:14px;text-align:center">
               <div style="font-size:18px;margin-bottom:6px">👑</div>
               <div style="font-size:12px;font-weight:600;color:var(--dorado)">Administrador</div>
-              <div style="font-size:10px;color:#8a867c;margin-top:4px">Acceso total</div>
+              <div style="font-size:10px;color:#8a867c;margin-top:4px">Puede editar todo</div>
             </div>
             <div class="role-card" onclick="abrirRolPermisos('marketing')" style="background:rgba(230,126,34,0.06);border:1px solid rgba(230,126,34,0.18);border-radius:8px;padding:14px;text-align:center">
               <div style="font-size:18px;margin-bottom:6px">📣</div>
               <div style="font-size:12px;font-weight:600;color:#c46a1c">Marketing</div>
-              <div style="font-size:10px;color:#8a867c;margin-top:4px">Parrilla de contenido y metas</div>
+              <div style="font-size:10px;color:#8a867c;margin-top:4px">Edita marketing · ve metas</div>
             </div>
             <div class="role-card" onclick="abrirRolPermisos('auxiliar')" style="background:rgba(111,147,189,0.06);border:1px solid rgba(111,147,189,0.18);border-radius:8px;padding:14px;text-align:center">
               <div style="font-size:18px;margin-bottom:6px">🧾</div>
               <div style="font-size:12px;font-weight:600;color:#3d6f9e">Auxiliar administrativa</div>
-              <div style="font-size:10px;color:#8a867c;margin-top:4px">Facturación</div>
+              <div style="font-size:10px;color:#8a867c;margin-top:4px">Edita facturación</div>
             </div>
             <div class="role-card" onclick="abrirRolPermisos('asistente')" style="background:rgba(160,138,88,0.06);border:1px solid rgba(160,138,88,0.15);border-radius:8px;padding:14px;text-align:center">
               <div style="font-size:18px;margin-bottom:6px">🦷</div>
               <div style="font-size:12px;font-weight:600;color:var(--verde)">Asistente</div>
-              <div style="font-size:10px;color:#8a867c;margin-top:4px">Metas y bonos del equipo</div>
+              <div style="font-size:10px;color:#8a867c;margin-top:4px">Solo ve metas y bonos</div>
             </div>
             <div class="role-card" onclick="abrirRolPermisos('recepcionista')" style="background:rgba(155,89,182,0.06);border:1px solid rgba(155,89,182,0.15);border-radius:8px;padding:14px;text-align:center">
               <div style="font-size:18px;margin-bottom:6px">📋</div>
               <div style="font-size:12px;font-weight:600;color:#9B59B6">Recepcionista</div>
-              <div style="font-size:10px;color:#8a867c;margin-top:4px">Metas y bonos del equipo</div>
+              <div style="font-size:10px;color:#8a867c;margin-top:4px">Solo ve metas y bonos</div>
+            </div>
+            <div class="role-card" onclick="abrirRolPermisos('tecnico')" style="background:rgba(22,160,133,0.06);border:1px solid rgba(22,160,133,0.18);border-radius:8px;padding:14px;text-align:center">
+              <div style="font-size:18px;margin-bottom:6px">🦷</div>
+              <div style="font-size:12px;font-weight:600;color:#16a085">Técnico de laboratorio</div>
+              <div style="font-size:10px;color:#8a867c;margin-top:4px">Edita el laboratorio · ve metas</div>
             </div>
           </div>
         </div>
@@ -1227,6 +1239,11 @@
         <input type="email" id="uEmail" placeholder="correo@ipsfernandez.com" />
       </div>
       <div class="form-group">
+        <label>Clave de ingreso</label>
+        <input type="password" id="uClave" placeholder="Mínimo 4 caracteres" autocomplete="new-password" />
+        <div style="font-size:11px;color:#8a867c;margin-top:6px" id="uClaveHint">Con clave, nadie más puede entrar con este usuario.</div>
+      </div>
+      <div class="form-group">
         <label>Rol</label>
         <select id="uRol" onchange="rolCambioUsuario()">
           <option value="admin">Administrador — acceso total</option>
@@ -1234,8 +1251,9 @@
           <option value="auxiliar">Auxiliar administrativa — facturación</option>
           <option value="asistente">Asistente — metas y bonos del equipo</option>
           <option value="recepcionista">Recepcionista — metas y bonos del equipo</option>
+          <option value="tecnico">Técnico de laboratorio — trabajos del laboratorio</option>
         </select>
-        <div style="font-size:11px;color:#8a867c;margin-top:6px">El rol define los permisos por defecto. Puedes personalizarlos abajo.</div>
+        <div style="font-size:11px;color:#8a867c;margin-top:6px">El rol define los permisos por defecto. Puedes personalizarlos abajo: <b>Solo ver</b> deja mirar sin modificar; <b>Puede editar</b> deja crear, cambiar y borrar.</div>
       </div>
       <div class="form-group">
         <label>Permisos — qué puede ver y usar</label>
@@ -1369,6 +1387,7 @@
       auxiliar:      { label: 'Auxiliar administrativa', badge: 'auxiliar', color: '76,143,202' },
       asistente:     { label: 'Asistente',     badge: 'asistente', color: '168,137,63' },
       recepcionista: { label: 'Recepcionista', badge: 'recep',     color: '155,89,182' },
+      tecnico:       { label: 'Técnico de laboratorio', badge: 'tecnico', color: '22,160,133' },
     };
     // Módulos (secciones) que se pueden prender/apagar por usuario
     const MODULOS = [
@@ -1378,25 +1397,39 @@
       { id: 'laboratorio',  label: 'Laboratorio Dental' },
       { id: 'ajustes',      label: 'Ajustes (configuración)' },
     ];
-    const PERMISOS_ROL = {
-      admin:         ['facturacion','metas','contenido','laboratorio','ajustes'],
-      marketing:     ['contenido','metas'],
-      auxiliar:      ['facturacion'],
-      asistente:     ['metas'],
-      recepcionista: ['metas'],
+    /* Nivel por módulo: 'editar' (puede modificar), 'ver' (solo lectura) o '' (sin acceso).
+       Debe coincidir con NIVELES_ROL de sidebar.js. */
+    const NIVELES_POR_ROL = {
+      admin:         { facturacion:'editar', metas:'editar', contenido:'editar', laboratorio:'editar', ajustes:'editar' },
+      marketing:     { contenido:'editar', metas:'ver' },
+      auxiliar:      { facturacion:'editar' },
+      tecnico:       { laboratorio:'editar', metas:'ver' },
+      asistente:     { metas:'ver' },
+      recepcionista: { metas:'ver' },
     };
+    const NIVEL_LBL = { '': '🚫 Sin acceso', ver: '👁 Solo ver', editar: '✏️ Puede editar' };
     function permisosRolesGuardados() {
       try { return JSON.parse(localStorage.getItem('permisos_roles')) || {}; } catch (e) { return {}; }
     }
-    function permisosDeRol(rol) {
-      const guardados = permisosRolesGuardados();
-      const o = {};
-      if (guardados[rol]) {
-        MODULOS.forEach(m => o[m.id] = !!guardados[rol][m.id]);
-        return o;
-      }
-      const lista = PERMISOS_ROL[rol] || PERMISOS_ROL.recepcionista;
-      MODULOS.forEach(m => o[m.id] = lista.indexOf(m.id) !== -1);
+    /* Niveles por defecto de un rol (con los cambios guardados desde "Roles y permisos").
+       Acepta el formato viejo (true/false) de versiones anteriores. */
+    function nivelesDeRol(rol) {
+      const guardados = permisosRolesGuardados(), base = NIVELES_POR_ROL[rol] || NIVELES_POR_ROL.recepcionista, o = {};
+      MODULOS.forEach(m => {
+        let v = guardados[rol] ? guardados[rol][m.id] : base[m.id];
+        if (v === true) v = base[m.id] || 'ver';
+        o[m.id] = (v === 'ver' || v === 'editar') ? v : '';
+      });
+      return o;
+    }
+    function permisosDeNiveles(n) { const o = {}; MODULOS.forEach(m => o[m.id] = !!n[m.id]); return o; }
+    function permisosDeRol(rol) { return permisosDeNiveles(nivelesDeRol(rol)); }
+    /* Niveles de un usuario guardado (si no los tiene, se derivan de sus permisos y su rol). */
+    function nivelesDeUsuario(x) {
+      if (x.owner) return nivelesDeRol('admin');
+      if (x.niveles) { const o = {}; MODULOS.forEach(m => o[m.id] = (x.permisos && x.permisos[m.id] === false) ? '' : (x.niveles[m.id] || '')); return o; }
+      const base = nivelesDeRol(x.rol), o = {};
+      MODULOS.forEach(m => o[m.id] = (x.permisos && x.permisos[m.id]) ? (base[m.id] || 'ver') : '');
       return o;
     }
     const DEFAULT_USUARIOS = [
@@ -1411,25 +1444,34 @@
       let cambio = false;
       if (!Array.isArray(u) || !u.length) { u = DEFAULT_USUARIOS.slice(); cambio = true; }
       // Asegurar que cada usuario tenga su objeto de permisos (derivado del rol si falta)
-      u.forEach(x => { if (!x.permisos) { x.permisos = permisosDeRol(x.rol); cambio = true; } });
+      u.forEach(x => {
+        if (!x.niveles) { x.niveles = x.permisos ? nivelesDeUsuario(x) : nivelesDeRol(x.rol); cambio = true; }
+        if (!x.permisos) { x.permisos = permisosDeNiveles(x.niveles); cambio = true; }
+      });
       if (cambio) guardarUsuarios(u);
       return u;
     }
     function guardarUsuarios(u) { localStorage.setItem('usuarios_sistema', JSON.stringify(u)); }
 
-    function renderPermisosToggles(contId, permisos, disabled) {
+    /* Un selector por módulo: Sin acceso / Solo ver / Puede editar */
+    function renderPermisosToggles(contId, niveles, disabled) {
       document.getElementById(contId).innerHTML = MODULOS.map(m => `
-        <label class="perm-row">
+        <div class="perm-row">
           <span class="perm-label">${m.label}</span>
-          <span class="toggle">
-            <input type="checkbox" data-mod="${m.id}" ${permisos[m.id] ? 'checked' : ''} ${disabled ? 'disabled' : ''}>
-            <span class="toggle-slider"></span>
-          </span>
-        </label>`).join('');
+          <select class="perm-nivel nivel-${niveles[m.id] || 'no'}" data-mod="${m.id}" ${disabled ? 'disabled' : ''}
+                  onchange="this.className='perm-nivel nivel-'+(this.value||'no')">
+            ${['', 'ver', 'editar'].map(v => `<option value="${v}" ${(niveles[m.id] || '') === v ? 'selected' : ''}>${NIVEL_LBL[v]}</option>`).join('')}
+          </select>
+        </div>`).join('');
+    }
+    function leerNiveles(contId) {
+      const n = {};
+      document.querySelectorAll('#' + contId + ' select[data-mod]').forEach(sel => n[sel.dataset.mod] = sel.value);
+      return n;
     }
     function rolCambioUsuario() {
-      // Al cambiar el rol, repuebla los toggles con los permisos por defecto de ese rol
-      renderPermisosToggles('uPermisos', permisosDeRol(document.getElementById('uRol').value), false);
+      // Al cambiar el rol, repuebla los niveles con los de ese rol
+      renderPermisosToggles('uPermisos', nivelesDeRol(document.getElementById('uRol').value), false);
     }
 
     /* ── INTEGRACIONES (aviso: requieren backend real) ── */
@@ -1451,7 +1493,7 @@
       const info = ROLES_INFO[rol] || { label: rol };
       document.getElementById('rmodalTitulo').innerHTML = 'Permisos: <span>' + info.label + '</span>';
       const esAdmin = rol === 'admin';   // el administrador siempre tiene acceso total
-      renderPermisosToggles('rPermisos', esAdmin ? permisosDeRol('admin') : permisosDeRol(rol), esAdmin);
+      renderPermisosToggles('rPermisos', nivelesDeRol(esAdmin ? 'admin' : rol), esAdmin);
       document.getElementById('rmodalOverlay').classList.add('open');
     }
     function cerrarRol(e) {
@@ -1460,15 +1502,14 @@
     }
     function guardarRol() {
       if (rolEditando === 'admin') { cerrarRol(); return; }
-      const permisos = {};
-      document.querySelectorAll('#rPermisos input[data-mod]').forEach(c => permisos[c.dataset.mod] = c.checked);
-      // Guardar override del rol
+      const niveles = leerNiveles('rPermisos');
+      // Guardar los niveles del rol
       const guardados = permisosRolesGuardados();
-      guardados[rolEditando] = permisos;
+      guardados[rolEditando] = niveles;
       localStorage.setItem('permisos_roles', JSON.stringify(guardados));
       // Aplicar a todos los usuarios con ese rol (excepto el admin principal)
       const u = cargarUsuarios();
-      u.forEach(x => { if (x.rol === rolEditando && !x.owner) x.permisos = Object.assign({}, permisos); });
+      u.forEach(x => { if (x.rol === rolEditando && !x.owner) { x.niveles = Object.assign({}, niveles); x.permisos = permisosDeNiveles(niveles); } });
       guardarUsuarios(u);
       renderUsuarios();
       cerrarRol();
@@ -1476,6 +1517,14 @@
     }
     function escapeHtmlU(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
     function inicialesDe(nombre) { return (nombre || '?').split(' ').filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase(); }
+
+    // Resumen corto de qué puede hacer: ✏️ módulos que edita · 👁 los que solo ve
+    function resumenNiveles(x) {
+      const n = nivelesDeUsuario(x), corto = { facturacion:'Facturación', metas:'Metas', contenido:'Marketing', laboratorio:'Laboratorio', ajustes:'Ajustes' };
+      const ed = MODULOS.filter(m => n[m.id] === 'editar').map(m => corto[m.id]);
+      const ve = MODULOS.filter(m => n[m.id] === 'ver').map(m => corto[m.id]);
+      return (ed.length ? '✏️ ' + ed.join(', ') : '') + (ed.length && ve.length ? ' · ' : '') + (ve.length ? '👁 ' + ve.join(', ') : '') || '🚫 Sin acceso';
+    }
 
     function renderUsuarios() {
       const cont = document.getElementById('usuariosLista');
@@ -1489,6 +1538,7 @@
             <div class="u-email">${escapeHtmlU(x.email)}</div>
           </div>
           <span class="u-role-badge ${r.badge}">${r.label}</span>
+          <span class="u-niveles">${resumenNiveles(x)} · ${x.claveHash ? '🔒 con clave' : '<b style="color:#c0392b">⚠️ sin clave</b>'}</span>
           <div class="u-actions">
             <button class="btn-sm" onclick="abrirUsuario('${x.id}')">Editar</button>
             ${x.owner ? '' : `<button class="btn-sm danger" onclick="eliminarUsuario('${x.id}')">Eliminar</button>`}
@@ -1504,10 +1554,14 @@
       document.getElementById('umodalTitulo').innerHTML = x ? 'Editar <span>usuario</span>' : 'Nuevo <span>usuario</span>';
       document.getElementById('uNombre').value = x ? x.nombre : '';
       document.getElementById('uEmail').value  = x ? x.email  : '';
+      document.getElementById('uClave').value  = '';
+      document.getElementById('uClaveHint').textContent = (x && x.claveHash)
+        ? '🔒 Ya tiene clave. Déjelo en blanco para no cambiarla, o escriba una nueva.'
+        : '⚠️ Sin clave: cualquiera podría entrar como este usuario. Escriba una (mínimo 4 caracteres).';
       document.getElementById('uRol').value    = x ? x.rol    : 'recepcionista';
       document.getElementById('uRol').disabled = !!(x && x.owner);   // el admin principal no cambia de rol
-      const permisos = x ? (x.permisos || permisosDeRol(x.rol)) : permisosDeRol('recepcionista');
-      renderPermisosToggles('uPermisos', permisos, !!(x && x.owner));   // el admin principal tiene acceso total fijo
+      const niveles = x ? nivelesDeUsuario(x) : nivelesDeRol('recepcionista');
+      renderPermisosToggles('uPermisos', niveles, !!(x && x.owner));   // el admin principal tiene acceso total fijo
       document.getElementById('umodalOverlay').classList.add('open');
       setTimeout(() => document.getElementById('uNombre').focus(), 60);
     }
@@ -1520,19 +1574,22 @@
       const email  = document.getElementById('uEmail').value.trim();
       const rol    = document.getElementById('uRol').value;
       if (!nombre) { showToast('Escribe el nombre'); return; }
-      // Recoger los toggles de permisos
-      const permisos = {};
-      document.querySelectorAll('#uPermisos input[data-mod]').forEach(c => permisos[c.dataset.mod] = c.checked);
+      // Recoger los niveles (sin acceso / solo ver / puede editar)
+      const niveles = leerNiveles('uPermisos'), permisos = permisosDeNiveles(niveles);
+      const clave = document.getElementById('uClave').value;
+      if (clave && clave.length < 4) { showToast('La clave debe tener mínimo 4 caracteres'); return; }
       const u = cargarUsuarios();
       if (usuarioEditando) {
         const i = u.findIndex(y => y.id === usuarioEditando);
         if (i !== -1) {
           u[i].nombre = nombre; u[i].email = email;
-          if (u[i].owner) { u[i].permisos = permisosDeRol('admin'); }   // admin principal: acceso total fijo
-          else { u[i].rol = rol; u[i].permisos = permisos; }
+          if (u[i].owner) { u[i].niveles = nivelesDeRol('admin'); u[i].permisos = permisosDeRol('admin'); }   // admin principal: acceso total fijo
+          else { u[i].rol = rol; u[i].niveles = niveles; u[i].permisos = permisos; }
+          if (clave) u[i].claveHash = window.hashClave(u[i].id, clave);
         }
       } else {
-        u.push({ id: 'u_' + Date.now(), nombre, email, rol, permisos });
+        const id = 'u_' + Date.now();
+        u.push(Object.assign({ id, nombre, email, rol, niveles, permisos }, clave ? { claveHash: window.hashClave(id, clave) } : {}));
       }
       guardarUsuarios(u);
       renderUsuarios();
@@ -1759,7 +1816,7 @@
       setTimeout(() => t.classList.remove('show'), 2800);
     }
   </script>
-  <script src="sidebar.js?v=15"></script>
+  <script src="sidebar.js?v=18"></script>
   <script src="animo.js?v=3"></script>
 </body>
 </html>

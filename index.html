@@ -270,18 +270,14 @@
 
       <form id="loginForm" novalidate>
         <div class="form-group">
-          <label>Correo electrónico</label>
-          <input type="email" placeholder="tucorreo@ejemplo.com" />
-        </div>
-
-        <div class="form-group">
-          <label>Contraseña</label>
-          <input type="password" placeholder="••••••••" />
-        </div>
-
-        <div class="form-group">
           <label>Ingresar como</label>
           <select id="usuarioSelect"></select>
+        </div>
+
+        <div class="form-group">
+          <label>Clave</label>
+          <input type="password" id="loginClave" placeholder="••••" autocomplete="current-password" />
+          <div id="loginError" style="display:none;font-size:12px;color:#d07070;margin-top:6px"></div>
         </div>
 
         <label class="remember">
@@ -290,7 +286,7 @@
         </label>
 
         <div class="forgot">
-          <a href="#">¿Olvidaste tu contraseña?</a>
+          <a href="#" onclick="return false;" title="El administrador la cambia en Ajustes → Usuarios">¿Olvidó su clave? Pídala al administrador</a>
         </div>
 
         <button type="submit" class="btn-login">Ingresar al sistema</button>
@@ -323,6 +319,20 @@
           var opt = document.getElementById('usuarioSelect').selectedOptions[0];
           var uid = opt ? opt.value : '';
           var rol = opt ? opt.getAttribute('data-rol') : 'admin';
+          // Si el usuario tiene clave, hay que escribirla bien para entrar
+          var u = null;
+          try { u = (JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).filter(function (x) { return x.id === uid; })[0]; } catch (e2) {}
+          if (u && u.claveHash) {
+            var clave = document.getElementById('loginClave').value;
+            if (window.hashClave(uid, clave) !== u.claveHash) {
+              var err = document.getElementById('loginError');
+              err.textContent = clave ? 'Clave incorrecta. Intente de nuevo.' : 'Escriba su clave.';
+              err.style.display = 'block';
+              document.getElementById('loginClave').value = '';
+              document.getElementById('loginClave').focus();
+              return;
+            }
+          }
           // Guardar la sesión + usuario + rol: si "mantener" está marcado, persiste
           // aunque cierre el navegador (localStorage); si no, solo hasta cerrar.
           var store = document.getElementById('mantenerSesion').checked ? localStorage : sessionStorage;
@@ -340,6 +350,6 @@
     </div>
   </div>
 
-  <script src="sidebar.js?v=15"></script>
+  <script src="sidebar.js?v=18"></script>
 </body>
 </html>

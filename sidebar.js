@@ -10,17 +10,35 @@ window.cerrarSesion = function () {
   location.href = 'index.html';
 };
 
+/* ════════ CLAVE DE INGRESO ════════
+   Cada usuario puede tener una clave (se configura en Ajustes → Usuarios).
+   Se guarda cifrada con un resumen (no el texto). Seguridad "blanda" mientras
+   llega el login real con Supabase. */
+window.hashClave = function (uid, clave) {
+  var str = 'ips-fdz|' + uid + '|' + clave, h1 = 0x811c9dc5, h2 = 0x01000193;
+  for (var i = 0; i < str.length; i++) {
+    h1 ^= str.charCodeAt(i); h1 = Math.imul(h1, 0x01000193) >>> 0;
+    h2 = Math.imul(h2 ^ str.charCodeAt(i), 0x5bd1e995) >>> 0;
+  }
+  return ('0000000' + h1.toString(16)).slice(-8) + ('0000000' + h2.toString(16)).slice(-8);
+};
+
 /* ════════ PERMISOS ════════
    Cada usuario tiene sus permisos individuales (configurables en Ajustes).
    Como respaldo, si no hay usuario, se usan los permisos por rol.
    (Seguridad "blanda": organiza el acceso; el blindaje real llega con Supabase.) */
-var PERMISOS = {
-  admin:         ['facturacion','metas','contenido','laboratorio','ajustes'],
-  marketing:     ['contenido','metas'],
-  asistente:     ['metas'],
-  recepcionista: ['metas'],
-  auxiliar:      ['facturacion']
+/* Nivel de cada rol por módulo: 'editar' (puede modificar) o 'ver' (solo lectura).
+   Lo que no aparece = sin acceso. Ajustes → Usuarios permite cambiarlo por persona. */
+var NIVELES_ROL = {
+  admin:         { facturacion:'editar', metas:'editar', contenido:'editar', laboratorio:'editar', ajustes:'editar' },
+  marketing:     { contenido:'editar', metas:'ver' },
+  auxiliar:      { facturacion:'editar' },
+  tecnico:       { laboratorio:'editar', metas:'ver' },
+  asistente:     { metas:'ver' },
+  recepcionista: { metas:'ver' }
 };
+var PERMISOS = {};
+Object.keys(NIVELES_ROL).forEach(function (r) { PERMISOS[r] = Object.keys(NIVELES_ROL[r]); });
 /* Lista maestra de módulos (para migrar permisos al agregar funciones nuevas). */
 var TODOS_MODULOS = ['facturacion','metas','contenido','laboratorio','ajustes'];
 
@@ -41,6 +59,13 @@ var TODOS_MODULOS = ['facturacion','metas','contenido','laboratorio','ajustes'];
       // El CRM se eliminó: quien solo tenía acceso al CRM recibe los módulos de su rol
       var alguno = TODOS_MODULOS.some(function (k) { return u.permisos[k]; });
       if (!alguno && def.length) { def.forEach(function (k) { u.permisos[k] = true; }); cambio = true; }
+      // Niveles (ver / editar): quien no los tenía recibe los de su rol; lo demás queda en "solo ver"
+      if (!u.niveles) {
+        var nr = (u.owner || u.rol === 'admin') ? NIVELES_ROL.admin : (NIVELES_ROL[u.rol] || {});
+        u.niveles = {};
+        TODOS_MODULOS.forEach(function (k) { if (u.permisos[k]) u.niveles[k] = nr[k] || 'ver'; });
+        cambio = true;
+      }
     });
     if (cambio) localStorage.setItem('usuarios_sistema', JSON.stringify(users));
   } catch (e) {}
@@ -75,6 +100,25 @@ function moduloDeHref(href) {
   var f = (href || '').split('/').pop().split('?')[0];
   return PAGINA_MODULO[f] || null;
 }
+/* ¿El usuario actual puede MODIFICAR este módulo, o solo verlo? */
+function usuarioActual() {
+  var uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario');
+  try {
+    var users = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]');
+    for (var i = 0; i < users.length; i++) if (users[i].id === uid) return users[i];
+  } catch (e) {}
+  return null;
+}
+function nivelDe(modulo) {
+  if (!modulo || !puedeAcceder(modulo)) return '';
+  var u = usuarioActual();
+  if (!u) return (NIVELES_ROL[rolActual()] || NIVELES_ROL.admin)[modulo] || 'ver';
+  if (u.owner || u.rol === 'admin') return 'editar';   // el administrador siempre puede modificar
+  if (u.niveles && u.niveles[modulo]) return u.niveles[modulo];
+  return (NIVELES_ROL[u.rol] || {})[modulo] || 'ver';
+}
+window.puedeEditar = function (modulo) { return nivelDe(modulo) === 'editar'; };
+
 function puedeAcceder(modulo) {
   if (!modulo) return true;
   return permisosActuales().indexOf(modulo) !== -1;
@@ -92,8 +136,65 @@ function puedeAcceder(modulo) {
     var pagina = location.pathname.split('/').pop().split('?')[0] || 'index.html';
     var modulo = PAGINA_MODULO[pagina];
     if (modulo && !puedeAcceder(modulo)) { location.replace('inicio.html'); return; }
+    if (modulo && !puedeEditar(modulo)) activarSoloLectura();
   }
 })();
+
+/* ════════ MODO SOLO LECTURA ════════
+   Para quien tiene permiso de "Solo ver" en el módulo: puede mirar todo
+   (cambiar de mes, año, vista o filtro) pero no crear, editar ni borrar. */
+function activarSoloLectura() {
+  // Controles que SÍ se pueden usar en solo lectura (navegar y filtrar)
+  var LIBRES = ['vistaSelect','yearSelect','mesSelect','semSelect','filtroCanal','filtroProc','metaPick','searchInput'];
+  var ACCION = /editar|eliminar|abrir(Modal|Usuario|Rol)|nuev|guardar|toggle|setEstado|setBono|setPremio|setMes|setObjetivo|cargarDemo|limpiar|conectar|exportar/i;
+  var css = document.createElement('style');
+  css.textContent = [
+    'body.solo-lectura .main .btn-primary, body.solo-lectura .main .btn-sec, body.solo-lectura .main .btn-mini,',
+    'body.solo-lectura .main .btn-action, body.solo-lectura .main .meta-acciones, body.solo-lectura .main .meta-card.add,',
+    'body.solo-lectura .main .btn-save, body.solo-lectura .main .btn-danger, body.solo-lectura .main .btn-invite,',
+    'body.solo-lectura .main .btn-sm, body.solo-lectura .main .btn-conectar, body.solo-lectura .main .btn-exportar, body.solo-lectura .main .btn-nueva-factura, body.solo-lectura .main .btn-export { display: none !important; }',
+    'body.solo-lectura .main input:not(.libre), body.solo-lectura .main select:not(.libre), body.solo-lectura .main textarea { pointer-events: none; opacity: 0.6; }',
+    '.aviso-lectura { display: flex; align-items: center; gap: 10px; background: rgba(111,147,189,0.10); border: 1px solid rgba(111,147,189,0.35); color: #2f5a85; font-size: 13px; padding: 10px 14px; border-radius: 10px; margin-bottom: 18px; }'
+  ].join('\n');
+  document.head.appendChild(css);
+  function aviso() { if (window.Animo && Animo.sonido) Animo.sonido.borrar(); avisoFlotante('👁 Solo puede ver este módulo. Pida al administrador permiso para modificarlo.'); }
+  function preparar() {
+    document.body.classList.add('solo-lectura');
+    LIBRES.forEach(function (id) { var el = document.getElementById(id); if (el) el.classList.add('libre'); });
+    // Oculta los botones de acción fijos de la página (Nueva factura, Nuevo trabajo…)
+    document.querySelectorAll('.main button[onclick]').forEach(function (b) { if (ACCION.test(b.getAttribute('onclick'))) b.style.display = 'none'; });
+    var main = document.querySelector('.main');
+    if (main && !main.querySelector('.aviso-lectura')) {
+      var d = document.createElement('div');
+      d.className = 'aviso-lectura';
+      d.innerHTML = '👁 <span><b>Modo solo lectura.</b> Puede ver la información, pero no modificarla.</span>';
+      main.insertBefore(d, main.firstChild);
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', preparar); else preparar();
+  // Bloquea cualquier acción que modifique (clics en editar, casillas, filas editables…)
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('.main')) return;
+    var el = e.target.closest('[onclick], label');
+    if (!el) return;
+    var accion = el.tagName === 'LABEL' ? el.querySelector('input:not(.libre)') : ACCION.test(el.getAttribute('onclick') || '');
+    if (accion) { e.preventDefault(); e.stopPropagation(); aviso(); }
+  }, true);
+  document.addEventListener('focusin', function (e) {
+    var t = e.target;
+    if (t.closest && t.closest('.main') && /INPUT|SELECT|TEXTAREA/.test(t.tagName) && !t.classList.contains('libre')) { t.blur(); aviso(); }
+  });
+}
+function avisoFlotante(msg) {
+  var t = document.getElementById('avisoFlotante');
+  if (!t) {
+    t = document.createElement('div'); t.id = 'avisoFlotante';
+    t.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2b2a26;color:#fff;font-size:13px;padding:11px 18px;border-radius:10px;z-index:10000;box-shadow:0 8px 24px rgba(0,0,0,0.25);max-width:90vw;text-align:center;transition:opacity .3s';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg; t.style.opacity = '1';
+  clearTimeout(t._t); t._t = setTimeout(function () { t.style.opacity = '0'; }, 2600);
+}
 
 /* Oculta del menú las secciones que el rol no puede ver. */
 (function () {
