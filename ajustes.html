@@ -1224,7 +1224,7 @@
         <div class="config-card">
           <div class="config-card-title">🦷 Laboratorio Dental</div>
           <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">
-            Carga 8 trabajos de ejemplo (carillas, coronas e incrustaciones en distintos estados) con metas por procedimiento, y 10 materiales de ejemplo en el inventario.
+            Carga 8 trabajos de ejemplo (carillas, coronas e incrustaciones en distintos estados) con metas por procedimiento, 10 materiales de ejemplo en el inventario y 6 equipos con su mantenimiento.
           </p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px">
             <button class="btn-save" style="margin-top:0" onclick="cargarDemoLaboratorio()">📥 &nbsp;Cargar trabajos</button>
@@ -1667,7 +1667,7 @@
         'difusiones_ips', 'bots_ips', 'plantillas_ips', 'tareas_ips',
         'etapas_pipeline_ips', 'vista_pipeline_ips', 'horarios_ips',
         'agente_ia_config', 'agente_ia_activo', 'config_clinica',
-        'gamificacion_ips', 'metas_ips', 'mkt_contenido', 'mkt_metas', 'lab_ordenes', 'lab_metas', 'lab_procs', 'lab_tecnicos', 'lab_correos', 'lab_inventario', 'lab_movimientos'
+        'gamificacion_ips', 'metas_ips', 'mkt_contenido', 'mkt_metas', 'lab_ordenes', 'lab_metas', 'lab_procs', 'lab_tecnicos', 'lab_correos', 'lab_inventario', 'lab_movimientos', 'lab_equipos', 'lab_mantenimientos'
       ];
       datosOperacionales.forEach(k => localStorage.removeItem(k));
 
@@ -1776,6 +1776,8 @@
       localStorage.removeItem('lab_procs');
       localStorage.removeItem('lab_inventario');
       localStorage.removeItem('lab_movimientos');
+      localStorage.removeItem('lab_equipos');
+      localStorage.removeItem('lab_mantenimientos');
       showToast('Laboratorio: abra el módulo para ver el ejemplo');
     }
     function limpiarLaboratorio() {
@@ -1846,7 +1848,7 @@
       setTimeout(() => t.classList.remove('show'), 2800);
     }
   </script>
-  <script src="sidebar.js?v=22"></script>
+  <script src="sidebar.js?v=23"></script>
   <script src="animo.js?v=3"></script>
 </body>
 </html>

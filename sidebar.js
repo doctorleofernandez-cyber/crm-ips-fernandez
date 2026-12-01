@@ -93,7 +93,7 @@ var PAGINA_MODULO = {
   'facturacion.html':'facturacion', 'reportes-facturacion.html':'facturacion',
   'metas.html':'metas',
   'marketing.html':'contenido',
-  'laboratorio.html':'laboratorio', 'inventario-lab.html':'laboratorio',
+  'laboratorio.html':'laboratorio', 'inventario-lab.html':'laboratorio', 'equipos-lab.html':'laboratorio',
   'ajustes.html':'ajustes'
 };
 function rolActual() {
