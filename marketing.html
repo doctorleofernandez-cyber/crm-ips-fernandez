@@ -299,9 +299,15 @@
 
   let contenido = [];
   let metasCanal = {};
-  let anioActual = new Date().getFullYear();
-  let mesSel = new Date().getMonth();
-  let semSel = Math.floor((new Date().getDate() - 1) / 7);
+  /* El módulo arranca en 2027: los años anteriores no se muestran
+     (las publicaciones viejas, si las hay, quedan guardadas pero ocultas). */
+  const ANIO_INICIO = 2027;
+  const enInicio = new Date().getFullYear() < ANIO_INICIO;   // ¿todavía no llega 2027?
+  let anioActual = Math.max(new Date().getFullYear(), ANIO_INICIO);
+  let mesSel = enInicio ? 0 : new Date().getMonth();
+  let semSel = enInicio ? 0 : Math.floor((new Date().getDate() - 1) / 7);
+  /* Fecha de referencia: hoy, o el 1 de enero de 2027 si aún no llega. */
+  function hoyRef() { return enInicio ? new Date(ANIO_INICIO, 0, 1) : new Date(); }
   let vista = 'mensual';
   let chartCanal = null;
 
@@ -320,7 +326,7 @@
 
   /* ── Datos de ejemplo (no en blanco) ── */
   function seedEjemplo() {
-    const hoy = new Date(), y = hoy.getFullYear(), mo = hoy.getMonth();
+    const hoy = hoyRef(), y = hoy.getFullYear(), mo = hoy.getMonth();
     const iso = (d) => new Date(y, mo, d).toISOString().slice(0, 10);
     const r = () => Math.random().toString(36).slice(2, 6);
     contenido = [
@@ -368,10 +374,10 @@
 
   /* ── Selectores ── */
   function pintarYear() {
-    const a = new Date().getFullYear();
-    const set = new Set([a - 1, a, a + 1]);
+    const a = Math.max(new Date().getFullYear(), ANIO_INICIO);
+    const set = new Set([a, a + 1]);
     contenido.forEach(p => { const y = new Date(p.fecha + 'T00:00:00').getFullYear(); if (y) set.add(y); });
-    const lista = Array.from(set).sort((x, y) => y - x);
+    const lista = Array.from(set).filter(x => x >= ANIO_INICIO).sort((x, y) => x - y);
     document.getElementById('yearSelect').innerHTML = lista.map(x => `<option value="${x}" ${x === anioActual ? 'selected' : ''}>${x}</option>`).join('');
   }
   function pintarMes() {
@@ -560,7 +566,9 @@
   /* ── Render general ── */
   function render() {
     const hoy = new Date();
-    document.getElementById('mesChip').textContent = '📅 ' + MESES_LARGO[hoy.getMonth()] + ' ' + hoy.getFullYear();
+    document.getElementById('mesChip').textContent = enInicio
+      ? '📅 Marketing desde enero ' + ANIO_INICIO
+      : '📅 ' + MESES_LARGO[hoy.getMonth()] + ' ' + hoy.getFullYear();
     pintarYear(); pintarMes(); pintarSem(); pintarFiltroCanal();
     renderKPIs(); renderCanales(); renderChart(); renderResp(); renderParrilla();
   }
@@ -576,7 +584,7 @@
     document.getElementById('pId').value = '';
     document.getElementById('tituloPieza').innerHTML = 'Nueva <span>publicación</span>';
     // fecha por defecto: hoy
-    document.getElementById('pFecha').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('pFecha').value = hoyRef().toISOString().slice(0, 10);
     document.getElementById('ovPieza').classList.add('open');
   }
   function editarPieza(id) {
