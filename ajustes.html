@@ -1942,7 +1942,7 @@
       if (Array.isArray(existen) && existen.length > 0 &&
           !confirm(`Ya tiene ${existen.length} meta(s). ¿Agregar las 3 de prueba de todas formas?`)) return;
 
-      const y = String(new Date().getFullYear());
+      const y = String(Math.max(new Date().getFullYear(), 2027))  // las metas arrancan en 2027;
       const r = () => Math.random().toString(36).slice(2, 6);
       const nuevas = [
         { id:'meta_pac'+r(), nombre:'Pacientes nuevos', tipo:'numero', unidad:'pacientes', color:'#b49a62',
