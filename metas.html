@@ -519,12 +519,12 @@
     localStorage.setItem('metas_proy2027_cargada', '1');
   }
 
-  /* ── Proyección a 10 años (2027–2036) con crecimiento del 10 % anual ──
+  /* ── Proyección a 20 años (2027–2046) con crecimiento del 10 % anual ──
      Meta mensual del año 2027+k = $163.444.708 × 1,10^k (igual los 12 meses).
      Solo llena los años que la meta de Recaudo aún no tiene: nunca pisa lo editado. */
-  const PROY_BASE_MES = 163444708, PROY_DESDE = 2027, PROY_ANIOS = 10, PROY_CREC = 0.10;
+  const PROY_BASE_MES = 163444708, PROY_DESDE = 2027, PROY_ANIOS = 20, PROY_CREC = 0.10;
   function agregarProyeccion10() {
-    if (localStorage.getItem('metas_proy10_cargada')) return;
+    if (localStorage.getItem('metas_proy20_cargada')) return;
     let m = metas.find(x => x.id === 'meta_recaudo');
     if (!m) { m = { id:'meta_recaudo', nombre:'Recaudo', tipo:'dinero', unidad:'$', color:'#b49a62', anios:{} }; metas.unshift(m); }
     m.anios = m.anios || {};
@@ -535,10 +535,10 @@
       if (vacio) m.anios[a] = { objetivos: Array(12).fill(Math.round(PROY_BASE_MES * Math.pow(1 + PROY_CREC, k))), meses: (da && da.meses) || Array(12).fill(null) };
     }
     guardarMetas();
-    localStorage.setItem('metas_proy10_cargada', '1');
+    localStorage.setItem('metas_proy20_cargada', '1');
   }
 
-  /* Cuadro con todos los años que tienen meta (p. ej. la proyección a 10 años).
+  /* Cuadro con todos los años que tienen meta (p. ej. la proyección a 20 años).
      Tocar un año lo abre en el panel. */
   function renderProyeccion(meta) {
     const box = document.getElementById('proyWrap');
@@ -647,8 +647,9 @@
 
   /* ── Selector de año ── */
   function pintarYearSelect() {
+    // Siempre se ofrecen 20 años desde 2027 (o desde el año en curso, si ya pasó)
     const actual = Math.max(new Date().getFullYear(), ANIO_INICIO);
-    const anios = new Set([actual, actual + 1]);
+    const anios = new Set(Array.from({ length: 20 }, (_, k) => actual + k));
     metas.forEach(m => Object.keys(m.anios || {}).forEach(a => anios.add(Number(a))));
     const lista = Array.from(anios).filter(a => a >= ANIO_INICIO).sort((a, b) => a - b);
     const sel = document.getElementById('yearSelect');

@@ -374,8 +374,9 @@
 
   /* ── Selectores ── */
   function pintarYear() {
+    // Siempre se ofrecen 20 años desde 2027 (o desde el año en curso, si ya pasó)
     const a = Math.max(new Date().getFullYear(), ANIO_INICIO);
-    const set = new Set([a, a + 1]);
+    const set = new Set(Array.from({ length: 20 }, (_, k) => a + k));
     contenido.forEach(p => { const y = new Date(p.fecha + 'T00:00:00').getFullYear(); if (y) set.add(y); });
     const lista = Array.from(set).filter(x => x >= ANIO_INICIO).sort((x, y) => x - y);
     document.getElementById('yearSelect').innerHTML = lista.map(x => `<option value="${x}" ${x === anioActual ? 'selected' : ''}>${x}</option>`).join('');
