@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gestión humana</title>
+  <script src="tema.js"></script>
+  <link rel="stylesheet" href="light-theme.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --negro: #000000; --negro-panel: rgba(14,14,22,0.82);
+      --dorado: #b49a62; --dorado-claro: #d4c39a; --blanco: #ffffff; --gris: #888888;
+      --verde: #4f9d4f; --rojo: #d07070; --amarillo: #d4a85a;
+    }
+    body { background: #faf9f6; font-family: 'Inter', sans-serif; color: #2b2a26; min-height: 100vh; display: flex; }
+
+    /* Sidebar */
+    .sidebar { width: 220px; flex-shrink: 0; min-height: 100vh; background: var(--negro-panel); border-right: 1px solid rgba(180,154,98,0.15); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; height: 100vh; }
+    .sidebar-logo { padding: 22px 18px; border-bottom: 1px solid rgba(180,154,98,0.12); display: flex; align-items: center; gap: 10px; }
+    .logo-icon { width: 40px; height: auto; flex-shrink: 0; filter: drop-shadow(0 0 6px rgba(180,154,98,0.2)); }
+    .logo-text { font-family: 'Playfair Display', serif; font-size: 13px; font-weight: 700; line-height: 1.3; color: var(--blanco); }
+    .logo-text span { color: var(--dorado); }
+    .logo-sub { font-size: 9px; color: var(--gris); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 1px; }
+    .nav { flex: 1; padding: 14px 10px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+    .nav-section { font-size: 9px; color: #8a867c; letter-spacing: 2px; text-transform: uppercase; padding: 8px 10px 3px; margin-top: 4px; }
+    .nav-item { display: flex; align-items: center; gap: 9px; padding: 9px 10px; border-radius: 7px; cursor: pointer; font-size: 12.5px; color: var(--gris); transition: all 0.2s; text-decoration: none; }
+    .nav-item:hover { background: rgba(180,154,98,0.06); color: var(--blanco); }
+    .nav-item.active { background: rgba(180,154,98,0.12); color: var(--dorado); }
+    .nav-icon { font-size: 14px; width: 18px; text-align: center; flex-shrink: 0; }
+    .sidebar-footer { padding: 14px 18px; border-top: 1px solid rgba(255,255,255,0.06); }
+    .user-info { display: flex; align-items: center; gap: 9px; }
+    .user-avatar { width: 32px; height: 32px; background: rgba(180,154,98,0.15); border: 1px solid rgba(180,154,98,0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--dorado); font-weight: 700; flex-shrink: 0; }
+    .user-name { font-size: 12px; font-weight: 500; }
+    .user-role { font-size: 10px; color: var(--gris); }
+
+    /* Main */
+    .main { margin-left: 220px; flex: 1; padding: 32px 36px; min-height: 100vh; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; gap: 14px; flex-wrap: wrap; }
+    .page-title { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; color: #2b2a26; }
+    .page-title span { color: var(--dorado); }
+    .page-sub { font-size: 12px; color: #8a867c; margin-top: 3px; }
+    .topbar-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .sel { font-size: 13px; font-weight: 600; color: #6b675e; background: rgba(255,255,255,0.62); border: 1px solid rgba(0,0,0,0.12); padding: 9px 12px; border-radius: 8px; cursor: pointer; outline: none; }
+    .sel:focus { border-color: rgba(180,154,98,0.45); }
+    .btn-primary { font-size: 12px; font-weight: 600; background: var(--dorado); color: var(--negro); border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; transition: opacity 0.2s; }
+    .btn-primary:hover { opacity: 0.85; }
+    .btn-sec { font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.62); border: 1px solid rgba(0,0,0,0.12); color: #6b675e; padding: 10px 16px; border-radius: 8px; cursor: pointer; }
+    .btn-sec:hover { background: rgba(180,154,98,0.12); border-color: rgba(180,154,98,0.35); color: #8a7444; }
+
+    .mes-chip { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 12.5px; font-weight: 600; color: #8a7444; background: rgba(180,154,98,0.14); border: 1px solid rgba(180,154,98,0.35); padding: 5px 12px; border-radius: 20px; }
+
+    /* KPIs */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 26px; }
+    .stat-card { background: rgba(255,255,255,0.62); border: 1px solid rgba(0,0,0,0.07); border-radius: 12px; padding: 18px 20px; box-shadow: 0 4px 18px rgba(70,60,40,0.07); }
+    .stat-label { font-size: 11px; color: #8a867c; font-weight: 500; }
+    .stat-value { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: #2b2a26; margin-top: 6px; }
+    .stat-value.ok { color: #4f9d4f; } .stat-value.warn { color: #cc8a2b; }
+
+    .section-title { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 700; color: #2b2a26; margin: 6px 0 14px; }
+
+    /* Tarjetas por canal */
+    .canales-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; margin-bottom: 30px; }
+    .canal-card { background: rgba(255,255,255,0.66); border: 1px solid rgba(0,0,0,0.08); border-radius: 14px; padding: 16px 18px; box-shadow: 0 4px 18px rgba(70,60,40,0.07); }
+    .canal-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .canal-ic { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; font-size: 17px; flex-shrink: 0; }
+    .canal-nom { font-size: 13.5px; font-weight: 600; color: #2b2a26; }
+    .canal-num { font-size: 12px; color: #6b675e; margin-left: auto; font-weight: 600; }
+    .canal-bar { height: 8px; background: rgba(0,0,0,0.07); border-radius: 5px; overflow: hidden; }
+    .canal-bar-fill { height: 100%; border-radius: 5px; transition: width 0.4s; }
+    .canal-meta { display: flex; justify-content: space-between; margin-top: 8px; font-size: 11.5px; color: #8a867c; }
+    .canal-estado { font-weight: 600; }
+    .canal-estado.ok { color: #4f9d4f; } .canal-estado.bad { color: #c0392b; }
+
+    /* Paneles */
+    .panel { background: rgba(255,255,255,0.62); border: 1px solid rgba(0,0,0,0.07); border-radius: 14px; padding: 22px; box-shadow: 0 4px 18px rgba(70,60,40,0.07); margin-bottom: 22px; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+    .ph-title { font-size: 14px; font-weight: 600; color: #2b2a26; }
+    .chart-box { position: relative; height: 300px; }
+
+    /* Tablas */
+    .tbl { width: 100%; border-collapse: collapse; }
+    .tbl th { text-align: left; font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #8a867c; padding: 9px 10px; border-bottom: 1px solid rgba(0,0,0,0.08); }
+    .tbl th.num, .tbl td.num { text-align: right; }
+    .tbl td { padding: 9px 10px; font-size: 13px; color: #3a3228; border-bottom: 1px solid rgba(0,0,0,0.05); vertical-align: middle; }
+    .tbl tr:last-child td { border-bottom: none; }
+    .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 11px; }
+    .resp-nom { font-weight: 600; color: #2b2a26; }
+
+    .estado-sel { font-size: 11.5px; font-weight: 600; border: 1px solid rgba(0,0,0,0.12); border-radius: 7px; padding: 5px 8px; cursor: pointer; outline: none; background: rgba(255,255,255,0.8); }
+    .e-recibido { color: #8a7a52; } .e-diseno { color: #2f6fb0; } .e-fabricacion { color: #b5651d; } .e-terminado { color: #3f8a3f; } .e-entregado { color: #2b2a26; }
+    .unid { font-weight: 700; color: #2b2a26; }
+    .est { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 11px; white-space: nowrap; }
+    .est-ok { background: rgba(79,157,79,0.12); color: #3f8a3f; }
+    .est-bajo { background: rgba(212,168,90,0.18); color: #a8741c; }
+    .est-agotado { background: rgba(192,57,43,0.12); color: #c0392b; }
+    .vence { font-size: 11px; margin-top: 2px; }
+    .vence.pronto { color: #a8741c; } .vence.vencido { color: #c0392b; font-weight: 600; }
+    .stock { font-weight: 700; color: #2b2a26; font-size: 14px; }
+    .stock-min { font-size: 11px; color: #8a867c; }
+    .barra { height: 6px; background: rgba(0,0,0,0.07); border-radius: 4px; overflow: hidden; margin-top: 4px; width: 90px; margin-left: auto; }
+    .barra > div { height: 100%; border-radius: 4px; }
+    .filtros { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .buscar { flex: 1; min-width: 180px; background: rgba(255,255,255,0.8); border: 1px solid rgba(0,0,0,0.12); border-radius: 8px; padding: 9px 12px; font-size: 13px; outline: none; }
+    .mov-ent { color: #3f8a3f; font-weight: 700; } .mov-sal { color: #c0392b; font-weight: 700; }
+    .compra-row { display: grid; grid-template-columns: minmax(0,1fr) 90px 80px; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,0.06); font-size: 13px; }
+    .compra-row input { width: 100%; text-align: right; background: #fff; border: 1px solid rgba(0,0,0,0.12); border-radius: 7px; padding: 7px 9px; font-size: 13px; outline: none; }
+    .eq-ok { background: rgba(79,157,79,0.12); color: #3f8a3f; }
+    .eq-pronto { background: rgba(212,168,90,0.18); color: #a8741c; }
+    .eq-vencido { background: rgba(192,57,43,0.12); color: #c0392b; }
+    .eq-sin { background: rgba(0,0,0,0.06); color: #6b675e; }
+    .op-operativo { color: #3f8a3f; } .op-mantenimiento { color: #a8741c; } .op-fuera { color: #c0392b; }
+    .fecha-g { font-weight: 600; color: #2b2a26; }
+    .gh-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+    .gh-tab { font-size: 13px; font-weight: 600; padding: 9px 14px; border-radius: 9px; border: 1px solid rgba(0,0,0,0.10); background: rgba(255,255,255,0.7); color: #6b675e; cursor: pointer; }
+    .gh-tab.active { background: #2b2a26; color: #fff; border-color: #2b2a26; }
+    .gh-sec { display: none; } .gh-sec.active { display: block; }
+    .docs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+    .docs label { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: #3a3228; cursor: pointer; }
+    .doc-pct { font-size: 11px; color: #8a867c; }
+    .alerta { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(0,0,0,0.06); font-size: 13px; }
+    .alerta .ic { font-size: 18px; } .alerta .q { flex: 1; } .alerta .cuando { font-weight: 700; white-space: nowrap; }
+    .rojo { color: #c0392b; } .ambar { color: #a8741c; } .verde { color: #3f8a3f; }
+    .cumple { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(0,0,0,0.06); font-size: 13px; }
+    .cumple .dia { width: 44px; height: 44px; border-radius: 12px; background: rgba(180,154,98,0.14); display: grid; place-items: center; font-weight: 800; color: #8a7444; }
+    .ley { font-size: 11.5px; color: #8a867c; margin-top: 10px; line-height: 1.5; }
+    @media (max-width: 760px) { .docs { grid-template-columns: 1fr; } }
+    .proc-row { display: grid; grid-template-columns: 46px minmax(0,1fr) 74px 30px; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,0.06); }
+    .proc-row input { width: 100%; background: #fff; border: 1px solid rgba(0,0,0,0.12); border-radius: 7px; padding: 8px 9px; font-size: 13px; outline: none; font-family: 'Inter', sans-serif; }
+    .proc-row .p-icon { text-align: center; font-size: 16px; padding: 6px 2px; }
+    .proc-row .p-meta { text-align: right; }
+    .proc-head { display: grid; grid-template-columns: 46px minmax(0,1fr) 74px 30px; gap: 8px; font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #8a7444; padding-bottom: 4px; }
+    .tec-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(0,0,0,0.06); font-size: 13px; }
+    .tec-tag { font-size: 10.5px; color: #8a867c; margin-left: 6px; }
+    .tec-grupo { font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #8a7444; margin: 14px 0 2px; }
+    .tec-grupo:first-child { margin-top: 0; }
+    .papel { font-size: 11.5px; color: #6b675e; white-space: nowrap; }
+    .cli { font-size: 11.5px; color: #6b675e; margin-top: 2px; }
+    .obs { font-size: 11px; color: #8a867c; margin-top: 2px; max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .env-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; background: rgba(180,154,98,0.10); border: 1px solid rgba(180,154,98,0.3); border-radius: 14px; padding: 4px 10px; margin: 0 6px 6px 0; cursor: pointer; }
+    .env-chip input { margin: 0; }
+    .env-chip.vacio { opacity: 0.5; cursor: default; }
+    .env-n { font-size: 10.5px; color: #8a7444; margin-left: 4px; }
+    .correo-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid rgba(0,0,0,0.06); font-size: 13px; }
+    .correo-row input { width: 100%; background: #fff; border: 1px solid rgba(0,0,0,0.12); border-radius: 7px; padding: 8px 10px; font-size: 12.5px; outline: none; }
+
+    .canal-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+    .canal-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .btn-mini { background: rgba(255,255,255,0.85); border: 1px solid rgba(0,0,0,0.1); border-radius: 6px; width: 28px; height: 28px; cursor: pointer; font-size: 12px; color: #8a7444; }
+    .btn-mini:hover { background: rgba(180,154,98,0.15); }
+    .empty { text-align: center; padding: 36px 20px; color: #8a867c; font-size: 13px; }
+
+    /* Modal */
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(40,30,12,0.45); z-index: 200; align-items: center; justify-content: center; }
+    .overlay.open { display: flex; }
+    .modal { background: #fdfcfa; border: 1px solid rgba(180,154,98,0.35); border-radius: 14px; width: 100%; max-width: 520px; padding: 32px; position: relative; box-shadow: 0 24px 60px rgba(70,60,40,0.22); max-height: 92vh; overflow-y: auto; }
+    .modal-close { position: absolute; top: 16px; right: 16px; background: none; border: none; color: #8a867c; font-size: 18px; cursor: pointer; }
+    .modal-close:hover { color: #8a7444; }
+    .modal-title { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; margin-bottom: 22px; color: #2b2a26; }
+    .modal-title span { color: #8a7444; }
+    .form-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .form-group.full { grid-column: span 2; }
+    .form-group label { font-size: 10px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: #8a7444; }
+    .form-group input, .form-group select { background: rgba(255,255,255,0.75); border: 1px solid rgba(0,0,0,0.10); border-radius: 8px; padding: 10px 14px; font-size: 13px; color: #2b2a26; font-family: 'Inter', sans-serif; outline: none; }
+    .form-group input:focus, .form-group select:focus { border-color: rgba(180,154,98,0.45); }
+    .form-group select option { background: #fdfcfa; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(0,0,0,0.07); }
+    .btn-cancel { padding: 10px 20px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.12); background: rgba(255,255,255,0.62); color: #6b675e; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-guardar { padding: 10px 24px; border-radius: 8px; border: none; background: linear-gradient(135deg, var(--dorado), var(--dorado-claro)); color: #2b2a26; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .metas-canal-row { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid rgba(0,0,0,0.06); }
+    .metas-canal-row:last-child { border: none; }
+    .metas-canal-row .mc-nom { flex: 1; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+    .metas-canal-row input { width: 90px; text-align: right; background: rgba(255,255,255,0.85); border: 1px solid rgba(0,0,0,0.12); border-radius: 7px; padding: 8px 10px; font-size: 13px; outline: none; }
+
+    .sidebar { background: #f2f0eb !important; }
+
+    @media (max-width: 760px) {
+      .main { margin-left: 0; padding: 70px 14px 28px; max-width: 100vw; overflow-x: hidden; }
+      .main > * { max-width: 100%; min-width: 0; }
+      .topbar { flex-direction: column; align-items: stretch; gap: 12px; }
+      .topbar-actions { width: 100%; }
+      .topbar-actions .sel, .topbar-actions .btn-primary, .topbar-actions .btn-sec { flex: 1; min-height: 44px; }
+      .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .stat-value { font-size: 20px; }
+      .canales-grid { grid-template-columns: 1fr; }
+      .chart-box { height: 260px; }
+      .tbl-wrap { overflow-x: auto; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-group.full { grid-column: span 1; }
+      .form-group input, .form-group select { font-size: 14px; padding: 11px 12px; }
+      .modal-footer { flex-direction: column-reverse; }
+      .btn-cancel, .btn-guardar { width: 100%; min-height: 44px; }
+    }
+  </style>
+<link rel="stylesheet" href="sidebar.css?v=7" />
+<link rel="stylesheet" href="crm.css" />
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <img src="assets/logo.png" alt="Logo" class="logo-icon" />
+      <div><div class="logo-text">IPS Fernández <span>O&M</span></div><div class="logo-sub">Gestión humana</div></div>
+    </div>
+    <nav class="nav"></nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar">LF</div>
+        <div><div class="user-name">IPS Fernández O & M</div><div class="user-role">doctorleofernandez</div></div>
+      </div>
+      <button class="logout-btn" onclick="cerrarSesion()">→ Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 class="page-title">Gestión <span>humana</span></h1>
+        <div class="page-sub" id="subtitulo">Personal, contratos, afiliaciones, vacaciones y ausencias</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn-sec" onclick="abrirModalAusencia(null)">📅 Registrar ausencia</button>
+        <button class="btn-primary" onclick="abrirModalEmpleado()">＋ Nuevo empleado</button>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">Empleados activos</div><div class="stat-value" id="kAct">0</div></div>
+      <div class="stat-card"><div class="stat-label">Nómina mensual (salarios)</div><div class="stat-value" id="kNomina">$0</div></div>
+      <div class="stat-card"><div class="stat-label">Alertas pendientes</div><div class="stat-value warn" id="kAlertas">0</div></div>
+      <div class="stat-card"><div class="stat-label">Cumpleaños este mes</div><div class="stat-value" id="kCumple">0</div></div>
+    </div>
+
+    <div class="gh-tabs">
+      <button class="gh-tab active" data-tab="empleados" onclick="verTab('empleados')">👥 Empleados</button>
+      <button class="gh-tab" data-tab="alertas" onclick="verTab('alertas')">⚠️ Alertas</button>
+      <button class="gh-tab" data-tab="ausencias" onclick="verTab('ausencias')">📅 Vacaciones y ausencias</button>
+      <button class="gh-tab" data-tab="cumples" onclick="verTab('cumples')">🎂 Cumpleaños y aniversarios</button>
+    </div>
+
+    <!-- Empleados -->
+    <div class="gh-sec active" id="tab-empleados">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="ph-title">👥 Empleados</div>
+          <div class="filtros" style="flex:1;justify-content:flex-end">
+            <input class="buscar" id="buscar" placeholder="🔍 Buscar nombre, cargo o documento…" oninput="renderEmpleados()" />
+            <select class="sel" id="filtroEst" onchange="renderEmpleados()">
+              <option value="activo">Activos</option><option value="retirado">Retirados</option><option value="">Todos</option>
+            </select>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Empleado</th><th>Cargo</th><th>Contrato</th><th class="num">Salario</th><th>Vacaciones</th><th>Documentos</th><th></th></tr></thead>
+            <tbody id="empBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alertas -->
+    <div class="gh-sec" id="tab-alertas">
+      <div class="panel">
+        <div class="panel-head"><div class="ph-title">⚠️ Alertas de gestión humana</div></div>
+        <div id="alertasCont"></div>
+        <div class="ley">ℹ️ Guía general: para no renovar un contrato a término fijo hay que avisar por escrito con al menos 30 días de anticipación (art. 46 del Código Sustantivo del Trabajo); si no se avisa, se prorroga. Por cada año trabajado corresponden 15 días hábiles de vacaciones (art. 186 CST). Los exámenes médicos ocupacionales periódicos se programan según el sistema de seguridad y salud en el trabajo (SG-SST) de la empresa. Confirme los casos particulares con su contador o abogado laboral.</div>
+      </div>
+    </div>
+
+    <!-- Ausencias -->
+    <div class="gh-sec" id="tab-ausencias">
+      <div class="panel">
+        <div class="panel-head"><div class="ph-title">📅 Vacaciones, incapacidades, permisos y licencias</div></div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Empleado</th><th>Tipo</th><th>Desde</th><th>Hasta</th><th class="num">Días</th><th>Notas</th><th></th></tr></thead>
+            <tbody id="ausBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cumpleaños -->
+    <div class="gh-sec" id="tab-cumples">
+      <div class="panel">
+        <div class="panel-head"><div class="ph-title">🎂 Próximos cumpleaños y aniversarios (60 días)</div></div>
+        <div id="cumplesCont"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal empleado -->
+  <div class="overlay" id="ovEmp" onclick="cerrarOverlay(event,'ovEmp')">
+    <div class="modal" style="max-width:640px">
+      <button class="modal-close" onclick="cerrar('ovEmp')">✕</button>
+      <div class="modal-title" id="tituloEmp">Nuevo <span>empleado</span></div>
+      <form id="empForm" onsubmit="guardarEmpleado(event)">
+        <input type="hidden" id="eId" />
+        <div class="tec-grupo">Datos personales</div>
+        <div class="form-grid">
+          <div class="form-group full"><label>Nombre completo</label><input type="text" id="eNombre" required /></div>
+          <div class="form-group"><label>Tipo de documento</label><select id="eTipoDoc"><option>Cédula de ciudadanía</option><option>Cédula de extranjería</option><option>PPT</option><option>Pasaporte</option></select></div>
+          <div class="form-group"><label>Número de documento</label><input type="text" id="eDoc" /></div>
+          <div class="form-group"><label>Fecha de nacimiento</label><input type="date" id="eNac" /></div>
+          <div class="form-group"><label>Teléfono</label><input type="text" id="eTel" /></div>
+          <div class="form-group"><label>Correo</label><input type="email" id="eCorreo" /></div>
+          <div class="form-group"><label>Dirección</label><input type="text" id="eDir" /></div>
+          <div class="form-group full"><label>Contacto de emergencia</label><input type="text" id="eEmerg" placeholder="Nombre, parentesco y teléfono" /></div>
+        </div>
+        <div class="tec-grupo" style="margin-top:16px">Contrato</div>
+        <div class="form-grid">
+          <div class="form-group"><label>Cargo</label><input type="text" id="eCargo" list="listaCargos" required /><datalist id="listaCargos"></datalist></div>
+          <div class="form-group"><label>Área</label><input type="text" id="eArea" placeholder="Ej: Clínica, Administración" /></div>
+          <div class="form-group"><label>Tipo de contrato</label><select id="eContrato" onchange="mostrarFin()">
+            <option value="indefinido">Término indefinido</option><option value="fijo">Término fijo</option><option value="obra">Obra o labor</option>
+            <option value="servicios">Prestación de servicios</option><option value="aprendizaje">Aprendizaje (SENA)</option></select></div>
+          <div class="form-group"><label>Fecha de ingreso</label><input type="date" id="eIngreso" required /></div>
+          <div class="form-group" id="grpFin"><label>Fin del contrato</label><input type="date" id="eFin" /></div>
+          <div class="form-group"><label>Salario / honorarios mensuales ($)</label><input type="number" id="eSalario" min="0" step="any" /></div>
+          <div class="form-group"><label>Estado</label><select id="eEstado"><option value="activo">🟢 Activo</option><option value="retirado">⚪ Retirado</option></select></div>
+          <div class="form-group"><label>Fecha de retiro</label><input type="date" id="eRetiro" /></div>
+          <div class="form-group full"><label>Días de vacaciones ya tomados antes de usar el sistema</label><input type="number" id="eVacPrev" min="0" step="0.5" placeholder="0" /></div>
+        </div>
+        <div class="tec-grupo" style="margin-top:16px">Seguridad social y pago</div>
+        <div class="form-grid">
+          <div class="form-group"><label>EPS</label><input type="text" id="eEps" /></div>
+          <div class="form-group"><label>Fondo de pensiones</label><input type="text" id="eAfp" /></div>
+          <div class="form-group"><label>ARL</label><input type="text" id="eArl" /></div>
+          <div class="form-group"><label>Caja de compensación</label><input type="text" id="eCaja" /></div>
+          <div class="form-group full"><label>Cuenta para el pago</label><input type="text" id="eBanco" placeholder="Banco, tipo y número de cuenta" /></div>
+          <div class="form-group"><label>Último examen médico ocupacional</label><input type="date" id="eExamen" /></div>
+          <div class="form-group"><label>Próximo examen ocupacional</label><input type="date" id="eExamenProx" /></div>
+        </div>
+        <div class="tec-grupo" style="margin-top:16px">Documentos en la carpeta</div>
+        <div class="docs" id="eDocs"></div>
+        <div class="form-group" style="margin-top:12px"><label>Observaciones</label><input type="text" id="eObs" /></div>
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" onclick="cerrar('ovEmp')">Cancelar</button>
+          <button type="submit" class="btn-guardar">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal ausencia -->
+  <div class="overlay" id="ovAus" onclick="cerrarOverlay(event,'ovAus')">
+    <div class="modal">
+      <button class="modal-close" onclick="cerrar('ovAus')">✕</button>
+      <div class="modal-title">Registrar <span>ausencia</span></div>
+      <form id="ausForm" onsubmit="guardarAusencia(event)">
+        <div class="form-grid">
+          <div class="form-group full"><label>Empleado</label><select id="aEmp" onchange="infoVacaciones()"></select></div>
+          <div class="form-group full"><label>Tipo</label><select id="aTipo" onchange="contarDias()"></select></div>
+          <div class="form-group"><label>Desde</label><input type="date" id="aDesde" required onchange="contarDias()" /></div>
+          <div class="form-group"><label>Hasta</label><input type="date" id="aHasta" required onchange="contarDias()" /></div>
+          <div class="form-group"><label id="lblDias">Días</label><input type="number" id="aDias" min="0" step="0.5" /></div>
+          <div class="form-group"><label>Notas</label><input type="text" id="aNotas" placeholder="Diagnóstico general, soporte, motivo…" /></div>
+        </div>
+        <div id="aInfo" style="font-size:12.5px;color:#6b675e;margin-top:12px"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" onclick="cerrar('ovAus')">Cancelar</button>
+          <button type="submit" class="btn-guardar">Registrar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+  /* ════════ GESTIÓN HUMANA (una por espacio) ════════
+     gestion-humana.html → personal de la IPS · gestion-humana.html?esp=lab → personal
+     del laboratorio (Leo Fernández NU SAS). Empleados con contrato, afiliaciones y
+     documentos; vacaciones y ausencias; alertas de contratos, exámenes y documentos.
+     Datos: 'gh_empleados' y 'gh_ausencias' (cada registro con su espacio). */
+  const ESP = new URLSearchParams(location.search).get('esp') === 'lab' ? 'lab' : 'ips';
+  const ESPACIOS = {
+    ips: { nombre: 'IPS Fernández O&M', marca: 'IPS Fernández <span>O&M</span>', usuario: 'IPS Fernández O & M',
+           menu: [['facturacion.html', '🧾', 'Facturación'], ['reportes-facturacion.html', '📊', 'Reportes de facturación'], ['metas.html', '🎯', 'Metas'], ['marketing.html', '📣', 'Marketing'], ['gestion-humana.html', '🧑‍💼', 'Gestión humana']],
+           cargos: ['Odontólogo general', 'Odontólogo especialista', 'Médico general', 'Auxiliar de odontología', 'Higienista oral', 'Recepcionista', 'Auxiliar administrativa', 'Coordinador(a) administrativo', 'Community manager', 'Servicios generales', 'Contador(a)'] },
+    lab: { nombre: 'Leo Fernández NU SAS', marca: 'Leo Fernández <span style="white-space:nowrap">NU SAS</span>', usuario: 'Leo Fernández NU SAS',
+           menu: [['laboratorio.html', '🦷', 'Panel del laboratorio'], ['inventario-lab.html', '📦', 'Inventario'], ['equipos-lab.html', '🔧', 'Equipos y mantenimiento'], ['facturacion-lab.html', '🧾', 'Facturación del laboratorio'], ['gestion-humana.html?esp=lab', '🧑‍💼', 'Gestión humana']],
+           cargos: ['Técnico dental', 'Ceramista dental', 'Diseñador digital CAD/CAM', 'Operador de fresadora', 'Operador de impresión 3D', 'Auxiliar de laboratorio', 'Mensajero', 'Coordinador(a) de laboratorio', 'Auxiliar administrativa'] },
+  };
+  (function prepararEspacio() {
+    const e = ESPACIOS[ESP];
+    document.title = 'Gestión humana · ' + e.nombre;
+    document.querySelector('.logo-text').innerHTML = e.marca;
+    document.querySelector('.user-name').textContent = e.usuario;
+    document.getElementById('subtitulo').textContent = e.nombre + ' · personal, contratos, afiliaciones, vacaciones y ausencias';
+    document.querySelector('.sidebar .nav').innerHTML =
+      '<a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a><div class="nav-divider"></div>' +
+      '<div class="nav-section">' + (ESP === 'lab' ? 'Laboratorio' : 'IPS Fernández O&amp;M') + '</div>' +
+      e.menu.map(m => `<a href="${m[0]}" class="nav-item${m[0].startsWith('gestion-humana') ? ' active' : ''}"><span class="nav-icon">${m[1]}</span> ${m[2]}</a>`).join('') +
+      `<div class="nav-divider"></div><a href="ajustes.html${ESP === 'lab' ? '?esp=lab' : ''}" class="nav-item"><span class="nav-icon">⚙</span> Ajustes</a>`;
+  })();
+  </script>
+  <script src="sidebar.js?v=26"></script>
+  <script src="animo.js?v=3"></script>
+  <script>
+  const E_KEY = 'gh_empleados', A_KEY = 'gh_ausencias';
+  const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const MESES_LARGO = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const CONTRATO_LBL = { indefinido: 'Término indefinido', fijo: 'Término fijo', obra: 'Obra o labor', servicios: 'Prestación de servicios', aprendizaje: 'Aprendizaje' };
+  const DOCUMENTOS = [
+    ['hv', 'Hoja de vida'], ['cedula', 'Copia del documento'], ['contrato', 'Contrato firmado'], ['titulos', 'Títulos y certificados'],
+    ['eps', 'Afiliación EPS'], ['afp', 'Afiliación pensión'], ['arl', 'Afiliación ARL'], ['caja', 'Afiliación caja de compensación'],
+    ['examen', 'Examen médico de ingreso'], ['referencias', 'Referencias laborales'], ['rethus', 'Tarjeta profesional / RETHUS'], ['datos', 'Autorización de datos personales'],
+  ];
+  const TIPOS_AUS = {
+    vacaciones: { lbl: '🏖️ Vacaciones', habiles: true }, incapacidad: { lbl: '🤒 Incapacidad', habiles: false },
+    permiso: { lbl: '🙋 Permiso', habiles: true }, licencia_mat: { lbl: '👶 Licencia de maternidad', habiles: false },
+    licencia_pat: { lbl: '👨‍🍼 Licencia de paternidad', habiles: false }, luto: { lbl: '🕊️ Licencia de luto', habiles: true },
+    calamidad: { lbl: '⚠️ Calamidad doméstica', habiles: true }, otro: { lbl: '📌 Otro', habiles: true },
+  };
+
+  let empleados = [], ausencias = [];
+  // Gestión humana trabaja con la fecha real de hoy (contratos, vacaciones, cumpleaños)
+  function hoyRef() { return new Date(); }
+  const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const isoHoy = () => iso(hoyRef());
+  const fecha = (f) => new Date(f + 'T00:00:00');
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+  const money = (v) => '$' + Math.round(Number(v) || 0).toLocaleString('es-CO');
+  const nuevoId = (p) => p + Date.now() + Math.random().toString(36).slice(2, 5);
+  function fechaTxt(f) { if (!f) return '—'; const d = fecha(f); return d.getDate() + ' ' + MESES[d.getMonth()].toLowerCase() + ' ' + d.getFullYear(); }
+  const diasEntre = (a, b) => Math.round((fecha(b) - fecha(a)) / 86400000);
+  function habilesEntre(desde, hasta) {   // lunes a viernes (no descuenta festivos)
+    let n = 0; const d = fecha(desde), h = fecha(hasta);
+    while (d <= h) { const w = d.getDay(); if (w !== 0 && w !== 6) n++; d.setDate(d.getDate() + 1); }
+    return n;
+  }
+
+  /* ── Datos ── */
+  function cargar() {
+    try { empleados = JSON.parse(localStorage.getItem(E_KEY)) || []; } catch (e) { empleados = []; }
+    try { ausencias = JSON.parse(localStorage.getItem(A_KEY)) || []; } catch (e) { ausencias = []; }
+  }
+  function guardar() { localStorage.setItem(E_KEY, JSON.stringify(empleados)); localStorage.setItem(A_KEY, JSON.stringify(ausencias)); }
+  const misEmpleados = () => empleados.filter(e => (e.espacio || 'ips') === ESP);
+  const misAusencias = () => { const ids = misEmpleados().map(e => e.id); return ausencias.filter(a => ids.includes(a.empId)); };
+
+  /* ── Vacaciones: 15 días hábiles por año trabajado (proporcional) − días tomados ── */
+  function vacaciones(e) {
+    if (e.contrato === 'servicios') return null;
+    const fin = e.estado === 'retirado' && e.retiro ? e.retiro : isoHoy();
+    if (!e.ingreso || e.ingreso > fin) return { causados: 0, tomados: 0, saldo: 0 };
+    const causados = Math.floor(diasEntre(e.ingreso, fin) / 360 * 15 * 10) / 10;
+    const tomados = (Number(e.vacPrev) || 0) + ausencias.filter(a => a.empId === e.id && a.tipo === 'vacaciones').reduce((s, a) => s + (Number(a.dias) || 0), 0);
+    return { causados, tomados, saldo: Math.round((causados - tomados) * 10) / 10 };
+  }
+  const docsPct = (e) => { const d = e.docs || {}; const n = DOCUMENTOS.filter(x => d[x[0]]).length; return { n, total: DOCUMENTOS.length }; };
+
+  /* ── Alertas ── */
+  function alertas() {
+    const hoy = isoHoy(), lista = [];
+    misEmpleados().filter(e => e.estado !== 'retirado').forEach(e => {
+      if (e.contrato === 'fijo' && e.fin) {
+        const d = diasEntre(hoy, e.fin);
+        if (d < 0) lista.push({ ic: '⛔', nivel: 'rojo', txt: `Contrato de <b>${esc(e.nombre)}</b> terminó el ${fechaTxt(e.fin)}`, cuando: 'vencido', orden: d });
+        else if (d <= 45) lista.push({ ic: '📄', nivel: d <= 30 ? 'rojo' : 'ambar', txt: `Contrato a término fijo de <b>${esc(e.nombre)}</b> vence el ${fechaTxt(e.fin)}${d <= 30 ? ' · <b>quedan menos de 30 días: si no se avisó por escrito, se prorroga</b>' : ' · decida si lo renueva y avise por escrito antes de que falten 30 días'}`, cuando: d === 0 ? 'vence hoy' : 'vence en ' + d + ' días', orden: d });
+      }
+      if (e.examenProx) {
+        const d = diasEntre(hoy, e.examenProx);
+        if (d <= 30) lista.push({ ic: '🩺', nivel: d < 0 ? 'rojo' : 'ambar', txt: `Examen médico ocupacional de <b>${esc(e.nombre)}</b>${d < 0 ? ' vencido' : ' programado'} (${fechaTxt(e.examenProx)})`, cuando: d < 0 ? 'venció hace ' + (-d) + ' días' : (d === 0 ? 'es hoy' : 'en ' + d + ' días'), orden: d });
+      }
+      const dp = docsPct(e);
+      if (dp.n < dp.total) lista.push({ ic: '📁', nivel: 'ambar', txt: `A <b>${esc(e.nombre)}</b> le faltan ${dp.total - dp.n} documento(s) en la carpeta: ${DOCUMENTOS.filter(x => !(e.docs || {})[x[0]]).map(x => x[1].toLowerCase()).join(', ')}`, cuando: dp.n + '/' + dp.total, orden: 200 });
+      const v = vacaciones(e);
+      if (v && v.saldo >= 15) lista.push({ ic: '🏖️', nivel: 'ambar', txt: `<b>${esc(e.nombre)}</b> tiene ${v.saldo} días de vacaciones pendientes por disfrutar`, cuando: 'programarlas', orden: 150 });
+    });
+    return lista.sort((a, b) => a.orden - b.orden);
+  }
+
+  /* ── Cumpleaños y aniversarios ── */
+  function proximaFecha(f) {   // siguiente aniversario de una fecha (mes y día)
+    const h = fecha(isoHoy()), d = fecha(f), p = new Date(h.getFullYear(), d.getMonth(), d.getDate());
+    if (p < h) p.setFullYear(h.getFullYear() + 1);
+    return p;
+  }
+  function eventos(dias) {
+    const h = fecha(isoHoy()), lista = [];
+    misEmpleados().filter(e => e.estado !== 'retirado').forEach(e => {
+      if (e.nac) { const p = proximaFecha(e.nac), d = Math.round((p - h) / 86400000); if (d <= dias) lista.push({ e, p, d, tipo: 'cumple', anios: p.getFullYear() - fecha(e.nac).getFullYear() }); }
+      if (e.ingreso && e.ingreso < isoHoy()) { const p = proximaFecha(e.ingreso), d = Math.round((p - h) / 86400000), a = p.getFullYear() - fecha(e.ingreso).getFullYear(); if (d <= dias && a > 0) lista.push({ e, p, d, tipo: 'aniv', anios: a }); }
+    });
+    return lista.sort((a, b) => a.d - b.d);
+  }
+
+  /* ── Render ── */
+  function renderKPIs() {
+    const act = misEmpleados().filter(e => e.estado !== 'retirado'), h = fecha(isoHoy());
+    document.getElementById('kAct').textContent = act.length;
+    document.getElementById('kNomina').textContent = money(act.reduce((s, e) => s + (Number(e.salario) || 0), 0));
+    document.getElementById('kAlertas').textContent = alertas().length;
+    document.getElementById('kCumple').textContent = act.filter(e => e.nac && fecha(e.nac).getMonth() === h.getMonth()).length;
+  }
+  function renderEmpleados() {
+    const q = document.getElementById('buscar').value.trim().toLowerCase(), est = document.getElementById('filtroEst').value;
+    let lista = misEmpleados();
+    if (est) lista = lista.filter(e => (e.estado || 'activo') === est);
+    if (q) lista = lista.filter(e => [e.nombre, e.cargo, e.doc, e.area].join(' ').toLowerCase().includes(q));
+    lista.sort((a, b) => a.nombre.localeCompare(b.nombre));
+    if (!lista.length) { document.getElementById('empBody').innerHTML = `<tr><td colspan="7" class="empty">${misEmpleados().length ? 'No hay empleados con ese filtro.' : 'Todavía no hay empleados de ' + ESPACIOS[ESP].nombre + '. Use “＋ Nuevo empleado”.'}</td></tr>`; return; }
+    document.getElementById('empBody').innerHTML = lista.map(e => {
+      const v = vacaciones(e), dp = docsPct(e), antig = e.ingreso ? Math.floor(diasEntre(e.ingreso, e.estado === 'retirado' && e.retiro ? e.retiro : isoHoy()) / 365) : 0;
+      const finTxt = e.contrato === 'fijo' && e.fin ? `<div class="stock-min ${diasEntre(isoHoy(), e.fin) <= 30 ? 'rojo' : ''}">hasta ${fechaTxt(e.fin)}</div>` : '';
+      const colDocs = dp.n === dp.total ? 'verde' : (dp.n >= dp.total / 2 ? 'ambar' : 'rojo');
+      return `<tr>
+        <td><div style="font-weight:600;color:#2b2a26">${esc(e.nombre)}${e.estado === 'retirado' ? ' <span class="stock-min">(retirado)</span>' : ''}</div><div class="stock-min">${esc(e.tipoDoc === 'Cédula de ciudadanía' ? 'CC' : e.tipoDoc || '')} ${esc(e.doc || '')}${e.tel ? ' · ' + esc(e.tel) : ''}</div></td>
+        <td>${esc(e.cargo)}${e.area ? `<div class="stock-min">${esc(e.area)}</div>` : ''}</td>
+        <td>${CONTRATO_LBL[e.contrato] || ''}${finTxt}<div class="stock-min">desde ${fechaTxt(e.ingreso)}${antig ? ' · ' + antig + (antig === 1 ? ' año' : ' años') : ''}</div></td>
+        <td class="num">${money(e.salario)}</td>
+        <td>${v ? `<b>${v.saldo}</b> <span class="stock-min">días disponibles</span>` : '<span class="stock-min">No aplica</span>'}</td>
+        <td><span class="${colDocs}" style="font-weight:700">${dp.n}/${dp.total}</span> <span class="doc-pct">documentos</span></td>
+        <td class="num" style="white-space:nowrap">
+          <button class="btn-mini" title="Registrar ausencia" onclick="abrirModalAusencia('${e.id}')">📅</button>
+          <button class="btn-mini" title="Editar" onclick="editarEmpleado('${e.id}')">✎</button>
+          <button class="btn-mini" title="Eliminar" onclick="eliminarEmpleado('${e.id}')">🗑</button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+  function renderAlertas() {
+    const l = alertas();
+    document.getElementById('alertasCont').innerHTML = l.length
+      ? l.map(a => `<div class="alerta"><span class="ic">${a.ic}</span><span class="q">${a.txt}</span><span class="cuando ${a.nivel}">${a.cuando}</span></div>`).join('')
+      : '<div class="empty">🎉 Todo en orden: no hay contratos por vencer, exámenes pendientes ni documentos faltantes.</div>';
+  }
+  function renderAusencias() {
+    const l = misAusencias().sort((a, b) => (a.desde < b.desde ? 1 : -1));
+    if (!l.length) { document.getElementById('ausBody').innerHTML = '<tr><td colspan="7" class="empty">No hay ausencias registradas.</td></tr>'; return; }
+    document.getElementById('ausBody').innerHTML = l.map(a => {
+      const e = empleados.find(x => x.id === a.empId), activa = a.desde <= isoHoy() && a.hasta >= isoHoy();
+      return `<tr><td style="font-weight:600">${e ? esc(e.nombre) : '—'}${activa ? ' <span class="est eq-pronto">hoy</span>' : ''}</td><td>${(TIPOS_AUS[a.tipo] || TIPOS_AUS.otro).lbl}</td><td>${fechaTxt(a.desde)}</td><td>${fechaTxt(a.hasta)}</td><td class="num">${a.dias}</td><td>${esc(a.notas) || '—'}</td>
+        <td class="num"><button class="btn-mini" title="Eliminar" onclick="eliminarAusencia('${a.id}')">🗑</button></td></tr>`;
+    }).join('');
+  }
+  function renderCumples() {
+    const l = eventos(60);
+    document.getElementById('cumplesCont').innerHTML = l.length ? l.map(x => `
+      <div class="cumple"><div class="dia">${x.p.getDate()}<span style="font-size:9px;display:block;margin-top:-14px">${MESES[x.p.getMonth()]}</span></div>
+        <div style="flex:1">${x.tipo === 'cumple' ? '🎂 Cumpleaños de' : '🎉 Aniversario laboral de'} <b>${esc(x.e.nombre)}</b> · ${x.tipo === 'cumple' ? x.anios + ' años' : x.anios + (x.anios === 1 ? ' año' : ' años') + ' en la empresa'}</div>
+        <b class="${x.d === 0 ? 'verde' : ''}">${x.d === 0 ? '¡Hoy!' : (x.d === 1 ? 'Mañana' : 'En ' + x.d + ' días')}</b></div>`).join('')
+      : '<div class="empty">No hay cumpleaños ni aniversarios en los próximos 60 días.</div>';
+  }
+  function render() { renderKPIs(); renderEmpleados(); renderAlertas(); renderAusencias(); renderCumples(); }
+  function verTab(t) {
+    document.querySelectorAll('.gh-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+    document.querySelectorAll('.gh-sec').forEach(s => s.classList.toggle('active', s.id === 'tab-' + t));
+  }
+
+  /* ── Modal empleado ── */
+  const CAMPOS = { eNombre: 'nombre', eTipoDoc: 'tipoDoc', eDoc: 'doc', eNac: 'nac', eTel: 'tel', eCorreo: 'correo', eDir: 'dir', eEmerg: 'emergencia', eCargo: 'cargo', eArea: 'area', eContrato: 'contrato', eIngreso: 'ingreso', eFin: 'fin', eSalario: 'salario', eEstado: 'estado', eRetiro: 'retiro', eEps: 'eps', eAfp: 'afp', eArl: 'arl', eCaja: 'caja', eBanco: 'banco', eExamen: 'examen', eExamenProx: 'examenProx', eObs: 'obs', eVacPrev: 'vacPrev' };
+  function pintarDocs(d) { document.getElementById('eDocs').innerHTML = DOCUMENTOS.map(x => `<label><input type="checkbox" data-doc="${x[0]}" ${d && d[x[0]] ? 'checked' : ''} /> ${x[1]}</label>`).join(''); }
+  function mostrarFin() { document.getElementById('grpFin').style.display = ['fijo', 'obra', 'servicios', 'aprendizaje'].includes(document.getElementById('eContrato').value) ? '' : 'none'; }
+  function abrirModalEmpleado() {
+    document.getElementById('empForm').reset(); document.getElementById('eId').value = '';
+    document.getElementById('listaCargos').innerHTML = ESPACIOS[ESP].cargos.map(c => `<option value="${c}">`).join('');
+    document.getElementById('tituloEmp').innerHTML = 'Nuevo <span>empleado</span>';
+    document.getElementById('eIngreso').value = isoHoy();
+    pintarDocs({}); mostrarFin();
+    document.getElementById('ovEmp').classList.add('open');
+  }
+  function editarEmpleado(id) {
+    const e = empleados.find(x => x.id === id); if (!e) return;
+    abrirModalEmpleado();
+    document.getElementById('eId').value = id;
+    document.getElementById('tituloEmp').innerHTML = 'Editar <span>empleado</span>';
+    Object.keys(CAMPOS).forEach(k => document.getElementById(k).value = e[CAMPOS[k]] == null ? '' : e[CAMPOS[k]]);
+    pintarDocs(e.docs || {}); mostrarFin();
+  }
+  function guardarEmpleado(ev) {
+    ev.preventDefault();
+    const id = document.getElementById('eId').value, d = { docs: {} };
+    Object.keys(CAMPOS).forEach(k => d[CAMPOS[k]] = document.getElementById(k).value.trim());
+    d.salario = Number(d.salario) || 0;
+    document.querySelectorAll('#eDocs input[data-doc]').forEach(c => d.docs[c.dataset.doc] = c.checked);
+    if (d.estado === 'retirado' && !d.retiro) d.retiro = isoHoy();
+    if (id) { Object.assign(empleados.find(x => x.id === id), d); Animo.clic(); }
+    else { empleados.push(Object.assign({ id: nuevoId('h'), espacio: ESP }, d)); Animo.celebrar({ emoji: '👋', titulo: '¡Bienvenido al equipo!', sub: d.nombre + ' · ' + d.cargo, grande: true, premio: ESPACIOS[ESP].nombre }); }
+    guardar(); cerrar('ovEmp'); render();
+  }
+  function eliminarEmpleado(id) {
+    const e = empleados.find(x => x.id === id); if (!e) return;
+    if (!confirm('¿Eliminar a ' + e.nombre + ' y sus ausencias? Si solo se retiró, mejor edítelo y márquelo como "Retirado" para conservar su historial.')) return;
+    empleados = empleados.filter(x => x.id !== id); ausencias = ausencias.filter(a => a.empId !== id); guardar(); render();
+  }
+
+  /* ── Modal ausencia ── */
+  function abrirModalAusencia(empId) {
+    const act = misEmpleados().filter(e => e.estado !== 'retirado');
+    if (!act.length) { avisoFlotante('Primero agregue un empleado.'); return; }
+    document.getElementById('ausForm').reset();
+    document.getElementById('aEmp').innerHTML = act.sort((a, b) => a.nombre.localeCompare(b.nombre)).map(e => `<option value="${e.id}">${esc(e.nombre)}</option>`).join('');
+    if (empId) document.getElementById('aEmp').value = empId;
+    document.getElementById('aTipo').innerHTML = Object.keys(TIPOS_AUS).map(k => `<option value="${k}">${TIPOS_AUS[k].lbl}</option>`).join('');
+    document.getElementById('aDesde').value = isoHoy(); document.getElementById('aHasta').value = isoHoy();
+    contarDias();
+    document.getElementById('ovAus').classList.add('open');
+  }
+  function contarDias() {
+    const t = TIPOS_AUS[document.getElementById('aTipo').value] || TIPOS_AUS.otro, a = document.getElementById('aDesde').value, b = document.getElementById('aHasta').value;
+    document.getElementById('lblDias').textContent = t.habiles ? 'Días hábiles' : 'Días calendario';
+    if (a && b && b >= a) document.getElementById('aDias').value = t.habiles ? habilesEntre(a, b) : diasEntre(a, b) + 1;
+    infoVacaciones();
+  }
+  function infoVacaciones() {
+    const e = empleados.find(x => x.id === document.getElementById('aEmp').value), t = document.getElementById('aTipo').value;
+    const v = e && vacaciones(e);
+    document.getElementById('aInfo').innerHTML = t === 'vacaciones' && v ? `🏖️ ${esc(e.nombre)} tiene <b>${v.saldo} días</b> de vacaciones disponibles (causados ${v.causados}, tomados ${v.tomados}). Los días hábiles se cuentan de lunes a viernes; ajuste si hay festivos.` : '';
+  }
+  function guardarAusencia(ev) {
+    ev.preventDefault();
+    const a = { id: nuevoId('a'), empId: document.getElementById('aEmp').value, tipo: document.getElementById('aTipo').value, desde: document.getElementById('aDesde').value, hasta: document.getElementById('aHasta').value, dias: Number(document.getElementById('aDias').value) || 0, notas: document.getElementById('aNotas').value.trim() };
+    if (a.hasta < a.desde) { avisoFlotante('La fecha final no puede ser antes de la inicial.'); return; }
+    const e = empleados.find(x => x.id === a.empId), v = vacaciones(e);
+    if (a.tipo === 'vacaciones' && v && a.dias > v.saldo && !confirm(e.nombre + ' solo tiene ' + v.saldo + ' días disponibles. ¿Registrar de todas formas (vacaciones anticipadas)?')) return;
+    ausencias.push(a); guardar(); cerrar('ovAus'); render();
+    if (a.tipo === 'vacaciones') Animo.celebrar({ emoji: '🏖️', titulo: '¡Vacaciones registradas!', sub: e.nombre + ' · ' + a.dias + ' días hábiles' });
+    else Animo.clic();
+  }
+  function eliminarAusencia(id) { if (!confirm('¿Eliminar este registro?')) return; ausencias = ausencias.filter(a => a.id !== id); guardar(); render(); }
+
+  function cerrar(id) { document.getElementById(id).classList.remove('open'); }
+  function cerrarOverlay(e, id) { if (e.target === document.getElementById(id)) cerrar(id); }
+
+  /* ── Arranque ── */
+  cargar();
+  render();
+  // Saludo del día: cumpleaños o aniversario de hoy
+  (function () { const hoy = eventos(0); if (hoy.length) setTimeout(() => Animo.celebrar({ emoji: hoy[0].tipo === 'cumple' ? '🎂' : '🎉', titulo: hoy[0].tipo === 'cumple' ? '¡Feliz cumpleaños!' : '¡Feliz aniversario!', sub: hoy.map(x => x.e.nombre).join(', '), grande: true }), 700); })();
+  </script>
+</body>
+</html>

@@ -71,13 +71,13 @@
       <a class="modulo" id="moduloIPS" href="facturacion.html">
         <div class="modulo-icon">🏥</div>
         <div class="modulo-nombre">IPS Fernández O&amp;M</div>
-        <div class="modulo-desc">Facturación, metas y bonos del equipo, y marketing en un solo menú.</div>
+        <div class="modulo-desc">Facturación, metas y bonos, marketing y gestión humana en un solo menú.</div>
       </a>
       <a class="modulo" id="moduloLab" href="laboratorio.html">
         <div class="modulo-icon">🦷</div>
         <div class="modulo-nombre">Laboratorio Dental</div>
         <div class="modulo-sub">Leo Fernández NU SAS</div>
-        <div class="modulo-desc">Metas, trabajos, inventario, mantenimiento de equipos y facturación.</div>
+        <div class="modulo-desc">Trabajos, inventario, equipos, facturación y gestión humana.</div>
       </a>
     </div>
 
@@ -86,7 +86,7 @@
     </div>
   </div>
 
-  <script src="sidebar.js?v=25"></script>
+  <script src="sidebar.js?v=26"></script>
   <script src="animo.js?v=3"></script>
   <script>
     // Exige sesión (si no hay, sidebar.js ya redirige; reforzamos por si acaso)
@@ -104,10 +104,11 @@
         // Mostrar cada módulo solo si el usuario tiene permiso
         if (u && u.permisos) {
           // La tarjeta de la IPS abre la primera sección que la persona puede ver
-          var ips = [['facturacion', 'facturacion.html'], ['metas', 'metas.html'], ['contenido', 'marketing.html']].filter(function (x) { return u.permisos[x[0]]; });
+          var ips = [['facturacion', 'facturacion.html'], ['metas', 'metas.html'], ['contenido', 'marketing.html'], ['talento_ips', 'gestion-humana.html']].filter(function (x) { return u.permisos[x[0]]; });
           if (ips.length) document.getElementById('moduloIPS').href = ips[0][1];
           else document.getElementById('moduloIPS').style.display = 'none';
-          if (!u.permisos.laboratorio) document.getElementById('moduloLab').style.display = 'none';
+          if (!u.permisos.laboratorio && u.permisos.talento_lab) document.getElementById('moduloLab').href = 'gestion-humana.html?esp=lab';
+          else if (!u.permisos.laboratorio) document.getElementById('moduloLab').style.display = 'none';
         }
       } catch (e) {}
 

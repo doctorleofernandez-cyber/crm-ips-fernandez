@@ -1338,9 +1338,9 @@
     const ESP = new URLSearchParams(location.search).get('esp') === 'lab' ? 'lab' : 'ips';
     const ESPACIOS = {
       ips: { nombre: 'IPS Fernández O&M', marca: 'IPS Fernández <span>O&M</span>', icon: '🏥',
-             menu: [['facturacion.html', '🧾', 'Facturación'], ['reportes-facturacion.html', '📊', 'Reportes de facturación'], ['metas.html', '🎯', 'Metas'], ['marketing.html', '📣', 'Marketing']] },
+             menu: [['facturacion.html', '🧾', 'Facturación'], ['reportes-facturacion.html', '📊', 'Reportes de facturación'], ['metas.html', '🎯', 'Metas'], ['marketing.html', '📣', 'Marketing'], ['gestion-humana.html', '🧑‍💼', 'Gestión humana']] },
       lab: { nombre: 'Leo Fernández NU SAS · Laboratorio', marca: 'Leo Fernández <span style="white-space:nowrap">NU SAS</span>', icon: '🦷',
-             menu: [['laboratorio.html', '🦷', 'Panel del laboratorio'], ['inventario-lab.html', '📦', 'Inventario'], ['equipos-lab.html', '🔧', 'Equipos y mantenimiento'], ['facturacion-lab.html', '🧾', 'Facturación del laboratorio']] },
+             menu: [['laboratorio.html', '🦷', 'Panel del laboratorio'], ['inventario-lab.html', '📦', 'Inventario'], ['equipos-lab.html', '🔧', 'Equipos y mantenimiento'], ['facturacion-lab.html', '🧾', 'Facturación del laboratorio'], ['gestion-humana.html?esp=lab', '🧑‍💼', 'Gestión humana']] },
     };
     (function prepararEspacio() {
       const e = ESPACIOS[ESP];
@@ -1480,10 +1480,12 @@
         { id: 'facturacion',  label: 'Facturación' },
         { id: 'metas',        label: 'Metas (objetivos y bonos)' },
         { id: 'contenido',    label: 'Marketing (parrilla de contenido)' },
+        { id: 'talento_ips',  label: 'Gestión humana de la IPS' },
         { id: 'ajustes_ips',  label: 'Ajustes de la IPS' },
       ],
       lab: [
         { id: 'laboratorio',  label: 'Laboratorio (trabajos, inventario, equipos y facturación)' },
+        { id: 'talento_lab',  label: 'Gestión humana del laboratorio' },
         { id: 'ajustes_lab',  label: 'Ajustes del laboratorio' },
       ],
     };
@@ -1499,12 +1501,12 @@
     /* Nivel por módulo: 'editar' (puede modificar), 'ver' (solo lectura) o '' (sin acceso).
        Debe coincidir con NIVELES_ROL de sidebar.js. */
     const NIVELES_POR_ROL = {
-      admin:         { facturacion:'editar', metas:'editar', contenido:'editar', ajustes_ips:'editar' },
+      admin:         { facturacion:'editar', metas:'editar', contenido:'editar', talento_ips:'editar', ajustes_ips:'editar' },
       marketing:     { contenido:'editar', metas:'ver' },
       auxiliar:      { facturacion:'editar' },
       asistente:     { metas:'ver' },
       recepcionista: { metas:'ver' },
-      admin_lab:     { laboratorio:'editar', ajustes_lab:'editar' },
+      admin_lab:     { laboratorio:'editar', talento_lab:'editar', ajustes_lab:'editar' },
       disenador:     { laboratorio:'editar' },
       tecnico:       { laboratorio:'editar' },
       ceramista:     { laboratorio:'editar' },
@@ -1624,7 +1626,7 @@
 
     // Resumen corto de qué puede hacer: ✏️ módulos que edita · 👁 los que solo ve
     function resumenNiveles(x) {
-      const n = nivelesDeUsuario(x), corto = { facturacion:'Facturación', metas:'Metas', contenido:'Marketing', laboratorio:'Laboratorio', ajustes_ips:'Ajustes', ajustes_lab:'Ajustes' };
+      const n = nivelesDeUsuario(x), corto = { facturacion:'Facturación', metas:'Metas', contenido:'Marketing', laboratorio:'Laboratorio', talento_ips:'Gestión humana', talento_lab:'Gestión humana', ajustes_ips:'Ajustes', ajustes_lab:'Ajustes' };
       const ed = MODULOS.filter(m => n[m.id] === 'editar').map(m => corto[m.id]);
       const ve = MODULOS.filter(m => n[m.id] === 'ver').map(m => corto[m.id]);
       return (ed.length ? '✏️ ' + ed.join(', ') : '') + (ed.length && ve.length ? ' · ' : '') + (ve.length ? '👁 ' + ve.join(', ') : '') || '🚫 Sin acceso';
@@ -1929,7 +1931,7 @@
       setTimeout(() => t.classList.remove('show'), 2800);
     }
   </script>
-  <script src="sidebar.js?v=25"></script>
+  <script src="sidebar.js?v=26"></script>
   <script src="animo.js?v=3"></script>
 </body>
 </html>
