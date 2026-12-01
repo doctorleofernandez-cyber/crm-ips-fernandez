@@ -38,7 +38,11 @@
     '.animo-star{position:fixed;left:50%;top:50%;font-size:26px;pointer-events:none;animation:animoStar 1.15s ease-out forwards}',
     '@keyframes animoStar{0%{transform:translate(-50%,-50%) scale(.4) rotate(0);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1) rotate(var(--rot));opacity:0}}',
     '.animo-btn-sonido{width:100%;margin-bottom:8px;background:transparent;border:1px solid rgba(0,0,0,0.10);border-radius:8px;padding:7px 10px;font-size:12px;color:#6b675e;cursor:pointer;font-family:Inter,sans-serif}',
-    '.animo-btn-sonido:hover{border-color:rgba(180,154,98,0.5);color:#8a7444}'
+    '.animo-btn-sonido:hover{border-color:rgba(180,154,98,0.5);color:#8a7444}',
+    /* Tarjetas que "se levantan" al pasar el mouse y se hunden al tocarlas */
+    '.stat-card,.meta-card,.canal-card,.reto,.bono-cifra{transition:transform .18s ease,box-shadow .18s ease}',
+    '.stat-card:hover,.meta-card:hover,.canal-card:hover,.reto:hover,.bono-cifra:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(70,60,40,0.10)}',
+    'button:active,.meta-card:active,.modulo:active,.nav-item:active{transform:scale(0.97)}'
   ].join('\n');
   document.head.appendChild(css);
 
@@ -64,7 +68,35 @@
       });
     } catch (e) { /* si el navegador bloquea el audio, no pasa nada */ }
   }
-  function clic() { notas([880], 0, 0.09, 0.06, 'sine'); }
+  // (si el toque del botón acaba de sonar, no repite)
+  function clic() { if (Date.now() - ultimoToque < 250) return; notas([880], 0, 0.09, 0.06, 'sine'); }
+  // Barrido de tono (de f1 a f2) — para abrir/cerrar ventanas
+  function barrido(f1, f2, dur, vol) {
+    if (!activo()) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      ctx = ctx || new AC();
+      if (ctx.state === 'suspended') ctx.resume();
+      var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f1, t);
+      o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t); o.stop(t + dur + 0.04);
+    } catch (e) {}
+  }
+  var SONIDOS = {
+    toque:   function () { notas([1046.5], 0, 0.06, 0.045, 'sine'); },
+    check:   function () { notas([987.8, 1318.5], 0.06, 0.12, 0.07, 'sine'); },
+    abrir:   function () { barrido(420, 840, 0.16, 0.06); },
+    cerrar:  function () { barrido(760, 380, 0.14, 0.05); },
+    borrar:  function () { notas([440, 330], 0.09, 0.16, 0.07, 'triangle'); },
+    navegar: function () { notas([659.25, 880], 0.07, 0.14, 0.06, 'sine'); }
+  };
   // Arpegio ascendente alegre (Do-Mi-Sol[-Do]), más largo si es un gran logro
   function exito(grande) {
     notas(grande ? [523.25, 659.25, 783.99, 1046.50] : [523.25, 659.25, 783.99], 0.10, 0.38, 0.20, 'triangle');
@@ -128,5 +160,73 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ponerBoton); else ponerBoton();
 
-  window.Animo = { clic: clic, exito: exito, celebrar: celebrar, frase: frase, activo: activo, alternar: alternar };
+  /* ════════ INTERACCIÓN EN TODO EL SISTEMA ════════ */
+
+  /* Toque suave en cada botón, casilla, selector o tarjeta.
+     Eliminar suena distinto (dos notas que bajan). */
+  var ultimoToque = 0;
+  document.addEventListener('pointerdown', function (e) {
+    var el = e.target.closest && e.target.closest('button, a, select, label, input[type=checkbox], input[type=radio], [onclick], .meta-card, .modulo');
+    if (!el || el.classList.contains('animo-btn-sonido')) return;
+    if (Date.now() - ultimoToque < 60) return;
+    ultimoToque = Date.now();
+    var txt = (el.getAttribute('title') || '') + ' ' + (el.textContent || '');
+    if (/elimin|borrar|🗑|✕/i.test(txt) && el.tagName === 'BUTTON' && !/cerrar|cancel/i.test(el.className)) SONIDOS.borrar();
+    else if (el.type === 'checkbox' || el.type === 'radio' || (el.tagName === 'LABEL' && el.querySelector('input[type=checkbox], input[type=radio]'))) SONIDOS.check();
+    else if (el.tagName === 'A' && el.getAttribute('href') && /\.html/.test(el.getAttribute('href'))) SONIDOS.navegar();
+    else SONIDOS.toque();
+  }, true);
+
+  /* Al ir a otra página, espera un instante para que alcance a sonar. */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || !activo() || e.defaultPrevented || e.metaKey || e.ctrlKey || a.target === '_blank') return;
+    var href = a.getAttribute('href');
+    if (!/^[\w\-./]+\.html/.test(href)) return;
+    e.preventDefault();
+    setTimeout(function () { location.href = href; }, 150);
+  });
+
+  /* Sonido al abrir y cerrar ventanas (modales con la clase "open"). */
+  function vigilarVentanas() {
+    var obs = new MutationObserver(function (cambios) {
+      cambios.forEach(function (c) {
+        var el = c.target, abierto = el.classList.contains('open'), antes = /(^|\s)open(\s|$)/.test(c.oldValue || '');
+        if (abierto && !antes) SONIDOS.abrir();
+        else if (!abierto && antes) SONIDOS.cerrar();
+      });
+    });
+    document.querySelectorAll('.overlay, [id^="ov"]').forEach(function (el) {
+      obs.observe(el, { attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+    });
+  }
+
+  /* Las cifras grandes "cuentan" desde cero al abrir la página. */
+  function contar(el) {
+    var txt = el.textContent, m = txt.match(/\d[\d.]*/);
+    if (!m) return;
+    var fin = Number(m[0].replace(/\./g, ''));
+    if (!(fin >= 10)) return;
+    var antes = txt.slice(0, m.index), despues = txt.slice(m.index + m[0].length);
+    var t0 = null, dur = 900, escrito = txt;
+    function paso(t) {
+      if (el.textContent !== escrito) return; // la página ya lo cambió: no pisar
+      t0 = t0 || t;
+      var k = Math.min(1, (t - t0) / dur), v = Math.round(fin * (1 - Math.pow(1 - k, 3)));
+      escrito = antes + v.toLocaleString('es-CO') + despues;
+      el.textContent = escrito;
+      if (k < 1) requestAnimationFrame(paso);
+    }
+    requestAnimationFrame(paso);
+  }
+  function animarCifras() {
+    document.querySelectorAll('.stat-value, #ibLogrado, .bono-cifra .val, .canal-num').forEach(function (el) {
+      if (el.children.length === 0) contar(el);
+    });
+  }
+
+  function alCargar() { vigilarVentanas(); setTimeout(animarCifras, 120); }
+  if (document.readyState === 'complete') alCargar(); else window.addEventListener('load', alCargar);
+
+  window.Animo = { clic: clic, exito: exito, celebrar: celebrar, frase: frase, activo: activo, alternar: alternar, sonido: SONIDOS };
 })();
