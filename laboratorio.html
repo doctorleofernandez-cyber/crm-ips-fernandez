@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Laboratorio | IPS Fernández O&M</title>
+  <title>Laboratorio | Leo Fernández NU SAS</title>
   <script src="tema.js"></script>
   <link rel="stylesheet" href="light-theme.css" />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
@@ -168,7 +168,7 @@
   <aside class="sidebar">
     <div class="sidebar-logo">
       <img src="assets/logo.png" alt="IPS Fernández" class="logo-icon" />
-      <div><div class="logo-text">IPS Fernández <span>O&M</span></div><div class="logo-sub">Laboratorio</div></div>
+      <div><div class="logo-text">Leo Fernández <span style="white-space:nowrap">NU SAS</span></div><div class="logo-sub">Laboratorio</div></div>
     </div>
     <nav class="nav">
       <a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a>
@@ -184,7 +184,7 @@
     <div class="sidebar-footer">
       <div class="user-info">
         <div class="user-avatar">LF</div>
-        <div><div class="user-name">IPS Fernández O & M</div><div class="user-role">doctorleofernandez</div></div>
+        <div><div class="user-name">Leo Fernández NU SAS</div><div class="user-role">doctorleofernandez</div></div>
       </div>
       <button class="logout-btn" onclick="cerrarSesion()">→ Cerrar sesión</button>
     </div>
@@ -885,7 +885,7 @@
     const fecha = f.getDate() + ' de ' + MESES_LARGO[f.getMonth()].toLowerCase() + ' de ' + f.getFullYear();
     const pasos = Object.keys(EST_LBL), idx = pasos.indexOf(o.estado);
     const linea = (lbl, v) => v ? lbl + ': ' + v + '\n' : '';
-    let t = (tipo === 'orden' ? 'ORDEN DE TRABAJO' : 'AVANCE DEL TRABAJO') + ' — Laboratorio IPS Fernández O&M\n';
+    let t = (tipo === 'orden' ? 'ORDEN DE TRABAJO' : 'AVANCE DEL TRABAJO') + ' — Leo Fernández NU SAS\n';
     t += '────────────────────────────\n';
     t += linea('Referencia', o.ref);
     t += linea('Fecha', fecha);
@@ -899,7 +899,7 @@
     t += '\nEstado actual: ' + EST_LBL[o.estado] + '\n';
     if (tipo === 'avance') t += pasos.map((e, k) => (k < idx ? '✔ ' : k === idx ? '▶ ' : '○ ') + EST_LBL[e]).join('\n') + '\n';
     t += '\nObservaciones:\n' + (o.obs || 'Sin observaciones.') + '\n';
-    t += '\n— Enviado desde el Sistema de Gestión IPS Fernández O&M';
+    t += '\n— Leo Fernández NU SAS · Laboratorio dental';
     return t;
   }
   function prepararCorreo() {

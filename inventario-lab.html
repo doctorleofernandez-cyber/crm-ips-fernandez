@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Inventario | IPS Fernández O&M</title>
+  <title>Inventario | Leo Fernández NU SAS</title>
   <script src="tema.js"></script>
   <link rel="stylesheet" href="light-theme.css" />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
@@ -183,7 +183,7 @@
   <aside class="sidebar">
     <div class="sidebar-logo">
       <img src="assets/logo.png" alt="IPS Fernández" class="logo-icon" />
-      <div><div class="logo-text">IPS Fernández <span>O&M</span></div><div class="logo-sub">Laboratorio</div></div>
+      <div><div class="logo-text">Leo Fernández <span style="white-space:nowrap">NU SAS</span></div><div class="logo-sub">Laboratorio</div></div>
     </div>
     <nav class="nav">
       <a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a>
@@ -199,7 +199,7 @@
     <div class="sidebar-footer">
       <div class="user-info">
         <div class="user-avatar">LF</div>
-        <div><div class="user-name">IPS Fernández O & M</div><div class="user-role">doctorleofernandez</div></div>
+        <div><div class="user-name">Leo Fernández NU SAS</div><div class="user-role">doctorleofernandez</div></div>
       </div>
       <button class="logout-btn" onclick="cerrarSesion()">→ Cerrar sesión</button>
     </div>
@@ -595,9 +595,9 @@
   }
   function textoCompras() {
     const l = lineasCompra();
-    return 'PEDIDO DE MATERIALES — Laboratorio IPS Fernández O&M\n' + '────────────────────────────\n' +
+    return 'PEDIDO DE MATERIALES — Leo Fernández NU SAS\n' + '────────────────────────────\n' +
       l.map(x => '• ' + x.m.nombre + ': ' + num(x.cant) + ' ' + x.m.unidad + (x.m.prov ? ' (' + x.m.prov + ')' : '')).join('\n') +
-      '\n\nTotal estimado: ' + money(l.reduce((a, x) => a + x.sub, 0)) + '\n\n— Enviado desde el Sistema de Gestión IPS Fernández O&M';
+      '\n\nTotal estimado: ' + money(l.reduce((a, x) => a + x.sub, 0)) + '\n\n— Leo Fernández NU SAS · Laboratorio dental';
   }
   function copiarCompras() {
     if (!lineasCompra().length) { avisoFlotante('No hay materiales en la lista.'); return; }
@@ -607,7 +607,7 @@
     const l = lineasCompra(); if (!l.length) { avisoFlotante('No hay materiales en la lista.'); return; }
     let lab = ''; try { lab = (JSON.parse(localStorage.getItem('lab_correos')) || {}).lab || ''; } catch (e) {}
     const para = [...new Set(l.map(x => x.m.provEmail).filter(Boolean).concat(lab ? [lab] : []))];
-    const url = 'mailto:' + para.join(',') + '?subject=' + encodeURIComponent('Pedido de materiales — Laboratorio IPS Fernández O&M') + '&body=' + encodeURIComponent(textoCompras());
+    const url = 'mailto:' + para.join(',') + '?subject=' + encodeURIComponent('Pedido de materiales — Leo Fernández NU SAS') + '&body=' + encodeURIComponent(textoCompras());
     cerrar('ovCompras');
     Animo.celebrar({ emoji: '🛒', titulo: '¡Pedido listo para enviar!', sub: l.length + ' material(es)' + (para.length ? '' : ' · agregue el correo del proveedor en cada material') });
     abrirMailto(url);

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Equipos | IPS Fernández O&M</title>
+  <title>Equipos | Leo Fernández NU SAS</title>
   <script src="tema.js"></script>
   <link rel="stylesheet" href="light-theme.css" />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
@@ -189,7 +189,7 @@
   <aside class="sidebar">
     <div class="sidebar-logo">
       <img src="assets/logo.png" alt="IPS Fernández" class="logo-icon" />
-      <div><div class="logo-text">IPS Fernández <span>O&M</span></div><div class="logo-sub">Laboratorio</div></div>
+      <div><div class="logo-text">Leo Fernández <span style="white-space:nowrap">NU SAS</span></div><div class="logo-sub">Laboratorio</div></div>
     </div>
     <nav class="nav">
       <a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a>
@@ -205,7 +205,7 @@
     <div class="sidebar-footer">
       <div class="user-info">
         <div class="user-avatar">LF</div>
-        <div><div class="user-name">IPS Fernández O & M</div><div class="user-role">doctorleofernandez</div></div>
+        <div><div class="user-name">Leo Fernández NU SAS</div><div class="user-role">doctorleofernandez</div></div>
       </div>
       <button class="logout-btn" onclick="cerrarSesion()">→ Cerrar sesión</button>
     </div>
@@ -517,12 +517,12 @@
   function enviarSolicitud(id) {
     const e = equipos.find(x => x.id === id); if (!e) return;
     const t = tipoInfo(e.tipo);
-    const cuerpo = 'Buen día' + (e.servicio ? ' ' + e.servicio : '') + ',\n\nQueremos programar el mantenimiento del siguiente equipo del Laboratorio IPS Fernández O&M:\n\n' +
+    const cuerpo = 'Buen día' + (e.servicio ? ' ' + e.servicio : '') + ',\n\nQueremos programar el mantenimiento del siguiente equipo de Leo Fernández NU SAS:\n\n' +
       'Equipo: ' + e.nombre + '\nTipo: ' + t.label + (e.modelo ? '\nMarca y modelo: ' + e.modelo : '') + (e.serie ? '\nSerie: ' + e.serie : '') + (e.ubic ? '\nUbicación: ' + e.ubic : '') +
       '\nÚltimo mantenimiento: ' + fechaTxt(e.ultimo) + '\nMantenimiento programado: ' + fechaTxt(e.proximo) + (e.obs ? '\nObservaciones: ' + e.obs : '') +
-      '\n\nQuedamos atentos a su disponibilidad.\n\n— Enviado desde el Sistema de Gestión IPS Fernández O&M';
+      '\n\nQuedamos atentos a su disponibilidad.\n\n— Leo Fernández NU SAS · Laboratorio dental';
     Animo.celebrar({ emoji: '✉️', titulo: '¡Solicitud lista!', sub: 'Se abrió su correo para el servicio técnico' + (e.servEmail ? '' : ' (agregue su correo al editar el equipo)') });
-    abrirMailto('mailto:' + (e.servEmail || '') + '?subject=' + encodeURIComponent('Mantenimiento: ' + e.nombre + ' — Laboratorio IPS Fernández O&M') + '&body=' + encodeURIComponent(cuerpo));
+    abrirMailto('mailto:' + (e.servEmail || '') + '?subject=' + encodeURIComponent('Mantenimiento: ' + e.nombre + ' — Leo Fernández NU SAS') + '&body=' + encodeURIComponent(cuerpo));
   }
   function abrirMailto(url) { window.location.href = url; }
 

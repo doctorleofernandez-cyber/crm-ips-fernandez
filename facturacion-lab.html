@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Facturación del laboratorio | IPS Fernández O&M</title>
+  <title>Facturación del laboratorio | Leo Fernández NU SAS</title>
   <script src="tema.js"></script>
   <link rel="stylesheet" href="light-theme.css" />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
@@ -204,7 +204,7 @@
   <aside class="sidebar">
     <div class="sidebar-logo">
       <img src="assets/logo.png" alt="IPS Fernández" class="logo-icon" />
-      <div><div class="logo-text">IPS Fernández <span>O&M</span></div><div class="logo-sub">Laboratorio</div></div>
+      <div><div class="logo-text">Leo Fernández <span style="white-space:nowrap">NU SAS</span></div><div class="logo-sub">Laboratorio</div></div>
     </div>
     <nav class="nav">
       <a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a>
@@ -220,7 +220,7 @@
     <div class="sidebar-footer">
       <div class="user-info">
         <div class="user-avatar">LF</div>
-        <div><div class="user-name">IPS Fernández O & M</div><div class="user-role">doctorleofernandez</div></div>
+        <div><div class="user-name">Leo Fernández NU SAS</div><div class="user-role">doctorleofernandez</div></div>
       </div>
       <button class="logout-btn" onclick="cerrarSesion()">→ Cerrar sesión</button>
     </div>
@@ -236,6 +236,7 @@
         <select class="sel" id="vistaSelect" onchange="cambiarVista(this.value)"><option value="mensual" selected>🗓️ Mensual</option><option value="anual">📅 Anual</option></select>
         <select class="sel" id="yearSelect" onchange="cambiarAnio(this.value)"></select>
         <select class="sel" id="mesSelect" onchange="cambiarMes(this.value)"></select>
+        <button class="btn-sec" onclick="abrirModalEmpresa()">🏢 Empresa</button>
         <button class="btn-sec" onclick="abrirModalTarifas()">💲 Tarifas</button>
         <button class="btn-primary" onclick="abrirModalFactura()">＋ Nueva factura</button>
       </div>
@@ -331,6 +332,28 @@
           <button type="submit" class="btn-guardar">Registrar pago</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Modal empresa -->
+  <div class="overlay" id="ovEmp" onclick="cerrarOverlay(event,'ovEmp')">
+    <div class="modal">
+      <button class="modal-close" onclick="cerrar('ovEmp')">✕</button>
+      <div class="modal-title">Datos de <span>la empresa</span></div>
+      <p style="font-size:12.5px;color:#6b675e;margin-bottom:12px;line-height:1.5">Aparecen en las facturas del laboratorio (impresas y por correo).</p>
+      <div class="form-grid">
+        <div class="form-group full"><label>Razón social</label><input type="text" id="empNombre" placeholder="Leo Fernández NU SAS" /></div>
+        <div class="form-group"><label>NIT</label><input type="text" id="empNit" placeholder="900.000.000-0" /></div>
+        <div class="form-group"><label>Teléfono</label><input type="text" id="empTel" /></div>
+        <div class="form-group"><label>Dirección</label><input type="text" id="empDir" /></div>
+        <div class="form-group"><label>Ciudad</label><input type="text" id="empCiudad" /></div>
+        <div class="form-group full"><label>Correo</label><input type="email" id="empCorreo" /></div>
+        <div class="form-group full"><label>Datos para el pago</label><input type="text" id="empBanco" placeholder="Ej: Cuenta de ahorros Bancolombia 000-000000-00" /></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" onclick="cerrar('ovEmp')">Cancelar</button>
+        <button type="button" class="btn-guardar" onclick="guardarEmpresa()">Guardar</button>
+      </div>
     </div>
   </div>
 
@@ -629,22 +652,37 @@
   }
 
   /* ── Texto, correo e impresión ── */
-  function clinica() { try { return JSON.parse(localStorage.getItem('config_clinica')) || {}; } catch (e) { return {}; } }
+  /* Datos de la empresa que factura (el laboratorio), en 'lab_empresa'. */
+  const EMPRESA_BASE = { nombre: 'Leo Fernández NU SAS', nit: '', telefono: '', direccion: '', ciudad: '', correo: '', banco: '' };
+  function clinica() { try { return Object.assign({}, EMPRESA_BASE, JSON.parse(localStorage.getItem('lab_empresa')) || {}); } catch (e) { return Object.assign({}, EMPRESA_BASE); } }
+  const CAMPOS_EMP = { empNombre: 'nombre', empNit: 'nit', empTel: 'telefono', empDir: 'direccion', empCiudad: 'ciudad', empCorreo: 'correo', empBanco: 'banco' };
+  function abrirModalEmpresa() {
+    const c = clinica();
+    Object.keys(CAMPOS_EMP).forEach(k => document.getElementById(k).value = c[CAMPOS_EMP[k]] || '');
+    document.getElementById('ovEmp').classList.add('open');
+  }
+  function guardarEmpresa() {
+    const c = {};
+    Object.keys(CAMPOS_EMP).forEach(k => c[CAMPOS_EMP[k]] = document.getElementById(k).value.trim());
+    if (!c.nombre) c.nombre = EMPRESA_BASE.nombre;
+    localStorage.setItem('lab_empresa', JSON.stringify(c)); cerrar('ovEmp'); Animo.clic(); avisoFlotante('🏢 Datos de la empresa guardados');
+  }
   function textoFactura(f) {
     const t = totales(f), c = clinica();
-    let s = 'FACTURA ' + f.numero + ' — Laboratorio ' + (c.nombre || 'IPS Fernández O&M') + '\n────────────────────────────\n';
+    let s = 'FACTURA ' + f.numero + ' — ' + c.nombre + (c.nit ? ' · NIT ' + c.nit : '') + '\n────────────────────────────\n';
     s += 'Fecha: ' + fechaTxt(f.fecha) + (f.vence ? '   ·   Vence: ' + fechaTxt(f.vence) : '') + '\n';
     s += 'Cliente o doctor: ' + f.cliente + (f.doc ? ' (' + f.doc + ')' : '') + '\n\n';
     s += (f.items || []).map(i => '• ' + i.desc + ' — ' + i.cant + ' × ' + money(i.precio) + ' = ' + money(i.cant * i.precio)).join('\n') + '\n\n';
     s += 'Subtotal: ' + money(t.sub) + '\n' + (t.desc ? 'Descuento (' + f.descuento + ' %): −' + money(t.desc) + '\n' : '') + (t.iva ? 'IVA (' + f.iva + ' %): ' + money(t.iva) + '\n' : '');
     s += 'TOTAL: ' + money(t.total) + '\n' + (pagado(f) ? 'Pagado: ' + money(pagado(f)) + '\nSaldo: ' + money(saldo(f)) + '\n' : '');
     if (f.notas) s += '\n' + f.notas + '\n';
-    return s + '\n— Enviado desde el Sistema de Gestión IPS Fernández O&M';
+    if (c.banco) s += '\nPago: ' + c.banco + '\n';
+    return s + '\n— Leo Fernández NU SAS · Laboratorio dental';
   }
   function enviarFactura(id) {
     const f = facturas.find(x => x.id === id); if (!f) return;
     Animo.celebrar({ emoji: '✉️', titulo: '¡Factura lista para enviar!', sub: f.numero + (f.email ? ' · ' + f.email : ' · agregue el correo del cliente') });
-    abrirMailto('mailto:' + (f.email || '') + '?subject=' + encodeURIComponent('Factura ' + f.numero + ' — Laboratorio IPS Fernández O&M') + '&body=' + encodeURIComponent(textoFactura(f)));
+    abrirMailto('mailto:' + (f.email || '') + '?subject=' + encodeURIComponent('Factura ' + f.numero + ' — Leo Fernández NU SAS') + '&body=' + encodeURIComponent(textoFactura(f)));
   }
   function abrirMailto(url) { window.location.href = url; }
   function imprimirFactura(id) {
@@ -658,13 +696,14 @@
       table{width:100%;border-collapse:collapse;margin-top:18px}th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#8a7444;border-bottom:2px solid #b49a62;padding:8px}
       td{padding:8px;border-bottom:1px solid #eee}.tot{margin-top:14px;margin-left:auto;width:280px}.tot div{display:flex;justify-content:space-between;padding:3px 0}.tot .g{font-size:17px;font-weight:800;border-top:2px solid #2b2a26;margin-top:6px;padding-top:8px}
       .cab{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #ddd;padding-bottom:16px}.muted{color:#8a867c}</style></head><body>
-      <div class="cab"><div><img src="assets/logo.png" style="height:56px" onerror="this.style.display='none'"><h1>${esc(c.nombre || 'IPS Fernández O&M')}</h1><div class="muted">Laboratorio dental${c.nit ? ' · NIT ' + esc(c.nit) : ''}${c.telefono ? ' · ' + esc(c.telefono) : ''}</div>${c.direccion ? `<div class="muted">${esc(c.direccion)}${c.ciudad ? ', ' + esc(c.ciudad) : ''}</div>` : ''}</div>
+      <div class="cab"><div><img src="assets/logo.png" style="height:56px" onerror="this.style.display='none'"><h1>${esc(c.nombre)}</h1><div class="muted">Laboratorio dental${c.nit ? ' · NIT ' + esc(c.nit) : ''}${c.telefono ? ' · ' + esc(c.telefono) : ''}</div>${c.direccion ? `<div class="muted">${esc(c.direccion)}${c.ciudad ? ', ' + esc(c.ciudad) : ''}</div>` : ''}${c.correo ? `<div class="muted">${esc(c.correo)}</div>` : ''}</div>
       <div style="text-align:right"><div class="dor" style="font-weight:700;letter-spacing:2px">FACTURA</div><div style="font-size:20px;font-weight:800">${esc(f.numero)}</div><div>Fecha: ${fechaTxt(f.fecha)}</div>${f.vence ? `<div>Vence: ${fechaTxt(f.vence)}</div>` : ''}</div></div>
       <p><b>Cliente o doctor:</b> ${esc(f.cliente)}${f.doc ? ' · ' + esc(f.doc) : ''}${f.email ? '<br><span class="muted">' + esc(f.email) + '</span>' : ''}</p>
       <table><thead><tr><th>Descripción</th><th style="text-align:right">Cant.</th><th style="text-align:right">Valor unit.</th><th style="text-align:right">Subtotal</th></tr></thead><tbody>${filas}</tbody></table>
       <div class="tot"><div><span>Subtotal</span><span>${money(t.sub)}</span></div>${t.desc ? `<div><span>Descuento (${f.descuento} %)</span><span>−${money(t.desc)}</span></div>` : ''}${t.iva ? `<div><span>IVA (${f.iva} %)</span><span>${money(t.iva)}</span></div>` : ''}
       <div class="g"><span>Total</span><span>${money(t.total)}</span></div>${pagado(f) ? `<div><span>Pagado</span><span>${money(pagado(f))}</span></div><div><b>Saldo</b><b>${money(saldo(f))}</b></div>` : ''}</div>
       ${f.notas ? `<p class="muted" style="margin-top:24px">${esc(f.notas)}</p>` : ''}
+      ${c.banco ? `<p style="margin-top:12px"><b>Pago:</b> ${esc(c.banco)}</p>` : ''}
       <script>setTimeout(function(){window.print()},400)<\/script></body></html>`);
     w.document.close();
   }
