@@ -362,7 +362,23 @@
 
     function exportarReporte() { alert('La exportación a PDF estará disponible al conectar el backend.'); }
   </script>
-  <script src="sidebar.js?v=34"></script>
-  <script src="animo.js?v=14"></script>
+  <script>
+  /* Facturación es un módulo aparte para las dos empresas: menú propio */
+  (function () {
+    const pag = location.pathname.split('/').pop();
+    const lt = document.querySelector('.logo-text'); lt.innerHTML = 'Facturación'; lt.style.whiteSpace = 'nowrap'; lt.style.fontSize = '';
+    const ls = document.querySelector('.logo-sub'); ls.textContent = 'Clínica y laboratorio'; ls.style.whiteSpace = 'nowrap'; ls.style.letterSpacing = '0.8px';
+    const un = document.querySelector('.user-name'); if (un) un.textContent = 'Facturación';
+    const item = (href, ic, nom, sub, extra) => `<a href="${href}" class="nav-item${pag === href ? ' active' : ''}"${extra || ''}><span class="nav-icon">${ic}</span> ${sub ? `<span style="display:flex;flex-direction:column;line-height:1.25">${nom}<span style="font-size:10px;color:#8a867c;letter-spacing:.3px">${sub}</span></span>` : nom}</a>`;
+    document.querySelector('.sidebar .nav').innerHTML =
+      '<a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a><div class="nav-divider"></div><div class="nav-section">Empresas</div>' +
+      item('facturacion.html', '🏥', 'Clínica Dental', 'IPS Fernández O&amp;M') +
+      item('reportes-facturacion.html', '📊', 'Reportes de la clínica', '', ' style="padding-left:26px"') +
+      item('facturacion-lab.html', '🦷', 'Laboratorio Dental', 'Leo Fernández NU SAS') +
+      '<div class="nav-divider"></div><a href="ajustes.html?esp=fac" class="nav-item"><span class="nav-icon">⚙</span> Ajustes</a>';
+  })();
+  </script>
+  <script src="sidebar.js?v=35"></script>
+  <script src="animo.js?v=15"></script>
 </body>
 </html>

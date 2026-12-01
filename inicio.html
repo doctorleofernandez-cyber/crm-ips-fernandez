@@ -29,7 +29,10 @@
     .frase-dia { margin-top: 6px; font-size: 13px; color: #8a867c; font-style: italic; }
 
     .modulos { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
-    .modulos .modulo { flex: 0 1 255px; }
+    .modulos .modulo { flex: 0 1 212px; padding: 30px 18px; }
+    .modulos .modulo .modulo-nombre { font-size: 18px; white-space: nowrap; }
+    .modulos .modulo .modulo-sub { white-space: nowrap; font-size: 10px; letter-spacing: .6px; }
+    @media (max-width: 680px) { .modulos .modulo .modulo-nombre { font-size: 21px; } }
 
     .modulo {
       background: #ffffff; border: 1px solid #ebe8e1; box-shadow: 0 1px 2px rgba(70,60,40,0.04);
@@ -68,17 +71,23 @@
     </div>
 
     <div class="modulos">
-      <a class="modulo" id="moduloIPS" href="modulo.html?p=facturacion.html">
+      <a class="modulo" id="moduloIPS" href="modulo.html?p=metas.html">
         <div class="modulo-icon">🏥</div>
         <div class="modulo-nombre">Clínica Dental</div>
         <div class="modulo-sub">IPS Fernández O&amp;M</div>
-        <div class="modulo-desc">Facturación, metas y bonos del equipo.</div>
+        <div class="modulo-desc">Metas, retos y bonos del equipo.</div>
       </a>
       <a class="modulo" id="moduloLab" href="modulo.html?p=laboratorio.html">
         <div class="modulo-icon">🦷</div>
         <div class="modulo-nombre">Laboratorio Dental</div>
         <div class="modulo-sub">Leo Fernández NU SAS</div>
-        <div class="modulo-desc">Trabajos, inventario, equipos y facturación.</div>
+        <div class="modulo-desc">Trabajos, inventario y equipos.</div>
+      </a>
+      <a class="modulo" id="moduloFAC" href="modulo.html?p=facturacion.html">
+        <div class="modulo-icon">🧾</div>
+        <div class="modulo-nombre">Facturación</div>
+        <div class="modulo-sub">Clínica y laboratorio</div>
+        <div class="modulo-desc">Facturas de la clínica con sus reportes y facturación del laboratorio.</div>
       </a>
       <a class="modulo" id="moduloMKT" href="modulo.html?p=marketing.html">
         <div class="modulo-icon">📣</div>
@@ -99,8 +108,8 @@
     </div>
   </div>
 
-  <script src="sidebar.js?v=34"></script>
-  <script src="animo.js?v=14"></script>
+  <script src="sidebar.js?v=35"></script>
+  <script src="animo.js?v=15"></script>
   <script>
     // Exige sesión (si no hay, sidebar.js ya redirige; reforzamos por si acaso)
     (function () {
@@ -123,7 +132,7 @@
         // Mostrar cada módulo solo si el usuario tiene permiso
         if (u && u.permisos) {
           // La tarjeta de la IPS abre la primera sección que la persona puede ver
-          var ips = [['facturacion', 'facturacion.html'], ['metas', 'metas.html']].filter(function (x) { return u.permisos[x[0]]; });
+          var ips = [['metas', 'metas.html']].filter(function (x) { return u.permisos[x[0]]; });
           if (ips.length) document.getElementById('moduloIPS').href = 'modulo.html?p=' + ips[0][1];
           else document.getElementById('moduloIPS').style.display = 'none';
           if (!u.permisos.laboratorio) document.getElementById('moduloLab').style.display = 'none';

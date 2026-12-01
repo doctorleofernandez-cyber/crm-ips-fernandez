@@ -17,6 +17,7 @@
   function moduloDe(pag, query) {
     if (/gestion-humana/.test(pag) || /esp=gh/.test(query || '')) return 'gh';
     if (/^marketing\.html$/.test(pag) || /esp=mkt/.test(query || '')) return 'mkt';
+    if (/^(facturacion|reportes-facturacion|facturacion-lab)\.html$/.test(pag) || /esp=fac/.test(query || '')) return 'fac';
     if (/(^laboratorio|-lab)\.html$/.test(pag) || /esp=lab/.test(query || '')) return 'lab';
     return 'ips';
   }
@@ -50,7 +51,7 @@
     { id: 'clasica',       icon: '🎻', nombre: 'Clásica',       url: '' },
     { id: 'frecuencias',   icon: '🔔', nombre: 'Frecuencias',   url: '' }
   ];
-  var NOMBRES = { ips: 'Clínica Dental', lab: 'Laboratorio Dental', gh: 'Gestión Humana', mkt: 'Marketing' };
+  var NOMBRES = { ips: 'Clínica Dental', lab: 'Laboratorio Dental', gh: 'Gestión Humana', mkt: 'Marketing', fac: 'Facturación' };
   var UID = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario') || 'u_owner';
   var MODULO = null, KEY = '', POS = '', pref = {};
   var player = null, listo = false, bloqueado = false, sonando = false;
@@ -285,8 +286,8 @@
   /* ── El marco: abre la página pedida y sigue su navegación ── */
   function iniciarMarco() {
     var marco = document.getElementById('marco');
-    var p = new URLSearchParams(location.search).get('p') || 'facturacion.html';
-    if (!/^[\w\-]+\.html([?#].*)?$/.test(p) || FUERA.test(p.split(/[?#]/)[0])) p = 'facturacion.html';
+    var p = new URLSearchParams(location.search).get('p') || 'metas.html';
+    if (!/^[\w\-]+\.html([?#].*)?$/.test(p) || FUERA.test(p.split(/[?#]/)[0])) p = 'metas.html';
     marco.addEventListener('load', function () {
       var w = marco.contentWindow, ruta, pag;
       try { pag = w.location.pathname.split('/').pop(); ruta = pag + w.location.search + w.location.hash; } catch (e) { return; }

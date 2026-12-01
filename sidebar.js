@@ -32,18 +32,18 @@ window.hashClave = function (uid, clave) {
    NU SAS: Laboratorio). Cada espacio tiene sus Ajustes, su administrador, sus
    usuarios y sus roles. El dueño (Dr. Leo) administra los dos. */
 var MODULOS_ESPACIO = {
-  ips: ['facturacion', 'metas', 'ajustes_ips'],
+  ips: ['metas', 'ajustes_ips'],
   lab: ['laboratorio', 'ajustes_lab'],
   gh:  ['talento', 'ajustes_gh'],
-  mkt: ['mkt', 'ajustes_mkt']
+  mkt: ['mkt', 'ajustes_mkt'],
+  fac: ['fac', 'ajustes_fac']
 };
-var TODOS_MODULOS = MODULOS_ESPACIO.ips.concat(MODULOS_ESPACIO.lab, MODULOS_ESPACIO.gh, MODULOS_ESPACIO.mkt);
+var TODOS_MODULOS = MODULOS_ESPACIO.ips.concat(MODULOS_ESPACIO.lab, MODULOS_ESPACIO.gh, MODULOS_ESPACIO.mkt, MODULOS_ESPACIO.fac);
 /* Nivel de cada rol por módulo: 'editar' (puede modificar) o 'ver' (solo lectura).
    Lo que no aparece = sin acceso. Ajustes → Usuarios permite cambiarlo por persona. */
 var NIVELES_ROL = {
   // IPS
-  admin:         { facturacion:'editar', metas:'editar', ajustes_ips:'editar' },
-  auxiliar:      { facturacion:'editar' },
+  admin:         { metas:'editar', ajustes_ips:'editar' },
   asistente:     { metas:'ver' },
   recepcionista: { metas:'ver' },
   // Laboratorio
@@ -59,9 +59,13 @@ var NIVELES_ROL = {
   // Marketing (las dos empresas)
   admin_mkt:     { mkt:'editar', ajustes_mkt:'editar' },
   auxiliar_mkt:  { mkt:'editar' },
-  consulta_mkt:  { mkt:'ver' }
+  consulta_mkt:  { mkt:'ver' },
+  // Facturación (las dos empresas)
+  admin_fac:     { fac:'editar', ajustes_fac:'editar' },
+  auxiliar_fac:  { fac:'editar' },
+  consulta_fac:  { fac:'ver' }
 };
-var ESPACIO_ROL = { admin_lab:'lab', disenador:'lab', tecnico:'lab', ceramista:'lab', odontologo:'lab', admin_gh:'gh', auxiliar_gh:'gh', consulta_gh:'gh', admin_mkt:'mkt', auxiliar_mkt:'mkt', consulta_mkt:'mkt' };
+var ESPACIO_ROL = { admin_lab:'lab', disenador:'lab', tecnico:'lab', ceramista:'lab', odontologo:'lab', admin_gh:'gh', auxiliar_gh:'gh', consulta_gh:'gh', admin_mkt:'mkt', auxiliar_mkt:'mkt', consulta_mkt:'mkt', admin_fac:'fac', auxiliar_fac:'fac', consulta_fac:'fac' };
 function espacioDeRol(rol) { return ESPACIO_ROL[rol] || 'ips'; }
 var NIVELES_DUENO = {};
 TODOS_MODULOS.forEach(function (k) { NIVELES_DUENO[k] = 'editar'; });
@@ -79,7 +83,9 @@ Object.keys(NIVELES_ROL).forEach(function (r) { PERMISOS[r] = Object.keys(NIVELE
       if (!u.permisos) return; // si no tiene, Ajustes lo crea completo
       // Marketing pasó a ser un módulo aparte: el antiguo rol "Marketing" de la IPS es ahora el encargado de marketing
       if (u.rol === 'marketing' && !u.owner) { u.rol = 'admin_mkt'; u.espacio = 'mkt'; u.permisos = {}; u.niveles = {}; cambio = true; }
-      ['contenido', 'mkt_lab'].forEach(function (k) { if (u.permisos && k in u.permisos) { delete u.permisos[k]; if (u.niveles) delete u.niveles[k]; cambio = true; } });
+      // Facturación pasó a ser un módulo aparte: la auxiliar administrativa (facturación) va allí
+      if (u.rol === 'auxiliar' && !u.owner) { u.rol = 'auxiliar_fac'; u.espacio = 'fac'; u.permisos = {}; u.niveles = {}; cambio = true; }
+      ['contenido', 'mkt_lab', 'facturacion'].forEach(function (k) { if (u.permisos && k in u.permisos) { delete u.permisos[k]; if (u.niveles) delete u.niveles[k]; cambio = true; } });
       if (!u.espacio) { u.espacio = u.owner ? 'ambos' : espacioDeRol(u.rol); cambio = true; }
       ['permisos', 'niveles'].forEach(function (c) {
         if (u[c] && 'ajustes' in u[c]) { if (!('ajustes_ips' in u[c])) u[c].ajustes_ips = u[c].ajustes; delete u[c].ajustes; cambio = true; }
@@ -124,16 +130,17 @@ function permisosActuales() {
   return PERMISOS[rolActual()] || PERMISOS.admin;
 }
 var PAGINA_MODULO = {
-  'facturacion.html':'facturacion', 'reportes-facturacion.html':'facturacion',
+  'facturacion.html':'fac', 'reportes-facturacion.html':'fac', 'facturacion-lab.html':'fac',
   'metas.html':'metas',
   'marketing.html':'mkt',
-  'laboratorio.html':'laboratorio', 'inventario-lab.html':'laboratorio', 'equipos-lab.html':'laboratorio', 'facturacion-lab.html':'laboratorio',
+  'laboratorio.html':'laboratorio', 'inventario-lab.html':'laboratorio', 'equipos-lab.html':'laboratorio',
   'ajustes.html':'ajustes_ips'
 };
 /* Ajustes es una sola página para los dos espacios: ajustes.html (IPS) o ajustes.html?esp=lab */
 function moduloDePagina(pagina, query) {
   var lab = /(^|[?&])esp=lab/.test(query || ''), gh = /(^|[?&])esp=gh/.test(query || ''), mk = /(^|[?&])esp=mkt/.test(query || '');
-  if (pagina === 'ajustes.html') return mk ? 'ajustes_mkt' : (gh ? 'ajustes_gh' : (lab ? 'ajustes_lab' : 'ajustes_ips'));
+  var fc = /(^|[?&])esp=fac/.test(query || '');
+  if (pagina === 'ajustes.html') return fc ? 'ajustes_fac' : (mk ? 'ajustes_mkt' : (gh ? 'ajustes_gh' : (lab ? 'ajustes_lab' : 'ajustes_ips')));
   if (pagina === 'marketing.html') return 'mkt';   // Marketing de las dos empresas
   if (pagina === 'gestion-humana.html') return 'talento';
    // y, si está activada, además pide su propia clave
@@ -165,6 +172,7 @@ function nivelDe(modulo) {
   if (u.rol === 'admin_lab' && MODULOS_ESPACIO.lab.indexOf(modulo) !== -1) return 'editar';
   if (u.rol === 'admin_gh' && MODULOS_ESPACIO.gh.indexOf(modulo) !== -1) return 'editar';
   if (u.rol === 'admin_mkt' && MODULOS_ESPACIO.mkt.indexOf(modulo) !== -1) return 'editar';
+  if (u.rol === 'admin_fac' && MODULOS_ESPACIO.fac.indexOf(modulo) !== -1) return 'editar';
   if (u.niveles && u.niveles[modulo]) return u.niveles[modulo];
   return (NIVELES_ROL[u.rol] || {})[modulo] || 'ver';
 }
@@ -179,7 +187,7 @@ window.esDuenoActual = function () {
 };
 /* Página de entrada del módulo de cada usuario (la primera que puede ver) */
 window.paginaDeEntrada = function () {
-  var orden = [['facturacion', 'facturacion.html'], ['metas', 'metas.html'], ['laboratorio', 'laboratorio.html'], ['mkt', 'marketing.html'], ['talento', 'gestion-humana.html'], ['ajustes_ips', 'ajustes.html'], ['ajustes_lab', 'ajustes.html?esp=lab'], ['ajustes_gh', 'ajustes.html?esp=gh'], ['ajustes_mkt', 'ajustes.html?esp=mkt']];
+  var orden = [['metas', 'metas.html'], ['fac', 'facturacion.html'], ['laboratorio', 'laboratorio.html'], ['mkt', 'marketing.html'], ['talento', 'gestion-humana.html'], ['ajustes_ips', 'ajustes.html'], ['ajustes_lab', 'ajustes.html?esp=lab'], ['ajustes_gh', 'ajustes.html?esp=gh'], ['ajustes_mkt', 'ajustes.html?esp=mkt'], ['ajustes_fac', 'ajustes.html?esp=fac']];
   for (var i = 0; i < orden.length; i++) if (puedeAcceder(orden[i][0])) return orden[i][1];
   return null;
 };
