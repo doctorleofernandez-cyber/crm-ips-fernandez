@@ -197,6 +197,13 @@
   window.Nube = {
     sesion: sesion,
     salir: salir,
+    /* Copia de seguridad: todos los datos compartidos del sistema (sin claves ni sesiones) */
+    copia: function () {
+      var datos = {};
+      for (var i = 0; i < LS.length; i++) { var k = LS.key(i); if (compartida(k)) datos[k] = getOrig.call(LS, k); }
+      return { sistema: 'Sistema de Gestión Fernández', tipo: 'copia-de-seguridad', version: 1,
+               fecha: new Date().toISOString(), por: (sesion() || {}).email || '', datos: datos };
+    },
     traer: function (cb) { traer(false, cb); },
     subirYa: function (cb) { clearTimeout(temporizador); if (!Object.keys(pendientes).length) { cb && cb(true); return; } subir_(cb); },
     entrar: function (email, clave, mantener, cb) {

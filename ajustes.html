@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8" />
-  <script src="nube.js?v=1"></script>
+  <script src="nube.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Ajustes | IPS Fernández O&M</title>
   <script src="tema.js"></script>
@@ -760,7 +760,7 @@
 
       <div class="s-section">Herramientas</div>
       <button class="s-tab" onclick="setTab(this,'datos')">
-        <span class="s-tab-icon">🧪</span> Datos de prueba
+        <span class="s-tab-icon">💾</span> Copia y datos de prueba
       </button>
 
       <div class="s-section">Cuenta</div>
@@ -791,7 +791,7 @@
           <button type="button" class="msel-opt" data-sin-gh data-id="integraciones" onclick="pickMsel('integraciones')">🔌 Integraciones</button>
           <button type="button" class="msel-opt" data-id="notificaciones" onclick="pickMsel('notificaciones')">🔔 Notificaciones</button>
           <div class="msel-group">Herramientas</div>
-          <button type="button" class="msel-opt" data-id="datos" onclick="pickMsel('datos')">🧪 Datos de prueba</button>
+          <button type="button" class="msel-opt" data-id="datos" onclick="pickMsel('datos')">💾 Copia y datos de prueba</button>
           <div class="msel-group">Cuenta</div>
           <button type="button" class="msel-opt" data-id="perfil" onclick="pickMsel('perfil')">👤 Mi perfil</button>
           <button type="button" class="msel-opt" data-id="seguridad" onclick="pickMsel('seguridad')">🔒 Seguridad</button>
@@ -1243,8 +1243,20 @@
 
       <div class="section" id="sec-datos">
         <div class="section-header">
-          <h2>Datos de <span>prueba</span></h2>
-          <p>Carga datos de ejemplo en cada módulo para explorarlo sin crearlos a mano, o límpialos para empezar de cero. Cada módulo es independiente.</p>
+          <h2>Copia de seguridad y <span>datos de prueba</span></h2>
+          <p>Descargue una copia de todos sus datos. También puede cargar datos de ejemplo en cada módulo para explorarlo sin crearlos a mano, o limpiarlos para empezar de cero. Cada módulo es independiente.</p>
+        </div>
+
+        <div class="config-card" style="border-left:3px solid #c9a961">
+          <div class="config-card-title">💾 Copia de seguridad</div>
+          <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">
+            Descargue en este aparato un archivo con <b>todos los datos del sistema</b> (los dos espacios y todos los módulos). Guárdelo en un lugar seguro, por ejemplo en su Google Drive. Se recomienda hacerlo <b>una vez por semana</b>.<br>
+            <span style="color:#8a8578">El archivo no incluye claves. Trátelo con cuidado: contiene información de la clínica.</span>
+          </p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px">
+            <button class="btn-save" style="margin-top:0" id="btnCopia" onclick="descargarCopia()">💾 &nbsp;Descargar copia de seguridad</button>
+            <span id="copiaUltima" style="font-size:12px;color:#8a8578"></span>
+          </div>
         </div>
 
         <div class="config-card" data-esp="fac">
@@ -2081,6 +2093,34 @@
     aplicarFontSize(fsSaved);
     const denSaved = localStorage.getItem('densidad_ips') || 'normal';
     document.getElementById('densidadSelect').value = denSaved;
+
+    // ── COPIA DE SEGURIDAD ──
+    function mostrarUltimaCopia() {
+      const f = localStorage.getItem('nube_ultima_copia'), el = document.getElementById('copiaUltima');
+      if (el) el.textContent = f ? 'Última copia en este aparato: ' + new Date(Number(f)).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' }) : 'Todavía no ha descargado ninguna copia en este aparato.';
+    }
+    function descargarCopia() {
+      if (!window.Nube || !Nube.copia) { showToast('No se pudo preparar la copia'); return; }
+      const btn = document.getElementById('btnCopia'), texto = btn.innerHTML;
+      btn.disabled = true; btn.innerHTML = 'Preparando…';
+      const bajar = function () {
+        const c = Nube.copia(), n = Object.keys(c.datos).length;
+        const blob = new Blob([JSON.stringify(c, null, 1)], { type: 'application/json' });
+        const d = new Date(), z = x => String(x).padStart(2, '0');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'Copia Sistema Fernandez ' + d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + ' ' + z(d.getHours()) + 'h' + z(d.getMinutes()) + '.json';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        localStorage.setItem('nube_ultima_copia', String(Date.now()));
+        mostrarUltimaCopia();
+        btn.disabled = false; btn.innerHTML = texto;
+        showToast('Copia descargada (' + n + ' grupos de datos). Guárdela en un lugar seguro');
+      };
+      // Primero sube lo pendiente y trae lo más reciente de la nube
+      Nube.subirYa(function () { Nube.traer(function () { bajar(); }); });
+    }
+    mostrarUltimaCopia();
 
     // ── TOAST ──
     function showToast(msg) {
