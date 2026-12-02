@@ -1,6 +1,7 @@
 /* ════════ SESIÓN ════════
    Cierra la sesión: borra la marca y vuelve al login. */
 window.cerrarSesion = function () {
+  if (window.Nube) { window.Nube.salir(true); return; }   // cierra también el acceso real (Supabase)
   localStorage.removeItem('crm_sesion');
   sessionStorage.removeItem('crm_sesion');
   localStorage.removeItem('crm_rol');
