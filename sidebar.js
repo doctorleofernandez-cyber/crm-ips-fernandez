@@ -198,6 +198,39 @@ if (!window.esDuenoActual()) {
   document.head.appendChild(cssMenu);
 }
 
+/* ════════ CORREOS DEL SISTEMA ════════
+   'correos_sistema' = { principal, ips, lab, gh, mkt, fac } (se configura en Ajustes).
+   Cada módulo usa su correo; si no tiene, usa el principal. */
+var ESPACIO_PAGINA = {
+  'metas.html':'ips', 'laboratorio.html':'lab', 'inventario-lab.html':'lab', 'equipos-lab.html':'lab',
+  'facturacion.html':'fac', 'facturacion-lab.html':'fac', 'marketing.html':'mkt', 'gestion-humana.html':'gh'
+};
+window.correosSistema = function () {
+  try { return JSON.parse(localStorage.getItem('correos_sistema') || '{}') || {}; } catch (e) { return {}; }
+};
+window.espacioDePagina = function () {
+  var pag = location.pathname.split('/').pop() || '';
+  if (pag === 'ajustes.html') return ({ lab: 'lab', gh: 'gh', mkt: 'mkt', fac: 'fac' })[new URLSearchParams(location.search).get('esp')] || 'ips';
+  return ESPACIO_PAGINA[pag] || null;
+};
+window.correoDelModulo = function (esp) {
+  var c = window.correosSistema(); esp = esp || window.espacioDePagina();
+  return ((esp && c[esp]) || c.principal || '').trim();
+};
+/* Agrega el correo del módulo a un enlace mailto: en copia (si no va ya) y bajo la firma */
+window.conCorreoModulo = function (url) {
+  var correo = window.correoDelModulo();
+  if (!correo || !/^mailto:/i.test(url)) return url;
+  var i = url.indexOf('?'), para = decodeURIComponent(i < 0 ? url.slice(7) : url.slice(7, i));
+  var params = new URLSearchParams(i < 0 ? '' : url.slice(i + 1));
+  var todos = (para + ',' + (params.get('cc') || '')).toLowerCase().split(/[,;]/).map(function (x) { return x.trim(); });
+  if (todos.indexOf(correo.toLowerCase()) === -1) params.set('cc', params.get('cc') ? params.get('cc') + ',' + correo : correo);
+  var cuerpo = params.get('body');
+  if (cuerpo != null && cuerpo.indexOf(correo) === -1) params.set('body', cuerpo + '\n' + correo);
+  var q = []; params.forEach(function (v, k) { q.push(k + '=' + encodeURIComponent(v)); });
+  return 'mailto:' + para.split(',').map(function (x) { return encodeURIComponent(x.trim()).replace(/%40/g, '@'); }).join(',') + (q.length ? '?' + q.join('&') : '');
+};
+
 function puedeAcceder(modulo) {
   if (!modulo) return true;
   return permisosActuales().indexOf(modulo) !== -1;

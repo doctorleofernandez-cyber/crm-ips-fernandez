@@ -860,6 +860,24 @@
           <button class="btn-save" onclick="guardar('clinica')">✓ &nbsp;Guardar cambios</button>
         </div>
 
+        <div class="config-card" id="cardCorreos">
+          <div class="config-card-title">📧 Correos del sistema</div>
+          <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">
+            El <b>correo del módulo</b> va en copia en los mensajes que envía este módulo (pedidos, trabajos, mantenimientos), aparece bajo la firma y en el pie de los informes Word. Si un módulo no tiene correo propio, se usa el <b>correo principal</b>.
+          </p>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Correo de este módulo <span id="correoModNombre" style="display:none"></span></label>
+              <input type="email" id="correoModulo" placeholder="area@drleofernandez.com" autocomplete="off" />
+            </div>
+            <div class="form-group" id="grpCorreoPrincipal">
+              <label>Correo principal del sistema</label>
+              <input type="email" id="correoPrincipal" placeholder="sistema@drleofernandez.com" autocomplete="off" />
+            </div>
+          </div>
+          <button class="btn-save" onclick="guardarCorreos()">✓ &nbsp;Guardar correos</button>
+        </div>
+
         <div class="config-card" data-esp="ips">
           <div class="config-card-title">📋 Información adicional</div>
           <div class="form-grid">
@@ -2122,6 +2140,31 @@
     }
     mostrarUltimaCopia();
 
+    // ── CORREOS DEL SISTEMA (principal + uno por módulo) ──
+    const CORREO_SUGERIDO = { ips: 'clinica@drleofernandez.com', lab: 'laboratorio@drleofernandez.com', fac: 'facturacion@drleofernandez.com', mkt: 'marketing@drleofernandez.com', gh: 'talentohumano@drleofernandez.com' };
+    function cargarCorreos() {
+      const c = (window.correosSistema && correosSistema()) || {};
+      document.getElementById('correoModNombre').textContent = ESPACIOS[ESP].nombre;
+      document.getElementById('correoModulo').value = c[ESP] || '';
+      document.getElementById('correoModulo').placeholder = CORREO_SUGERIDO[ESP] || 'area@drleofernandez.com';
+      document.getElementById('correoPrincipal').value = c.principal || '';
+      // Solo el dueño cambia el correo principal
+      const dueno = !window.esDuenoActual || esDuenoActual();
+      document.getElementById('grpCorreoPrincipal').style.display = dueno ? '' : 'none';
+    }
+    function guardarCorreos() {
+      const valido = v => !v || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
+      const mod = document.getElementById('correoModulo').value.trim().toLowerCase();
+      const pri = document.getElementById('correoPrincipal').value.trim().toLowerCase();
+      if (!valido(mod)) { showToast('Revise el correo del módulo: no parece válido'); document.getElementById('correoModulo').focus(); return; }
+      if (!valido(pri)) { showToast('Revise el correo principal: no parece válido'); document.getElementById('correoPrincipal').focus(); return; }
+      const c = (window.correosSistema && correosSistema()) || {};
+      if (mod) c[ESP] = mod; else delete c[ESP];
+      if (document.getElementById('grpCorreoPrincipal').style.display !== 'none') { if (pri) c.principal = pri; else delete c.principal; }
+      localStorage.setItem('correos_sistema', JSON.stringify(c));
+      showToast('Correos guardados');
+    }
+
     // ── TOAST ──
     function showToast(msg) {
       const t = document.getElementById('toast');
@@ -2131,7 +2174,8 @@
       setTimeout(() => t.classList.remove('show'), 2800);
     }
   </script>
-  <script src="sidebar.js?v=36"></script>
+  <script src="sidebar.js?v=37"></script>
+  <script>cargarCorreos();</script>
   <script src="animo.js?v=15"></script>
 </body>
 </html>

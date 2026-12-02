@@ -157,6 +157,7 @@
     var D = window.docx, hijos = [], DORADO = 'B49A62', TINTA = '2B2A26', GRIS = '6B675E';
     var maxCols = hojas.reduce(function (m, h) { return Math.max(m, h.columnas.length); }, 0);
     var horizontal = maxCols > 6;
+    var correo = window.correoDelModulo ? window.correoDelModulo() : '';
     var ancho = horizontal ? 14400 : 9360;   // ancho útil en twips (Carta, márgenes de 1,9 cm)
 
     if (logo) {
@@ -216,7 +217,7 @@
           margin: { top: 1080, bottom: 1080, left: 1080, right: 1080 }
         } },
         footers: { default: new D.Footer({ children: [new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: [
-          new D.TextRun({ text: 'Sistema de Gestión Fernández · Página ', color: GRIS, size: 16, font: 'Calibri' }),
+          new D.TextRun({ text: 'Sistema de Gestión Fernández' + (correo ? ' · ' + correo : '') + ' · Página ', color: GRIS, size: 16, font: 'Calibri' }),
           new D.TextRun({ children: [D.PageNumber.CURRENT], color: GRIS, size: 16, font: 'Calibri' })
         ] })] }) },
         children: hijos

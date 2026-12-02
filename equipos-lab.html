@@ -4,7 +4,7 @@
   <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8" />
   <script src="nube.js?v=2"></script>
-  <script src="descargas.js?v=2"></script>
+  <script src="descargas.js?v=3"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Equipos | Leo Fernández NU SAS</title>
   <script src="tema.js"></script>
@@ -328,7 +328,7 @@
     </div>
   </div>
 
-  <script src="sidebar.js?v=36"></script>
+  <script src="sidebar.js?v=37"></script>
   <script src="animo.js?v=15"></script>
   <script>
   /* ════════ EQUIPOS Y MANTENIMIENTO DEL LABORATORIO ════════
@@ -530,7 +530,7 @@
     Animo.celebrar({ emoji: '✉️', titulo: '¡Solicitud lista!', sub: 'Se abrió su correo para el servicio técnico' + (e.servEmail ? '' : ' (agregue su correo al editar el equipo)') });
     abrirMailto('mailto:' + (e.servEmail || '') + '?subject=' + encodeURIComponent('Mantenimiento: ' + e.nombre + ' — Leo Fernández NU SAS') + '&body=' + encodeURIComponent(cuerpo));
   }
-  function abrirMailto(url) { (window.top || window).location.href = url; }   // desde el marco del módulo
+  function abrirMailto(url) { (window.top || window).location.href = window.conCorreoModulo ? conCorreoModulo(url) : url; }   // desde el marco del módulo
 
   /* Al abrir la página, avisa si hay mantenimientos vencidos */
   function avisarVencidos() {

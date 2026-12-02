@@ -4,7 +4,7 @@
   <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8" />
   <script src="nube.js?v=2"></script>
-  <script src="descargas.js?v=2"></script>
+  <script src="descargas.js?v=3"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Inventario | Leo Fernández NU SAS</title>
   <script src="tema.js"></script>
@@ -339,7 +339,7 @@
     </div>
   </div>
 
-  <script src="sidebar.js?v=36"></script>
+  <script src="sidebar.js?v=37"></script>
   <script src="animo.js?v=15"></script>
   <script>
   /* ════════ INVENTARIO DEL LABORATORIO ════════
@@ -618,7 +618,7 @@
     Animo.celebrar({ emoji: '🛒', titulo: '¡Pedido listo para enviar!', sub: l.length + ' material(es)' + (para.length ? '' : ' · agregue el correo del proveedor en cada material') });
     abrirMailto(url);
   }
-  function abrirMailto(url) { (window.top || window).location.href = url; }   // desde el marco del módulo
+  function abrirMailto(url) { (window.top || window).location.href = window.conCorreoModulo ? conCorreoModulo(url) : url; }   // desde el marco del módulo
 
   function cerrar(id) { document.getElementById(id).classList.remove('open'); }
   function cerrarOverlay(e, id) { if (e.target === document.getElementById(id)) cerrar(id); }
