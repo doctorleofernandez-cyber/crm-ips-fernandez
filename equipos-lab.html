@@ -4,6 +4,7 @@
   <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8" />
   <script src="nube.js?v=2"></script>
+  <script src="descargas.js?v=1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Equipos | Leo Fernández NU SAS</title>
   <script src="tema.js"></script>
@@ -51,6 +52,9 @@
     .btn-primary:hover { opacity: 0.85; }
     .btn-sec { font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.62); border: 1px solid rgba(0,0,0,0.12); color: #6b675e; padding: 10px 16px; border-radius: 8px; cursor: pointer; }
     .btn-sec:hover { background: rgba(180,154,98,0.12); border-color: rgba(180,154,98,0.35); color: #8a7444; }
+    /* Botón de descarga: mismo aspecto que .btn-sec, pero con clase propia para que siga visible en "Solo ver" */
+    .btn-descarga { font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.62); border: 1px solid rgba(0,0,0,0.12); color: #6b675e; padding: 10px 16px; border-radius: 8px; cursor: pointer; }
+    .btn-descarga:hover { background: rgba(180,154,98,0.12); border-color: rgba(180,154,98,0.35); color: #8a7444; }
 
     .mes-chip { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 12.5px; font-weight: 600; color: #8a7444; background: rgba(180,154,98,0.14); border: 1px solid rgba(180,154,98,0.35); padding: 5px 12px; border-radius: 20px; }
 
@@ -170,7 +174,7 @@
       .main > * { max-width: 100%; min-width: 0; }
       .topbar { flex-direction: column; align-items: stretch; gap: 12px; }
       .topbar-actions { width: 100%; }
-      .topbar-actions .sel, .topbar-actions .btn-primary, .topbar-actions .btn-sec { flex: 1; min-height: 44px; }
+      .topbar-actions .sel, .topbar-actions .btn-primary, .topbar-actions .btn-sec, .topbar-actions .btn-descarga { flex: 1; min-height: 44px; }
       .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
       .stat-value { font-size: 20px; }
       .canales-grid { grid-template-columns: 1fr; }
@@ -219,6 +223,7 @@
         <div class="page-sub">Fechas de mantenimiento, próximos mantenimientos e historial de cada equipo</div>
       </div>
       <div class="topbar-actions">
+        <button type="button" class="btn-descarga" id="btnDescargar" title="Descargar en Excel lo que está viendo">↓ Descargar Excel</button>
         <button class="btn-sec" onclick="abrirModalMant(null)">🔧 Registrar mantenimiento</button>
         <button class="btn-primary" onclick="abrirModalEquipo()">＋ Nuevo equipo</button>
       </div>
@@ -323,7 +328,7 @@
     </div>
   </div>
 
-  <script src="sidebar.js?v=35"></script>
+  <script src="sidebar.js?v=36"></script>
   <script src="animo.js?v=15"></script>
   <script>
   /* ════════ EQUIPOS Y MANTENIMIENTO DEL LABORATORIO ════════
@@ -535,6 +540,51 @@
 
   function cerrar(id) { document.getElementById(id).classList.remove('open'); }
   function cerrarOverlay(e, id) { if (e.target === document.getElementById(id)) cerrar(id); }
+
+  /* ── Descarga a Excel: equipos con la búsqueda y filtro activos + historial de mantenimientos ── */
+  const sinIcono = (t) => String(t || '').replace(/^\S+\s/, '');
+  function descargarExcel() {
+    const q = document.getElementById('buscar').value.trim().toLowerCase(), f = document.getElementById('filtroEst').value;
+    let lista = equipos.slice();
+    if (q) lista = lista.filter(e => [e.nombre, e.modelo, e.serie, e.ubic, e.servicio].join(' ').toLowerCase().includes(q));
+    if (f === 'alerta') lista = lista.filter(e => ['pronto', 'vencido'].includes(estadoMant(e)));
+    if (f === 'fuera') lista = lista.filter(e => e.op === 'fuera');
+    const peso = { vencido: 0, pronto: 1, sin: 2, ok: 3 };
+    lista.sort((a, b) => peso[estadoMant(a)] - peso[estadoMant(b)] || (a.proximo || '9').localeCompare(b.proximo || '9'));
+    const lblMant = (e) => {
+      const d = diasParaProximo(e);
+      return { ok: 'Al día', pronto: d === 0 ? 'Es hoy' : (d === 1 ? 'Mañana' : 'En ' + d + ' días'), vencido: 'Vencido hace ' + (d === null ? 0 : -d) + ' días', sin: 'Sin programar' }[estadoMant(e)];
+    };
+    const eqs = Descargas.filas(lista, [
+      ['Equipo', 'nombre'],
+      ['Tipo', e => tipoInfo(e.tipo).label],
+      ['Marca y modelo', e => e.modelo || ''],
+      ['Número de serie', e => e.serie || ''],
+      ['Ubicación', e => e.ubic || ''],
+      ['Fecha de compra', e => e.compra || ''],
+      ['Último mantenimiento', e => e.ultimo || ''],
+      ['Frecuencia (meses)', e => Number(e.frec) || ''],
+      ['Próximo mantenimiento', e => e.proximo || ''],
+      ['Mantenimiento', lblMant],
+      ['Estado del equipo', e => sinIcono(OP_LBL[e.op])],
+      ['Servicio técnico', e => e.servicio || ''],
+      ['Correo del servicio técnico', e => e.servEmail || ''],
+      ['Observaciones', e => e.obs || '']
+    ]);
+    const hist = Descargas.filas(historial.slice().sort((a, b) => (a.fecha < b.fecha ? 1 : -1)), [
+      ['Fecha', 'fecha'],
+      ['Equipo', h => { const e = equipos.find(x => x.id === h.eqId); return e ? e.nombre : 'Equipo eliminado'; }],
+      ['Tipo', h => sinIcono(TIPO_MANT[h.tipo])],
+      ['Realizó', h => h.quien || ''],
+      ['Costo', h => Number(h.costo) || 0],
+      ['Notas', h => h.notas || '']
+    ]);
+    Descargas.excel('Equipos Laboratorio', [
+      { nombre: 'Equipos', columnas: ['Equipo', 'Tipo', 'Marca y modelo', 'Número de serie', 'Ubicación', 'Fecha de compra', 'Último mantenimiento', 'Frecuencia (meses)', 'Próximo mantenimiento', 'Mantenimiento', 'Estado del equipo', 'Servicio técnico', 'Correo del servicio técnico', 'Observaciones'], filas: eqs },
+      { nombre: 'Mantenimientos', columnas: ['Fecha', 'Equipo', 'Tipo', 'Realizó', 'Costo', 'Notas'], filas: hist, moneda: [4] }
+    ]);
+  }
+  document.getElementById('btnDescargar').addEventListener('click', descargarExcel);
 
   /* ── Arranque ── */
   cargar();

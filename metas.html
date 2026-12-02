@@ -4,6 +4,7 @@
   <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8" />
   <script src="nube.js?v=2"></script>
+  <script src="descargas.js?v=1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Metas | IPS Fernández O&M</title>
   <script src="tema.js"></script>
@@ -78,6 +79,8 @@
       padding: 9px 14px; border-radius: 8px; cursor: pointer; outline: none;
     }
     .year-select:focus { border-color: rgba(180,154,98,0.45); }
+    .btn-descarga { font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.62); border: 1px solid rgba(0,0,0,0.12); color: #6b675e; padding: 10px 16px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+    .btn-descarga:hover { background: rgba(180,154,98,0.12); border-color: rgba(180,154,98,0.35); color: #8a7444; }
 
     .btn-primary { font-size: 12px; font-weight: 600; background: var(--dorado); color: var(--negro); border: none; padding: 10px 18px; border-radius: 8px; cursor: pointer; letter-spacing: 0.3px; transition: opacity 0.2s; }
     .btn-primary:hover { opacity: 0.85; }
@@ -244,9 +247,10 @@
       .main > * { max-width: 100%; min-width: 0; }
       .topbar { flex-direction: column; align-items: stretch; gap: 12px; margin-bottom: 18px; }
       .page-title { font-size: 20px; }
-      .topbar-actions { width: 100%; }
+      .topbar-actions { width: 100%; flex-wrap: wrap; }
       .year-select { flex: 1; }
       .btn-primary { flex: 1; padding: 12px 14px; min-height: 44px; }
+      .btn-descarga { flex: 1; padding: 12px 14px; min-height: 44px; }
       .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
       .stat-value { font-size: 21px; }
       .ingresos-banner { padding: 18px; gap: 12px; }
@@ -320,6 +324,7 @@
         </select>
         <select class="year-select" id="yearSelect" onchange="cambiarAnio(this.value)"></select>
         <select class="year-select" id="mesSelect" onchange="cambiarMes(this.value)" style="display:none"></select>
+        <button class="btn-descarga" onclick="bajarExcel()" title="Descargar en Excel lo que está viendo">↓ Descargar Excel</button>
         <button class="btn-primary" onclick="abrirModalMeta()">＋ Nueva meta</button>
       </div>
     </div>
@@ -470,7 +475,7 @@
     </div>
   </div>
 
-  <script src="sidebar.js?v=35"></script>
+  <script src="sidebar.js?v=36"></script>
   <script src="animo.js?v=15"></script>
   <script>
   /* ════════ MÓDULO DE METAS ════════
@@ -1279,6 +1284,77 @@
     if (metaSelId === id) metaSelId = metas.length ? metas[0].id : null;
     guardarMetas();
     render();
+  }
+
+  /* ════════ DESCARGA A EXCEL (descargas.js) ════════
+     Descarga lo que se está viendo: el año elegido y la vista activa
+     (anual, mensual o semanal). Hojas: resumen de metas, una hoja mes a mes
+     por cada meta, y los retos con premio. */
+  function bajarExcel() {
+    if (!metas.length) { Descargas.excel('Metas IPS', []); return; }
+    const pct = (logr, obj) => obj > 0 ? Math.round(logr / obj * 1000) / 10 : null;
+    const unidad = m => m.tipo === 'dinero' ? 'Pesos' : (m.unidad || 'Cantidad');
+    const todasDinero = metas.every(m => m.tipo === 'dinero');
+    const periodo = vista === 'anual' ? 'Año ' + anioActual
+      : (vista === 'mensual' ? MESES_LARGO[mesSel] + ' ' + anioActual : 'Semana tipo de ' + MESES_LARGO[mesSel] + ' ' + anioActual);
+    const transc = mesesTranscurridos(anioActual);
+
+    // 1) Resumen: una fila por meta, según la vista activa
+    const resumen = metas.map(m => {
+      const d = datosAnio(m, anioActual);
+      let obj, logr, alDia;
+      if (vista === 'anual') {
+        obj = objetivoAnual(m, anioActual); logr = sumaLograda(m, anioActual);
+        let esp = 0, lh = 0;
+        for (let i = 0; i < transc; i++) { esp += Number(d.objetivos[i]) || 0; lh += Number(d.meses[i]) || 0; }
+        alDia = obj > 0 && lh >= esp;
+      } else {
+        obj = Number(d.objetivos[mesSel]) || 0; logr = Number(d.meses[mesSel]) || 0;
+        alDia = obj > 0 && logr >= obj;
+      }
+      const fila = [m.nombre, unidad(m), periodo, obj, logr, pct(logr, obj), obj > 0 ? (alDia ? 'Al día' : 'Atrasada') : 'Sin meta'];
+      if (vista === 'semanal') { const s = semanasDelMes(anioActual, mesSel); fila.push(s, Math.round(obj / s)); }
+      return fila;
+    });
+    const colRes = ['Meta', 'Unidad', 'Período', 'Meta del período', 'Logrado', '% cumplimiento', 'Estado'];
+    if (vista === 'semanal') colRes.push('Semanas del mes', 'Meta por semana');
+    const hojas = [{ nombre: 'Resumen ' + anioActual, columnas: colRes, filas: resumen,
+                     moneda: todasDinero ? (vista === 'semanal' ? [3, 4, 8] : [3, 4]) : [] }];
+
+    // 2) Mes a mes de cada meta (lo de la tabla "Programar y cargar avance")
+    metas.forEach(m => {
+      const d = datosAnio(m, anioActual), din = m.tipo === 'dinero';
+      const filas = MESES_LARGO.map((nm, i) => {
+        const om = Number(d.objetivos[i]) || 0, v = d.meses[i];
+        const tiene = v !== null && v !== undefined && v !== '';
+        const fila = [nm, om, tiene ? Number(v) : null, tiene ? Number(v) - om : null, tiene ? pct(Number(v), om) : null];
+        if (din) fila.push(bonoDelMes(m, d, i));
+        return fila;
+      });
+      const totObj = objetivoAnual(m, anioActual), totLog = sumaLograda(m, anioActual);
+      const total = ['Total del año', totObj, totLog, totLog - totObj, pct(totLog, totObj)];
+      if (din) total.push(filas.reduce((a, f) => a + (f[5] || 0), 0));
+      filas.push(total);
+      const cols = ['Mes', 'Meta del mes' + (din ? '' : ' (' + unidad(m) + ')'), 'Logrado', 'Diferencia', '% cumplimiento'];
+      if (din) cols.push('Bono del equipo ganado (' + String(bonoConfig(m.id).pct).replace('.', ',') + ' %)');
+      hojas.push({ nombre: m.nombre + ' ' + anioActual, columnas: cols, filas, moneda: din ? [1, 2, 3, 5] : [] });
+    });
+
+    // 3) Retos con premio (medidos con el mismo mes que muestra la pantalla)
+    const retos = [];
+    metas.forEach(m => {
+      const d = datosAnio(m, anioActual), i = mesDeRetos(d);
+      const alc = r => r.alcance === 'mes' ? MESES_LARGO[i] + ' ' + anioActual : (r.alcance === 'trimestre' ? trimestreTxt(Math.floor(i / 3) + 1) + ' ' + anioActual : 'Año ' + anioActual);
+      RETOS.forEach(r => {
+        const a = avanceReto(d, r, i);
+        retos.push([m.nombre, r.titulo, alc(r), Math.round(a.obj), a.logr, a.obj > 0 ? Math.min(100, Math.round(a.logr / a.obj * 100)) : 0,
+                    a.obj > 0 && a.logr >= a.obj ? 'Sí' : 'No', premioDe(m, r)]);
+      });
+    });
+    hojas.push({ nombre: 'Retos y premios', columnas: ['Meta', 'Reto', 'Se mide con', 'Objetivo del reto', 'Logrado', '% de avance', '¿Logrado?', 'Premio'],
+                 filas: retos, moneda: todasDinero ? [3, 4] : [] });
+
+    Descargas.excel('Metas IPS ' + (vista === 'anual' ? anioActual : MESES_LARGO[mesSel] + ' ' + anioActual), hojas);
   }
 
   /* ── Arranque ── */

@@ -4,6 +4,7 @@
   <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8" />
   <script src="nube.js?v=2"></script>
+  <script src="descargas.js?v=1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Facturación | IPS Fernández O&M</title>
   <script src="tema.js"></script>
@@ -127,7 +128,8 @@
 
     .btn-nueva-factura:hover { opacity: 0.85; }
 
-    .btn-exportar {
+    /* Botón de descarga: clase propia (no "btn-exportar") para que siga visible en modo solo lectura */
+    .btn-descargar {
       font-size: 12px;
       font-weight: 600;
       background: rgba(255,255,255,0.62);
@@ -139,7 +141,7 @@
       transition: background 0.2s, border-color 0.2s, color 0.2s;
     }
 
-    .btn-exportar:hover { background: rgba(180,154,98,0.12); border-color: rgba(180,154,98,0.35); color: #8a7444; }
+    .btn-descargar:hover { background: rgba(180,154,98,0.12); border-color: rgba(180,154,98,0.35); color: #8a7444; }
 
     /* ── TARJETAS DE RESUMEN ── */
     .stats-grid {
@@ -549,7 +551,7 @@
       .page-title { font-size: 20px; }
       /* Botones del topbar uno encima del otro a todo el ancho — más seguro que flex:1 */
       .topbar-actions { flex-direction: column; gap: 8px; width: 100%; }
-      .btn-exportar, .btn-nueva-factura { width: 100%; padding: 12px 14px; min-height: 44px; font-size: 13px; text-align: center; }
+      .btn-descargar, .btn-nueva-factura { width: 100%; padding: 12px 14px; min-height: 44px; font-size: 13px; text-align: center; }
       .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
       .stat-card { padding: 14px; }
       .stat-value { font-size: 20px; }
@@ -718,7 +720,7 @@
     <div class="topbar">
       <h1 class="page-title">Módulo de <span>Facturación</span></h1>
       <div class="topbar-actions">
-        <button class="btn-exportar" onclick="exportar()">↓ Exportar</button>
+        <button class="btn-descargar" onclick="descargarExcel()" title="Descargar en Excel lo que está viendo">↓ Descargar Excel</button>
         <button class="btn-nueva-factura" onclick="abrirModal()">+ Nueva Factura</button>
       </div>
     </div>
@@ -949,9 +951,10 @@
     }
 
     // ── RENDER ──
-    function renderTabla() {
+    // Facturas que cumplen el filtro de estado y la búsqueda (lo que se ve en la tabla)
+    function facturasFiltradas() {
       const q = document.getElementById('searchInput').value.toLowerCase();
-      let lista = facturas.filter(f => {
+      return facturas.filter(f => {
         const matchEstado = !filtroEstado || f.estado === filtroEstado;
         const matchSearch = !q ||
           f.paciente.toLowerCase().includes(q) ||
@@ -959,7 +962,10 @@
           f.numero.toLowerCase().includes(q);
         return matchEstado && matchSearch;
       });
+    }
 
+    function renderTabla() {
+      const lista = facturasFiltradas();
       const total = lista.length;
       const inicio = (paginaActual - 1) * POR_PAGINA;
       const pagina = lista.slice(inicio, inicio + POR_PAGINA);
@@ -1132,17 +1138,47 @@
       renderTabla();
     }
 
-    // ── EXPORTAR ──
-    function exportar() {
-      const encabezado = ['N° Factura','Proveedor','Documento','Fecha','Vencimiento','Concepto','Valor','Estado'];
-      const filas = facturas.map(f => [
-        f.numero, f.paciente, f.documento, f.fecha, f.vencimiento,
-        f.concepto, f.valor, f.estado
-      ]);
-      const csv = [encabezado, ...filas].map(r => r.join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-      a.download = 'facturas_ips.csv'; a.click();
+    // ── DESCARGAR EN EXCEL ──
+    // Hoja 1: las facturas que se están viendo (respeta filtro de estado y búsqueda).
+    // Hoja 2: resumen por mes del año elegido en Reportes.
+    function descargarExcel() {
+      const nomEstado = e => e ? e.charAt(0).toUpperCase() + e.slice(1) : '';
+      const lista = facturasFiltradas();
+      const facturasHoja = {
+        nombre: 'Facturas',
+        columnas: ['N° Factura', 'Proveedor', 'Documento', 'Teléfono', 'Fecha', 'Vencimiento', 'Concepto', 'Valor', 'Estado', 'Revisado'],
+        filas: Descargas.filas(lista, [
+          ['N° Factura', 'numero'],
+          ['Proveedor', f => f.proveedor || f.paciente || ''],
+          ['Documento', 'documento'],
+          ['Teléfono', 'telefono'],
+          ['Fecha', 'fecha'],
+          ['Vencimiento', 'vencimiento'],
+          ['Concepto', 'concepto'],
+          ['Valor', f => Number(f.valor) || 0],
+          ['Estado', f => nomEstado(f.estado)],
+          ['Revisado', f => !!f.revisado]
+        ]),
+        moneda: [7]
+      };
+
+      const anio = parseInt(document.getElementById('repAnio').value) || new Date().getFullYear();
+      const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+      const delAnio = facturas.filter(f => parseInt((f.fecha || '').slice(0, 4)) === anio);
+      const suma = (l, e) => l.filter(f => !e || f.estado === e).reduce((s, f) => s + (Number(f.valor) || 0), 0);
+      const filasMes = MESES.map((m, i) => {
+        const delMes = delAnio.filter(f => parseInt((f.fecha || '').split('-')[1]) - 1 === i);
+        return [m, delMes.length, suma(delMes), suma(delMes, 'pagado'), suma(delMes, 'pendiente'), suma(delMes, 'vencido')];
+      });
+      filasMes.push(['Total ' + anio, delAnio.length, suma(delAnio), suma(delAnio, 'pagado'), suma(delAnio, 'pendiente'), suma(delAnio, 'vencido')]);
+      const resumenHoja = {
+        nombre: 'Resumen ' + anio,
+        columnas: ['Mes', 'N° facturas', 'Total', 'Pagado', 'Pendiente', 'Vencido'],
+        filas: filasMes,
+        moneda: [2, 3, 4, 5]
+      };
+
+      Descargas.excel('Facturas proveedores IPS' + (filtroEstado ? ' - ' + nomEstado(filtroEstado) : ''), [facturasHoja, resumenHoja]);
     }
 
     // ── PESTAÑAS ──
@@ -1232,7 +1268,7 @@
       '<div class="nav-divider"></div><a href="ajustes.html?esp=fac" class="nav-item"><span class="nav-icon">⚙</span> Ajustes</a>';
   })();
   </script>
-  <script src="sidebar.js?v=35"></script>
+  <script src="sidebar.js?v=36"></script>
   <script src="animo.js?v=15"></script>
 </body>
 </html>

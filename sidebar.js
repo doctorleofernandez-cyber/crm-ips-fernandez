@@ -228,7 +228,7 @@ function activarSoloLectura() {
   var ACCION = /editar|eliminar|abrir(Modal|Usuario|Rol|Enviar)|nuev|guardar|toggle|setEstado|setBono|setPremio|setMes|setObjetivo|cargarDemo|limpiar|conectar|exportar|enviar|facturar|imprimir|decidir|registrar/i;
   var css = document.createElement('style');
   css.textContent = [
-    'body.solo-lectura .main .btn-primary, body.solo-lectura .main .btn-sec, body.solo-lectura .main .btn-mini,',
+    'body.solo-lectura .main .btn-primary, body.solo-lectura .main .btn-sec:not(.libre), body.solo-lectura .main .btn-mini,',
     'body.solo-lectura .main .btn-action, body.solo-lectura .main .meta-acciones, body.solo-lectura .main .meta-card.add,',
     'body.solo-lectura .main .btn-save, body.solo-lectura .main .btn-danger, body.solo-lectura .main .btn-invite,',
     'body.solo-lectura .main .btn-sm, body.solo-lectura .main .btn-conectar, body.solo-lectura .main .btn-exportar, body.solo-lectura .main .btn-nueva-factura, body.solo-lectura .main .btn-export { display: none !important; }',

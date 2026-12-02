@@ -4,6 +4,7 @@
   <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8" />
   <script src="nube.js?v=2"></script>
+  <script src="descargas.js?v=1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Marketing | IPS Fernández O&M</title>
   <script src="tema.js"></script>
@@ -51,6 +52,9 @@
     .btn-primary:hover { opacity: 0.85; }
     .btn-sec { font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.62); border: 1px solid rgba(0,0,0,0.12); color: #6b675e; padding: 10px 16px; border-radius: 8px; cursor: pointer; }
     .btn-sec:hover { background: rgba(180,154,98,0.12); border-color: rgba(180,154,98,0.35); color: #8a7444; }
+    /* Igual que .btn-sec, pero con clase propia para que siga visible en modo "solo ver" */
+    .btn-descarga { font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.62); border: 1px solid rgba(0,0,0,0.12); color: #6b675e; padding: 10px 16px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+    .btn-descarga:hover { background: rgba(180,154,98,0.12); border-color: rgba(180,154,98,0.35); color: #8a7444; }
 
     .mes-chip { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 12.5px; font-weight: 600; color: #8a7444; background: rgba(180,154,98,0.14); border: 1px solid rgba(180,154,98,0.35); padding: 5px 12px; border-radius: 20px; }
 
@@ -131,7 +135,7 @@
       .main > * { max-width: 100%; min-width: 0; }
       .topbar { flex-direction: column; align-items: stretch; gap: 12px; }
       .topbar-actions { width: 100%; }
-      .topbar-actions .sel, .topbar-actions .btn-primary, .topbar-actions .btn-sec { flex: 1; min-height: 44px; }
+      .topbar-actions .sel, .topbar-actions .btn-primary, .topbar-actions .btn-sec, .topbar-actions .btn-descarga { flex: 1; min-height: 44px; }
       .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
       .stat-value { font-size: 20px; }
       .canales-grid { grid-template-columns: 1fr; }
@@ -189,6 +193,7 @@
         <select class="sel" id="yearSelect" onchange="cambiarAnio(this.value)"></select>
         <select class="sel" id="mesSelect" onchange="cambiarMes(this.value)"></select>
         <select class="sel" id="semSelect" onchange="cambiarSem(this.value)" style="display:none"></select>
+        <button class="btn-descarga" onclick="bajarExcel()" title="Descargar en Excel lo que está viendo">↓ Descargar Excel</button>
         <button class="btn-sec" onclick="abrirModalMetas()">🎯 Metas por canal</button>
         <button class="btn-primary" onclick="abrirModalPieza()">＋ Nueva publicación</button>
       </div>
@@ -352,7 +357,7 @@
     if (ESP === 'lab') document.getElementById('labProy').style.display = '';
   })();
   </script>
-  <script src="sidebar.js?v=35"></script>
+  <script src="sidebar.js?v=36"></script>
   <script src="animo.js?v=15"></script>
   <script>
   /* ════════ MÓDULO DE MARKETING ════════
@@ -816,6 +821,59 @@
 
   function cerrar(id) { document.getElementById(id).classList.remove('open'); }
   function cerrarOverlay(e, id) { if (e.target === document.getElementById(id)) cerrar(id); }
+
+  /* ════════ DESCARGA A EXCEL (descargas.js) ════════
+     Descarga lo que se está viendo: empresa activa (clínica o laboratorio),
+     vista, año, mes, semana y filtro de canal de la parrilla. */
+  function bajarExcel() {
+    const per = etiquetaPeriodo();
+    const piezas = contenido.filter(enPeriodo);
+    const filtro = document.getElementById('filtroCanal').value;
+    const visibles = (filtro ? piezas.filter(p => p.canal === filtro) : piezas.slice()).sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
+    const hojas = [];
+
+    // 1) Parrilla de contenido (con el filtro de canal aplicado)
+    hojas.push({ nombre: 'Parrilla de contenido', columnas: ['Fecha', 'Título', 'Canal', 'Tipo', 'Responsable', 'Estado'],
+      filas: Descargas.filas(visibles, [
+        ['Fecha', 'fecha'], ['Título', 'titulo'], ['Canal', p => canalInfo(p.canal).label],
+        ['Tipo', p => TIPO_LBL[p.tipo] || p.tipo], ['Responsable', p => nombreResp(p.responsableId)],
+        ['Estado', p => EST_LBL[p.estado] || p.estado]]) });
+
+    // 2) Cumplimiento por canal (igual que las tarjetas)
+    hojas.push({ nombre: 'Cumplimiento por canal', columnas: ['Canal', 'Período', 'Meta del período', 'Publicadas', 'En proceso o planeadas', '% de la meta', 'Estado'],
+      filas: CANALES.map(c => {
+        const mp = metaPeriodo(c.id), delCanal = piezas.filter(p => p.canal === c.id);
+        const pub = delCanal.filter(p => p.estado === 'publicado').length;
+        return [c.label, per, mp, pub, delCanal.length - pub, mp > 0 ? Math.round(pub / mp * 100) : 0, mp > 0 && pub >= mp ? 'Al día' : 'Faltan ' + Math.max(0, mp - pub)];
+      }) });
+
+    // 3) Seguimiento por responsable
+    const mapa = {};
+    piezas.forEach(p => {
+      const k = p.responsableId || 'sin';
+      if (!mapa[k]) mapa[k] = { pub: 0, proc: 0, plan: 0 };
+      if (p.estado === 'publicado') mapa[k].pub++; else if (p.estado === 'proceso') mapa[k].proc++; else mapa[k].plan++;
+    });
+    hojas.push({ nombre: 'Por responsable', columnas: ['Responsable', 'Publicadas', 'En proceso', 'Planeadas', 'Total', '% cumplimiento'],
+      filas: Object.keys(mapa).map(k => { const m = mapa[k], t = m.pub + m.proc + m.plan; return [nombreResp(k), m.pub, m.proc, m.plan, t, t ? Math.round(m.pub / t * 100) : 0]; }) });
+
+    // 4) Solo laboratorio: metas comerciales del año y proyección a 20 años
+    if (ESP === 'lab') {
+      const c = configProy(), y = anioActual, metaMes = metaMensualAnio(c, y);
+      hojas.push({ nombre: 'Metas comerciales ' + y, columnas: ['Mes', 'Meta de ventas', 'Facturado', '% cumplimiento', 'Clientes nuevos', 'Meta de clientes nuevos'],
+        filas: MESES_LARGO.map((nm, k) => { const f = facturadoMes(y, k); return [nm + ' ' + y, metaMes, f, f && metaMes ? Math.round(f / metaMes * 100) : null, clientesNuevosMes(y, k), c.clientes]; }),
+        moneda: [1, 2] });
+      const proy = [];
+      for (let k = 0; k < 20; k++) {
+        const yy = ANIO_INICIO + k, mm = metaMensualAnio(c, yy);
+        let fa = 0; for (let q = 0; q < 12; q++) fa += facturadoMes(yy, q);
+        proy.push([yy, mm * 12, mm, fa, fa ? Math.round(fa / (mm * 12) * 100) : null]);
+      }
+      hojas.push({ nombre: 'Proyección 20 años', columnas: ['Año', 'Meta del año', 'Meta mensual', 'Facturado', '% cumplimiento'], filas: proy, moneda: [1, 2, 3] });
+    }
+
+    Descargas.excel((ESP === 'lab' ? 'Marketing Laboratorio ' : 'Marketing Clínica ') + per, hojas);
+  }
 
   /* ── Arranque ── */
   cargar();

@@ -4,6 +4,7 @@
   <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8" />
   <script src="nube.js?v=2"></script>
+  <script src="descargas.js?v=1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Facturación · Laboratorio Dental</title>
   <script src="tema.js"></script>
@@ -50,6 +51,9 @@
     .btn-primary { font-size: 12px; font-weight: 600; background: var(--dorado); color: var(--negro); border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; transition: opacity 0.2s; }
     .btn-primary:hover { opacity: 0.85; }
     .btn-sec { font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.62); border: 1px solid rgba(0,0,0,0.12); color: #6b675e; padding: 10px 16px; border-radius: 8px; cursor: pointer; }
+    /* Botón de descarga: igual a .btn-sec pero con clase propia para que siga visible en modo solo lectura */
+    .btn-descargar { font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.62); border: 1px solid rgba(0,0,0,0.12); color: #6b675e; padding: 10px 16px; border-radius: 8px; cursor: pointer; }
+    .btn-descargar:hover { background: rgba(180,154,98,0.12); border-color: rgba(180,154,98,0.35); color: #8a7444; }
     .btn-sec:hover { background: rgba(180,154,98,0.12); border-color: rgba(180,154,98,0.35); color: #8a7444; }
 
     .mes-chip { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 12.5px; font-weight: 600; color: #8a7444; background: rgba(180,154,98,0.14); border: 1px solid rgba(180,154,98,0.35); padding: 5px 12px; border-radius: 20px; }
@@ -185,7 +189,8 @@
       .main > * { max-width: 100%; min-width: 0; }
       .topbar { flex-direction: column; align-items: stretch; gap: 12px; }
       .topbar-actions { width: 100%; }
-      .topbar-actions .sel, .topbar-actions .btn-primary, .topbar-actions .btn-sec { flex: 1; min-height: 44px; }
+      .topbar-actions .sel, .topbar-actions .btn-primary, .topbar-actions .btn-sec, .topbar-actions .btn-descargar { flex: 1; min-height: 44px; }
+      .topbar-actions .btn-descargar { flex: 1 1 100%; white-space: nowrap; }
       .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
       .stat-value { font-size: 20px; }
       .canales-grid { grid-template-columns: 1fr; }
@@ -238,6 +243,7 @@
         <select class="sel" id="vistaSelect" onchange="cambiarVista(this.value)"><option value="mensual" selected>🗓️ Mensual</option><option value="anual">📅 Anual</option></select>
         <select class="sel" id="yearSelect" onchange="cambiarAnio(this.value)"></select>
         <select class="sel" id="mesSelect" onchange="cambiarMes(this.value)"></select>
+        <button class="btn-descargar" onclick="descargarExcel()" title="Descargar en Excel lo que está viendo">↓ Descargar Excel</button>
         <button class="btn-sec" onclick="abrirModalEmpresa()">🏢 Empresa</button>
         <button class="btn-sec" onclick="abrirModalTarifas()">💲 Tarifas</button>
         <button class="btn-primary" onclick="abrirModalFactura()">＋ Nueva factura</button>
@@ -388,7 +394,7 @@
       '<div class="nav-divider"></div><a href="ajustes.html?esp=fac" class="nav-item"><span class="nav-icon">⚙</span> Ajustes</a>';
   })();
   </script>
-  <script src="sidebar.js?v=35"></script>
+  <script src="sidebar.js?v=36"></script>
   <script src="animo.js?v=15"></script>
   <script>
   /* ════════ FACTURACIÓN DEL LABORATORIO ════════
@@ -496,14 +502,19 @@
   }
 
   /* ── Facturas ── */
-  function renderFacturas() {
-    document.getElementById('perTxt').textContent = etiquetaPeriodo();
+  // Facturas del período con la búsqueda y el filtro de estado aplicados (lo que se ve en la tabla)
+  function facturasVisibles() {
     const q = document.getElementById('buscar').value.trim().toLowerCase(), fe = document.getElementById('filtroEst').value;
     let lista = facturas.filter(enPeriodo);
     if (q) lista = lista.filter(f => [f.numero, f.cliente, f.doc].join(' ').toLowerCase().includes(q));
     if (fe === 'porcobrar') lista = lista.filter(f => saldo(f) > 0);
     if (fe === 'vencida' || fe === 'pagada') lista = lista.filter(f => estadoFact(f) === fe);
     lista.sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : (a.numero < b.numero ? 1 : -1)));
+    return lista;
+  }
+  function renderFacturas() {
+    document.getElementById('perTxt').textContent = etiquetaPeriodo();
+    const lista = facturasVisibles();
     if (!lista.length) { document.getElementById('factBody').innerHTML = '<tr><td colspan="7" class="empty">No hay facturas en este período. Use “＋ Nueva factura” o facture los trabajos terminados.</td></tr>'; return; }
     document.getElementById('factBody').innerHTML = lista.map(f => {
       const e = estadoFact(f), t = totales(f).total, s = saldo(f);
@@ -523,6 +534,49 @@
         </td>
       </tr>`;
     }).join('');
+  }
+
+  /* ── Descargar en Excel ──
+     Hoja 1: las facturas que se están viendo (período, búsqueda y estado).
+     Hoja 2: los trabajos terminados sin facturar (el mismo cuadro de la pantalla). */
+  function descargarExcel() {
+    const EST_NOM = { pendiente: 'Pendiente', parcial: 'Abonada', pagada: 'Pagada', vencida: 'Vencida', anulada: 'Anulada' };
+    const hojaFact = {
+      nombre: 'Facturas',
+      columnas: ['Número', 'Fecha', 'Vence', 'Cliente o doctor', 'Documento', 'Subtotal', 'Descuento', 'IVA', 'Total', 'Pagado', 'Saldo', 'Estado'],
+      filas: Descargas.filas(facturasVisibles(), [
+        ['Número', 'numero'],
+        ['Fecha', 'fecha'],
+        ['Vence', 'vence'],
+        ['Cliente o doctor', 'cliente'],
+        ['Documento', 'doc'],
+        ['Subtotal', f => Math.round(totales(f).sub)],
+        ['Descuento', f => Math.round(totales(f).desc)],
+        ['IVA', f => Math.round(totales(f).iva)],
+        ['Total', f => totales(f).total],
+        ['Pagado', f => Math.round(pagado(f))],
+        ['Saldo', f => Math.round(saldo(f))],
+        ['Estado', f => EST_NOM[estadoFact(f)] || '']
+      ]),
+      moneda: [5, 6, 7, 8, 9, 10]
+    };
+    const sinFact = sinFacturar().sort((a, b) => (a.cliente || '').localeCompare(b.cliente || '') || (a.fecha < b.fecha ? -1 : 1));
+    const hojaSin = {
+      nombre: 'Trabajos sin facturar',
+      columnas: ['Fecha', 'Cliente o doctor', 'Trabajo', 'Referencia', 'Unidades', 'Valor'],
+      filas: Descargas.filas(sinFact, [
+        ['Fecha', 'fecha'],
+        ['Cliente o doctor', o => o.cliente || 'Sin cliente'],
+        ['Trabajo', o => procLabel(o.proc)],
+        ['Referencia', 'ref'],
+        ['Unidades', o => Number(o.unidades) || 0],
+        ['Valor', o => precioDe(o.proc) ? valorOrden(o) : 'Sin tarifa']
+      ]),
+      moneda: [5]
+    };
+    const fe = document.getElementById('filtroEst');
+    const filtro = fe.value ? ' - ' + fe.options[fe.selectedIndex].text : '';
+    Descargas.excel('Facturación Laboratorio ' + etiquetaPeriodo() + filtro, [hojaFact, hojaSin]);
   }
 
   function render() { pintarSelectores(); renderKPIs(); renderSinFacturar(); renderFacturas(); }

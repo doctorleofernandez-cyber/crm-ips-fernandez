@@ -4,6 +4,7 @@
   <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8" />
   <script src="nube.js?v=2"></script>
+  <script src="descargas.js?v=1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Gestión humana</title>
   <script src="tema.js"></script>
@@ -257,6 +258,7 @@
         <div class="page-sub" id="subtitulo">Personal, contratos, afiliaciones, vacaciones y ausencias</div>
       </div>
       <div class="topbar-actions">
+        <button class="btn-sec libre" id="btnExcel" onclick="descargarExcelGH()" title="Descargar en Excel los empleados que está viendo">↓ Descargar Excel</button>
         <button class="btn-sec" onclick="abrirModalAusencia(null)">📅 Registrar ausencia</button>
         <button class="btn-primary" onclick="abrirModalEmpleado()">＋ Nuevo empleado</button>
       </div>
@@ -680,7 +682,7 @@
       (GH_CLAVE_ACTIVA ? '<a href="#" class="nav-item" onclick="cerrarGH();return false"><span class="nav-icon">🔒</span> Cerrar Gestión humana</a>' : '');
   })();
   </script>
-  <script src="sidebar.js?v=35"></script>
+  <script src="sidebar.js?v=36"></script>
   <script src="animo.js?v=15"></script>
   <script>
   const E_KEY = 'gh_empleados', A_KEY = 'gh_ausencias';
@@ -1325,6 +1327,74 @@
         verTab('hojas'); abrirCarpeta(e.id);
         Animo.celebrar({ emoji: '📁', titulo: '¡Ejemplo listo!', sub: 'Toque el archivo de la hoja de vida para verla', grande: true });
       });
+  }
+
+  /* ── Descargar a Excel lo que se está viendo ──
+     Respeta el espacio (clínica o laboratorio), la búsqueda y el filtro de estado
+     de la pestaña Empleados, y el mes elegido en Novedades. De los archivos de la
+     carpeta solo se anota el nombre y la fecha (nunca el contenido). */
+  const sinIcono = (t) => String(t || '').replace(/^\S+\s/, '');
+  function empleadosVisibles() {
+    const q = document.getElementById('buscar').value.trim().toLowerCase(), est = document.getElementById('filtroEst').value;
+    let lista = misEmpleados();
+    if (est) lista = lista.filter(e => (e.estado || 'activo') === est);
+    if (q) lista = lista.filter(e => [e.nombre, e.cargo, e.doc, e.area].join(' ').toLowerCase().includes(q));
+    return lista.sort((a, b) => a.nombre.localeCompare(b.nombre));
+  }
+  function descargarExcelGH() {
+    if (!ghAbierto()) { avisoFlotante('Primero escriba la clave de Gestión humana.'); return; }
+    if (!window.Descargas) { avisoFlotante('No se pudo preparar el Excel. Recargue la página e intente de nuevo.'); return; }
+    const emps = empleadosVisibles();
+    if (!emps.length) { avisoFlotante('No hay empleados para descargar con la búsqueda o el filtro actual.'); return; }
+    const ids = emps.map(e => e.id), deEstos = (l) => l.filter(x => ids.includes(x.empId));
+    const porFecha = (a, b) => ((a.fecha || a.desde || '') < (b.fecha || b.desde || '') ? 1 : -1);
+    const hojas = [{
+      nombre: 'Empleados',
+      columnas: ['Nombre', 'Tipo de documento', 'Documento', 'Cargo', 'Área', 'Tipo de contrato', 'Fecha de ingreso', 'Fin del contrato', 'Salario / honorarios', 'Estado', 'Fecha de retiro', 'Teléfono', 'Correo', 'Fecha de nacimiento', 'EPS', 'Pensión', 'ARL', 'Caja de compensación', 'Próximo examen ocupacional', 'Vacaciones disponibles (días)', 'Documentos entregados'],
+      moneda: [8],
+      filas: Descargas.filas(emps, [
+        ['', 'nombre'], ['', 'tipoDoc'], ['', 'doc'], ['', 'cargo'], ['', 'area'], ['', e => CONTRATO_LBL[e.contrato] || ''],
+        ['', 'ingreso'], ['', 'fin'], ['', e => Number(e.salario) || 0], ['', e => e.estado === 'retirado' ? 'Retirado' : 'Activo'],
+        ['', e => e.estado === 'retirado' ? e.retiro : ''], ['', 'tel'], ['', 'correo'], ['', 'nac'], ['', 'eps'], ['', 'afp'], ['', 'arl'], ['', 'caja'],
+        ['', 'examenProx'], ['', e => { const v = vacaciones(e); return v ? v.saldo : 'No aplica'; }], ['', e => { const d = docsPct(e); return d.n + ' de ' + d.total; }],
+      ]),
+    }, {
+      nombre: 'Vacaciones y ausencias',
+      columnas: ['Empleado', 'Tipo', 'Desde', 'Hasta', 'Días', 'Notas'],
+      filas: deEstos(ausencias).sort(porFecha).map(a => [nombreEmp(a.empId), sinIcono((TIPOS_AUS[a.tipo] || TIPOS_AUS.otro).lbl), a.desde, a.hasta, Number(a.dias) || 0, a.notas || '']),
+    }, {
+      nombre: 'Permisos',
+      columnas: ['Empleado', 'Desde', 'Hasta', 'Cantidad', 'Unidad', 'Motivo', 'Detalle', 'Remunerado', 'Estado', 'Decidió'],
+      filas: deEstos(permisos).sort(porFecha).map(p => [nombreEmp(p.empId), p.fecha, p.hasta || p.fecha, Number(p.cant) || 0, p.unidad === 'dias' ? 'Días' : 'Horas', p.motivo || '', p.det || '',
+        { si: 'Sí', no: 'No', compensa: 'Se compensa' }[p.rem] || '', { pendiente: 'Pendiente', aprobado: 'Aprobado', rechazado: 'Rechazado' }[p.estado] || '', p.decidio || '']),
+    }];
+    const mes = document.getElementById('novMes').value || isoHoy().slice(0, 7), [y, m] = mes.split('-').map(Number);
+    hojas.push({
+      nombre: 'Novedades ' + MESES_LARGO[m - 1] + ' ' + y,
+      columnas: ['Fecha', 'Empleado', 'Novedad', 'Horas', 'Valor', 'Detalle'],
+      moneda: [4],
+      filas: deEstos(novedades).filter(n => (n.fecha || '').startsWith(mes)).sort(porFecha).map(n => [n.fecha, nombreEmp(n.empId), sinIcono((TIPOS_NOV[n.tipo] || TIPOS_NOV.otro).lbl),
+        Number(n.cant) || '', n.valor ? (n.tipo === 'descuento' ? -1 : 1) * Number(n.valor) : '', n.det || '']),
+    }, {
+      nombre: 'Cursos y capacitaciones',
+      columnas: ['Fecha', 'Empleado', 'Curso', 'Horas', 'Entidad', 'Certificado', 'Vence'],
+      filas: deEstos(capacitaciones).sort(porFecha).map(c => { const k = (catalogo[ESP] || []).find(x => x.nombre.toLowerCase() === (c.curso || '').toLowerCase()), vence = c.vence || (k ? sumarMeses(c.fecha, k.meses) : '');
+        return [c.fecha, nombreEmp(c.empId), c.curso || '', Number(c.horas) || '', c.entidad || '', c.cert ? 'Sí' : 'No', vence || 'No vence']; }),
+    });
+    // Documentos de la carpeta: solo si están entregados y el nombre y la fecha del archivo
+    Promise.all(emps.map(e => archivosDe(e.id).catch(() => []))).catch(() => []).then(todos => {
+      const filas = [];
+      emps.forEach((e, i) => {
+        const arch = (todos && todos[i]) || [];
+        DOCUMENTOS.concat([['otro', 'Otros documentos']]).forEach(([k, lbl]) => {
+          const fs = arch.filter(a => a.docKey === k), ok = k !== 'otro' && (e.docs || {})[k];
+          if (fs.length) fs.forEach(a => filas.push([e.nombre, lbl, 'Sí', a.nombre || '', a.fecha || '']));
+          else if (k !== 'otro') filas.push([e.nombre, lbl, ok ? 'Sí' : 'No', ok ? '(sin archivo digital)' : '', '']);
+        });
+      });
+      hojas.push({ nombre: 'Documentos', columnas: ['Empleado', 'Documento', 'Entregado', 'Archivo', 'Fecha del archivo'], filas });
+      Descargas.excel(ESP === 'lab' ? 'Gestión Humana Laboratorio' : 'Gestión Humana Clínica', hojas);
+    });
   }
 
   function cerrar(id) { document.getElementById(id).classList.remove('open'); }

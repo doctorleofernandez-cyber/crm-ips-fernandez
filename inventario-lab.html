@@ -4,6 +4,7 @@
   <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8" />
   <script src="nube.js?v=2"></script>
+  <script src="descargas.js?v=1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Inventario | Leo Fernández NU SAS</title>
   <script src="tema.js"></script>
@@ -51,6 +52,9 @@
     .btn-primary:hover { opacity: 0.85; }
     .btn-sec { font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.62); border: 1px solid rgba(0,0,0,0.12); color: #6b675e; padding: 10px 16px; border-radius: 8px; cursor: pointer; }
     .btn-sec:hover { background: rgba(180,154,98,0.12); border-color: rgba(180,154,98,0.35); color: #8a7444; }
+    /* Botón de descarga: mismo aspecto que .btn-sec, pero con clase propia para que siga visible en "Solo ver" */
+    .btn-descarga { font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.62); border: 1px solid rgba(0,0,0,0.12); color: #6b675e; padding: 10px 16px; border-radius: 8px; cursor: pointer; }
+    .btn-descarga:hover { background: rgba(180,154,98,0.12); border-color: rgba(180,154,98,0.35); color: #8a7444; }
 
     .mes-chip { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 12.5px; font-weight: 600; color: #8a7444; background: rgba(180,154,98,0.14); border: 1px solid rgba(180,154,98,0.35); padding: 5px 12px; border-radius: 20px; }
 
@@ -164,7 +168,7 @@
       .main > * { max-width: 100%; min-width: 0; }
       .topbar { flex-direction: column; align-items: stretch; gap: 12px; }
       .topbar-actions { width: 100%; }
-      .topbar-actions .sel, .topbar-actions .btn-primary, .topbar-actions .btn-sec { flex: 1; min-height: 44px; }
+      .topbar-actions .sel, .topbar-actions .btn-primary, .topbar-actions .btn-sec, .topbar-actions .btn-descarga { flex: 1; min-height: 44px; }
       .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
       .stat-value { font-size: 20px; }
       .canales-grid { grid-template-columns: 1fr; }
@@ -213,6 +217,7 @@
         <div class="page-sub">Materiales, entradas y salidas, alertas de stock y lista de compras</div>
       </div>
       <div class="topbar-actions">
+        <button type="button" class="btn-descarga" id="btnDescargar" title="Descargar en Excel lo que está viendo">↓ Descargar Excel</button>
         <button class="btn-sec" onclick="abrirModalCompras()">🛒 Lista de compras</button>
         <button class="btn-sec" onclick="abrirModalMov(null, 'entrada')">📥 Registrar entrada / salida</button>
         <button class="btn-primary" onclick="abrirModalMaterial()">＋ Nuevo material</button>
@@ -334,7 +339,7 @@
     </div>
   </div>
 
-  <script src="sidebar.js?v=35"></script>
+  <script src="sidebar.js?v=36"></script>
   <script src="animo.js?v=15"></script>
   <script>
   /* ════════ INVENTARIO DEL LABORATORIO ════════
@@ -617,6 +622,54 @@
 
   function cerrar(id) { document.getElementById(id).classList.remove('open'); }
   function cerrarOverlay(e, id) { if (e.target === document.getElementById(id)) cerrar(id); }
+
+  /* ── Descarga a Excel: materiales con la búsqueda y filtros activos + historial de movimientos ── */
+  const sinIcono = (t) => String(t || '').replace(/^\S+\s/, '');
+  function descargarExcel() {
+    const q = document.getElementById('buscar').value.trim().toLowerCase();
+    const cat = document.getElementById('filtroCat').value, fe = document.getElementById('filtroEst').value;
+    let lista = materiales.slice();
+    if (q) lista = lista.filter(m => [m.nombre, m.prov, m.lote, m.ubic, m.obs].join(' ').toLowerCase().includes(q));
+    if (cat) lista = lista.filter(m => m.cat === cat);
+    if (fe === 'bajo') lista = lista.filter(m => estado(m) !== 'ok');
+    if (fe === 'vence') lista = lista.filter(porVencer);
+    const peso = (m) => ({ agotado: 0, bajo: 1, ok: 2 }[estado(m)]) - (porVencer(m) ? 0.5 : 0);
+    lista.sort((a, b) => peso(a) - peso(b) || a.nombre.localeCompare(b.nombre));
+    const EST = { ok: 'Suficiente', bajo: 'Stock bajo', agotado: 'Agotado' };
+    const mats = Descargas.filas(lista, [
+      ['Material', 'nombre'],
+      ['Categoría', m => catInfo(m.cat).label],
+      ['Stock', m => Number(m.stock) || 0],
+      ['Unidad', m => m.unidad || ''],
+      ['Stock mínimo', m => Number(m.min) || 0],
+      ['Estado', m => EST[estado(m)]],
+      ['Costo unitario', m => Number(m.costo) || 0],
+      ['Valor en inventario', m => (Number(m.stock) || 0) * (Number(m.costo) || 0)],
+      ['Proveedor', m => m.prov || ''],
+      ['Correo del proveedor', m => m.provEmail || ''],
+      ['Ubicación', m => m.ubic || ''],
+      ['Lote', m => m.lote || ''],
+      ['Vencimiento', m => m.vence || ''],
+      ['Observaciones', m => m.obs || '']
+    ]);
+    const ords = ordenesLab();
+    const movs = movimientos.slice().sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : (a.id < b.id ? 1 : -1)));
+    const filasMov = Descargas.filas(movs, [
+      ['Fecha', 'fecha'],
+      ['Material', v => { const m = materiales.find(x => x.id === v.matId); return m ? m.nombre : 'Material eliminado'; }],
+      ['Tipo', v => sinIcono(TIPO_MOV[v.tipo]) || v.tipo || ''],
+      ['Cantidad', v => Number(v.cant) || 0],
+      ['Unidad', v => { const m = materiales.find(x => x.id === v.matId); return m ? m.unidad : ''; }],
+      ['Motivo / nota', v => v.nota || ''],
+      ['Trabajo del laboratorio', v => { const o = v.ordenId ? ords.find(x => x.id === v.ordenId) : null; return o ? (o.ref || 'Trabajo') + (o.cliente ? ' · ' + o.cliente : '') : ''; }],
+      ['Registró', v => usuarioNombre(v.quien)]
+    ]);
+    Descargas.excel('Inventario Laboratorio', [
+      { nombre: 'Materiales', columnas: ['Material', 'Categoría', 'Stock', 'Unidad', 'Stock mínimo', 'Estado', 'Costo unitario', 'Valor en inventario', 'Proveedor', 'Correo del proveedor', 'Ubicación', 'Lote', 'Vencimiento', 'Observaciones'], filas: mats, moneda: [6, 7] },
+      { nombre: 'Movimientos', columnas: ['Fecha', 'Material', 'Tipo', 'Cantidad', 'Unidad', 'Motivo / nota', 'Trabajo del laboratorio', 'Registró'], filas: filasMov }
+    ]);
+  }
+  document.getElementById('btnDescargar').addEventListener('click', descargarExcel);
 
   /* ── Arranque ── */
   cargar();

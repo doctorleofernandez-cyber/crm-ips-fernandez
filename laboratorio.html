@@ -4,6 +4,7 @@
   <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8" />
   <script src="nube.js?v=2"></script>
+  <script src="descargas.js?v=1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Laboratorio | Leo Fernández NU SAS</title>
   <script src="tema.js"></script>
@@ -51,6 +52,9 @@
     .btn-primary:hover { opacity: 0.85; }
     .btn-sec { font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.62); border: 1px solid rgba(0,0,0,0.12); color: #6b675e; padding: 10px 16px; border-radius: 8px; cursor: pointer; }
     .btn-sec:hover { background: rgba(180,154,98,0.12); border-color: rgba(180,154,98,0.35); color: #8a7444; }
+    /* Botón de descarga: mismo aspecto que .btn-sec, pero con clase propia para que siga visible en "Solo ver" */
+    .btn-descarga { font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.62); border: 1px solid rgba(0,0,0,0.12); color: #6b675e; padding: 10px 16px; border-radius: 8px; cursor: pointer; }
+    .btn-descarga:hover { background: rgba(180,154,98,0.12); border-color: rgba(180,154,98,0.35); color: #8a7444; }
 
     .mes-chip { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 12.5px; font-weight: 600; color: #8a7444; background: rgba(180,154,98,0.14); border: 1px solid rgba(180,154,98,0.35); padding: 5px 12px; border-radius: 20px; }
 
@@ -149,7 +153,7 @@
       .main > * { max-width: 100%; min-width: 0; }
       .topbar { flex-direction: column; align-items: stretch; gap: 12px; }
       .topbar-actions { width: 100%; }
-      .topbar-actions .sel, .topbar-actions .btn-primary, .topbar-actions .btn-sec { flex: 1; min-height: 44px; }
+      .topbar-actions .sel, .topbar-actions .btn-primary, .topbar-actions .btn-sec, .topbar-actions .btn-descarga { flex: 1; min-height: 44px; }
       .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
       .stat-value { font-size: 20px; }
       .canales-grid { grid-template-columns: 1fr; }
@@ -207,6 +211,7 @@
         <select class="sel" id="yearSelect" onchange="cambiarAnio(this.value)"></select>
         <select class="sel" id="mesSelect" onchange="cambiarMes(this.value)"></select>
         <select class="sel" id="semSelect" onchange="cambiarSem(this.value)" style="display:none"></select>
+        <button type="button" class="btn-descarga" id="btnDescargar" title="Descargar en Excel lo que está viendo">↓ Descargar Excel</button>
         <button class="btn-sec" onclick="abrirModalCorreos()">📧 Correos</button>
         <button class="btn-sec" onclick="abrirModalTecnicos()">👥 Equipo</button>
         <button class="btn-sec" onclick="abrirModalMetas()">🎯 Procedimientos y metas</button>
@@ -366,7 +371,7 @@
     </div>
   </div>
 
-  <script src="sidebar.js?v=35"></script>
+  <script src="sidebar.js?v=36"></script>
   <script src="animo.js?v=15"></script>
   <script>
   /* ════════ MÓDULO DE LABORATORIO DENTAL ════════
@@ -971,6 +976,56 @@
 
   function cerrar(id) { document.getElementById(id).classList.remove('open'); }
   function cerrarOverlay(e, id) { if (e.target === document.getElementById(id)) cerrar(id); }
+
+  /* ── Descarga a Excel: lo que se está viendo (período y filtro de procedimiento activos) ── */
+  function descargarExcel() {
+    const filtro = document.getElementById('filtroProc').value;
+    let lista = ordenes.filter(enPeriodo);
+    if (filtro) lista = lista.filter(o => o.proc === filtro);
+    lista.sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
+    const per = etiquetaPeriodo();
+    const persona = (id) => id ? nombreTec(id) : '';
+    const trabajos = Descargas.filas(lista, [
+      ['Fecha', 'fecha'],
+      ['Referencia', o => o.ref || ''],
+      ['Cliente o doctor', o => o.cliente || ''],
+      ['Correo del cliente', o => o.clienteEmail || ''],
+      ['Procedimiento', o => procInfo(o.proc).label],
+      ['Unidades', o => Number(o.unidades) || 0],
+      ['Odontólogo', o => persona(o.odontologoId)],
+      ['Diseño digital', o => persona(o.disenadorId)],
+      ['Técnico dental', o => persona(o.tecnicoId)],
+      ['Ceramista', o => persona(o.ceramistaId)],
+      ['Estado', o => EST_LBL[o.estado] || o.estado || ''],
+      ['Observaciones', o => o.obs || ''],
+      ['Correos enviados', o => (o.envios || []).length]
+    ]);
+    const enPer = ordenes.filter(enPeriodo);
+    const metas = PROCS.map(p => {
+      const mp = metaPeriodo(p.id), hp = unidades(enPer.filter(o => o.proc === p.id && HECHO(o)));
+      return [p.label, Number(metasProc[p.id]) || 0, mp, hp, mp > 0 ? Math.round(hp / mp * 100) : 0, mp === 0 ? 'Sin meta' : (hp >= mp ? 'Al día' : 'Faltan ' + (mp - hp) + ' unid.')];
+    });
+    const personas = [];
+    PAPELES.forEach(pp => {
+      const mapa = {};
+      enPer.forEach(o => {
+        const k = o[pp.campo]; if (!k) return;
+        if (!mapa[k]) mapa[k] = { listas: 0, pend: 0 };
+        mapa[k][pp.listo(o) ? 'listas' : 'pend'] += Number(o.unidades) || 0;
+      });
+      Object.keys(mapa).forEach(k => {
+        const m = mapa[k], tot = m.listas + m.pend;
+        personas.push([nombreTec(k), TIPOS[pp.tipo].label, m.listas, m.pend, tot, tot > 0 ? Math.round(m.listas / tot * 100) : 0]);
+      });
+    });
+    const titulo = 'Trabajos Laboratorio ' + per + (filtro ? ' ' + procInfo(filtro).corto : '');
+    Descargas.excel(titulo, [
+      { nombre: 'Trabajos', columnas: ['Fecha', 'Referencia', 'Cliente o doctor', 'Correo del cliente', 'Procedimiento', 'Unidades', 'Odontólogo', 'Diseño digital', 'Técnico dental', 'Ceramista', 'Estado', 'Observaciones', 'Correos enviados'], filas: trabajos },
+      { nombre: 'Metas por procedimiento', columnas: ['Procedimiento', 'Meta mensual (unid.)', 'Meta del período (' + per + ')', 'Unidades terminadas', 'Cumplimiento (%)', 'Estado'], filas: metas },
+      { nombre: 'Producción por persona', columnas: ['Persona', 'Papel', 'Listas', 'Pendientes', 'Total unidades', 'Avance (%)'], filas: personas }
+    ]);
+  }
+  document.getElementById('btnDescargar').addEventListener('click', descargarExcel);
 
   /* ── Arranque ── */
   cargarProcs();
