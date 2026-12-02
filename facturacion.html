@@ -6,6 +6,7 @@
   <title>Facturación | IPS Fernández O&M</title>
   <script src="tema.js"></script>
   <link rel="stylesheet" href="light-theme.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -637,6 +638,40 @@
       .modal-footer { flex-direction: column-reverse; gap: 8px; }
       .btn-cancel, .btn-guardar { width: 100%; min-height: 44px; padding: 12px; }
     }
+
+    /* ── PESTAÑAS: Facturas / Reportes ── */
+    .fac-tabs { display: flex; gap: 4px; background: rgba(255,255,255,0.55); border: 1px solid rgba(0,0,0,0.08); border-radius: 10px; padding: 4px; margin-bottom: 20px; width: fit-content; }
+    .fac-tab { font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500; padding: 9px 20px; border: none; border-radius: 7px; background: transparent; color: #6b675e; cursor: pointer; transition: all 0.2s; }
+    .fac-tab:hover { color: #2b2a26; }
+    .fac-tab.active { background: rgba(180,154,98,0.16); color: #8a7444; font-weight: 600; }
+    .rep-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+    .rep-top-txt { font-size: 12px; color: #8a867c; }
+    .rep-anio { font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; color: #8a7444; background: rgba(180,154,98,0.12); border: 1px solid rgba(180,154,98,0.3); border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+    .rep-row { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 14px; }
+    .rep-card { background: rgba(255,255,255,0.62); border: 1px solid rgba(0,0,0,0.07); border-radius: 12px; padding: 22px; box-shadow: 0 4px 18px rgba(70,60,40,0.07); }
+    .rep-title { font-size: 13px; font-weight: 600; color: #2b2a26; }
+    .rep-sub { font-size: 11px; color: #8a867c; margin: 2px 0 18px; }
+    .rep-donut-total { text-align: center; margin-top: 12px; font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: #8a7444; }
+    .rep-donut-lbl { text-align: center; font-size: 11px; color: #8a867c; }
+    .rep-legend { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+    .rep-legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #6b675e; }
+    .rep-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .rep-legend-val { margin-left: auto; font-weight: 600; color: #2b2a26; }
+    .rep-prov { display: flex; flex-direction: column; gap: 12px; }
+    .rep-prov-item { display: flex; align-items: center; gap: 12px; }
+    .rep-prov-rank { font-size: 11px; font-weight: 700; color: #8a867c; width: 18px; text-align: center; }
+    .rep-prov-body { flex: 1; min-width: 0; }
+    .rep-prov-name { font-size: 12.5px; font-weight: 500; color: #2b2a26; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rep-bar-wrap { height: 5px; background: rgba(0,0,0,0.07); border-radius: 3px; }
+    .rep-bar { height: 100%; border-radius: 3px; background: linear-gradient(90deg, #b49a62, #d4c39a); }
+    .rep-prov-val { font-size: 12px; font-weight: 600; color: #8a7444; white-space: nowrap; }
+    .rep-vacio { text-align: center; padding: 24px; font-size: 12px; color: #8a867c; }
+    @media (max-width: 760px) {
+      .fac-tabs { width: 100%; }
+      .fac-tab { flex: 1; min-height: 40px; }
+      .rep-row { grid-template-columns: 1fr; }
+      .rep-card { padding: 16px 14px; }
+    }
   </style>
 <link rel="stylesheet" href="sidebar.css?v=7" />
 <link rel="stylesheet" href="crm.css" />
@@ -658,7 +693,6 @@
       <div class="nav-divider"></div>
       <div class="nav-section">IPS Fernández O&amp;M</div>
       <a href="facturacion.html" class="nav-item active"><span class="nav-icon">🧾</span> Facturación</a>
-      <a href="reportes-facturacion.html" class="nav-item"><span class="nav-icon">📊</span> Reportes de facturación</a>
       <a href="metas.html" class="nav-item"><span class="nav-icon">🎯</span> Metas</a>
       <div class="nav-divider"></div>
       <a href="ajustes.html" class="nav-item"><span class="nav-icon">⚙</span> Ajustes</a>
@@ -711,6 +745,13 @@
       </div>
     </div>
 
+    <!-- Pestañas -->
+    <div class="fac-tabs">
+      <button class="fac-tab active" data-tab="facturas" onclick="mostrarTab('facturas')">🧾 Facturas</button>
+      <button class="fac-tab" data-tab="reportes" onclick="mostrarTab('reportes')">📊 Reportes</button>
+    </div>
+
+    <div id="tabFacturas">
     <!-- Toolbar -->
     <div class="toolbar">
       <div class="search-wrap">
@@ -753,6 +794,35 @@
       <div class="pagination">
         <span class="page-info" id="pageInfo">0 facturas</span>
         <div class="page-btns" id="pageBtns"></div>
+      </div>
+    </div>
+    </div><!-- /tabFacturas -->
+
+    <!-- Pestaña Reportes -->
+    <div id="tabReportes" style="display:none">
+      <div class="rep-top">
+        <span class="rep-top-txt">Gráficas de los pagos a proveedores de la clínica</span>
+        <select id="repAnio" class="rep-anio" onchange="renderReportes()" aria-label="Año del reporte"></select>
+      </div>
+      <div class="rep-row">
+        <div class="rep-card">
+          <div class="rep-title">Pagos a proveedores por mes</div>
+          <div class="rep-sub">Valor de las facturas de cada mes — COP</div>
+          <div style="position:relative;height:230px"><canvas id="chartMeses"></canvas></div>
+        </div>
+        <div class="rep-card">
+          <div class="rep-title">Estado de las facturas</div>
+          <div class="rep-sub">Pagado · Pendiente · Vencido</div>
+          <div style="position:relative;height:160px"><canvas id="chartEstado"></canvas></div>
+          <div class="rep-donut-total" id="repTotalFact">0</div>
+          <div class="rep-donut-lbl">facturas</div>
+          <div class="rep-legend" id="repLegend"></div>
+        </div>
+      </div>
+      <div class="rep-card">
+        <div class="rep-title">Proveedores con más facturación</div>
+        <div class="rep-sub">A quién se le paga más en el año</div>
+        <div class="rep-prov" id="repProveedores"></div>
       </div>
     </div>
 
@@ -864,6 +934,7 @@
 
       document.getElementById('statVencido').textContent    = fmt(vencidas.reduce((s,f)=>s+Number(f.valor),0));
       document.getElementById('statVencidoCnt').textContent = vencidas.length + ' factura' + (vencidas.length !== 1 ? 's' : '');
+      if (typeof renderReportes === 'function' && document.getElementById('tabReportes').style.display !== 'none') renderReportes();
     }
 
     // ── FILTRO ──
@@ -1072,6 +1143,66 @@
       a.download = 'facturas_ips.csv'; a.click();
     }
 
+    // ── PESTAÑAS ──
+    function mostrarTab(t) {
+      document.querySelectorAll('.fac-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+      document.getElementById('tabFacturas').style.display = t === 'facturas' ? '' : 'none';
+      document.getElementById('tabReportes').style.display = t === 'reportes' ? '' : 'none';
+      history.replaceState(null, '', t === 'reportes' ? '?tab=reportes' : location.pathname);
+      if (t === 'reportes') renderReportes();
+    }
+
+    // ── REPORTES (gráficas de los pagos a proveedores) ──
+    let chartMeses = null, chartEstado = null;
+    function renderReportes() {
+      if (typeof Chart === 'undefined') return;
+      const sel = document.getElementById('repAnio');
+      const hoy = new Date().getFullYear();
+      const anios = [...new Set(facturas.map(f => parseInt((f.fecha || '').slice(0, 4))).filter(Boolean).concat(hoy))].sort((a, b) => b - a);
+      const elegido = parseInt(sel.value) || hoy;
+      sel.innerHTML = anios.map(a => `<option value="${a}"${a === elegido ? ' selected' : ''}>Año ${a}</option>`).join('');
+      const lista = facturas.filter(f => parseInt((f.fecha || '').slice(0, 4)) === elegido);
+      const fmt = n => '$' + Number(n || 0).toLocaleString('es-CO');
+      const C = { dorado: '#b49a62', doradoT: 'rgba(180,154,98,0.18)', verde: '#a08a58', amarillo: '#d4a85a', rojo: '#d07070', grid: 'rgba(0,0,0,0.07)' };
+      Chart.defaults.font.family = 'Inter'; Chart.defaults.color = '#6b675e';
+
+      // Pagos por mes
+      const meses = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+      const porMes = new Array(12).fill(0);
+      lista.forEach(f => { const m = parseInt((f.fecha || '').split('-')[1]) - 1; if (m >= 0 && m < 12) porMes[m] += Number(f.valor || 0); });
+      const mesHoy = elegido === hoy ? new Date().getMonth() : -1;
+      if (chartMeses) chartMeses.destroy();
+      chartMeses = new Chart(document.getElementById('chartMeses'), {
+        type: 'bar',
+        data: { labels: meses, datasets: [{ data: porMes, backgroundColor: meses.map((_, i) => i === mesHoy ? C.dorado : C.doradoT), borderColor: C.dorado, borderWidth: 1, borderRadius: 5 }] },
+        options: { responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' ' + fmt(ctx.raw) } } },
+          scales: { x: { grid: { color: C.grid } }, y: { grid: { color: C.grid }, ticks: { callback: v => '$' + (v / 1000000).toFixed(1) + 'M' } } } }
+      });
+
+      // Estado
+      const est = ['pagado', 'pendiente', 'vencido'], nom = ['Pagado', 'Pendiente', 'Vencido'], col = [C.verde, C.amarillo, C.rojo];
+      const datos = est.map(e => lista.filter(f => f.estado === e).length);
+      document.getElementById('repTotalFact').textContent = lista.length;
+      if (chartEstado) chartEstado.destroy();
+      chartEstado = new Chart(document.getElementById('chartEstado'), {
+        type: 'doughnut',
+        data: { labels: nom, datasets: [{ data: lista.length ? datos : [1], backgroundColor: lista.length ? col : ['rgba(0,0,0,0.06)'], borderColor: '#fff', borderWidth: 3 }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '72%', plugins: { legend: { display: false }, tooltip: { enabled: !!lista.length } } }
+      });
+      document.getElementById('repLegend').innerHTML = nom.map((n, i) => `<div class="rep-legend-item"><span class="rep-dot" style="background:${col[i]}"></span>${n}<span class="rep-legend-val">${datos[i]}</span></div>`).join('');
+
+      // Proveedores
+      const prov = {};
+      lista.forEach(f => { const k = f.proveedor || f.paciente || '—'; prov[k] = (prov[k] || 0) + Number(f.valor || 0); });
+      const top = Object.entries(prov).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      const max = top.length ? top[0][1] : 1;
+      document.getElementById('repProveedores').innerHTML = top.length
+        ? top.map(([n, v], i) => `<div class="rep-prov-item"><span class="rep-prov-rank">${i + 1}</span><div class="rep-prov-body"><div class="rep-prov-name">${n.replace(/</g, '&lt;')}</div><div class="rep-bar-wrap"><div class="rep-bar" style="width:${Math.max(4, v / max * 100)}%"></div></div></div><span class="rep-prov-val">${fmt(v)}</span></div>`).join('')
+        : `<div class="rep-vacio">No hay facturas registradas en ${elegido}</div>`;
+    }
+    if (new URLSearchParams(location.search).get('tab') === 'reportes') mostrarTab('reportes');
+
     // ── UTILS ──
     function iniciales(nombre) {
       return nombre.split(' ').slice(0,2).map(p => p[0]).join('').toUpperCase();
@@ -1095,7 +1226,6 @@
     document.querySelector('.sidebar .nav').innerHTML =
       '<a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a><div class="nav-divider"></div><div class="nav-section">Empresas</div>' +
       item('facturacion.html', '🏥', 'Clínica Dental', 'IPS Fernández O&amp;M') +
-      item('reportes-facturacion.html', '📊', 'Reportes de la clínica', '', ' style="padding-left:26px"') +
       item('facturacion-lab.html', '🦷', 'Laboratorio Dental', 'Leo Fernández NU SAS') +
       '<div class="nav-divider"></div><a href="ajustes.html?esp=fac" class="nav-item"><span class="nav-icon">⚙</span> Ajustes</a>';
   })();
