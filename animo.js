@@ -261,7 +261,7 @@
   if (document.readyState === 'complete') alCargar(); else window.addEventListener('load', alCargar);
 
   /* Música de ambiente (reproductor de YouTube), en todas las páginas del sistema */
-  (function () { var sc = document.createElement('script'); sc.src = 'ambiente.js?v=12'; sc.defer = true; document.head.appendChild(sc); })();
+  (function () { var sc = document.createElement('script'); sc.src = 'ambiente.js?v=13'; sc.defer = true; document.head.appendChild(sc); })();
 
   window.Animo = { clic: clic, exito: exito, celebrar: celebrar, frase: frase, activo: activo, alternar: alternar, sonido: SONIDOS };
 })();

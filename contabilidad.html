@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+  <meta charset="UTF-8" />
+  <script src="nube.js?v=2"></script>
+  <script src="descargas.js?v=3"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Contabilidad | IPS Fernández O&M</title>
+  <script src="tema.js?v=2"></script>
+  <link rel="stylesheet" href="light-theme.css?v=2" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --negro: #000000; --negro-panel: rgba(14,14,22,0.82);
+      --dorado: #b49a62; --dorado-claro: #d4c39a; --blanco: #ffffff; --gris: #888888;
+      --verde: #a08a58; --rojo: #d07070; --amarillo: #d4a85a;
+    }
+    body { background: #faf9f6; font-family: 'Inter', sans-serif; color: #2b2a26; min-height: 100vh; display: flex; }
+
+    /* ── SIDEBAR (igual que Facturación) ── */
+    .sidebar { width: 220px; flex-shrink: 0; min-height: 100vh; background: var(--negro-panel); border-right: 1px solid rgba(180,154,98,0.15); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; height: 100vh; }
+    .sidebar-logo { padding: 22px 18px; border-bottom: 1px solid rgba(180,154,98,0.12); display: flex; align-items: center; gap: 10px; }
+    .logo-icon { width: 40px; height: auto; flex-shrink: 0; filter: drop-shadow(0 0 6px rgba(180,154,98,0.2)); }
+    .logo-text { font-family: 'Playfair Display', serif; font-size: 13px; font-weight: 700; line-height: 1.3; color: var(--blanco); }
+    .logo-text span { color: var(--dorado); }
+    .logo-sub { font-size: 9px; color: var(--gris); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 1px; }
+    .nav { flex: 1; padding: 14px 10px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+    .nav-section { font-size: 9px; color: #8a867c; letter-spacing: 2px; text-transform: uppercase; padding: 8px 10px 3px; margin-top: 4px; }
+    .nav-item { display: flex; align-items: center; gap: 9px; padding: 9px 10px; border-radius: 7px; cursor: pointer; font-size: 12.5px; color: var(--gris); transition: all 0.2s; text-decoration: none; }
+    .nav-item:hover { background: rgba(180,154,98,0.06); color: var(--blanco); }
+    .nav-item.active { background: rgba(180,154,98,0.12); color: var(--dorado); }
+    .nav-icon { font-size: 14px; width: 18px; text-align: center; flex-shrink: 0; }
+    .nav-badge { margin-left: auto; font-size: 10px; font-weight: 600; background: var(--dorado); color: var(--negro); padding: 2px 6px; border-radius: 10px; }
+    .sidebar-footer { padding: 14px 18px; border-top: 1px solid rgba(255,255,255,0.06); }
+    .user-info { display: flex; align-items: center; gap: 9px; }
+    .user-avatar { width: 32px; height: 32px; background: rgba(180,154,98,0.15); border: 1px solid rgba(180,154,98,0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--dorado); font-weight: 700; flex-shrink: 0; }
+    .user-name { font-size: 12px; font-weight: 500; }
+    .user-role { font-size: 10px; color: var(--gris); }
+
+    /* ── MAIN ── */
+    .main { margin-left: 220px; flex: 1; padding: 32px 36px; min-height: 100vh; min-width: 0; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; gap: 14px; flex-wrap: wrap; }
+    .page-title { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; color: #2b2a26; }
+    .page-title span { color: var(--dorado); }
+    .page-sub { font-size: 12px; color: #8a867c; margin-top: 3px; }
+    .topbar-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .sel { font-size: 13px; font-weight: 600; color: #6b675e; background: rgba(255,255,255,0.62); border: 1px solid rgba(0,0,0,0.12); padding: 9px 12px; border-radius: 8px; cursor: pointer; outline: none; font-family: 'Inter', sans-serif; }
+    .sel:focus { border-color: rgba(180,154,98,0.45); }
+    .btn-primary { font-size: 12px; font-weight: 600; background: var(--dorado); color: var(--negro); border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; transition: opacity 0.2s; font-family: 'Inter', sans-serif; }
+    .btn-primary:hover { opacity: 0.85; }
+    .btn-sec { font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.62); border: 1px solid rgba(0,0,0,0.12); color: #6b675e; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-family: 'Inter', sans-serif; }
+    .btn-sec:hover { background: rgba(180,154,98,0.12); border-color: rgba(180,154,98,0.35); color: #8a7444; }
+    /* Botón de descarga: clase propia para que siga visible en modo solo lectura */
+    .btn-descargar { font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.62); border: 1px solid rgba(0,0,0,0.12); color: #6b675e; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-family: 'Inter', sans-serif; }
+    .btn-descargar:hover { background: rgba(180,154,98,0.12); border-color: rgba(180,154,98,0.35); color: #8a7444; }
+
+    /* ── Pestañas (empresa y sección) ── */
+    .fac-tabs { display: flex; gap: 4px; background: rgba(255,255,255,0.55); border: 1px solid rgba(0,0,0,0.08); border-radius: 10px; padding: 4px; margin-bottom: 14px; width: fit-content; max-width: 100%; }
+    .fac-tab { font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500; padding: 9px 18px; border: none; border-radius: 7px; background: transparent; color: #6b675e; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+    .fac-tab:hover { color: #2b2a26; }
+    .fac-tab.active { background: rgba(180,154,98,0.16); color: #8a7444; font-weight: 600; }
+    .tab-n { display: inline-block; min-width: 18px; font-size: 10px; font-weight: 700; padding: 1px 6px; margin-left: 4px; border-radius: 10px; background: rgba(208,112,112,0.16); color: #b04f4f; }
+    .tab-n:empty { display: none; }
+
+    /* ── KPIs ── */
+    .stats-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .stat-card { background: rgba(255,255,255,0.62); border: 1px solid rgba(0,0,0,0.07); border-radius: 12px; padding: 18px 18px; box-shadow: 0 4px 18px rgba(70,60,40,0.07); position: relative; overflow: hidden; min-width: 0; }
+    .stat-card::before { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; }
+    .stat-card.k-sin::before { background: #b9b3a6; } .stat-card.k-ok::before { background: #4f9d4f; }
+    .stat-card.k-obs::before { background: var(--amarillo); } .stat-card.k-rech::before { background: var(--rojo); } .stat-card.k-total::before { background: var(--dorado); }
+    .stat-label { font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; color: #8a867c; margin-bottom: 8px; }
+    .stat-value { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; line-height: 1.1; color: #2b2a26; overflow-wrap: anywhere; }
+    .stat-count { font-size: 11px; color: #96928a; margin-top: 4px; }
+
+    /* ── Franja de próximos vencimientos ── */
+    .venc-strip { background: rgba(255,255,255,0.62); border: 1px solid rgba(212,168,90,0.35); border-left: 4px solid var(--amarillo); border-radius: 12px; padding: 12px 16px; margin-bottom: 18px; box-shadow: 0 4px 18px rgba(70,60,40,0.07); }
+    .venc-strip.rojo { border-color: rgba(208,112,112,0.4); border-left-color: #c0392b; }
+    .venc-tit { font-size: 12.5px; font-weight: 700; color: #2b2a26; margin-bottom: 6px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .venc-tit a { font-size: 12px; font-weight: 600; color: #8a7444; text-decoration: none; cursor: pointer; }
+    .venc-item { font-size: 12.5px; color: #4a4438; padding: 3px 0; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+    .venc-item.vencido { color: #b03a2e; font-weight: 600; }
+    .venc-dias { font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 10px; background: rgba(212,168,90,0.18); color: #a8741c; white-space: nowrap; }
+    .venc-item.vencido .venc-dias { background: rgba(192,57,43,0.12); color: #b03a2e; }
+
+    /* ── Paneles y barra de filtros ── */
+    .panel { background: rgba(255,255,255,0.62); border: 1px solid rgba(0,0,0,0.07); border-radius: 14px; padding: 20px; box-shadow: 0 4px 18px rgba(70,60,40,0.07); margin-bottom: 20px; min-width: 0; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+    .ph-title { font-size: 14px; font-weight: 600; color: #2b2a26; }
+    .ph-sub { font-size: 12px; color: #8a867c; margin-top: 2px; line-height: 1.45; }
+    .toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .search-wrap { flex: 1; min-width: 200px; display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.65); border: 1px solid rgba(0,0,0,0.10); border-radius: 8px; padding: 9px 14px; }
+    .search-wrap input { background: none; border: none; outline: none; font-family: 'Inter', sans-serif; font-size: 13px; color: #2b2a26; width: 100%; }
+    .filter-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip { font-size: 11px; font-weight: 500; padding: 6px 13px; border-radius: 20px; border: 1px solid rgba(0,0,0,0.10); background: rgba(255,255,255,0.55); color: #6b675e; cursor: pointer; transition: all 0.2s; white-space: nowrap; font-family: 'Inter', sans-serif; }
+    .chip:hover { color: #2b2a26; border-color: rgba(180,154,98,0.30); }
+    .chip.active { background: rgba(180,154,98,0.14); color: #8a7444; border-color: rgba(180,154,98,0.35); }
+
+    /* ── Tablas ── */
+    .tbl { width: 100%; border-collapse: collapse; }
+    .tbl th { text-align: left; font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #8a867c; padding: 9px 10px; border-bottom: 1px solid rgba(0,0,0,0.08); white-space: nowrap; }
+    .tbl th.num, .tbl td.num { text-align: right; }
+    .tbl td { padding: 10px 10px; font-size: 13px; color: #3a3228; border-bottom: 1px solid rgba(0,0,0,0.05); vertical-align: middle; }
+    .tbl tbody tr:last-child td { border-bottom: none; }
+    .tbl tbody tr.clic { cursor: pointer; transition: background 0.15s; }
+    .tbl tbody tr.clic:hover { background: rgba(180,154,98,0.07); }
+    .t-fuerte { font-weight: 600; color: #2b2a26; }
+    .t-peq { font-size: 11px; color: #8a867c; margin-top: 2px; }
+    .empty { text-align: center; padding: 34px 20px; color: #8a867c; font-size: 13px; }
+
+    /* Chips de estado */
+    .est { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 11px; white-space: nowrap; }
+    .a-sin  { background: rgba(0,0,0,0.06); color: #6b675e; }
+    .a-aprobada  { background: rgba(79,157,79,0.12); color: #3f8a3f; }
+    .a-observada { background: rgba(212,168,90,0.18); color: #a8741c; }
+    .a-rechazada { background: rgba(192,57,43,0.12); color: #c0392b; }
+    .p-ok { background: rgba(79,157,79,0.12); color: #3f8a3f; }
+    .p-warn { background: rgba(212,168,90,0.18); color: #a8741c; }
+    .p-bad { background: rgba(192,57,43,0.12); color: #c0392b; }
+    .p-info { background: rgba(111,147,189,0.15); color: #2f5a85; }
+    .p-gris { background: rgba(0,0,0,0.06); color: #8a867c; }
+    .alerta-n { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; color: #b04f4f; white-space: nowrap; }
+    .btn-ver { font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 7px; border: 1px solid rgba(180,154,98,0.35); background: rgba(180,154,98,0.10); color: #8a7444; cursor: pointer; white-space: nowrap; font-family: 'Inter', sans-serif; }
+    .btn-ver:hover { background: rgba(180,154,98,0.2); }
+    .btn-mini { background: rgba(255,255,255,0.85); border: 1px solid rgba(0,0,0,0.1); border-radius: 6px; width: 30px; height: 30px; cursor: pointer; font-size: 12px; color: #8a7444; }
+    .btn-mini:hover { background: rgba(180,154,98,0.15); }
+    .imp-estado { font-size: 12px; font-weight: 600; border: 1px solid rgba(0,0,0,0.12); border-radius: 7px; padding: 5px 8px; cursor: pointer; outline: none; background: rgba(255,255,255,0.8); color: #2b2a26; font-family: 'Inter', sans-serif; }
+
+    /* ── Alertas ── */
+    .alerta-row { display: flex; gap: 12px; align-items: flex-start; padding: 12px 4px; border-bottom: 1px solid rgba(0,0,0,0.06); cursor: pointer; }
+    .alerta-row:last-child { border-bottom: none; }
+    .alerta-row:hover { background: rgba(180,154,98,0.06); }
+    .alerta-ic { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; font-size: 15px; flex-shrink: 0; background: rgba(212,168,90,0.16); }
+    .alerta-row.alta .alerta-ic { background: rgba(192,57,43,0.12); }
+    .alerta-body { flex: 1; min-width: 0; }
+    .alerta-tit { font-size: 13px; font-weight: 600; color: #2b2a26; }
+    .alerta-txt { font-size: 12.5px; color: #6b675e; margin-top: 2px; line-height: 1.45; overflow-wrap: anywhere; }
+    .alerta-grupos { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+
+    /* ── Cierre de mes ── */
+    .cierre-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .cierre-dato { background: rgba(250,245,234,0.8); border: 1px solid rgba(0,0,0,0.06); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+    .cierre-dato b { display: block; font-family: 'Playfair Display', serif; font-size: 19px; color: #2b2a26; margin-top: 4px; overflow-wrap: anywhere; }
+    .cierre-dato span { font-size: 10.5px; letter-spacing: 1px; text-transform: uppercase; color: #8a867c; }
+    .cierre-estado { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 16px; border-radius: 10px; background: rgba(180,154,98,0.08); border: 1px solid rgba(180,154,98,0.25); font-size: 13px; color: #4a4438; line-height: 1.5; }
+    .cierre-estado.cerrado { background: rgba(79,157,79,0.08); border-color: rgba(79,157,79,0.3); }
+    .cierre-estado .ce-txt { flex: 1; min-width: 200px; }
+
+    /* ── Impuestos ── */
+    .aviso-dian { display: flex; gap: 10px; align-items: flex-start; background: rgba(111,147,189,0.10); border: 1px solid rgba(111,147,189,0.35); color: #2f5a85; font-size: 13px; padding: 12px 14px; border-radius: 10px; margin-bottom: 16px; line-height: 1.5; }
+    .aviso-dian a { color: #2f5a85; font-weight: 700; }
+    .nit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 4px; }
+    .nit-card { background: rgba(250,245,234,0.8); border: 1px solid rgba(0,0,0,0.06); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+    .nit-card label { display: block; font-size: 10px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: #8a7444; margin-bottom: 6px; }
+    .nit-card input { width: 100%; background: rgba(255,255,255,0.85); border: 1px solid rgba(0,0,0,0.12); border-radius: 8px; padding: 9px 12px; font-size: 13px; color: #2b2a26; outline: none; font-family: 'Inter', sans-serif; }
+    .nit-dig { font-size: 12px; color: #6b675e; margin-top: 6px; }
+    .falta-fecha { background: rgba(212,168,90,0.18); color: #a8741c; }
+
+    /* ── Modales ── */
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(40,30,12,0.45); z-index: 200; align-items: center; justify-content: center; padding: 12px; }
+    .overlay.open { display: flex; }
+    .modal { background: #fdfcfa; border: 1px solid rgba(180,154,98,0.35); border-radius: 14px; width: 100%; max-width: 620px; padding: 28px; position: relative; box-shadow: 0 24px 60px rgba(70,60,40,0.22); max-height: 92vh; overflow-y: auto; animation: fadeUp 0.25s ease; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    .modal-close { position: absolute; top: 16px; right: 16px; background: none; border: none; color: #8a867c; font-size: 18px; cursor: pointer; }
+    .modal-close:hover { color: #8a7444; }
+    .modal-title { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; margin-bottom: 18px; color: #2b2a26; padding-right: 26px; }
+    .modal-title span { color: #8a7444; }
+    .m-sec { font-size: 10px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: #8a7444; margin: 18px 0 8px; }
+    .datos-fact { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; background: rgba(250,245,234,0.8); border: 1px solid rgba(0,0,0,0.06); border-radius: 10px; padding: 14px; }
+    .datos-fact div { font-size: 12.5px; color: #2b2a26; min-width: 0; overflow-wrap: anywhere; }
+    .datos-fact div > span:first-child { display: block; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: #8a867c; }
+    .check-row { text-transform: none !important; letter-spacing: normal !important; font-weight: 400; display: flex; align-items: center; gap: 10px; padding: 9px 2px; border-bottom: 1px solid rgba(0,0,0,0.06); font-size: 13px; color: #2b2a26; cursor: pointer; }
+    .check-row input { width: 18px; height: 18px; accent-color: #b49a62; flex-shrink: 0; cursor: pointer; }
+    .decision { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .decision label { text-transform: none !important; letter-spacing: normal !important; display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 10px 8px; border-radius: 9px; border: 1px solid rgba(0,0,0,0.12); background: rgba(255,255,255,0.7); font-size: 12.5px; font-weight: 600; color: #6b675e; cursor: pointer; }
+    .decision input { display: none; }
+    .decision label.sel-aprobada { background: rgba(79,157,79,0.12); border-color: rgba(79,157,79,0.45); color: #3f8a3f; }
+    .decision label.sel-observada { background: rgba(212,168,90,0.18); border-color: rgba(212,168,90,0.5); color: #a8741c; }
+    .decision label.sel-rechazada { background: rgba(192,57,43,0.12); border-color: rgba(192,57,43,0.4); color: #c0392b; }
+    /* crm.css pinta todas las etiquetas de los modales en dorado y espaciadas: aquí se respetan los colores propios */
+    .modal .check-row { color: #2b2a26 !important; letter-spacing: normal !important; }
+    .modal .decision label { color: #6b675e !important; letter-spacing: normal !important; }
+    .modal .decision label.sel-aprobada { color: #3f8a3f !important; }
+    .modal .decision label.sel-observada { color: #a8741c !important; }
+    .modal .decision label.sel-rechazada { color: #c0392b !important; }
+    .m-text { width: 100%; min-height: 72px; background: rgba(255,255,255,0.75); border: 1px solid rgba(0,0,0,0.10); border-radius: 8px; padding: 10px 12px; font-size: 13px; color: #2b2a26; font-family: 'Inter', sans-serif; outline: none; resize: vertical; }
+    .m-text:focus { border-color: rgba(180,154,98,0.45); }
+    .m-aviso { font-size: 12.5px; padding: 10px 12px; border-radius: 9px; margin-bottom: 12px; line-height: 1.45; background: rgba(111,147,189,0.10); border: 1px solid rgba(111,147,189,0.35); color: #2f5a85; }
+    .m-aviso.cerrado { background: rgba(212,168,90,0.14); border-color: rgba(212,168,90,0.45); color: #8a5f14; }
+    .m-alertas div { font-size: 12.5px; color: #b03a2e; padding: 3px 0; }
+    .hist-item { font-size: 12px; color: #6b675e; padding: 7px 0; border-bottom: 1px dashed rgba(0,0,0,0.08); line-height: 1.45; }
+    .hist-item:last-child { border-bottom: none; }
+    .form-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .form-group.full { grid-column: span 2; }
+    .form-group label { font-size: 10px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: #8a7444; }
+    .form-group input, .form-group select, .form-group textarea { background: rgba(255,255,255,0.75); border: 1px solid rgba(0,0,0,0.10); border-radius: 8px; padding: 10px 12px; font-size: 13px; color: #2b2a26; font-family: 'Inter', sans-serif; outline: none; width: 100%; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: rgba(180,154,98,0.45); }
+    .form-nota { font-size: 11.5px; color: #8a867c; line-height: 1.45; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(0,0,0,0.07); }
+    .btn-cancel { padding: 10px 20px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.12); background: rgba(255,255,255,0.62); color: #6b675e; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'Inter', sans-serif; }
+    .btn-cancel:hover { background: rgba(180,154,98,0.12); border-color: rgba(180,154,98,0.35); color: #8a7444; }
+    .btn-guardar { padding: 10px 24px; border-radius: 8px; border: none; background: linear-gradient(135deg, var(--dorado), var(--dorado-claro)); color: #2b2a26; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'Inter', sans-serif; }
+    .btn-guardar:hover { opacity: 0.85; }
+    .btn-guardar:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .sidebar { background: #f2f0eb !important; }
+
+    @media (max-width: 1100px) {
+      .stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .cierre-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .main { margin-left: 0; padding: 70px 14px 28px; max-width: 100vw; overflow-x: hidden; }
+      .main > * { max-width: 100%; min-width: 0; }
+      .topbar { flex-direction: column; align-items: stretch; gap: 12px; margin-bottom: 16px; }
+      .page-title { font-size: 20px; }
+      .topbar-actions { width: 100%; }
+      .topbar-actions .sel { flex: 1; min-height: 44px; }
+      .topbar-actions .btn-descargar { flex: 1 1 100%; min-height: 44px; }
+      .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .stats-grid .k-total { grid-column: span 2; }
+      .stat-card { padding: 14px; }
+      .stat-value { font-size: 20px; }
+      .fac-tabs { width: 100%; }
+      .fac-tabs .fac-tab { flex: 1; min-height: 40px; padding: 9px 6px; font-size: 12.5px; }
+      .sec-tabs { display: grid; grid-template-columns: 1fr 1fr; }
+      .panel { padding: 16px 14px; }
+      .search-wrap { flex: 1 1 100%; min-width: 0; }
+      .search-wrap input { font-size: 14px; }
+      .toolbar > .sel, .toolbar > .btn-primary, .toolbar > .btn-sec { flex: 1 1 100%; min-height: 44px; }
+      .cierre-grid { grid-template-columns: 1fr 1fr; }
+      .nit-grid { grid-template-columns: 1fr; }
+      /* Tablas como tarjetas apiladas (sin scroll horizontal) */
+      .tbl-cards, .tbl-cards tbody, .tbl-cards tr, .tbl-cards td { display: block; width: 100%; }
+      table.tbl-cards { min-width: 0 !important; }   /* sidebar.css pone min-width:520px a las tablas en celular */
+      .tbl-cards thead { display: none; }
+      .tbl-cards tr { background: rgba(255,255,255,0.65); border: 1px solid rgba(0,0,0,0.08); border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; }
+      .tbl-cards td { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 0; border: none !important; text-align: right; }
+      .tbl-cards td.num { text-align: right; }
+      .tbl-cards td::before { content: attr(data-label); font-size: 10px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: #8a867c; flex-shrink: 0; text-align: left; }
+      .tbl-cards td.td-titulo { display: block; text-align: left; padding-bottom: 8px; border-bottom: 1px solid rgba(0,0,0,0.06) !important; margin-bottom: 4px; }
+      .tbl-cards td.td-titulo::before { display: none; }
+      .tbl-cards td.td-acc { justify-content: flex-end; }
+      .tbl-cards td.td-acc::before { display: none; }
+      .tbl-cards td.empty { display: block; text-align: center; }
+      .tbl-cards td.empty::before { display: none; }
+      .btn-ver { min-height: 38px; padding: 8px 16px; }
+      .btn-mini { width: 40px; height: 38px; font-size: 14px; }
+      .modal { padding: 22px 16px; max-width: 100%; }
+      .datos-fact { grid-template-columns: 1fr 1fr; }
+      .decision { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-group.full { grid-column: span 1; }
+      .form-group input, .form-group select, .form-group textarea { font-size: 14px; }
+      .modal-footer { flex-direction: column-reverse; gap: 8px; }
+      .btn-cancel, .btn-guardar { width: 100%; min-height: 44px; }
+    }
+
+    /* ── Modo oscuro de las piezas propias de esta página (usa la paleta de light-theme.css) ── */
+    html[data-theme="oscuro"] .venc-strip, html[data-theme="oscuro"] .panel, html[data-theme="oscuro"] .stat-card,
+    html[data-theme="oscuro"] .fac-tabs, html[data-theme="oscuro"] .tbl-cards tr { background: var(--o-sup, #27221c) !important; border-color: var(--o-borde, rgba(232,210,170,0.10)) !important; }
+    html[data-theme="oscuro"] .cierre-dato, html[data-theme="oscuro"] .nit-card, html[data-theme="oscuro"] .datos-fact { background: var(--o-sup-2, #2e2821) !important; border-color: var(--o-borde, rgba(232,210,170,0.10)) !important; }
+    html[data-theme="oscuro"] .modal { background: var(--o-elev, #322b24) !important; }
+    html[data-theme="oscuro"] .page-title, html[data-theme="oscuro"] .ph-title, html[data-theme="oscuro"] .stat-value, html[data-theme="oscuro"] .t-fuerte,
+    html[data-theme="oscuro"] .alerta-tit, html[data-theme="oscuro"] .venc-tit, html[data-theme="oscuro"] .cierre-dato b, html[data-theme="oscuro"] .modal-title,
+    html[data-theme="oscuro"] .datos-fact div, html[data-theme="oscuro"] .check-row, html[data-theme="oscuro"] .tbl td { color: var(--o-texto, #f2e9d8) !important; }
+    html[data-theme="oscuro"] .ph-sub, html[data-theme="oscuro"] .alerta-txt, html[data-theme="oscuro"] .venc-item, html[data-theme="oscuro"] .hist-item,
+    html[data-theme="oscuro"] .cierre-estado, html[data-theme="oscuro"] .nit-dig, html[data-theme="oscuro"] .page-sub, html[data-theme="oscuro"] .t-peq { color: var(--o-sub, #c0b39b) !important; }
+    html[data-theme="oscuro"] .nit-card input, html[data-theme="oscuro"] .m-text, html[data-theme="oscuro"] .imp-estado,
+    html[data-theme="oscuro"] .form-group input, html[data-theme="oscuro"] .form-group select, html[data-theme="oscuro"] .form-group textarea,
+    html[data-theme="oscuro"] .search-wrap, html[data-theme="oscuro"] .sel { background: var(--o-campo, #17140f) !important; color: var(--o-texto, #f2e9d8) !important; border-color: var(--o-borde-fuerte, rgba(232,210,170,0.17)) !important; }
+    html[data-theme="oscuro"] .search-wrap input { color: var(--o-texto, #f2e9d8) !important; }
+    html[data-theme="oscuro"] .decision label, html[data-theme="oscuro"] .chip, html[data-theme="oscuro"] .btn-sec, html[data-theme="oscuro"] .btn-descargar,
+    html[data-theme="oscuro"] .btn-cancel, html[data-theme="oscuro"] .btn-mini { background: var(--o-boton, rgba(255,236,200,0.07)) !important; color: var(--o-cuerpo, #ddd1bb) !important; border-color: var(--o-borde-fuerte, rgba(232,210,170,0.17)) !important; }
+    html[data-theme="oscuro"] .decision label.sel-aprobada { background: rgba(147,207,147,0.14) !important; border-color: rgba(147,207,147,0.45) !important; color: var(--o-verde, #93cf93) !important; }
+    html[data-theme="oscuro"] .decision label.sel-observada { background: rgba(232,183,98,0.14) !important; border-color: rgba(232,183,98,0.45) !important; color: var(--o-ambar, #e8b762) !important; }
+    html[data-theme="oscuro"] .decision label.sel-rechazada { background: rgba(236,154,143,0.14) !important; border-color: rgba(236,154,143,0.45) !important; color: var(--o-rojo, #ec9a8f) !important; }
+    html[data-theme="oscuro"] .venc-item.vencido, html[data-theme="oscuro"] .m-alertas div, html[data-theme="oscuro"] .alerta-n { color: var(--o-rojo, #ec9a8f) !important; }
+  </style>
+<link rel="stylesheet" href="sidebar.css?v=7" />
+<link rel="stylesheet" href="crm.css" />
+</head>
+<body>
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <img src="assets/logo.png" alt="IPS Fernández" class="logo-icon" />
+      <div>
+        <div class="logo-text">Contabilidad</div>
+        <div class="logo-sub">Clínica y laboratorio</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a>
+      <div class="nav-divider"></div>
+      <div class="nav-section">Contabilidad</div>
+      <a href="contabilidad.html" class="nav-item active"><span class="nav-icon">📥</span> Auditoría de facturas</a>
+      <div class="nav-divider"></div>
+      <a href="ajustes.html?esp=con" class="nav-item"><span class="nav-icon">⚙</span> Ajustes</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar">LF</div>
+        <div>
+          <div class="user-name">Contabilidad</div>
+          <div class="user-role">doctorleofernandez</div>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="cerrarSesion()">→ Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 class="page-title">Módulo de <span>Contabilidad</span></h1>
+        <div class="page-sub">Revisión de las facturas que registra Facturación, cierre de mes e impuestos</div>
+      </div>
+      <div class="topbar-actions">
+        <select class="sel libre" id="yearSelect" onchange="cambiarAnio(this.value)" aria-label="Año"></select>
+        <select class="sel libre" id="mesSelect" onchange="cambiarMes(this.value)" aria-label="Mes"></select>
+        <button class="btn-descargar" onclick="descargarExcel()" title="Descargar en Excel, Word o Google Drive">↓ Descargar</button>
+      </div>
+    </div>
+
+    <!-- Próximos vencimientos de impuestos (se llena solo) -->
+    <div id="vencStrip"></div>
+
+    <!-- Empresa -->
+    <div class="fac-tabs" id="empTabs">
+      <button class="fac-tab active" data-emp="ips" onclick="cambiarEmpresa('ips')">🏥 Clínica (proveedores)</button>
+      <button class="fac-tab" data-emp="lab" onclick="cambiarEmpresa('lab')">🦷 Laboratorio (ventas)</button>
+    </div>
+
+    <!-- KPIs de auditoría -->
+    <div class="stats-grid" id="kpis">
+      <div class="stat-card k-sin"><div class="stat-label">Por revisar</div><div class="stat-value" id="kSin">0</div><div class="stat-count">facturas</div></div>
+      <div class="stat-card k-ok"><div class="stat-label">Aprobadas</div><div class="stat-value" id="kOk">0</div><div class="stat-count">facturas</div></div>
+      <div class="stat-card k-obs"><div class="stat-label">Con observaciones</div><div class="stat-value" id="kObs">0</div><div class="stat-count">facturas</div></div>
+      <div class="stat-card k-rech"><div class="stat-label">Rechazadas</div><div class="stat-value" id="kRech">0</div><div class="stat-count">facturas</div></div>
+      <div class="stat-card k-total"><div class="stat-label">Valor total del período</div><div class="stat-value" id="kTotal">$0</div><div class="stat-count" id="kTotalCnt">0 facturas</div></div>
+    </div>
+
+    <!-- Secciones -->
+    <div class="fac-tabs sec-tabs" id="secTabs">
+      <button class="fac-tab active" data-tab="bandeja" onclick="verTab('bandeja')">📥 Auditoría</button>
+      <button class="fac-tab" data-tab="alertas" onclick="verTab('alertas')">⚠️ Alertas <span class="tab-n" id="nAlertas"></span></button>
+      <button class="fac-tab" data-tab="cierre" onclick="verTab('cierre')">🔒 Cierre de mes</button>
+      <button class="fac-tab" data-tab="impuestos" onclick="verTab('impuestos')">📅 Impuestos <span class="tab-n" id="nImp"></span></button>
+    </div>
+
+    <!-- ═══ BANDEJA DE AUDITORÍA ═══ -->
+    <section id="tabBandeja">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="ph-title" id="bandejaTit">Facturas del período</div>
+            <div class="ph-sub">Toque una factura para revisarla. Contabilidad solo lee las facturas: no las crea ni las cambia.</div>
+          </div>
+        </div>
+        <div class="toolbar">
+          <div class="search-wrap">
+            <span style="font-size:13px">🔍</span>
+            <input type="text" id="buscar" class="libre" placeholder="Buscar por número, proveedor o cliente, NIT o concepto…" oninput="renderBandeja()" />
+          </div>
+          <div class="filter-chips" id="audChips">
+            <button class="chip active" data-aud="" onclick="filtrarAud(this)">Todas</button>
+            <button class="chip" data-aud="sin" onclick="filtrarAud(this)">Sin revisar</button>
+            <button class="chip" data-aud="aprobada" onclick="filtrarAud(this)">Aprobadas</button>
+            <button class="chip" data-aud="observada" onclick="filtrarAud(this)">Con observaciones</button>
+            <button class="chip" data-aud="rechazada" onclick="filtrarAud(this)">Rechazadas</button>
+          </div>
+        </div>
+        <table class="tbl tbl-cards">
+          <thead><tr><th>Factura</th><th id="thTercero">Proveedor</th><th>Fecha</th><th class="num">Valor</th><th>Pago</th><th>Auditoría</th><th></th></tr></thead>
+          <tbody id="bandejaBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ═══ ALERTAS ═══ -->
+    <section id="tabAlertas" style="display:none">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="ph-title">⚠️ Alertas automáticas</div>
+            <div class="ph-sub">Se revisan solas con los datos de Facturación. Las facturas vencidas sin pagar se muestran siempre; las demás alertas, solo las del período elegido. Toque una alerta para abrir la factura.</div>
+          </div>
+        </div>
+        <div class="alerta-grupos" id="alertaChips"></div>
+        <div id="alertasLista"></div>
+      </div>
+    </section>
+
+    <!-- ═══ CIERRE DE MES ═══ -->
+    <section id="tabCierre" style="display:none">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="ph-title" id="cierreTit">Cierre del mes</div>
+            <div class="ph-sub">Cuando el mes queda cerrado, en Facturación ya no se pueden editar ni borrar las facturas de ese mes.</div>
+          </div>
+        </div>
+        <div id="cierreCuerpo"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="ph-title">📚 Historial de cierres</div></div>
+        <table class="tbl tbl-cards">
+          <thead><tr><th>Mes</th><th>Estado</th><th>Cerró</th><th class="num">Facturado</th><th>Aprobadas / sin revisar</th><th>Reaperturas</th></tr></thead>
+          <tbody id="cierresBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ═══ IMPUESTOS (calendario tributario) ═══ -->
+    <section id="tabImpuestos" style="display:none">
+      <div class="aviso-dian">
+        <span>ℹ️</span>
+        <span><b>Las fechas cambian cada año según el NIT.</b> Tómelas del calendario oficial de la DIAN y de su municipio.
+          <a href="https://www.dian.gov.co/Contribuyentes-Plus/Paginas/Calendario-de-obligaciones.aspx" target="_blank" rel="noopener">Ver calendario de la DIAN ↗</a></span>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="ph-title">🪪 NIT de cada empresa</div>
+            <div class="ph-sub">La DIAN asigna las fechas según los últimos dígitos del NIT (sin el dígito de verificación). Se toma del perfil de cada empresa; puede escribirlo aquí si falta.</div>
+          </div>
+        </div>
+        <div class="nit-grid">
+          <div class="nit-card">
+            <label for="nitIps">IPS Fernández O&amp;M</label>
+            <input id="nitIps" placeholder="Ej: 900123456-7" onchange="ponerNit('ips', this.value)" />
+            <div class="nit-dig" id="nitIpsDig"></div>
+          </div>
+          <div class="nit-card">
+            <label for="nitLab">Leo Fernández NU SAS</label>
+            <input id="nitLab" placeholder="Ej: 901234567-8" onchange="ponerNit('lab', this.value)" />
+            <div class="nit-dig" id="nitLabDig"></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="ph-title" id="impTit">Calendario tributario</div>
+            <div class="ph-sub" id="impSub"></div>
+          </div>
+        </div>
+        <div class="toolbar">
+          <select class="sel libre" id="impFiltro" onchange="renderImpuestos()" aria-label="Filtrar por estado">
+            <option value="">Todos los estados</option><option value="pendiente">Pendientes</option><option value="presentada">Presentadas</option><option value="pagada">Pagadas</option><option value="sinfecha">Falta fecha</option>
+          </select>
+          <span style="flex:1"></span>
+          <button class="btn-sec" onclick="verTipicas()">📋 Agregar obligaciones típicas del año</button>
+          <button class="btn-primary" onclick="nuevaObligacion()">＋ Agregar obligación</button>
+        </div>
+        <table class="tbl tbl-cards">
+          <thead><tr><th>Impuesto</th><th>Período</th><th>Fecha límite</th><th>Estado</th><th class="num">Valor pagado</th><th>Marcó</th><th></th></tr></thead>
+          <tbody id="impBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- ── MODAL: REVISIÓN DE UNA FACTURA ── -->
+  <div class="overlay" id="ovRev" onclick="cerrarOverlay(event,'ovRev')">
+    <div class="modal">
+      <button class="modal-close" onclick="cerrar('ovRev')" aria-label="Cerrar">✕</button>
+      <div class="modal-title" id="revTitulo">Revisión de la <span>factura</span></div>
+      <div id="revAviso"></div>
+      <div class="datos-fact" id="revDatos"></div>
+      <div id="revAlertas"></div>
+      <div class="m-sec">Lista de chequeo</div>
+      <div id="revChecks"></div>
+      <div class="m-sec">Decisión</div>
+      <div class="decision" id="revDecision">
+        <label data-v="aprobada"><input type="radio" name="dec" value="aprobada" onchange="pintarDecision()">✓ Aprobada</label>
+        <label data-v="observada"><input type="radio" name="dec" value="observada" onchange="pintarDecision()">◐ Con observaciones</label>
+        <label data-v="rechazada"><input type="radio" name="dec" value="rechazada" onchange="pintarDecision()">✕ Rechazada</label>
+      </div>
+      <div class="m-sec" id="revComLbl">Comentario</div>
+      <textarea class="m-text" id="revComentario" placeholder="Explique qué encontró (obligatorio si no queda aprobada)"></textarea>
+      <div class="m-sec">Historial de revisiones</div>
+      <div id="revHist"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" onclick="cerrar('ovRev')">Cerrar</button>
+        <button type="button" class="btn-guardar" id="revGuardar" onclick="guardarRevision()">Guardar revisión</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MODAL: OBLIGACIÓN TRIBUTARIA ── -->
+  <div class="overlay" id="ovImp" onclick="cerrarOverlay(event,'ovImp')">
+    <div class="modal" style="max-width:560px">
+      <button class="modal-close" onclick="cerrar('ovImp')" aria-label="Cerrar">✕</button>
+      <div class="modal-title" id="impModalTit">Nueva <span>obligación</span></div>
+      <form id="impForm" onsubmit="guardarObligacion(event)">
+        <input type="hidden" id="iId" />
+        <div class="form-grid">
+          <div class="form-group"><label for="iEmpresa">Empresa</label>
+            <select id="iEmpresa"><option value="ips">IPS Fernández O&amp;M</option><option value="lab">Leo Fernández NU SAS</option></select></div>
+          <div class="form-group"><label for="iAnio">Año</label><input type="number" id="iAnio" min="2020" max="2100" required /></div>
+          <div class="form-group full"><label for="iImpuesto">Impuesto u obligación</label>
+            <input id="iImpuesto" list="listaImp" required placeholder="Ej: Retención en la fuente" />
+            <datalist id="listaImp"><option value="Retención en la fuente"><option value="IVA"><option value="Renta y complementarios (persona jurídica)"><option value="Información exógena"><option value="ICA (industria y comercio)"><option value="Retención de ICA (ReteICA)"><option value="Impuesto al patrimonio"><option value="Régimen simple de tributación"></datalist></div>
+          <div class="form-group full"><label for="iPeriodo">Período</label><input id="iPeriodo" required placeholder="Ej: Bimestre 1 2027 · Año gravable 2026" /></div>
+          <div class="form-group"><label for="iFecha">Fecha límite</label><input type="date" id="iFecha" /></div>
+          <div class="form-group"><label for="iEntidad">Entidad</label>
+            <input id="iEntidad" list="listaEnt" placeholder="DIAN" />
+            <datalist id="listaEnt"><option value="DIAN"><option value="Secretaría de Hacienda municipal"><option value="Otra"></datalist></div>
+          <div class="form-group"><label for="iEstado">Estado</label>
+            <select id="iEstado"><option value="pendiente">Pendiente</option><option value="presentada">Presentada</option><option value="pagada">Pagada</option></select></div>
+          <div class="form-group"><label for="iValor">Valor pagado (opcional)</label><input type="number" id="iValor" min="0" step="any" placeholder="0" /></div>
+          <div class="form-group full"><label for="iNota">Nota</label><textarea id="iNota" rows="2" placeholder="Ej: número de formulario, quién la presentó…"></textarea></div>
+        </div>
+        <p class="form-nota" style="margin-top:10px">Deje la fecha vacía si todavía no la conoce: quedará marcada como “Falta fecha”.</p>
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" onclick="cerrar('ovImp')">Cancelar</button>
+          <button type="submit" class="btn-guardar">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── MODAL: OBLIGACIONES TÍPICAS DEL AÑO ── -->
+  <div class="overlay" id="ovTip" onclick="cerrarOverlay(event,'ovTip')">
+    <div class="modal" style="max-width:520px">
+      <button class="modal-close" onclick="cerrar('ovTip')" aria-label="Cerrar">✕</button>
+      <div class="modal-title">Obligaciones <span>típicas del año</span></div>
+      <p class="form-nota" style="margin-bottom:14px">Se crean <b>sin fecha</b> (marcadas “Falta fecha”) para que el contador complete las fechas con el calendario oficial. Las que ya existan no se repiten.</p>
+      <div class="form-grid">
+        <div class="form-group"><label for="tEmpresa">Empresa</label>
+          <select id="tEmpresa"><option value="ips">IPS Fernández O&amp;M</option><option value="lab">Leo Fernández NU SAS</option></select></div>
+        <div class="form-group"><label for="tAnio">Año</label><input type="number" id="tAnio" min="2020" max="2100" /></div>
+        <div class="form-group"><label for="tIva">IVA</label>
+          <select id="tIva"><option value="bimestral">Bimestral (6 al año)</option><option value="cuatrimestral">Cuatrimestral (3 al año)</option><option value="no">No declara IVA</option></select></div>
+        <div class="form-group"><label for="tIca">ICA (según el municipio)</label>
+          <select id="tIca"><option value="anual">Anual</option><option value="bimestral">Bimestral</option><option value="mensual">Mensual</option><option value="no">No aplica</option></select></div>
+        <div class="form-group"><label for="tRenta">Renta (persona jurídica)</label>
+          <select id="tRenta"><option value="2">En 2 cuotas</option><option value="3">En 3 cuotas</option><option value="1">En 1 pago</option><option value="0">No aplica</option></select></div>
+        <div class="form-group" style="justify-content:flex-end;gap:8px">
+          <label class="check-row" style="border:none;padding:2px 0;text-transform:none;letter-spacing:0;font-size:13px;color:#2b2a26;font-weight:500"><input type="checkbox" id="tRet" checked> Retención en la fuente (12)</label>
+          <label class="check-row" style="border:none;padding:2px 0;text-transform:none;letter-spacing:0;font-size:13px;color:#2b2a26;font-weight:500"><input type="checkbox" id="tExo" checked> Información exógena</label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" onclick="cerrar('ovTip')">Cancelar</button>
+        <button type="button" class="btn-guardar" onclick="crearTipicas()">Agregar al calendario</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  /* Contabilidad es un módulo aparte para las dos empresas: menú propio */
+  (function () {
+    const t = new URLSearchParams(location.search).get('tab') || '';
+    const item = (tab, ic, nom) => `<a href="contabilidad.html${tab ? '?tab=' + tab : ''}" class="nav-item${t === tab ? ' active' : ''}" data-tab-nav="${tab || 'bandeja'}"><span class="nav-icon">${ic}</span> ${nom}</a>`;
+    document.querySelector('.sidebar .nav').innerHTML =
+      '<a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a><div class="nav-divider"></div><div class="nav-section">Contabilidad</div>' +
+      item('', '📥', 'Auditoría de facturas') + item('alertas', '⚠️', 'Alertas') + item('cierre', '🔒', 'Cierre de mes') + item('impuestos', '📅', 'Impuestos') +
+      '<div class="nav-divider"></div><a href="ajustes.html?esp=con" class="nav-item"><span class="nav-icon">⚙</span> Ajustes</a>';
+  })();
+  </script>
+  <script src="sidebar.js?v=38"></script>
+  <script src="animo.js?v=16"></script>
+  <script>
+  /* ════════ CONTABILIDAD: AUDITORÍA DE FACTURAS ════════
+     Solo LEE las facturas de Facturación:
+       'facturas_ips'  → facturas de proveedores de la clínica (IPS Fernández O&M)
+       'lab_facturas'  → facturas de venta del laboratorio (Leo Fernández NU SAS)
+     Guarda lo suyo (compartido en la nube por nube.js):
+       'con_auditoria' = { 'ips:<id>' | 'lab:<id>': { estado, checks, comentario, por, fecha, historial:[…] } }
+       'con_cierres'   = { 'ips:AAAA-MM' | 'lab:AAAA-MM': { cerrado, por, fecha, resumen, reaperturas:[…] } }
+       'con_impuestos' = [ { id, empresa, anio, impuesto, periodo, fecha, entidad, estado, valor, nota, por, actualizado } ]
+       'con_nits'      = { ips, lab }  (solo si se escribe el NIT aquí) */
+  const K_AUD = 'con_auditoria', K_CIE = 'con_cierres', K_IMP = 'con_impuestos', K_NIT = 'con_nits';
+  const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const MESES_LARGO = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const EMPRESA = { ips: 'IPS Fernández O&M', lab: 'Leo Fernández NU SAS' };
+  const AUD_LBL = { sin: 'Sin revisar', aprobada: '✓ Aprobada', observada: '◐ Con observaciones', rechazada: '✕ Rechazada' };
+  const AUD_TXT = { sin: 'Sin revisar', aprobada: 'Aprobada', observada: 'Con observaciones', rechazada: 'Rechazada' };
+  const CHECKS = [
+    ['soporte', 'Soporte recibido (factura física o electrónica)'],
+    ['datos', 'Datos del proveedor o cliente completos (NIT o documento)'],
+    ['valores', 'Valores correctos (valor, subtotal, IVA, descuento y total cuadran)'],
+    ['retencion', 'Retención revisada'],
+    ['fechas', 'Fecha y vencimiento correctos'],
+  ];
+  const IMP_LBL = { pendiente: 'Pendiente', presentada: 'Presentada', pagada: 'Pagada' };
+  const PUEDE = typeof window.puedeEditar === 'function' ? window.puedeEditar('con') : true;
+
+  const leer = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; } catch (e) { return def; } };
+  const escribir = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const money = (v) => '$' + Math.round(Number(v) || 0).toLocaleString('es-CO');
+  const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const hoy = () => iso(new Date());
+  function fechaTxt(f) { if (!f) return '—'; const d = new Date(String(f).slice(0, 10) + 'T00:00:00'); if (isNaN(d)) return '—'; return d.getDate() + ' ' + MESES[d.getMonth()].toLowerCase() + ' ' + d.getFullYear(); }
+  function fechaHora(f) { if (!f) return '—'; const d = new Date(f); if (isNaN(d)) return '—'; return fechaTxt(iso(d)) + ', ' + d.toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' }); }
+  const diasHasta = (f) => Math.round((new Date(f + 'T00:00:00') - new Date(hoy() + 'T00:00:00')) / 86400000);
+  const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const nuevoId = (p) => p + Date.now() + Math.random().toString(36).slice(2, 6);
+  function quien() {
+    try { const u = typeof usuarioActual === 'function' ? usuarioActual() : null; if (u && u.nombre) return u.nombre; } catch (e) {}
+    try { const s = JSON.parse(localStorage.getItem('sb_sesion') || sessionStorage.getItem('sb_sesion') || 'null'); if (s && s.email) return s.email; } catch (e) {}
+    return 'Usuario';
+  }
+  function aviso(msg) { if (typeof avisoFlotante === 'function') avisoFlotante(msg); else alert(msg); }
+
+  /* ── Estado de la pantalla ── */
+  const qs = new URLSearchParams(location.search);
+  let emp = qs.get('emp') === 'lab' ? 'lab' : 'ips';
+  let tab = ['alertas', 'cierre', 'impuestos'].includes(qs.get('tab')) ? qs.get('tab') : 'bandeja';
+  let anio = new Date().getFullYear(), mes = new Date().getMonth();   // mes = -1 → todo el año
+  let filtroAud = '', filtroAlerta = '';
+
+  /* ── Facturas de Facturación, en un formato común (solo lectura) ── */
+  function totLab(f) {
+    const sub = (f.items || []).reduce((a, i) => a + (Number(i.cant) || 0) * (Number(i.precio) || 0), 0);
+    const desc = sub * (Number(f.descuento) || 0) / 100, base = sub - desc, iva = base * (Number(f.iva) || 0) / 100;
+    return { sub, desc, iva, total: Math.round(base + iva) };
+  }
+  const pagadoLab = (f) => (f.pagos || []).reduce((a, p) => a + (Number(p.valor) || 0), 0);
+  function facturasDe(e) {
+    if (e === 'ips') {
+      const P = { pagado: ['Pagada', 'p-ok'], pendiente: ['Pendiente', 'p-warn'], vencido: ['Vencida', 'p-bad'] };
+      return leer('facturas_ips', []).filter(Boolean).map(f => {
+        const valor = Number(f.valor) || 0, pagada = f.estado === 'pagado';
+        const vencida = !pagada && (f.estado === 'vencido' || (f.vencimiento && f.vencimiento < hoy()));
+        const p = P[f.estado] || ['—', 'p-gris'];
+        return { emp: 'ips', key: 'ips:' + f.id, id: f.id, numero: f.numero || '', tercero: f.proveedor || f.paciente || '', doc: f.documento || '',
+          fecha: f.fecha || '', vence: f.vencimiento || '', concepto: f.concepto || '', valor, pagado: pagada ? valor : 0, saldo: pagada ? 0 : valor,
+          pago: vencida && f.estado !== 'vencido' ? 'Vencida' : p[0], pagoCls: vencida ? 'p-bad' : p[1], vencida, anulada: false, raw: f };
+      });
+    }
+    const P = { pendiente: ['Pendiente', 'p-warn'], parcial: ['Abonada', 'p-info'], pagada: ['Pagada', 'p-ok'], vencida: ['Vencida', 'p-bad'], anulada: ['Anulada', 'p-gris'] };
+    return leer('lab_facturas', []).filter(Boolean).map(f => {
+      const t = totLab(f), pag = pagadoLab(f), anulada = f.estado === 'anulada';
+      const saldo = anulada ? 0 : Math.max(0, t.total - pag);
+      const est = anulada ? 'anulada' : saldo <= 0 ? 'pagada' : (f.vence && f.vence < hoy()) ? 'vencida' : pag > 0 ? 'parcial' : 'pendiente';
+      return { emp: 'lab', key: 'lab:' + f.id, id: f.id, numero: f.numero || '', tercero: f.cliente || '', doc: f.doc || '',
+        fecha: f.fecha || '', vence: f.vence || '', concepto: (f.items || []).map(i => i.desc).filter(Boolean).join(' · '),
+        valor: t.total, sub: t.sub, desc: t.desc, iva: t.iva, pagado: pag, saldo, pago: P[est][0], pagoCls: P[est][1], vencida: est === 'vencida', anulada, raw: f };
+    });
+  }
+  const mesDe = (f) => String(f.fecha || '').slice(0, 7);
+  const claveMes = (e, y, m) => e + ':' + y + '-' + String(m + 1).padStart(2, '0');
+  function enPeriodo(f) {
+    const y = parseInt(String(f.fecha).slice(0, 4), 10), m = parseInt(String(f.fecha).slice(5, 7), 10) - 1;
+    return y === anio && (mes < 0 || m === mes);
+  }
+  const etiquetaPeriodo = () => mes < 0 ? 'Año ' + anio : MESES_LARGO[mes] + ' ' + anio;
+  const auditorias = () => leer(K_AUD, {}) || {};
+  const cierres = () => leer(K_CIE, {}) || {};
+  const estadoAud = (f, A) => ((A || auditorias())[f.key] || {}).estado || 'sin';
+  const mesCerrado = (f, C) => { const c = (C || cierres())[f.emp + ':' + mesDe(f)]; return !!(c && c.cerrado); };
+
+  /* ── Alertas automáticas ── */
+  function alertasDe(e) {
+    const todas = facturasDe(e).filter(f => !f.anulada), out = [];
+    const quien = e === 'ips' ? 'proveedor' : 'cliente';
+    const add = (f, tipo, nivel, titulo, texto) => out.push({ f, tipo, nivel, titulo, texto });
+    // Facturas repetidas: mismo número y mismo proveedor/cliente
+    const grupos = {};
+    todas.forEach(f => { if (!f.numero) return; const k = norm(f.numero) + '|' + norm(f.tercero); (grupos[k] = grupos[k] || []).push(f); });
+    Object.values(grupos).forEach(g => { if (g.length > 1) g.forEach(f => add(f, 'duplicada', 'alta', 'Factura repetida', `El número ${f.numero} de ${f.tercero || 'este ' + quien} aparece ${g.length} veces.`)); });
+    // Promedio por proveedor/cliente
+    const porTercero = {};
+    todas.forEach(f => { const k = norm(f.tercero); if (k && f.valor > 0) (porTercero[k] = porTercero[k] || []).push(f); });
+    todas.forEach(f => {
+      if (f.vencida && f.saldo > 0) add(f, 'vencida', 'alta', 'Vencida sin pagar', `Venció el ${fechaTxt(f.vence)} y tiene un saldo de ${money(f.saldo)}.`);
+      const falta = [];
+      if (!f.numero) falta.push('número');
+      if (!f.tercero) falta.push(quien);
+      if (!f.doc) falta.push('NIT o documento');
+      if (!f.fecha) falta.push('fecha');
+      if (!f.vence) falta.push('fecha de vencimiento');
+      if (!(f.valor > 0)) falta.push('valor');
+      if (e === 'ips' && !f.concepto) falta.push('concepto');
+      if (falta.length) add(f, 'incompleta', 'media', 'Datos incompletos', 'Falta: ' + falta.join(', ') + '.');
+      if (f.vence && f.fecha && f.vence < f.fecha) add(f, 'fechas', 'media', 'Fechas que no cuadran', 'El vencimiento es anterior a la fecha de la factura.');
+      const otras = (porTercero[norm(f.tercero)] || []).filter(x => x !== f);
+      if (otras.length >= 2 && f.valor > 0) {
+        const prom = otras.reduce((a, x) => a + x.valor, 0) / otras.length;
+        if (f.valor > 2 * prom) add(f, 'alta', 'media', 'Valor muy por encima de lo habitual', `${money(f.valor)} es más del doble del promedio de este ${quien} (${money(prom)}).`);
+      }
+      if (e === 'lab') {
+        const r = f.raw, probs = [], d = Number(r.descuento) || 0, iv = Number(r.iva) || 0;
+        if ((r.items || []).some(i => Number(i.cant) < 0 || Number(i.precio) < 0)) probs.push('hay líneas con cantidades o precios negativos');
+        if (d < 0 || d > 100) probs.push('el descuento no está entre 0 % y 100 %');
+        if (iv < 0 || iv > 100) probs.push('el IVA no está entre 0 % y 100 %');
+        if (r.total != null && r.total !== '' && Math.abs(Number(r.total) - f.valor) > 1) probs.push(`el total guardado (${money(r.total)}) no es igual a subtotal − descuento + IVA (${money(f.valor)})`);
+        if (r.subtotal != null && r.subtotal !== '' && Math.abs(Number(r.subtotal) - f.sub) > 1) probs.push(`el subtotal guardado (${money(r.subtotal)}) no es igual a la suma de las líneas (${money(f.sub)})`);
+        if (f.pagado > f.valor + 1) probs.push(`los pagos (${money(f.pagado)}) superan el total (${money(f.valor)})`);
+        if (probs.length) add(f, 'cuadre', 'alta', 'El total no cuadra', 'Revise: ' + probs.join('; ') + '.');
+      }
+    });
+    return out;
+  }
+  // Alertas que se muestran: las del período + las vencidas de cualquier mes
+  const alertasVisibles = (e) => alertasDe(e).filter(a => a.tipo === 'vencida' || enPeriodo(a.f));
+  const TIPO_IC = { duplicada: '⧉', vencida: '⏰', incompleta: '📝', fechas: '📅', alta: '📈', cuadre: '🧮' };
+  const TIPO_NOM = { duplicada: 'Repetidas', vencida: 'Vencidas sin pagar', incompleta: 'Datos incompletos', fechas: 'Fechas', alta: 'Valor inusual', cuadre: 'Total no cuadra' };
+
+  /* ── Selectores de período ── */
+  function pintarSelectores() {
+    const anios = new Set([new Date().getFullYear(), anio]);
+    ['ips', 'lab'].forEach(e => facturasDe(e).forEach(f => { const y = parseInt(String(f.fecha).slice(0, 4), 10); if (y > 2000) anios.add(y); }));
+    (leer(K_IMP, []) || []).forEach(o => { if (o.anio) anios.add(Number(o.anio)); });
+    const lista = [...anios]; const max = Math.max(...lista) + 1; anios.add(max);
+    document.getElementById('yearSelect').innerHTML = [...anios].sort((a, b) => b - a).map(y => `<option value="${y}"${y === anio ? ' selected' : ''}>${y}</option>`).join('');
+    const ms = document.getElementById('mesSelect');
+    ms.innerHTML = `<option value="-1"${mes < 0 ? ' selected' : ''}>Todo el año</option>` + MESES_LARGO.map((m, i) => `<option value="${i}"${i === mes ? ' selected' : ''}>${m}</option>`).join('');
+    ms.style.display = tab === 'impuestos' ? 'none' : '';
+  }
+  function cambiarAnio(v) { anio = Number(v); render(); }
+  function cambiarMes(v) { mes = Number(v); render(); }
+  function cambiarEmpresa(e) { emp = e; filtroAlerta = ''; render(); }
+  function verTab(t) {
+    tab = t;
+    const p = new URLSearchParams(location.search);
+    if (t === 'bandeja') p.delete('tab'); else p.set('tab', t);
+    history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : ''));
+    document.querySelectorAll('[data-tab-nav]').forEach(a => a.classList.toggle('active', a.dataset.tabNav === t));
+    render();
+  }
+  function filtrarAud(btn) {
+    document.querySelectorAll('#audChips .chip').forEach(c => c.classList.toggle('active', c === btn));
+    filtroAud = btn.dataset.aud; renderBandeja();
+  }
+
+  /* ── KPIs ── */
+  function renderKPIs() {
+    const A = auditorias(), lista = facturasDe(emp).filter(f => !f.anulada && enPeriodo(f));
+    const n = (e) => lista.filter(f => estadoAud(f, A) === e).length;
+    document.getElementById('kSin').textContent = n('sin');
+    document.getElementById('kOk').textContent = n('aprobada');
+    document.getElementById('kObs').textContent = n('observada');
+    document.getElementById('kRech').textContent = n('rechazada');
+    document.getElementById('kTotal').textContent = money(lista.reduce((a, f) => a + f.valor, 0));
+    document.getElementById('kTotalCnt').textContent = lista.length + ' factura' + (lista.length !== 1 ? 's' : '') + ' · ' + etiquetaPeriodo();
+  }
+
+  /* ── Bandeja ── */
+  function bandejaLista() {
+    const A = auditorias(), q = norm(document.getElementById('buscar').value);
+    return facturasDe(emp).filter(enPeriodo)
+      .filter(f => !filtroAud || estadoAud(f, A) === filtroAud)
+      .filter(f => !q || norm([f.numero, f.tercero, f.doc, f.concepto].join(' ')).includes(q))
+      .sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : 0));
+  }
+  function renderBandeja() {
+    const A = auditorias(), C = cierres(), lista = bandejaLista();
+    const nAl = {}; alertasDe(emp).forEach(a => nAl[a.f.key] = (nAl[a.f.key] || 0) + 1);
+    document.getElementById('bandejaTit').textContent = (emp === 'ips' ? 'Facturas de proveedores de la clínica' : 'Facturas de venta del laboratorio') + ' — ' + etiquetaPeriodo();
+    document.getElementById('thTercero').textContent = emp === 'ips' ? 'Proveedor' : 'Cliente';
+    const tb = document.getElementById('bandejaBody');
+    if (!lista.length) { tb.innerHTML = `<tr><td colspan="7" class="empty">No hay facturas ${filtroAud || document.getElementById('buscar').value ? 'con ese filtro' : 'registradas en Facturación'} para ${etiquetaPeriodo().toLowerCase()}.</td></tr>`; return; }
+    tb.innerHTML = lista.map(f => {
+      const ea = estadoAud(f, A), a = A[f.key], al = nAl[f.key] || 0;
+      return `<tr class="clic" onclick="verFactura('${f.key}')">
+        <td class="td-titulo"><span class="t-fuerte">${esc(f.numero) || '<i>sin número</i>'}</span>${mesCerrado(f, C) ? ' <span class="est p-gris" title="Mes cerrado">🔒</span>' : ''}${al ? ` <span class="alerta-n" title="Alertas">⚠️ ${al}</span>` : ''}
+          <div class="t-peq">${esc(f.concepto).slice(0, 80) || '—'}</div></td>
+        <td data-label="${emp === 'ips' ? 'Proveedor' : 'Cliente'}"><div><div class="t-fuerte">${esc(f.tercero) || '—'}</div><div class="t-peq">${esc(f.doc) || 'sin NIT/documento'}</div></div></td>
+        <td data-label="Fecha">${fechaTxt(f.fecha)}</td>
+        <td data-label="Valor" class="num t-fuerte">${money(f.valor)}</td>
+        <td data-label="Pago"><span class="est ${f.pagoCls}">${f.pago}</span></td>
+        <td data-label="Auditoría"><div><span class="est a-${ea}">${AUD_LBL[ea]}</span>${a && a.por ? `<div class="t-peq">${esc(a.por)} · ${fechaTxt(a.fecha)}</div>` : ''}</div></td>
+        <td class="td-acc num"><button class="btn-ver" onclick="event.stopPropagation();verFactura('${f.key}')">${PUEDE && !mesCerrado(f, C) ? 'Revisar' : 'Ver'}</button></td>
+      </tr>`;
+    }).join('');
+  }
+
+  /* ── Modal de revisión ── */
+  let revKey = null;
+  function buscarFactura(key) { const e = key.split(':')[0]; return facturasDe(e).find(f => f.key === key); }
+  function verFactura(key) {
+    const f = buscarFactura(key); if (!f) { aviso('No se encontró la factura (quizás la borraron en Facturación).'); return; }
+    revKey = key;
+    const a = auditorias()[key] || {}, cerrado = mesCerrado(f), bloq = !PUEDE || cerrado;
+    document.getElementById('revTitulo').innerHTML = 'Revisión de la factura <span>' + (esc(f.numero) || 'sin número') + '</span>';
+    document.getElementById('revAviso').innerHTML = cerrado
+      ? '<div class="m-aviso cerrado">🔒 El mes de esta factura está cerrado. Para cambiar la revisión, reabra el mes en «Cierre de mes».</div>'
+      : (!PUEDE ? '<div class="m-aviso">👁 Solo puede ver la revisión. Pida al administrador permiso para modificarla.</div>' : '');
+    const d = (lbl, v) => `<div><span>${lbl}</span>${v}</div>`;
+    let datos = d('Empresa', esc(EMPRESA[f.emp])) + d(f.emp === 'ips' ? 'Proveedor' : 'Cliente', esc(f.tercero) || '—') + d('NIT / documento', esc(f.doc) || '<b style="color:#c0392b">Falta</b>') +
+      d('Fecha', fechaTxt(f.fecha)) + d('Vencimiento', fechaTxt(f.vence)) + d('Estado de pago', `<span class="est ${f.pagoCls}">${f.pago}</span>`);
+    if (f.emp === 'lab') datos += d('Subtotal', money(f.sub)) + d('Descuento', (Number(f.raw.descuento) || 0) + ' % · ' + money(f.desc)) + d('IVA', (Number(f.raw.iva) || 0) + ' % · ' + money(f.iva)) + d('Total', '<b>' + money(f.valor) + '</b>') + d('Pagado', money(f.pagado)) + d('Saldo', money(f.saldo));
+    else datos += d('Valor', '<b>' + money(f.valor) + '</b>');
+    datos += `<div style="grid-column:1/-1"><span>Concepto</span>${esc(f.concepto) || '—'}</div>`;
+    document.getElementById('revDatos').innerHTML = datos;
+    const als = alertasDe(f.emp).filter(x => x.f.key === key);
+    document.getElementById('revAlertas').innerHTML = als.length ? '<div class="m-sec">Alertas de esta factura</div><div class="m-alertas">' + als.map(x => `<div>${TIPO_IC[x.tipo]} <b>${x.titulo}:</b> ${esc(x.texto)}</div>`).join('') + '</div>' : '';
+    const ch = a.checks || {};
+    document.getElementById('revChecks').innerHTML = CHECKS.map(([k, l]) => `<label class="check-row"><input type="checkbox" data-check="${k}" ${ch[k] ? 'checked' : ''} ${bloq ? 'disabled' : ''}> ${l}</label>`).join('');
+    document.querySelectorAll('#revDecision input').forEach(i => { i.checked = i.value === a.estado; i.disabled = bloq; });
+    const com = document.getElementById('revComentario'); com.value = a.comentario || ''; com.disabled = bloq;
+    pintarDecision();
+    const h = (a.historial || []).slice().reverse();
+    document.getElementById('revHist').innerHTML = h.length ? h.map(x => `<div class="hist-item"><b>${AUD_TXT[x.estado] || x.estado}</b> · ${esc(x.por)} · ${fechaHora(x.fecha)}${x.checks != null ? ` · ${x.checks}/5 puntos` : ''}${x.comentario ? `<br>“${esc(x.comentario)}”` : ''}</div>`).join('') : '<div class="hist-item">Todavía no se ha revisado.</div>';
+    document.getElementById('revGuardar').style.display = bloq ? 'none' : '';
+    document.getElementById('ovRev').classList.add('open');
+  }
+  function pintarDecision() {
+    let v = '';
+    document.querySelectorAll('#revDecision label').forEach(l => { const on = l.querySelector('input').checked; l.className = on ? 'sel-' + l.dataset.v : ''; if (on) v = l.dataset.v; });
+    document.getElementById('revComLbl').textContent = v && v !== 'aprobada' ? 'Comentario (obligatorio)' : 'Comentario';
+  }
+  function guardarRevision() {
+    if (!PUEDE) { aviso('👁 Solo puede ver este módulo.'); return; }
+    const f = buscarFactura(revKey); if (!f) return;
+    if (mesCerrado(f)) { aviso('🔒 El mes está cerrado. Reábralo para cambiar la revisión.'); return; }
+    const sel = document.querySelector('#revDecision input:checked');
+    if (!sel) { aviso('Escoja la decisión: Aprobada, Con observaciones o Rechazada.'); return; }
+    const estado = sel.value, comentario = document.getElementById('revComentario').value.trim();
+    if (estado !== 'aprobada' && !comentario) { aviso('Escriba un comentario: es obligatorio cuando la factura no queda aprobada.'); document.getElementById('revComentario').focus(); return; }
+    const checks = {}; document.querySelectorAll('#revChecks input').forEach(i => checks[i.dataset.check] = i.checked);
+    const marcados = Object.values(checks).filter(Boolean).length;
+    if (estado === 'aprobada' && marcados < CHECKS.length && !confirm(`Solo marcó ${marcados} de ${CHECKS.length} puntos de la lista. ¿Aprobar la factura de todas formas?`)) return;
+    const A = auditorias(), antes = A[revKey] || {}, ahora = new Date().toISOString(), por = quien();
+    A[revKey] = { estado, checks, comentario, por, fecha: ahora, historial: (antes.historial || []).concat([{ estado, comentario, por, fecha: ahora, checks: marcados }]) };
+    escribir(K_AUD, A);
+    cerrar('ovRev'); render();
+    const pend = facturasDe(f.emp).filter(x => !x.anulada && enPeriodo(x) && estadoAud(x, A) === 'sin').length;
+    if (window.Animo) { if (!pend && estado === 'aprobada') Animo.celebrar({ emoji: '✅', titulo: '¡Período revisado!', sub: 'No quedan facturas por revisar en ' + etiquetaPeriodo().toLowerCase() }); else Animo.clic(); }
+    aviso('Revisión guardada: ' + AUD_TXT[estado]);
+  }
+
+  /* ── Alertas ── */
+  function renderAlertas() {
+    const todas = alertasVisibles(emp);
+    document.getElementById('nAlertas').textContent = todas.length || '';
+    const tipos = {}; todas.forEach(a => tipos[a.tipo] = (tipos[a.tipo] || 0) + 1);
+    document.getElementById('alertaChips').innerHTML = todas.length
+      ? `<button class="chip${!filtroAlerta ? ' active' : ''}" onclick="filtrarAlerta('')">Todas (${todas.length})</button>` + Object.keys(tipos).map(t => `<button class="chip${filtroAlerta === t ? ' active' : ''}" onclick="filtrarAlerta('${t}')">${TIPO_IC[t]} ${TIPO_NOM[t]} (${tipos[t]})</button>`).join('')
+      : '';
+    const lista = todas.filter(a => !filtroAlerta || a.tipo === filtroAlerta);
+    document.getElementById('alertasLista').innerHTML = lista.length ? lista.map(a => `
+      <div class="alerta-row ${a.nivel}" onclick="verFactura('${a.f.key}')">
+        <div class="alerta-ic">${TIPO_IC[a.tipo]}</div>
+        <div class="alerta-body">
+          <div class="alerta-tit">${a.titulo} · ${esc(a.f.numero) || 'sin número'} · ${esc(a.f.tercero) || '—'}</div>
+          <div class="alerta-txt">${esc(a.texto)} <span style="color:#8a867c">(${fechaTxt(a.f.fecha)} · ${money(a.f.valor)})</span></div>
+        </div>
+      </div>`).join('') : '<div class="empty">🎉 Sin alertas para ' + (emp === 'ips' ? 'la clínica' : 'el laboratorio') + ' en ' + etiquetaPeriodo().toLowerCase() + '.</div>';
+  }
+  function filtrarAlerta(t) { filtroAlerta = t; renderAlertas(); }
+
+  /* ── Cierre de mes ── */
+  function resumenMes(e, y, m) {
+    const A = auditorias(), lista = facturasDe(e).filter(f => !f.anulada && f.fecha.slice(0, 7) === y + '-' + String(m + 1).padStart(2, '0'));
+    const n = (s) => lista.filter(f => estadoAud(f, A) === s).length;
+    return { facturas: lista.length, facturado: lista.reduce((a, f) => a + f.valor, 0), pagado: lista.reduce((a, f) => a + Math.min(f.pagado, f.valor), 0),
+      pendiente: lista.reduce((a, f) => a + f.saldo, 0), aprobadas: n('aprobada'), observadas: n('observada'), rechazadas: n('rechazada'), sinRevisar: n('sin') };
+  }
+  function renderCierre() {
+    const cuerpo = document.getElementById('cierreCuerpo');
+    document.getElementById('cierreTit').textContent = 'Cierre del mes · ' + (emp === 'ips' ? 'Clínica' : 'Laboratorio') + (mes < 0 ? '' : ' · ' + etiquetaPeriodo());
+    if (mes < 0) { cuerpo.innerHTML = '<div class="empty">Escoja un mes arriba (no “Todo el año”) para ver su resumen y cerrarlo.</div>'; }
+    else {
+      const r = resumenMes(emp, anio, mes), c = cierres()[claveMes(emp, anio, mes)];
+      const dato = (l, v) => `<div class="cierre-dato"><span>${l}</span><b>${v}</b></div>`;
+      let estado;
+      if (c && c.cerrado) estado = `<div class="cierre-estado cerrado"><span style="font-size:20px">🔒</span><div class="ce-txt"><b>Mes cerrado</b> por ${esc(c.por)} el ${fechaHora(c.fecha)}. En Facturación ya no se pueden editar ni borrar las facturas de ${MESES_LARGO[mes].toLowerCase()}.</div>${PUEDE ? '<button class="btn-sec" onclick="reabrirMes()">↺ Reabrir mes</button>' : ''}</div>`;
+      else estado = `<div class="cierre-estado"><span style="font-size:20px">🔓</span><div class="ce-txt"><b>Mes abierto.</b> ${r.sinRevisar ? `Quedan <b>${r.sinRevisar}</b> factura${r.sinRevisar !== 1 ? 's' : ''} sin revisar.` : (r.facturas ? 'Todas las facturas están revisadas.' : 'No hay facturas en este mes.')}${c && (c.reaperturas || []).length ? ` <span class="t-peq">(reabierto ${c.reaperturas.length} ${c.reaperturas.length === 1 ? 'vez' : 'veces'})</span>` : ''}</div>${PUEDE ? '<button class="btn-primary" onclick="cerrarMes()">🔒 Cerrar mes</button>' : ''}</div>`;
+      cuerpo.innerHTML = '<div class="cierre-grid">' +
+        dato('Facturado', money(r.facturado)) + dato(emp === 'ips' ? 'Pagado' : 'Cobrado', money(r.pagado)) + dato('Pendiente', money(r.pendiente)) + dato('Facturas', r.facturas) +
+        dato('Aprobadas', r.aprobadas) + dato('Con observaciones', r.observadas) + dato('Rechazadas', r.rechazadas) + dato('Sin revisar', r.sinRevisar) + '</div>' + estado;
+    }
+    const C = cierres(), filas = Object.keys(C).filter(k => k.startsWith(emp + ':')).sort().reverse();
+    document.getElementById('cierresBody').innerHTML = filas.length ? filas.map(k => {
+      const c = C[k], [y, m] = k.split(':')[1].split('-'), rs = c.resumen || {}, re = c.reaperturas || [];
+      return `<tr>
+        <td class="td-titulo"><span class="t-fuerte">${MESES_LARGO[Number(m) - 1]} ${y}</span></td>
+        <td data-label="Estado"><span class="est ${c.cerrado ? 'p-ok' : 'p-warn'}">${c.cerrado ? '🔒 Cerrado' : '🔓 Reabierto'}</span></td>
+        <td data-label="Cerró"><div>${esc(c.por) || '—'}<div class="t-peq">${fechaHora(c.fecha)}</div></div></td>
+        <td data-label="Facturado" class="num">${money(rs.facturado)}</td>
+        <td data-label="Aprobadas / sin revisar">${rs.aprobadas || 0} / ${rs.sinRevisar || 0}</td>
+        <td data-label="Reaperturas"><div style="text-align:inherit">${re.length ? re.map(x => `<div class="t-peq">${esc(x.por)} · ${fechaHora(x.fecha)}: “${esc(x.motivo)}”</div>`).join('') : '—'}</div></td>
+      </tr>`;
+    }).join('') : '<tr><td colspan="6" class="empty">Todavía no se ha cerrado ningún mes de ' + (emp === 'ips' ? 'la clínica' : 'el laboratorio') + '.</td></tr>';
+  }
+  function cerrarMes() {
+    if (!PUEDE) { aviso('👁 Solo puede ver este módulo.'); return; }
+    if (mes < 0) { aviso('Escoja un mes para cerrarlo.'); return; }
+    const r = resumenMes(emp, anio, mes), nom = MESES_LARGO[mes] + ' ' + anio + ' (' + (emp === 'ips' ? 'clínica' : 'laboratorio') + ')';
+    const msg = r.sinRevisar
+      ? `⚠️ Quedan ${r.sinRevisar} factura${r.sinRevisar !== 1 ? 's' : ''} sin revisar en ${nom}.\n\n¿Cerrar el mes de todas formas? En Facturación ya no se podrán editar ni borrar las facturas de ese mes.`
+      : `¿Cerrar ${nom}?\n\nEn Facturación ya no se podrán editar ni borrar las facturas de ese mes. Se puede reabrir después, dejando el motivo.`;
+    if (!confirm(msg)) return;
+    const C = cierres(), k = claveMes(emp, anio, mes), antes = C[k] || {};
+    C[k] = { cerrado: true, por: quien(), fecha: new Date().toISOString(), resumen: r, reaperturas: antes.reaperturas || [] };
+    escribir(K_CIE, C); render();
+    if (window.Animo) Animo.celebrar({ emoji: '🔒', titulo: '¡Mes cerrado!', sub: nom });
+  }
+  function reabrirMes() {
+    if (!PUEDE) { aviso('👁 Solo puede ver este módulo.'); return; }
+    const C = cierres(), k = claveMes(emp, anio, mes), c = C[k]; if (!c || !c.cerrado) return;
+    const motivo = prompt('¿Por qué reabre ' + MESES_LARGO[mes] + ' ' + anio + '? (queda registrado)');
+    if (motivo === null) return;
+    if (!motivo.trim()) { aviso('Escriba el motivo para reabrir el mes.'); return; }
+    c.cerrado = false; c.reaperturas = (c.reaperturas || []).concat([{ por: quien(), fecha: new Date().toISOString(), motivo: motivo.trim() }]);
+    escribir(K_CIE, C); render(); aviso('Mes reabierto. Quedó registrado el motivo.');
+  }
+
+  /* ── Impuestos: calendario tributario ── */
+  const obligaciones = () => (leer(K_IMP, []) || []).filter(Boolean);
+  function nitDe(e) {
+    const n = leer(K_NIT, {}) || {};
+    if (n[e]) return n[e];
+    return e === 'ips' ? ((leer('config_clinica', {}) || {}).nit || '') : ((leer('lab_empresa', {}) || {}).nit || '');
+  }
+  function digitosNit(nit) {
+    const base = String(nit || '').split('-')[0].replace(/\D/g, '');
+    return base.length >= 2 ? base.slice(-2) : '';
+  }
+  function ponerNit(e, v) {
+    if (!PUEDE) return;
+    const n = leer(K_NIT, {}) || {}; v = String(v || '').trim();
+    if (v) n[e] = v; else delete n[e];
+    escribir(K_NIT, n); renderImpuestos(); aviso('NIT guardado');
+  }
+  function estadoVenc(o) {   // para colores y recordatorios
+    if (!o.fecha) return { cls: 'falta-fecha', txt: 'Falta fecha', dias: null };
+    const d = diasHasta(o.fecha);
+    if (o.estado === 'pagada') return { cls: 'p-ok', txt: fechaTxt(o.fecha), dias: d };
+    if (d < 0 && o.estado === 'pendiente') return { cls: 'p-bad', txt: fechaTxt(o.fecha) + ' · vencida hace ' + (-d) + ' día' + (d === -1 ? '' : 's'), dias: d, vencida: true };
+    if (d >= 0 && d <= 15) return { cls: 'p-warn', txt: fechaTxt(o.fecha) + (d === 0 ? ' · vence hoy' : ' · en ' + d + ' día' + (d === 1 ? '' : 's')), dias: d, pronto: true };
+    return { cls: 'p-gris', txt: fechaTxt(o.fecha), dias: d };
+  }
+  function renderVencimientos() {
+    const lista = obligaciones().map(o => Object.assign({ v: estadoVenc(o) }, o)).filter(o => o.v.vencida || (o.v.pronto && o.estado !== 'pagada'))
+      .sort((a, b) => a.fecha < b.fecha ? -1 : 1);
+    document.getElementById('nImp').textContent = lista.length || '';
+    const cont = document.getElementById('vencStrip');
+    if (!lista.length) { cont.innerHTML = ''; return; }
+    const hayRojo = lista.some(o => o.v.vencida);
+    cont.innerHTML = `<div class="venc-strip${hayRojo ? ' rojo' : ''}"><div class="venc-tit"><span>📅 Próximos vencimientos de impuestos</span><a onclick="verTab('impuestos')">Ver calendario →</a></div>` +
+      lista.slice(0, 6).map(o => `<div class="venc-item${o.v.vencida ? ' vencido' : ''}"><span class="venc-dias">${o.v.vencida ? 'Vencida' : o.v.dias === 0 ? 'Hoy' : 'En ' + o.v.dias + ' d'}</span><span><b>${esc(o.impuesto)}</b> · ${esc(o.periodo)} · ${o.empresa === 'lab' ? 'Laboratorio' : 'Clínica'} · ${fechaTxt(o.fecha)} · ${IMP_LBL[o.estado] || ''}</span></div>`).join('') +
+      (lista.length > 6 ? `<div class="venc-item">… y ${lista.length - 6} más</div>` : '') + '</div>';
+  }
+  function renderImpuestos() {
+    ['ips', 'lab'].forEach(e => {
+      const inp = document.getElementById(e === 'ips' ? 'nitIps' : 'nitLab'), nit = nitDe(e);
+      if (document.activeElement !== inp) inp.value = nit;
+      const dg = digitosNit(nit);
+      document.getElementById(e === 'ips' ? 'nitIpsDig' : 'nitLabDig').innerHTML = dg ? `Últimos dígitos del NIT: <b>${dg}</b> (último: <b>${dg.slice(-1)}</b>). Búsquelos en el calendario oficial.` : 'Sin NIT: escríbalo para saber qué fechas le corresponden.';
+    });
+    const f = document.getElementById('impFiltro').value;
+    const todas = obligaciones().filter(o => o.empresa === emp && Number(o.anio) === anio);
+    const sinFecha = todas.filter(o => !o.fecha).length;
+    document.getElementById('impTit').textContent = 'Calendario tributario ' + anio + ' · ' + EMPRESA[emp];
+    document.getElementById('impSub').textContent = todas.length ? `${todas.length} obligaciones · ${todas.filter(o => o.estado === 'pendiente').length} pendientes${sinFecha ? ' · ' + sinFecha + ' sin fecha' : ''}` : 'Todavía no hay obligaciones para este año. Use “Agregar obligaciones típicas del año” para empezar.';
+    const lista = todas.filter(o => !f || (f === 'sinfecha' ? !o.fecha : o.estado === f))
+      .sort((a, b) => (a.fecha || '9999') < (b.fecha || '9999') ? -1 : (a.fecha || '9999') > (b.fecha || '9999') ? 1 : (a.orden || 0) - (b.orden || 0));
+    document.getElementById('impBody').innerHTML = lista.length ? lista.map(o => {
+      const v = estadoVenc(o);
+      return `<tr>
+        <td class="td-titulo"><span class="t-fuerte">${esc(o.impuesto)}</span><div class="t-peq">${esc(o.entidad) || '—'}${o.nota ? ' · ' + esc(o.nota) : ''}</div></td>
+        <td data-label="Período">${esc(o.periodo) || '—'}</td>
+        <td data-label="Fecha límite"><span class="est ${v.cls}">${v.txt}</span></td>
+        <td data-label="Estado">${PUEDE ? `<select class="imp-estado" onchange="cambiarEstadoImp('${o.id}', this.value)" aria-label="Estado">${Object.keys(IMP_LBL).map(k => `<option value="${k}"${o.estado === k ? ' selected' : ''}>${IMP_LBL[k]}</option>`).join('')}</select>` : `<span class="est ${o.estado === 'pagada' ? 'p-ok' : o.estado === 'presentada' ? 'p-info' : 'p-warn'}">${IMP_LBL[o.estado] || '—'}</span>`}</td>
+        <td data-label="Valor pagado" class="num">${o.valor ? money(o.valor) : '—'}</td>
+        <td data-label="Marcó"><div>${esc(o.por) || '—'}<div class="t-peq">${o.actualizado ? fechaHora(o.actualizado) : ''}</div></div></td>
+        <td class="td-acc num" style="white-space:nowrap"><button class="btn-mini" title="Editar" onclick="editarImp('${o.id}')">✎</button> <button class="btn-mini" title="Borrar" onclick="eliminarImp('${o.id}')">🗑</button></td>
+      </tr>`;
+    }).join('') : `<tr><td colspan="7" class="empty">${todas.length ? 'Ninguna obligación con ese filtro.' : 'Sin obligaciones registradas para ' + anio + '.'}</td></tr>`;
+  }
+  function cambiarEstadoImp(id, v) {
+    if (!PUEDE) return;
+    const L = obligaciones(), o = L.find(x => x.id === id); if (!o) return;
+    o.estado = v; o.por = quien(); o.actualizado = new Date().toISOString();
+    escribir(K_IMP, L); renderImpuestos(); renderVencimientos();
+    if (window.Animo) { if (v === 'pagada') Animo.celebrar({ emoji: '🧾', titulo: '¡Impuesto al día!', sub: o.impuesto + ' · ' + o.periodo }); else Animo.clic(); }
+  }
+  function nuevaObligacion() {
+    if (!PUEDE) return;
+    document.getElementById('impForm').reset();
+    document.getElementById('iId').value = '';
+    document.getElementById('impModalTit').innerHTML = 'Nueva <span>obligación</span>';
+    document.getElementById('iEmpresa').value = emp;
+    document.getElementById('iAnio').value = anio;
+    document.getElementById('iEntidad').value = 'DIAN';
+    document.getElementById('ovImp').classList.add('open');
+  }
+  function editarImp(id) {
+    if (!PUEDE) return;
+    const o = obligaciones().find(x => x.id === id); if (!o) return;
+    nuevaObligacion();
+    document.getElementById('iId').value = id;
+    document.getElementById('impModalTit').innerHTML = 'Editar <span>obligación</span>';
+    [['iEmpresa', 'empresa'], ['iAnio', 'anio'], ['iImpuesto', 'impuesto'], ['iPeriodo', 'periodo'], ['iFecha', 'fecha'], ['iEntidad', 'entidad'], ['iEstado', 'estado'], ['iValor', 'valor'], ['iNota', 'nota']]
+      .forEach(([el, k]) => document.getElementById(el).value = o[k] == null ? '' : o[k]);
+  }
+  function guardarObligacion(e) {
+    e.preventDefault(); if (!PUEDE) return;
+    const L = obligaciones(), id = document.getElementById('iId').value;
+    const datos = {
+      empresa: document.getElementById('iEmpresa').value, anio: Number(document.getElementById('iAnio').value) || anio,
+      impuesto: document.getElementById('iImpuesto').value.trim(), periodo: document.getElementById('iPeriodo').value.trim(),
+      fecha: document.getElementById('iFecha').value || '', entidad: document.getElementById('iEntidad').value.trim(),
+      estado: document.getElementById('iEstado').value, valor: Number(document.getElementById('iValor').value) || 0,
+      nota: document.getElementById('iNota').value.trim(), por: quien(), actualizado: new Date().toISOString(),
+    };
+    const o = id ? L.find(x => x.id === id) : null;
+    if (o) Object.assign(o, datos); else L.push(Object.assign({ id: nuevoId('imp'), orden: L.length }, datos));
+    escribir(K_IMP, L); cerrar('ovImp');
+    if (datos.empresa !== emp) emp = datos.empresa;
+    if (datos.anio !== anio) anio = datos.anio;
+    render(); if (window.Animo) Animo.clic(); aviso('Obligación guardada');
+  }
+  function eliminarImp(id) {
+    if (!PUEDE) return;
+    const L = obligaciones(), o = L.find(x => x.id === id); if (!o) return;
+    if (!confirm('¿Borrar la obligación “' + o.impuesto + ' · ' + o.periodo + '”?')) return;
+    escribir(K_IMP, L.filter(x => x.id !== id)); render();
+  }
+  function verTipicas() {
+    if (!PUEDE) return;
+    document.getElementById('tEmpresa').value = emp;
+    document.getElementById('tAnio').value = anio;
+    document.getElementById('ovTip').classList.add('open');
+  }
+  function crearTipicas() {
+    if (!PUEDE) return;
+    const e = document.getElementById('tEmpresa').value, y = Number(document.getElementById('tAnio').value) || anio;
+    const iva = document.getElementById('tIva').value, ica = document.getElementById('tIca').value, renta = Number(document.getElementById('tRenta').value);
+    const nuevas = [], D = 'DIAN', H = 'Secretaría de Hacienda municipal';
+    const bim = ['ene-feb', 'mar-abr', 'may-jun', 'jul-ago', 'sep-oct', 'nov-dic'], cua = ['ene-abr', 'may-ago', 'sep-dic'];
+    if (document.getElementById('tRet').checked) MESES_LARGO.forEach(m => nuevas.push(['Retención en la fuente', m + ' ' + y, D]));
+    if (iva === 'bimestral') bim.forEach((b, i) => nuevas.push(['IVA', 'Bimestre ' + (i + 1) + ' (' + b + ') ' + y, D]));
+    if (iva === 'cuatrimestral') cua.forEach((c, i) => nuevas.push(['IVA', 'Cuatrimestre ' + (i + 1) + ' (' + c + ') ' + y, D]));
+    if (renta === 1) nuevas.push(['Renta y complementarios (persona jurídica)', 'Año gravable ' + (y - 1) + ' · declaración y pago', D]);
+    if (renta >= 2) for (let i = 1; i <= renta; i++) nuevas.push(['Renta y complementarios (persona jurídica)', 'Año gravable ' + (y - 1) + ' · cuota ' + i + (i === 1 ? ' (con la declaración)' : ''), D]);
+    if (document.getElementById('tExo').checked) nuevas.push(['Información exógena', 'Año gravable ' + (y - 1), D]);
+    if (ica === 'anual') nuevas.push(['ICA (industria y comercio)', 'Año gravable ' + (y - 1), H]);
+    if (ica === 'bimestral') bim.forEach((b, i) => nuevas.push(['ICA (industria y comercio)', 'Bimestre ' + (i + 1) + ' (' + b + ') ' + y, H]));
+    if (ica === 'mensual') MESES_LARGO.forEach(m => nuevas.push(['ICA (industria y comercio)', m + ' ' + y, H]));
+    const L = obligaciones(), ya = new Set(L.filter(o => o.empresa === e && Number(o.anio) === y).map(o => norm(o.impuesto) + '|' + norm(o.periodo)));
+    let n = 0; const ahora = new Date().toISOString(), por = quien();
+    nuevas.forEach(([imp, per, ent]) => {
+      if (ya.has(norm(imp) + '|' + norm(per))) return;
+      L.push({ id: nuevoId('imp'), orden: L.length, empresa: e, anio: y, impuesto: imp, periodo: per, fecha: '', entidad: ent, estado: 'pendiente', valor: 0, nota: '', por, actualizado: ahora }); n++;
+    });
+    escribir(K_IMP, L); cerrar('ovTip'); emp = e; anio = y; render();
+    aviso(n ? `Se agregaron ${n} obligaciones sin fecha. Complete las fechas con el calendario de la DIAN y de su municipio.` : 'Esas obligaciones ya estaban en el calendario.');
+  }
+
+  /* ── Descargar (Excel, Word o Google Drive) ── */
+  function descargarExcel() {
+    const A = auditorias(), C = cierres();
+    const facts = ['ips', 'lab'].flatMap(e => facturasDe(e).filter(enPeriodo)).sort((a, b) => a.emp < b.emp ? -1 : a.emp > b.emp ? 1 : (a.fecha < b.fecha ? -1 : 1));
+    const hojaAud = {
+      nombre: 'Auditoría ' + etiquetaPeriodo(),
+      columnas: ['Factura', 'Empresa', 'Proveedor o cliente', 'NIT / documento', 'Fecha', 'Valor', 'Estado de pago', 'Estado de auditoría', 'Revisó', 'Fecha de revisión', 'Comentario'],
+      filas: facts.map(f => { const a = A[f.key] || {}; return [f.numero, EMPRESA[f.emp] + (f.emp === 'ips' ? ' (proveedores)' : ' (ventas)'), f.tercero, f.doc, f.fecha, f.valor, f.pago, AUD_TXT[a.estado || 'sin'], a.por || '', a.fecha ? String(a.fecha).slice(0, 10) : '', a.comentario || '']; }),
+      moneda: [5]
+    };
+    const als = ['ips', 'lab'].flatMap(e => alertasVisibles(e));
+    const hojaAl = { nombre: 'Alertas', columnas: ['Empresa', 'Factura', 'Proveedor o cliente', 'Fecha', 'Valor', 'Alerta', 'Detalle'],
+      filas: als.map(a => [EMPRESA[a.f.emp], a.f.numero, a.f.tercero, a.f.fecha, a.f.valor, a.titulo, a.texto]), moneda: [4] };
+    const hojaCie = { nombre: 'Cierres', columnas: ['Empresa', 'Mes', 'Estado', 'Cerró', 'Fecha de cierre', 'Facturado', 'Pagado', 'Pendiente', 'Aprobadas', 'Sin revisar', 'Reaperturas'],
+      filas: Object.keys(C).sort().map(k => { const c = C[k], [e, ym] = k.split(':'), [y, m] = ym.split('-'), r = c.resumen || {};
+        return [EMPRESA[e] || e, MESES_LARGO[Number(m) - 1] + ' ' + y, c.cerrado ? 'Cerrado' : 'Reabierto', c.por || '', c.fecha ? String(c.fecha).slice(0, 10) : '', r.facturado || 0, r.pagado || 0, r.pendiente || 0, r.aprobadas || 0, r.sinRevisar || 0,
+          (c.reaperturas || []).map(x => String(x.fecha).slice(0, 10) + ' ' + x.por + ': ' + x.motivo).join(' | ')]; }), moneda: [5, 6, 7] };
+    const imps = obligaciones().filter(o => Number(o.anio) === anio).sort((a, b) => a.empresa < b.empresa ? -1 : a.empresa > b.empresa ? 1 : (a.fecha || '9999') < (b.fecha || '9999') ? -1 : 1);
+    const hojaImp = { nombre: 'Calendario tributario ' + anio, columnas: ['Empresa', 'Impuesto', 'Período', 'Fecha límite', 'Entidad', 'Estado', 'Valor pagado', 'Nota', 'Marcó', 'Actualizado'],
+      filas: imps.map(o => [EMPRESA[o.empresa] || o.empresa, o.impuesto, o.periodo, o.fecha || 'Falta fecha', o.entidad || '', IMP_LBL[o.estado] || '', Number(o.valor) || 0, o.nota || '', o.por || '', o.actualizado ? String(o.actualizado).slice(0, 10) : '']), moneda: [6] };
+    Descargas.excel('Contabilidad ' + etiquetaPeriodo(), [hojaAud, hojaAl, hojaCie, hojaImp]);
+  }
+
+  /* ── Pintar todo ── */
+  function render() {
+    document.querySelectorAll('#empTabs .fac-tab').forEach(b => b.classList.toggle('active', b.dataset.emp === emp));
+    document.querySelectorAll('#secTabs .fac-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.querySelectorAll('[data-tab-nav]').forEach(a => a.classList.toggle('active', a.dataset.tabNav === tab));
+    ['bandeja', 'alertas', 'cierre', 'impuestos'].forEach(t => document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).style.display = t === tab ? '' : 'none');
+    document.getElementById('kpis').style.display = tab === 'impuestos' ? 'none' : '';
+    pintarSelectores(); renderVencimientos(); renderKPIs(); renderAlertas();
+    if (tab === 'bandeja') renderBandeja();
+    if (tab === 'cierre') renderCierre();
+    if (tab === 'impuestos') renderImpuestos();
+  }
+  function cerrar(id) { document.getElementById(id).classList.remove('open'); }
+  function cerrarOverlay(e, id) { if (e.target === document.getElementById(id)) cerrar(id); }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.overlay.open').forEach(o => o.classList.remove('open')); });
+
+  render();
+  </script>
+</body>
+</html>

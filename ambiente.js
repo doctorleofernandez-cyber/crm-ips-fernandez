@@ -18,6 +18,7 @@
     if (/gestion-humana/.test(pag) || /esp=gh/.test(query || '')) return 'gh';
     if (/^marketing\.html$/.test(pag) || /esp=mkt/.test(query || '')) return 'mkt';
     if (/^(facturacion|reportes-facturacion|facturacion-lab)\.html$/.test(pag) || /esp=fac/.test(query || '')) return 'fac';
+    if (/^contabilidad\.html$/.test(pag) || /esp=con/.test(query || '')) return 'con';
     if (/(^laboratorio|-lab)\.html$/.test(pag) || /esp=lab/.test(query || '')) return 'lab';
     return 'ips';
   }
@@ -51,7 +52,7 @@
     { id: 'clasica',       icon: '🎻', nombre: 'Clásica',       url: '' },
     { id: 'frecuencias',   icon: '🔔', nombre: 'Frecuencias',   url: '' }
   ];
-  var NOMBRES = { ips: 'Clínica Dental', lab: 'Laboratorio Dental', gh: 'Gestión Humana', mkt: 'Marketing', fac: 'Facturación' };
+  var NOMBRES = { ips: 'Clínica Dental', lab: 'Laboratorio Dental', gh: 'Gestión Humana', mkt: 'Marketing', fac: 'Facturación', con: 'Contabilidad' };
   var UID = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario') || 'u_owner';
   var MODULO = null, KEY = '', POS = '', pref = {};
   var player = null, listo = false, bloqueado = false, sonando = false;

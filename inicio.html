@@ -4,6 +4,8 @@
   <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8" />
   <script src="nube.js?v=2"></script>
+  <script src="tema.js?v=2"></script>
+  <link rel="stylesheet" href="light-theme.css?v=2" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Inicio | Sistema de Gestión Fernández</title>
   <meta name="apple-mobile-web-app-title" content="Gestión Fernández" />
@@ -50,6 +52,11 @@
     .modulo-sub { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #b49a62; margin-top: -4px; }
     .modulo-desc { font-size: 13px; color: #8a867c; line-height: 1.5; max-width: 260px; }
 
+    /* Aviso discreto de impuestos por vencer (solo el dueño) */
+    .aviso-imp { display: inline-flex; align-items: center; gap: 8px; margin: -16px auto 22px; font-size: 12.5px; font-weight: 600; color: #a8741c; background: rgba(212,168,90,0.12); border: 1px solid rgba(212,168,90,0.38); padding: 6px 14px; border-radius: 20px; text-decoration: none; max-width: 100%; }
+    .aviso-imp.rojo { color: #b03a2e; background: rgba(192,57,43,0.08); border-color: rgba(192,57,43,0.3); }
+    .aviso-imp:hover { filter: brightness(0.97); }
+
     .salir { margin-top: 30px; }
     .salir a { font-size: 12.5px; color: var(--gris); text-decoration: none; transition: color 0.2s; }
     .salir a:hover { color: var(--dorado); }
@@ -72,6 +79,8 @@
       <div class="frase-dia" id="fraseDia"></div>
     </div>
 
+    <a class="aviso-imp" id="avisoImp" href="modulo.html?p=contabilidad.html%3Ftab%3Dimpuestos" style="display:none"></a>
+
     <div class="modulos">
       <a class="modulo" id="moduloIPS" href="modulo.html?p=metas.html">
         <div class="modulo-icon">🏥</div>
@@ -90,6 +99,12 @@
         <div class="modulo-nombre">Facturación</div>
         <div class="modulo-sub">Clínica y laboratorio</div>
         <div class="modulo-desc">Facturas de la clínica con sus reportes y facturación del laboratorio.</div>
+      </a>
+      <a class="modulo" id="moduloCON" href="modulo.html?p=contabilidad.html">
+        <div class="modulo-icon">📒</div>
+        <div class="modulo-nombre">Contabilidad</div>
+        <div class="modulo-sub">Clínica y laboratorio</div>
+        <div class="modulo-desc">Revisión de facturas, cierre de mes y calendario de impuestos.</div>
       </a>
       <a class="modulo" id="moduloMKT" href="modulo.html?p=marketing.html">
         <div class="modulo-icon">📣</div>
@@ -110,8 +125,8 @@
     </div>
   </div>
 
-  <script src="sidebar.js?v=37"></script>
-  <script src="animo.js?v=15"></script>
+  <script src="sidebar.js?v=38"></script>
+  <script src="animo.js?v=16"></script>
   <script>
     // Exige sesión (si no hay, sidebar.js ya redirige; reforzamos por si acaso)
     (function () {
@@ -138,6 +153,25 @@
           if (ips.length) document.getElementById('moduloIPS').href = 'modulo.html?p=' + ips[0][1];
           else document.getElementById('moduloIPS').style.display = 'none';
           if (!u.permisos.laboratorio) document.getElementById('moduloLab').style.display = 'none';
+        }
+      } catch (e) {}
+
+      // Aviso discreto: impuestos que vencen en 7 días o menos, o vencidos sin presentar (solo el dueño)
+      try {
+        if (!window.esDuenoActual || window.esDuenoActual()) {
+          var hoyD = new Date(); hoyD.setHours(0, 0, 0, 0);
+          var imps = JSON.parse(localStorage.getItem('con_impuestos') || '[]') || [], venc = 0, pronto = 0;
+          imps.forEach(function (o) {
+            if (!o || !o.fecha || o.estado === 'pagada') return;
+            var d = Math.round((new Date(o.fecha + 'T00:00:00') - hoyD) / 86400000);
+            if (d < 0 && o.estado === 'pendiente') venc++; else if (d >= 0 && d <= 7) pronto++;
+          });
+          if (venc || pronto) {
+            var av = document.getElementById('avisoImp');
+            av.textContent = '📅 ' + (venc ? venc + ' impuesto' + (venc > 1 ? 's' : '') + ' vencido' + (venc > 1 ? 's' : '') : '') + (venc && pronto ? ' · ' : '') + (pronto ? pronto + ' vence' + (pronto > 1 ? 'n' : '') + ' en 7 días o menos' : '') + ' — ver en Contabilidad';
+            if (venc) av.className += ' rojo';
+            av.style.display = '';
+          }
         }
       } catch (e) {}
 

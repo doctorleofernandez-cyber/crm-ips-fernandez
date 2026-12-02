@@ -7,8 +7,8 @@
   <script src="descargas.js?v=3"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Facturación | IPS Fernández O&M</title>
-  <script src="tema.js"></script>
-  <link rel="stylesheet" href="light-theme.css" />
+  <script src="tema.js?v=2"></script>
+  <link rel="stylesheet" href="light-theme.css?v=2" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
   <style>
@@ -343,6 +343,12 @@
     .badge.pendiente .badge-dot { background: var(--amarillo); }
     .badge.vencido   { background: rgba(208,112,112,0.12); color: var(--rojo); }
     .badge.vencido .badge-dot   { background: var(--rojo); }
+    /* Estado de la revisión de Contabilidad (chip discreto) */
+    .aud-chip { display: inline-block; margin-top: 4px; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+    .aud-aprobada  { background: rgba(79,157,79,0.12); color: #3f8a3f; }
+    .aud-observada { background: rgba(212,168,90,0.18); color: #a8741c; }
+    .aud-rechazada { background: rgba(192,57,43,0.12); color: #c0392b; }
+    .aud-cerrado   { background: rgba(0,0,0,0.06); color: #6b675e; }
 
     /* Acciones */
     .td-actions { display: flex; gap: 6px; opacity: 0; transition: opacity 0.15s; }
@@ -898,6 +904,14 @@
       facturas.forEach(f => { if (f.estado === 'cobrado') { f.estado = 'pagado'; cambio = true; } });
       if (cambio) localStorage.setItem('facturas_ips', JSON.stringify(facturas));
     })();
+    // ── CONTABILIDAD: solo lee la revisión ('con_auditoria') y los meses cerrados ('con_cierres') ──
+    function conLeer(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
+    function conMesCerrado(fecha) { const c = conLeer('con_cierres')['ips:' + String(fecha || '').slice(0, 7)]; return !!(c && c.cerrado); }
+    function conChips(f) {
+      const a = conLeer('con_auditoria')['ips:' + f.id], t = { aprobada: 'Aprobada', observada: 'Observada', rechazada: 'Rechazada' }[a && a.estado];
+      return (t ? `<span class="aud-chip aud-${a.estado}" title="Revisión de Contabilidad">${t}</span> ` : '') + (conMesCerrado(f.fecha) ? '<span class="aud-chip aud-cerrado" title="Mes cerrado por Contabilidad">🔒 Mes cerrado</span>' : '');
+    }
+    const AVISO_CERRADO = '🔒 El mes está cerrado por Contabilidad. Pida que lo reabran para cambiar esta factura.';
     let filtroEstado = '';
     let editandoId = null;
     const POR_PAGINA = 10;
@@ -999,6 +1013,7 @@
                 <span class="badge-dot"></span>
                 ${f.estado.charAt(0).toUpperCase() + f.estado.slice(1)}
               </span>
+              ${conChips(f) ? `<div>${conChips(f)}</div>` : ''}
             </td>
             <td data-label="Revisado" onclick="event.stopPropagation()">
               <label class="rev-check" title="Marcar como revisado">
@@ -1065,6 +1080,7 @@
         valor:       document.getElementById('fValor').value,
         estado:      document.getElementById('fEstado').value,
       };
+      if (conMesCerrado(factura.fecha)) { avisoFlotante(AVISO_CERRADO); return; }
 
       const anterior = editandoId ? facturas.find(f => f.id === editandoId) : null;
       const vencidasAntes = facturas.filter(f => f.estado === 'vencido').length;
@@ -1101,6 +1117,7 @@
     function editarFactura(id) {
       const f = facturas.find(x => x.id === id);
       if (!f) return;
+      if (conMesCerrado(f.fecha)) { avisoFlotante(AVISO_CERRADO); return; }
       editandoId = id;
       document.getElementById('fNumero').value    = f.numero;
       document.getElementById('fFecha').value     = f.fecha;
@@ -1131,6 +1148,8 @@
 
     // ── ELIMINAR ──
     function eliminarFactura(id) {
+      const fx = facturas.find(x => x.id === id);
+      if (fx && conMesCerrado(fx.fecha)) { avisoFlotante(AVISO_CERRADO); return; }
       if (!confirm('¿Eliminar esta factura?')) return;
       facturas = facturas.filter(f => f.id !== id);
       localStorage.setItem('facturas_ips', JSON.stringify(facturas));
@@ -1268,7 +1287,7 @@
       '<div class="nav-divider"></div><a href="ajustes.html?esp=fac" class="nav-item"><span class="nav-icon">⚙</span> Ajustes</a>';
   })();
   </script>
-  <script src="sidebar.js?v=37"></script>
-  <script src="animo.js?v=15"></script>
+  <script src="sidebar.js?v=38"></script>
+  <script src="animo.js?v=16"></script>
 </body>
 </html>

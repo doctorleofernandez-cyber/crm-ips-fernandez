@@ -37,9 +37,10 @@ var MODULOS_ESPACIO = {
   lab: ['laboratorio', 'ajustes_lab'],
   gh:  ['talento', 'ajustes_gh'],
   mkt: ['mkt', 'ajustes_mkt'],
-  fac: ['fac', 'ajustes_fac']
+  fac: ['fac', 'ajustes_fac'],
+  con: ['con', 'ajustes_con']
 };
-var TODOS_MODULOS = MODULOS_ESPACIO.ips.concat(MODULOS_ESPACIO.lab, MODULOS_ESPACIO.gh, MODULOS_ESPACIO.mkt, MODULOS_ESPACIO.fac);
+var TODOS_MODULOS = MODULOS_ESPACIO.ips.concat(MODULOS_ESPACIO.lab, MODULOS_ESPACIO.gh, MODULOS_ESPACIO.mkt, MODULOS_ESPACIO.fac, MODULOS_ESPACIO.con);
 /* Nivel de cada rol por módulo: 'editar' (puede modificar) o 'ver' (solo lectura).
    Lo que no aparece = sin acceso. Ajustes → Usuarios permite cambiarlo por persona. */
 var NIVELES_ROL = {
@@ -64,9 +65,13 @@ var NIVELES_ROL = {
   // Facturación (las dos empresas)
   admin_fac:     { fac:'editar', ajustes_fac:'editar' },
   auxiliar_fac:  { fac:'editar' },
-  consulta_fac:  { fac:'ver' }
+  consulta_fac:  { fac:'ver' },
+  // Contabilidad (audita las facturas de las dos empresas)
+  admin_con:     { con:'editar', ajustes_con:'editar' },
+  auxiliar_con:  { con:'editar' },
+  consulta_con:  { con:'ver' }
 };
-var ESPACIO_ROL = { admin_lab:'lab', disenador:'lab', tecnico:'lab', ceramista:'lab', odontologo:'lab', admin_gh:'gh', auxiliar_gh:'gh', consulta_gh:'gh', admin_mkt:'mkt', auxiliar_mkt:'mkt', consulta_mkt:'mkt', admin_fac:'fac', auxiliar_fac:'fac', consulta_fac:'fac' };
+var ESPACIO_ROL = { admin_lab:'lab', disenador:'lab', tecnico:'lab', ceramista:'lab', odontologo:'lab', admin_gh:'gh', auxiliar_gh:'gh', consulta_gh:'gh', admin_mkt:'mkt', auxiliar_mkt:'mkt', consulta_mkt:'mkt', admin_fac:'fac', auxiliar_fac:'fac', consulta_fac:'fac', admin_con:'con', auxiliar_con:'con', consulta_con:'con' };
 function espacioDeRol(rol) { return ESPACIO_ROL[rol] || 'ips'; }
 var NIVELES_DUENO = {};
 TODOS_MODULOS.forEach(function (k) { NIVELES_DUENO[k] = 'editar'; });
@@ -132,6 +137,7 @@ function permisosActuales() {
 }
 var PAGINA_MODULO = {
   'facturacion.html':'fac', 'reportes-facturacion.html':'fac', 'facturacion-lab.html':'fac',
+  'contabilidad.html':'con',
   'metas.html':'metas',
   'marketing.html':'mkt',
   'laboratorio.html':'laboratorio', 'inventario-lab.html':'laboratorio', 'equipos-lab.html':'laboratorio',
@@ -140,8 +146,8 @@ var PAGINA_MODULO = {
 /* Ajustes es una sola página para los dos espacios: ajustes.html (IPS) o ajustes.html?esp=lab */
 function moduloDePagina(pagina, query) {
   var lab = /(^|[?&])esp=lab/.test(query || ''), gh = /(^|[?&])esp=gh/.test(query || ''), mk = /(^|[?&])esp=mkt/.test(query || '');
-  var fc = /(^|[?&])esp=fac/.test(query || '');
-  if (pagina === 'ajustes.html') return fc ? 'ajustes_fac' : (mk ? 'ajustes_mkt' : (gh ? 'ajustes_gh' : (lab ? 'ajustes_lab' : 'ajustes_ips')));
+  var fc = /(^|[?&])esp=fac/.test(query || ''), cn = /(^|[?&])esp=con/.test(query || '');
+  if (pagina === 'ajustes.html') return cn ? 'ajustes_con' : fc ? 'ajustes_fac' : (mk ? 'ajustes_mkt' : (gh ? 'ajustes_gh' : (lab ? 'ajustes_lab' : 'ajustes_ips')));
   if (pagina === 'marketing.html') return 'mkt';   // Marketing de las dos empresas
   if (pagina === 'gestion-humana.html') return 'talento';
    // y, si está activada, además pide su propia clave
@@ -174,6 +180,7 @@ function nivelDe(modulo) {
   if (u.rol === 'admin_gh' && MODULOS_ESPACIO.gh.indexOf(modulo) !== -1) return 'editar';
   if (u.rol === 'admin_mkt' && MODULOS_ESPACIO.mkt.indexOf(modulo) !== -1) return 'editar';
   if (u.rol === 'admin_fac' && MODULOS_ESPACIO.fac.indexOf(modulo) !== -1) return 'editar';
+  if (u.rol === 'admin_con' && MODULOS_ESPACIO.con.indexOf(modulo) !== -1) return 'editar';
   if (u.niveles && u.niveles[modulo]) return u.niveles[modulo];
   return (NIVELES_ROL[u.rol] || {})[modulo] || 'ver';
 }
@@ -188,7 +195,7 @@ window.esDuenoActual = function () {
 };
 /* Página de entrada del módulo de cada usuario (la primera que puede ver) */
 window.paginaDeEntrada = function () {
-  var orden = [['metas', 'metas.html'], ['fac', 'facturacion.html'], ['laboratorio', 'laboratorio.html'], ['mkt', 'marketing.html'], ['talento', 'gestion-humana.html'], ['ajustes_ips', 'ajustes.html'], ['ajustes_lab', 'ajustes.html?esp=lab'], ['ajustes_gh', 'ajustes.html?esp=gh'], ['ajustes_mkt', 'ajustes.html?esp=mkt'], ['ajustes_fac', 'ajustes.html?esp=fac']];
+  var orden = [['metas', 'metas.html'], ['fac', 'facturacion.html'], ['laboratorio', 'laboratorio.html'], ['mkt', 'marketing.html'], ['talento', 'gestion-humana.html'], ['con', 'contabilidad.html'], ['ajustes_ips', 'ajustes.html'], ['ajustes_lab', 'ajustes.html?esp=lab'], ['ajustes_gh', 'ajustes.html?esp=gh'], ['ajustes_mkt', 'ajustes.html?esp=mkt'], ['ajustes_fac', 'ajustes.html?esp=fac'], ['ajustes_con', 'ajustes.html?esp=con']];
   for (var i = 0; i < orden.length; i++) if (puedeAcceder(orden[i][0])) return orden[i][1];
   return null;
 };
@@ -199,18 +206,19 @@ if (!window.esDuenoActual()) {
 }
 
 /* ════════ CORREOS DEL SISTEMA ════════
-   'correos_sistema' = { principal, ips, lab, gh, mkt, fac } (se configura en Ajustes).
+   'correos_sistema' = { principal, ips, lab, gh, mkt, fac, con } (se configura en Ajustes).
    Cada módulo usa su correo; si no tiene, usa el principal. */
 var ESPACIO_PAGINA = {
   'metas.html':'ips', 'laboratorio.html':'lab', 'inventario-lab.html':'lab', 'equipos-lab.html':'lab',
-  'facturacion.html':'fac', 'facturacion-lab.html':'fac', 'marketing.html':'mkt', 'gestion-humana.html':'gh'
+  'facturacion.html':'fac', 'facturacion-lab.html':'fac', 'marketing.html':'mkt', 'gestion-humana.html':'gh',
+  'contabilidad.html':'con'
 };
 window.correosSistema = function () {
   try { return JSON.parse(localStorage.getItem('correos_sistema') || '{}') || {}; } catch (e) { return {}; }
 };
 window.espacioDePagina = function () {
   var pag = location.pathname.split('/').pop() || '';
-  if (pag === 'ajustes.html') return ({ lab: 'lab', gh: 'gh', mkt: 'mkt', fac: 'fac' })[new URLSearchParams(location.search).get('esp')] || 'ips';
+  if (pag === 'ajustes.html') return ({ lab: 'lab', gh: 'gh', mkt: 'mkt', fac: 'fac', con: 'con' })[new URLSearchParams(location.search).get('esp')] || 'ips';
   return ESPACIO_PAGINA[pag] || null;
 };
 window.correoDelModulo = function (esp) {

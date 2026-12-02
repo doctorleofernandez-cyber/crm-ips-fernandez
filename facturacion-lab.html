@@ -7,8 +7,8 @@
   <script src="descargas.js?v=3"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Facturación · Laboratorio Dental</title>
-  <script src="tema.js"></script>
-  <link rel="stylesheet" href="light-theme.css" />
+  <script src="tema.js?v=2"></script>
+  <link rel="stylesheet" href="light-theme.css?v=2" />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <style>
@@ -124,6 +124,12 @@
     .f-pagada { background: rgba(79,157,79,0.12); color: #3f8a3f; }
     .f-vencida { background: rgba(192,57,43,0.12); color: #c0392b; }
     .f-anulada { background: rgba(0,0,0,0.06); color: #8a867c; text-decoration: line-through; }
+    /* Estado de la revisión de Contabilidad (chip discreto) */
+    .aud-chip { display: inline-block; margin-top: 4px; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+    .aud-aprobada  { background: rgba(79,157,79,0.12); color: #3f8a3f; }
+    .aud-observada { background: rgba(212,168,90,0.18); color: #a8741c; }
+    .aud-rechazada { background: rgba(192,57,43,0.12); color: #c0392b; }
+    .aud-cerrado   { background: rgba(0,0,0,0.06); color: #6b675e; }
     .item-row { display: grid; grid-template-columns: minmax(0,1fr) 64px 110px 100px 28px; gap: 6px; align-items: center; padding: 6px 0; border-bottom: 1px solid rgba(0,0,0,0.06); }
     .item-row input { width: 100%; background: #fff; border: 1px solid rgba(0,0,0,0.12); border-radius: 7px; padding: 7px 8px; font-size: 12.5px; outline: none; font-family: 'Inter', sans-serif; }
     .item-row .n { text-align: right; }
@@ -394,8 +400,8 @@
       '<div class="nav-divider"></div><a href="ajustes.html?esp=fac" class="nav-item"><span class="nav-icon">⚙</span> Ajustes</a>';
   })();
   </script>
-  <script src="sidebar.js?v=37"></script>
-  <script src="animo.js?v=15"></script>
+  <script src="sidebar.js?v=38"></script>
+  <script src="animo.js?v=16"></script>
   <script>
   /* ════════ FACTURACIÓN DEL LABORATORIO ════════
      Facturas a clientes/doctores armadas desde los trabajos terminados del
@@ -456,6 +462,14 @@
     if (f.vence && f.vence < isoHoy()) return 'vencida';
     return pagado(f) > 0 ? 'parcial' : 'pendiente';
   }
+  /* ── Contabilidad: solo lee la revisión ('con_auditoria') y los meses cerrados ('con_cierres') ── */
+  function conLeer(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
+  function conMesCerrado(fecha) { const c = conLeer('con_cierres')['lab:' + String(fecha || '').slice(0, 7)]; return !!(c && c.cerrado); }
+  function conChips(f) {
+    const a = conLeer('con_auditoria')['lab:' + f.id], t = { aprobada: 'Aprobada', observada: 'Observada', rechazada: 'Rechazada' }[a && a.estado];
+    return (t ? `<span class="aud-chip aud-${a.estado}" title="Revisión de Contabilidad">${t}</span> ` : '') + (conMesCerrado(f.fecha) ? '<span class="aud-chip aud-cerrado" title="Mes cerrado por Contabilidad">🔒 Mes cerrado</span>' : '');
+  }
+  const AVISO_CERRADO = '🔒 El mes está cerrado por Contabilidad. Pida que lo reabran para cambiar esta factura.';
   const EST_LBL = { pendiente: '● Pendiente', parcial: '◐ Abonada', pagada: '✓ Pagada', vencida: '⛔ Vencida', anulada: 'Anulada' };
 
   /* ── Período ── */
@@ -524,7 +538,7 @@
         <td>${esc(f.cliente)}${f.doc ? `<div class="stock-min">${esc(f.doc)}</div>` : ''}</td>
         <td class="num">${money(t)}</td>
         <td class="num" style="font-weight:700;color:${s > 0 ? '#a8741c' : '#3f8a3f'}">${money(s)}</td>
-        <td><span class="est f-${e}">${EST_LBL[e]}</span></td>
+        <td><span class="est f-${e}">${EST_LBL[e]}</span>${conChips(f) ? `<div>${conChips(f)}</div>` : ''}</td>
         <td class="num" style="white-space:nowrap">
           ${s > 0 ? `<button class="btn-mini" title="Registrar pago" onclick="abrirModalPago('${f.id}')">💰</button>` : ''}
           <button class="btn-mini" title="Imprimir / PDF" onclick="imprimirFactura('${f.id}')">🖨️</button>
@@ -665,6 +679,7 @@
   }
   function editarFactura(id) {
     const f = facturas.find(x => x.id === id); if (!f) return;
+    if (conMesCerrado(f.fecha)) { avisoFlotante(AVISO_CERRADO); return; }
     abrirModalFactura();
     document.getElementById('fId').value = id;
     document.getElementById('tituloFact').innerHTML = 'Editar <span>factura</span>';
@@ -685,6 +700,7 @@
       descuento: Number(document.getElementById('fDesc').value) || 0, iva: Number(document.getElementById('fIva').value) || 0,
       notas: document.getElementById('fNotas').value.trim(), items,
     };
+    if (conMesCerrado(datos.fecha)) { avisoFlotante(AVISO_CERRADO); return; }
     if (facturas.some(f => f.numero === datos.numero && f.id !== id)) { avisoFlotante('Ya existe una factura con el número ' + datos.numero + '.'); return; }
     let f = id ? facturas.find(x => x.id === id) : null;
     if (f) Object.assign(f, datos); else { f = Object.assign({ id: nuevoId('f'), estado: 'activa', pagos: [] }, datos); facturas.push(f); }
@@ -696,6 +712,7 @@
   }
   function eliminarFactura(id) {
     const f = facturas.find(x => x.id === id); if (!f) return;
+    if (conMesCerrado(f.fecha)) { avisoFlotante(AVISO_CERRADO); return; }
     if (!confirm('¿Eliminar la factura ' + f.numero + '? Sus trabajos vuelven a quedar "sin facturar".')) return;
     const ords = ordenes(); ords.forEach(o => { if (o.facturaId === id) delete o.facturaId; }); guardarOrdenes(ords);
     facturas = facturas.filter(x => x.id !== id); guardar(); render();

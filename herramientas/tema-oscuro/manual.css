@@ -1,0 +1,83 @@
+/* ── 4. RETOQUES FINALES ─────────────────────────────────── */
+
+/* Menú lateral: café muy oscuro, el bloque más hondo de la pantalla */
+html[data-theme="oscuro"] .sidebar {
+  background: var(--o-sidebar) !important;
+  border-right: 1px solid rgba(214,181,108,0.14) !important;
+  box-shadow: 2px 0 18px rgba(0,0,0,0.30) !important;
+}
+html[data-theme="oscuro"] .nav-divider { background: rgba(232,210,170,0.10) !important; }
+html[data-theme="oscuro"] .section-chevron { color: var(--o-tenue-2) !important; }
+html[data-theme="oscuro"] .nav-item.active { color: var(--o-dorado-claro) !important; }
+
+/* Encabezado de cada módulo: sin franja de color, solo una línea fina */
+html[data-theme="oscuro"] .topbar,
+html[data-theme="oscuro"] .page-header { background: transparent !important; box-shadow: none !important; }
+
+/* Botón principal: dorado luminoso con texto oscuro */
+html[data-theme="oscuro"] .btn-new,
+html[data-theme="oscuro"] .btn-nuevo,
+html[data-theme="oscuro"] .btn-primary,
+html[data-theme="oscuro"] .btn-redactar,
+html[data-theme="oscuro"] .btn-guardar,
+html[data-theme="oscuro"] .btn-nueva-factura,
+html[data-theme="oscuro"] .btn-save,
+html[data-theme="oscuro"] .btn-create,
+html[data-theme="oscuro"] .btn-enviar,
+html[data-theme="oscuro"] .btn-send {
+  background: linear-gradient(135deg, var(--o-dorado-fuerte), var(--o-dorado-claro)) !important;
+  color: var(--o-sobre-dorado) !important;
+}
+html[data-theme="oscuro"] .btn-new:hover,
+html[data-theme="oscuro"] .btn-nuevo:hover,
+html[data-theme="oscuro"] .btn-primary:hover,
+html[data-theme="oscuro"] .btn-guardar:hover,
+html[data-theme="oscuro"] .btn-nueva-factura:hover {
+  box-shadow: 0 6px 20px rgba(214,181,108,0.25) !important;
+}
+
+/* Tarjetas: hover con borde dorado suave */
+html[data-theme="oscuro"] .stat-value,
+html[data-theme="oscuro"] .kpi-value { color: var(--o-dorado-claro) !important; }
+
+/* Campo enfocado: se ilumina el borde, el fondo sigue hundido */
+html[data-theme="oscuro"] input:focus,
+html[data-theme="oscuro"] select:focus,
+html[data-theme="oscuro"] textarea:focus { background-color: var(--o-campo) !important; }
+html[data-theme="oscuro"] input[type="checkbox"],
+html[data-theme="oscuro"] input[type="radio"],
+html[data-theme="oscuro"] input[type="range"] { accent-color: var(--o-dorado); }
+
+/* Enlaces sin estilo propio: dorado, nunca azul por defecto */
+html[data-theme="oscuro"] a:not([class]):not([style*="color"]) { color: var(--o-dorado) !important; }
+html[data-theme="oscuro"] a:not([class]):not([style*="color"]):hover { color: var(--o-dorado-claro) !important; }
+
+/* Anillo de avance (metas): pista visible sobre fondo oscuro */
+html[data-theme="oscuro"] .ring { background-color: rgba(255,236,200,0.10) !important; }
+
+/* Menú de descargas (descargas.js) */
+html[data-theme="oscuro"] .dsc-menu {
+  background: var(--o-elev) !important;
+  border-color: var(--o-borde-dorado) !important;
+  box-shadow: 0 18px 44px rgba(0,0,0,0.5) !important;
+}
+html[data-theme="oscuro"] .dsc-op { color: var(--o-texto) !important; }
+html[data-theme="oscuro"] .dsc-op:hover { background: rgba(214,181,108,0.14) !important; }
+
+/* Barra de desplazamiento */
+html[data-theme="oscuro"] ::-webkit-scrollbar-track { background: transparent !important; }
+
+/* Detalles de contraste */
+html[data-theme="oscuro"] .nav-section,
+html[data-theme="oscuro"] .s-section { color: var(--o-tenue) !important; }
+html[data-theme="oscuro"] .modal-close { color: var(--o-sub) !important; }
+
+/* Buscador: el campo va dentro de su caja, sin segundo recuadro */
+html[data-theme="oscuro"] .search-wrap input,
+html[data-theme="oscuro"] .search-wrap input:focus {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+html[data-theme="oscuro"] .search-wrap:focus-within { border-color: var(--o-borde-dorado) !important; }
+html[data-theme="oscuro"] .nav-item.active [style*="color:#8a867c"] { color: var(--o-sub) !important; }
