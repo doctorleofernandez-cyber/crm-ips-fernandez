@@ -744,9 +744,8 @@
   /* ── Render general ── */
   function render() {
     const hoy = new Date();
-    document.getElementById('mesChip').textContent = enInicio
-      ? '📅 Marketing desde enero ' + ANIO_INICIO
-      : '📅 ' + MESES_LARGO[hoy.getMonth()] + ' ' + hoy.getFullYear();
+    // Fecha de hoy, siempre automática (nunca un año escrito a mano)
+    document.getElementById('mesChip').textContent = '📅 Hoy, ' + hoy.getDate() + ' de ' + MESES_LARGO[hoy.getMonth()].toLowerCase() + ' de ' + hoy.getFullYear();
     pintarYear(); pintarMes(); pintarSem(); pintarFiltroCanal();
     renderKPIs(); renderCanales(); renderChart(); renderResp(); renderParrilla(); renderProy();
   }
