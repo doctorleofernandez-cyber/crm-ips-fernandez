@@ -171,6 +171,26 @@
     .cump.warn { color: #cc8a2b; }
     .cump.bad { color: #c0392b; }
     .tabla-hint { font-size: 11.5px; color: #8a867c; margin-top: 12px; }
+    /* Recaudo vinculado a la Recopilación de datos para metas */
+    .recop-panel { border-color: rgba(201,168,76,0.40); background: #fdf8f0; }
+    .recop-panel.vacia { background: rgba(201,168,76,0.12); }
+    .recop-txt { font-size: 13px; color: #3a2e1c; line-height: 1.55; margin-bottom: 14px; }
+    .recop-ir { display: inline-block; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; text-decoration: none; background: linear-gradient(135deg, #b49a62, #d4c39a); color: #1a1208; border-radius: 8px; padding: 10px 16px; margin-top: 12px; }
+    .recop-ir:hover { opacity: 0.88; }
+    .sem-pill { display: inline-block; padding: 1px 9px; border-radius: 8px; border: 1px solid transparent; }
+    .sem-pill.sem-verde { background: rgba(79,157,79,0.15); color: #2f6f2f; border-color: rgba(79,157,79,0.45); }
+    .sem-pill.sem-amarillo { background: rgba(212,168,90,0.24); color: #7d5410; border-color: rgba(212,168,90,0.55); }
+    .sem-pill.sem-rojo { background: rgba(192,57,43,0.13); color: #a8321f; border-color: rgba(192,57,43,0.40); }
+    .val-vinc { font-weight: 600; color: #3a2e1c; }
+    .meta-vinculo { display: inline-block; font-size: 10.5px; font-weight: 600; color: #7a5c1e; margin-top: 4px; }
+    html[data-theme="oscuro"] .recop-panel { background: var(--o-sup, #121110) !important; border-color: var(--o-borde-dorado, rgba(214,181,108,0.38)) !important; }
+    html[data-theme="oscuro"] .recop-panel.vacia { background: rgba(214,181,108,0.10) !important; }
+    html[data-theme="oscuro"] .recop-txt, html[data-theme="oscuro"] .val-vinc { color: var(--o-cuerpo, #ddd1bb) !important; }
+    html[data-theme="oscuro"] .recop-ir { background: var(--o-dorado, #d6b56c) !important; color: #1f1a12 !important; }
+    html[data-theme="oscuro"] .meta-vinculo { color: var(--o-dorado, #d6b56c) !important; }
+    html[data-theme="oscuro"] .sem-pill.sem-verde { background: rgba(147,207,147,0.16); color: var(--o-verde, #93cf93); border-color: rgba(147,207,147,0.42); }
+    html[data-theme="oscuro"] .sem-pill.sem-amarillo { background: rgba(232,183,98,0.16); color: var(--o-ambar, #e8b762); border-color: rgba(232,183,98,0.45); }
+    html[data-theme="oscuro"] .sem-pill.sem-rojo { background: rgba(230,120,100,0.16); color: var(--o-rojo, #ec8f7d); border-color: rgba(230,120,100,0.42); }
     .campo-hint { font-size: 11px; color: #8a867c; margin-top: 4px; }
     .proj-note { display: inline-block; font-size: 11px; font-weight: 600; color: #8a7444; background: rgba(180,154,98,0.12); border: 1px solid rgba(180,154,98,0.3); padding: 4px 10px; border-radius: 8px; margin-left: 8px; }
 
@@ -314,7 +334,7 @@
     <div class="topbar">
       <div>
         <h1 class="page-title">Módulo de <span>Metas</span></h1>
-        <div class="page-sub">Define tus objetivos y carga el avance mes a mes</div>
+        <div class="page-sub">Seguimiento de la meta con los datos de la Recopilación de datos para metas</div>
         <div class="mes-chip" id="mesChip">📅 —</div>
       </div>
       <div class="topbar-actions">
@@ -341,7 +361,7 @@
     <!-- Panel ejecutivo de INGRESOS (resume todas las metas de dinero) -->
     <div class="ingresos-banner" id="ingresosBanner" style="display:none">
       <div class="ib-left">
-        <div class="ib-label">💰 Ingresos — <span id="ibPeriodo">2026</span></div>
+        <div class="ib-label">💰 Ingresos — <span id="ibPeriodo">—</span></div>
         <div class="ib-cifra"><span id="ibLogrado">$0</span> <span class="ib-de">de <span id="ibMeta">$0</span></span></div>
         <div class="ib-bar"><div class="ib-bar-fill" id="ibBar"></div></div>
       </div>
@@ -352,11 +372,13 @@
     </div>
 
     <!-- Tarjetas de metas -->
-    <div class="section-title" id="metasTitle">Tus metas del 2026</div>
+    <div class="section-title" id="metasTitle">Tus metas</div>
     <div class="metas-grid" id="metasGrid"></div>
 
     <!-- Dashboard interactivo -->
     <div id="dashWrap">
+      <div class="panel recop-panel" id="recopWrap" style="display:none"></div>
+
       <div class="panel">
         <div class="panel-head">
           <div class="ph-title" id="retosTitulo">🎁 Retos con premio</div>
@@ -394,14 +416,6 @@
         <div class="tabla-hint" id="tablaHint">💡 Escribe el valor logrado en cada mes y se guarda solo. El gráfico y el progreso se actualizan al instante.</div>
       </div>
 
-      <div class="panel" id="baseWrap" style="display:none">
-        <div class="panel-head">
-          <div class="ph-title">📌 Base 2026 — recaudo real guardado como referencia</div>
-        </div>
-        <div class="bono-cifras" id="baseCifras"></div>
-        <div class="tabla-hint">💡 Es el punto de partida de la proyección: 2027 = estimado 2026 × 1,10. Fuente: Dentalink, flujos de dinero (flujo pagado), consultado el 1 dic 2026. Cuando cierre diciembre, se reemplaza el estimado por el recaudo real.</div>
-      </div>
-
       <div class="panel" id="proyWrap" style="display:none">
         <div class="panel-head">
           <div class="ph-title" id="proyTitulo">📅 Proyección por año</div>
@@ -412,7 +426,7 @@
             <tbody id="proyBody"></tbody>
           </table>
         </div>
-        <div class="tabla-hint">💡 Toca un año para verlo y editar sus metas mes a mes.</div>
+        <div class="tabla-hint" id="proyHint">💡 Toca un año para verlo y editar sus metas mes a mes.</div>
       </div>
     </div>
   </main>
@@ -430,7 +444,8 @@
             <label>Nombre de la meta</label>
             <input type="text" id="mNombre" placeholder="Ej: Recaudo, Ventas, Publicaciones…" required />
           </div>
-          <div class="form-group">
+          <div class="form-group full campo-hint" id="hintVinculo" style="display:none">🔗 Esta meta se llena sola con la Recopilación de datos para metas: la meta de cada mes es la meta mensual del Paso 1 y lo logrado son las "Ventas del mes" del Tablero. Aquí solo se cambian el nombre y el color.</div>
+          <div class="form-group" id="grpTipo">
             <label>Tipo</label>
             <select id="mTipo" onchange="onTipoChange()">
               <option value="numero">Número (cantidad)</option>
@@ -441,8 +456,8 @@
             <label>Unidad</label>
             <input type="text" id="mUnidad" placeholder="ventas, publicaciones, tratamientos…" />
           </div>
-          <div class="form-group full">
-            <label>Cómo programas la meta de <span id="lblAnio">2026</span></label>
+          <div class="form-group full" id="grpModo">
+            <label>Cómo programas la meta de <span id="lblAnio">este año</span></label>
             <select id="mModo" onchange="onModoChange()">
               <option value="mensual">Una meta para cada mes (igual)</option>
               <option value="anual">Un total del año (se reparte en los meses)</option>
@@ -478,6 +493,7 @@
 
   <script src="sidebar.js?v=38"></script>
   <script src="animo.js?v=16"></script>
+  <script src="taller-calculos.js?v=2"></script>
   <script>
   /* ════════ MÓDULO DE METAS ════════
      Metas personalizables (las crea el usuario) con carga manual mes a mes.
@@ -489,10 +505,14 @@
   const COLORES = ['#b49a62','#6f93bd','#7ab648','#d4a85a','#d07070','#9b59b6','#16a085','#e67e22'];
 
   let metas = [];
-  /* Las metas arrancan en 2027: los años anteriores no se muestran
-     (sus datos, si los hay, quedan guardados pero ocultos). */
-  const ANIO_INICIO = 2027;
-  let anioActual = Math.max(new Date().getFullYear(), ANIO_INICIO);
+  /* El año que abre sigue la MISMA regla que la Recopilación de datos para metas
+     (TallerCalc.anioEnCurso, en taller-calculos.js): el año en curso, y en
+     noviembre–diciembre el siguiente. Los años anteriores al primero del sistema
+     no se muestran (sus datos, si los hay, quedan guardados pero ocultos). */
+  const TCAL = window.TallerCalc;
+  const ANIO_INICIO = TCAL ? TCAL.ANIO_PRIMERO : new Date().getFullYear();
+  const ANIO_EN_CURSO = TCAL ? TCAL.anioEnCurso() : new Date().getFullYear();
+  let anioActual = ANIO_EN_CURSO;
   let mesSel = anioActual === new Date().getFullYear() ? new Date().getMonth() : 0; // mes enfocado (0-11) para vistas mensual/semanal
   let vista = 'anual';                         // 'anual' | 'mensual' | 'semanal'
   let metaSelId = null;
@@ -500,7 +520,7 @@
   let chartMeta = null;
 
   /* ── Datos de ejemplo (solo la primera vez, para que se vea funcionando) ── */
-  /* ── Primer uso: arranca vacío (la meta de Recaudo se agrega sola, ver abajo) ── */
+  /* ── Primer uso: arranca vacío (la meta de Recaudo se agrega sola y se llena con la Recopilación) ── */
   function metasEjemplo() { return []; }
 
   function cargarMetas() {
@@ -510,108 +530,121 @@
     const sinCRM = metas.filter(m => !(/^meta_(pac|cit)/.test(m.id) && /^(Pacientes nuevos|Citas agendadas)$/.test(m.nombre)));
     if (sinCRM.length !== metas.length) { metas = sinCRM; guardarMetas(); }
   }
-  function guardarMetas() { localStorage.setItem(METAS_KEY, JSON.stringify(metas)); }
-
-  /* ── Proyección de recaudo 2027 (crecimiento del 10 %) ──
-     Recaudo 2026 estimado: $1.634.447.080 (ene–nov) ÷ 11 × 12 = $1.783.033.178.
-     Meta 2027 = $1.783.033.178 × 1,10 = $1.961.336.496 → $163.444.708 por mes.
-     Se agrega una sola vez; después cada mes se edita en la tabla como cualquier meta.
-     Si se borra, no vuelve a aparecer. */
-  function agregarProyeccion2027() {
-    if (localStorage.getItem('metas_proy2027_cargada')) return;
-    if (!metas.some(m => m.id === 'meta_recaudo')) {
-      metas.unshift({ id:'meta_recaudo', nombre:'Recaudo', tipo:'dinero', unidad:'$', color:'#b49a62',
-        anios:{ '2027':{ objetivos:Array(12).fill(163444708), meses:Array(12).fill(null) } } });
-      guardarMetas();
-    }
-    localStorage.setItem('metas_proy2027_cargada', '1');
+  /* Recaudo se guarda sin cifras (solo nombre y color): sus valores salen de la Recopilación. */
+  function guardarMetas() {
+    const limpio = metas.map(m => esRecaudo(m) ? Object.assign({}, m, { anios: {} }) : m);
+    localStorage.setItem(METAS_KEY, JSON.stringify(limpio));
   }
 
-  /* ── Proyección a 20 años (2027–2046) con crecimiento del 10 % anual ──
-     Meta mensual del año 2027+k = $163.444.708 × 1,10^k (igual los 12 meses).
-     Solo llena los años que la meta de Recaudo aún no tiene: nunca pisa lo editado. */
-  const PROY_BASE_MES = 163444708, PROY_DESDE = 2027, PROY_ANIOS = 20, PROY_CREC = 0.10;
-  function agregarProyeccion10() {
-    if (localStorage.getItem('metas_proy20_cargada')) return;
-    let m = metas.find(x => x.id === 'meta_recaudo');
-    if (!m) { m = { id:'meta_recaudo', nombre:'Recaudo', tipo:'dinero', unidad:'$', color:'#b49a62', anios:{} }; metas.unshift(m); }
-    m.anios = m.anios || {};
-    for (let k = 0; k < PROY_ANIOS; k++) {
-      const a = String(PROY_DESDE + k);
-      const da = m.anios[a];
-      const vacio = !da || !Array.isArray(da.objetivos) || da.objetivos.every(v => !Number(v));
-      if (vacio) m.anios[a] = { objetivos: Array(12).fill(Math.round(PROY_BASE_MES * Math.pow(1 + PROY_CREC, k))), meses: (da && da.meses) || Array(12).fill(null) };
+  /* ════════ RECAUDO VINCULADO A LA RECOPILACIÓN DE DATOS PARA METAS ════════
+     La meta "Recaudo" no se escribe aquí: se llena sola con lo que se guarda
+     en la Recopilación (taller-metas.html), con el mismo cálculo (taller-calculos.js).
+     Para cada año Y con datos en 'taller_metas_<Y>':
+       · meta de cada mes = meta mensual del año Y (Paso 1; vacía si falta)
+       · logrado de cada mes = "Ventas del mes" del Tablero de ese año
+     Sus cifras no se guardan en 'metas_ips' (solo nombre y color): se recalculan
+     cada vez que se abre Metas o llega un cambio. */
+  const RECAUDO_ID = 'meta_recaudo';
+  const TC = window.TallerCalc;
+  let recop = {};   // año → { estado, r } de la Recopilación
+  function esRecaudo(m) { return !!m && m.id === RECAUDO_ID; }
+  function numTC(v) { return typeof v === 'number' && isFinite(v); }
+
+  function leerRecopilacion() {
+    recop = {};
+    if (!TC) return;
+    const anios = [];
+    for (let k = 0; k < localStorage.length; k++) {
+      const c = localStorage.key(k), mt = /^taller_metas_(\d{4})$/.exec(c || '');
+      if (mt) anios.push(Number(mt[1]));
     }
+    anios.forEach(a => {
+      let crudo = null;
+      try { crudo = JSON.parse(localStorage.getItem('taller_metas_' + a) || 'null'); } catch (e) { crudo = null; }
+      if (!crudo || typeof crudo !== 'object') return;
+      try { const est = TC.normalizar(crudo, a); recop[a] = { estado: est, r: TC.calcular(est, a) }; } catch (e) {}
+    });
+  }
+  function vincularRecaudo() {
+    leerRecopilacion();
+    let m = metas.find(esRecaudo);
+    if (!m) { m = { id: RECAUDO_ID, nombre: 'Recaudo', tipo: 'dinero', unidad: '$', color: '#b49a62', vinculado: 1 }; metas.unshift(m); }
+    m.tipo = 'dinero'; m.unidad = '$'; m.anios = {};
+    Object.keys(recop).forEach(a => {
+      const { estado, r } = recop[a], mm = r.meta.metaMensual;
+      m.anios[a] = { objetivos: Array(12).fill(numTC(mm) ? mm : 0),
+                     meses: estado.tablero.ventas.map(v => numTC(v) ? v : null) };
+    });
+  }
+  /* Puesta en cero (una sola vez): el Dr. pidió el módulo en cero porque se
+     alimenta con la Recopilación. 'metas_ips' queda SOLO con la meta Recaudo
+     (nombre y color, sin cifras): se borran las cifras fijas de antes (proyección
+     2027, proyección a 20 años), lo escrito a mano y cualquier otra meta guardada.
+     Se conservan las configuraciones: premios de cada reto ('metas_premios') y
+     bono del equipo ('metas_bono').
+     La marca de la puesta en cero va DENTRO de 'metas_ips' (Recaudo con
+     vinculado: 1): si la nube devolviera una copia vieja, se limpia de nuevo.
+     Las metas que se creen después con "＋ Nueva meta" sí se conservan. */
+  function limpiarRecaudoViejo() {
+    const m = metas.find(esRecaudo);
+    if (m && m.vinculado === 1) return;
+    metas = [{ id: RECAUDO_ID, nombre: (m && m.nombre) || 'Recaudo', tipo: 'dinero', unidad: '$', color: (m && m.color) || '#b49a62', vinculado: 1, anios: {} }];
     guardarMetas();
-    localStorage.setItem('metas_proy20_cargada', '1');
+    localStorage.setItem('metas_recaudo_vinculado', '1');
   }
 
-  /* Cuadro con todos los años que tienen meta (p. ej. la proyección a 20 años).
-     Tocar un año lo abre en el panel. */
-  /* ── Base 2026: el recaudo real de 2026 queda guardado como referencia ──
-     Fuente: reporte "Flujos de dinero" de Dentalink, fila de Ingresos (flujo pagado),
-     consultado el 1 dic 2026 (documentos de proyección 2027 del Dr. Leo).
-     No es un año editable: es el punto de partida de la proyección. */
-  const BASE_2026 = {
-    recaudoEneNov: 1634447080,      // enero–noviembre 2026
-    promedioMes:   148586098,       // 1.634.447.080 ÷ 11
-    estimadoAnio:  1783033178,      // promedio × 12 (diciembre sin cerrar)
-    ultimos6:      960381080,       // junio–noviembre
-    promedio6:     160063513,
-    mejorMes:      'Febrero · $225,7 millones',
-    peorMes:       'Mayo · $81,0 millones',
-    meta2026:      2600000000,
-  };
-
-  function renderBase2026(meta) {
-    const box = document.getElementById('baseWrap');
-    if (meta.id !== 'meta_recaudo') { box.style.display = 'none'; return; }
+  /* Panel de la Recopilación (solo en Recaudo): resumen del año o aviso si no hay datos. */
+  function renderRecopilacion(meta) {
+    const box = document.getElementById('recopWrap');
+    if (!esRecaudo(meta)) { box.style.display = 'none'; return; }
     box.style.display = 'block';
-    const b = BASE_2026, money = v => fmt(meta, v);
-    const avance = Math.round(b.recaudoEneNov / b.meta2026 * 100);
-    document.getElementById('baseCifras').innerHTML = [
-      ['Recaudo enero–noviembre', money(b.recaudoEneNov)],
-      ['Promedio mensual', money(b.promedioMes)],
-      ['Estimado del año (×12)', money(b.estimadoAnio)],
-      ['Promedio últimos 6 meses', money(b.promedio6)],
-      ['Mejor mes', b.mejorMes],
-      ['Mes más bajo', b.peorMes],
-      ['Meta 2026', money(b.meta2026)],
-      ['Avance frente a la meta 2026', avance + ' % (faltando diciembre)'],
-    ].map(([l, v]) => `<div class="bono-cifra"><div class="lbl">${l}</div><div class="val" style="font-size:16px">${v}</div></div>`).join('');
+    const a = anioActual, dato = recop[a];
+    const ir = '<a class="recop-ir" href="taller-metas.html?anio=' + a + '">🧭 Ir a Recopilación de datos' + (dato ? '' : ' de ' + a) + ' →</a>';
+    if (!dato) {
+      box.classList.add('vacia');
+      box.innerHTML = '<div class="panel-head"><div class="ph-title">🧭 Recaudo ' + a + ' — sin datos todavía</div></div>' +
+        '<div class="recop-txt"><b>Esta meta se llena sola con la Recopilación de datos para metas.</b> ' + a + ' aún no tiene datos allí, por eso Recaudo está en cero. ' +
+        'Cuando escribas la meta (Paso 1) y las ventas de cada mes en el Tablero de ' + a + ', aparecen aquí solas.</div>' + ir;
+      return;
+    }
+    box.classList.remove('vacia');
+    const r = dato.r, mt = r.meta, ua = r.tablero.ultimoAcumulado, M = TC.fmtMoneda, P = TC.fmtPct;
+    const pill = (txt, sem) => txt ? (sem ? '<span class="sem-pill sem-' + sem + '">' + txt + '</span>' : txt) : '—';
+    const cifras = [
+      ['Ventas del año ' + (a - 1), M(mt.ventas2026) || '—'],
+      ['Crecimiento que quieres', r.empezando ? '— (estás empezando)' : (P(dato.estado.meta.crecimiento) || '—')],
+      ['Meta anual ' + a, M(mt.metaAnual) || '—'],
+      ['% de utilidad con tu meta', pill(P(mt.pctUtilidad), mt.semPctUtilidad)],
+      ['Cumplimiento acumulado', ua ? pill(P(ua.cumplAcum), ua.semCumplAcum) + ' <span style="font-size:11px;font-weight:400">a ' + MESES_LARGO[ua.mes - 1].toLowerCase() + '</span>' : '—'],
+    ];
+    box.innerHTML = '<div class="panel-head"><div class="ph-title">🧭 Desde la Recopilación de datos para metas — ' + a + '</div></div>' +
+      '<div class="bono-cifras">' + cifras.map(([l, v]) => `<div class="bono-cifra"><div class="lbl">${l}</div><div class="val" style="font-size:16px">${v}</div></div>`).join('') + '</div>' +
+      '<div class="tabla-hint">🔗 La meta de cada mes es la meta mensual del Paso 1 y lo logrado son las "Ventas del mes" del Tablero. Para cambiarlas, edítalas en la Recopilación.</div>' + ir;
   }
 
   function renderProyeccion(meta) {
     const box = document.getElementById('proyWrap');
-    const anios = Object.keys(meta.anios || {}).map(Number)
-      .filter(a => a >= ANIO_INICIO && objetivoAnual(meta, a) > 0).sort((a, b) => a - b);
-    if (anios.length < 2) { box.style.display = 'none'; return; }
+    const vinc = esRecaudo(meta);
+    const anios = (vinc ? Object.keys(recop) : Object.keys(meta.anios || {})).map(Number)
+      .filter(a => a >= ANIO_INICIO && (vinc || objetivoAnual(meta, a) > 0)).sort((a, b) => a - b);
+    if (anios.length < (vinc ? 1 : 2)) { box.style.display = 'none'; return; }
+    document.getElementById('proyHint').textContent = vinc
+      ? '💡 Solo aparecen los años que tienen datos en la Recopilación. El crecimiento se mide frente a las ventas del año anterior que escribiste allí. Toca un año para verlo.'
+      : '💡 Toca un año para verlo y editar sus metas mes a mes.';
     box.style.display = 'block';
     document.getElementById('proyTitulo').innerHTML = '📅 Proyección por año — <b>' + meta.nombre + '</b> (' + anios[0] + '–' + anios[anios.length - 1] + ')';
     let prev = null, filas = '';
-    // Fila de referencia: base 2026 (solo en la meta de Recaudo)
-    if (meta.id === 'meta_recaudo') {
-      prev = BASE_2026.estimadoAnio;
-      filas += `
-        <tr style="background:rgba(0,0,0,0.03)">
-          <td class="mes-nombre">2026 <span style="font-weight:400;color:#8a867c">(base)</span></td>
-          <td class="num">${fmt(meta, BASE_2026.estimadoAnio)}</td>
-          <td class="num">${fmt(meta, BASE_2026.promedioMes)}</td>
-          <td class="num">—</td>
-          <td class="num">${fmt(meta, BASE_2026.recaudoEneNov)} <span style="color:#8a867c">(ene–nov)</span></td>
-          <td class="num">${Math.round(BASE_2026.recaudoEneNov / BASE_2026.meta2026 * 100)}% de $2.600 M</td>
-        </tr>`;
-    }
     anios.forEach(a => {
       const obj = objetivoAnual(meta, a), logr = sumaLograda(meta, a);
-      const crec = prev ? Math.round((obj / prev - 1) * 1000) / 10 : null;
+      if (vinc) { const vb = recop[a].r.meta.ventas2026; prev = numTC(vb) && vb > 0 ? vb : null; }
+      const crec = prev && obj > 0 ? Math.round((obj / prev - 1) * 1000) / 10 : null;
       const pct = obj > 0 && logr > 0 ? Math.round(logr / obj * 100) + '%' : '—';
       filas += `
         <tr class="fila-anio ${a === anioActual ? 'es-actual' : ''}" onclick="cambiarAnio(${a}); Animo.clic();">
           <td class="mes-nombre">${a}</td>
-          <td class="num"><b>${fmt(meta, obj)}</b></td>
-          <td class="num">${fmt(meta, Math.round(obj / 12))}</td>
-          <td class="num">${crec === null ? '—' : '+' + String(crec).replace('.', ',') + ' %'}</td>
+          <td class="num"><b>${obj > 0 ? fmt(meta, obj) : '—'}</b></td>
+          <td class="num">${obj > 0 ? fmt(meta, Math.round(obj / 12)) : '—'}</td>
+          <td class="num">${crec === null ? '—' : (crec >= 0 ? '+' : '') + String(crec).replace('.', ',') + ' %'}</td>
           <td class="num">${logr > 0 ? fmt(meta, logr) : '—'}</td>
           <td class="num">${pct}</td>
         </tr>`;
@@ -701,13 +734,17 @@
 
   /* ── Selector de año ── */
   function pintarYearSelect() {
-    // Siempre se ofrecen 20 años desde 2027 (o desde el año en curso, si ya pasó)
-    const actual = Math.max(new Date().getFullYear(), ANIO_INICIO);
-    const anios = new Set(Array.from({ length: 20 }, (_, k) => actual + k));
+    // Desde el primer año del sistema hasta 5 años después del año en curso,
+    // más cualquier año que tenga datos (en Metas o en la Recopilación)
+    const hasta = TCAL ? TCAL.anioMaximo() : new Date().getFullYear() + 5;
+    const anios = new Set();
+    for (let a = ANIO_INICIO; a <= hasta; a++) anios.add(a);
+    anios.add(anioActual);
     metas.forEach(m => Object.keys(m.anios || {}).forEach(a => anios.add(Number(a))));
+    Object.keys(recop).forEach(a => anios.add(Number(a)));
     const lista = Array.from(anios).filter(a => a >= ANIO_INICIO).sort((a, b) => a - b);
     const sel = document.getElementById('yearSelect');
-    sel.innerHTML = lista.map(a => `<option value="${a}" ${a === anioActual ? 'selected' : ''}>${a}</option>`).join('');
+    sel.innerHTML = lista.map(a => `<option value="${a}" ${a === anioActual ? 'selected' : ''}>${a}${a === ANIO_EN_CURSO ? ' (año en curso)' : ''}</option>`).join('');
   }
   function cambiarAnio(v) { anioActual = Number(v); render(); }
 
@@ -803,7 +840,7 @@
         <div class="meta-card ${m.id === metaSelId ? 'selected' : ''}" onclick="seleccionarMeta('${m.id}')">
           <div class="meta-acciones">
             <button class="btn-mini" title="Editar" onclick="event.stopPropagation();editarMeta('${m.id}')">✎</button>
-            <button class="btn-mini" title="Eliminar" onclick="event.stopPropagation();eliminarMeta('${m.id}')">🗑</button>
+            ${esRecaudo(m) ? '' : `<button class="btn-mini" title="Eliminar" onclick="event.stopPropagation();eliminarMeta('${m.id}')">🗑</button>`}
           </div>
           <div class="ring" style="background: conic-gradient(${m.color} ${pct * 3.6}deg, rgba(0,0,0,0.08) 0);">
             <span class="ring-pct">${pctReal}%</span>
@@ -813,6 +850,7 @@
             ${lineaLogrado}
             <div class="meta-obj">${sub}</div>
             ${estadoHtml}
+            ${esRecaudo(m) ? '<div class="meta-vinculo">🔗 Se llena con la Recopilación de datos</div>' : ''}
           </div>
         </div>`;
     });
@@ -851,7 +889,7 @@
     renderRetos(meta, d);
     renderBono(meta, d, mesDeRetos(d));
     renderProyeccion(meta);
-    renderBase2026(meta);
+    renderRecopilacion(meta);
   }
 
   /* ════════ RETOS CON PREMIO (bonos) ════════
@@ -989,6 +1027,7 @@
       </div>
       <div class="bono-estado">${cumplida
         ? '✅ ¡Meta del mes cumplida! El equipo ganó ' + fmt(meta, bolsa) + (esSalida ? ' para una salida o actividad juntos (cena, paseo, experiencia).' : (cfg.modalidad === 'elige' ? ': cada empleado elige dinero o salida por ' + fmt(meta, porPersona) + '.' : ', ' + fmt(meta, porPersona) + ' por empleado.'))
+        : obj <= 0 ? '🎯 Este mes todavía no tiene meta' + (esRecaudo(meta) ? ': se llena con la Recopilación de datos para metas.' : '.')
         : '🎯 Faltan ' + fmt(meta, Math.max(0, obj - logr)) + ' para la meta de ' + fmt(meta, obj) + '. Al cumplirla, el equipo gana el ' + pctTxt + ' de lo recaudado.'}
         ${mesesBono ? ' · Meses con bono este año: ' + mesesBono + '.' : ''}</div>
       <details class="bono-ley">
@@ -1024,9 +1063,12 @@
     const focoMes = (vista === 'mensual') ? mesSel
                   : (anioActual === new Date().getFullYear() ? new Date().getMonth() : -1);
     document.getElementById('dashTitulo').innerHTML = '📈 Avance ' + (vista === 'mensual' ? 'del año (resaltado ' + MESES_LARGO[mesSel] + ')' : 'mensual') + ' — <b>' + meta.nombre + '</b> (' + anioActual + ')';
-    document.getElementById('tablaTitulo').innerHTML = '✏️ Programar y cargar avance — <b>' + meta.nombre + '</b> (' + anioActual + ')';
+    const vinc = esRecaudo(meta);
+    document.getElementById('tablaTitulo').innerHTML = (vinc ? '🔗 Meta y avance mes a mes — <b>' : '✏️ Programar y cargar avance — <b>') + meta.nombre + '</b> (' + anioActual + ')';
     document.getElementById('monthHead').innerHTML = '<th>Mes</th><th class="num">Meta del mes</th><th class="num">Logrado</th><th class="num">Cumplimiento</th>';
-    document.getElementById('tablaHint').textContent = '💡 La columna punteada es la META de cada mes; la otra es lo LOGRADO. Todo se guarda solo.';
+    document.getElementById('tablaHint').textContent = vinc
+      ? '🔗 Estos valores no se escriben aquí: la meta del mes es la meta mensual del Paso 1 y lo logrado son las "Ventas del mes" del Tablero de la Recopilación de datos para metas ' + anioActual + '.'
+      : '💡 La columna punteada es la META de cada mes; la otra es lo LOGRADO. Todo se guarda solo.';
 
     const logrados = d.meses.map(v => (v === null || v === undefined || v === '') ? null : Number(v));
     const metasMes = d.objetivos.map(v => Number(v) || 0);
@@ -1048,6 +1090,16 @@
       const cump = (om > 0 && v !== null && v !== undefined && v !== '') ? (Number(v) / om) * 100 : null;
       let cumpCls = 'warn', cumpTxt = '—';
       if (cump !== null) { cumpTxt = Math.round(cump) + '%'; cumpCls = cump >= 100 ? 'ok' : (cump >= 70 ? 'warn' : 'bad'); }
+      if (vinc) {
+        rows += `
+        <tr class="${i === focoMes ? 'es-actual' : ''}">
+          <td class="mes-nombre">${MESES[i]}</td>
+          <td class="num"><span class="val-vinc">${om > 0 ? fmt(meta, om) : '—'}</span></td>
+          <td class="num"><span class="val-vinc">${fmt(meta, v)}</span></td>
+          <td class="num"><span class="cump ${cumpCls}">${cumpTxt}</span></td>
+        </tr>`;
+        continue;
+      }
       rows += `
         <tr class="${i === focoMes ? 'es-actual' : ''}">
           <td class="mes-nombre">${MESES[i]}</td>
@@ -1115,7 +1167,7 @@
 
   function setObjetivoMes(metaId, i, valor) {
     const meta = metas.find(m => m.id === metaId);
-    if (!meta) return;
+    if (!meta || esRecaudo(meta)) return;
     const d = datosAnio(meta, anioActual);
     d.objetivos[i] = (valor === '' || valor === null) ? 0 : Number(valor);
     guardarMetas();
@@ -1127,7 +1179,7 @@
 
   function setMes(metaId, i, valor) {
     const meta = metas.find(m => m.id === metaId);
-    if (!meta) return;
+    if (!meta || esRecaudo(meta)) return;
     const d = datosAnio(meta, anioActual);
     const antes = retosLogrados(meta, d, i);
     d.meses[i] = (valor === '' || valor === null) ? null : Number(valor);
@@ -1142,9 +1194,7 @@
   /* ── Render general ── */
   function render() {
     const hoy = new Date();
-    document.getElementById('mesChip').textContent = hoy.getFullYear() < ANIO_INICIO
-      ? '📅 Metas desde enero ' + ANIO_INICIO
-      : '📅 ' + MESES_LARGO[hoy.getMonth()] + ' ' + hoy.getFullYear();
+    document.getElementById('mesChip').textContent = '📅 Hoy, ' + hoy.getDate() + ' de ' + MESES_LARGO[hoy.getMonth()].toLowerCase() + ' de ' + hoy.getFullYear();
     // Título de la sección según la vista
     let titulo = 'Tus metas del ' + anioActual;
     if (vista === 'mensual') titulo = 'Tus metas — ' + MESES_LARGO[mesSel] + ' ' + anioActual;
@@ -1188,7 +1238,7 @@
     document.getElementById('ibMeta').textContent = money(meta);
     document.getElementById('ibBar').style.width = Math.min(100, pct) + '%';
     document.getElementById('ibPct').textContent = pct + '%';
-    document.getElementById('ibFalta').textContent = falta > 0 ? ('Faltan ' + money(falta)) : '¡Meta alcanzada! 🎉';
+    document.getElementById('ibFalta').textContent = meta <= 0 ? 'Sin meta para este periodo' : (falta > 0 ? ('Faltan ' + money(falta)) : '¡Meta alcanzada! 🎉');
   }
 
   /* ── Modal nueva / editar meta ── */
@@ -1208,6 +1258,12 @@
     document.getElementById('grpAnual').style.display    = (modo === 'anual')   ? 'flex' : 'none';
   }
 
+  /* En Recaudo el modal solo cambia nombre y color (sus cifras vienen de la Recopilación). */
+  function modoVinculo(vinc) {
+    document.getElementById('hintVinculo').style.display = vinc ? 'block' : 'none';
+    ['grpTipo', 'grpModo'].forEach(id => { document.getElementById(id).style.display = vinc ? 'none' : ''; });
+    if (vinc) { document.getElementById('grpUnidad').style.display = 'none'; document.getElementById('grpObjetivo').style.display = 'none'; document.getElementById('grpAnual').style.display = 'none'; }
+  }
   function abrirModalMeta() {
     document.getElementById('metaForm').reset();
     document.getElementById('mId').value = '';
@@ -1219,6 +1275,7 @@
     pintarColores();
     onTipoChange();
     onModoChange();
+    modoVinculo(false);
     document.getElementById('overlay').classList.add('open');
   }
   function editarMeta(id) {
@@ -1237,6 +1294,7 @@
     pintarColores();
     onTipoChange();
     onModoChange();
+    modoVinculo(esRecaudo(m));
     document.getElementById('overlay').classList.add('open');
   }
   function cerrarModalMeta() { document.getElementById('overlay').classList.remove('open'); }
@@ -1264,7 +1322,8 @@
 
     if (id) {
       const m = metas.find(x => x.id === id);
-      m.nombre = nombre; m.tipo = tipo; m.unidad = unidad; m.color = colorSel;
+      if (esRecaudo(m)) { m.nombre = nombre; m.color = colorSel; nuevosObjetivos = null; }
+      else { m.nombre = nombre; m.tipo = tipo; m.unidad = unidad; m.color = colorSel; }
       if (nuevosObjetivos) datosAnio(m, anioActual).objetivos = nuevosObjetivos;  // reprogramar si se indicó
     } else {
       const nueva = { id: 'meta_' + Date.now(), nombre, tipo, unidad, color: colorSel, anios: {} };
@@ -1279,7 +1338,7 @@
 
   function eliminarMeta(id) {
     const m = metas.find(x => x.id === id);
-    if (!m) return;
+    if (!m || esRecaudo(m)) return;
     if (!confirm('¿Eliminar la meta "' + m.nombre + '"? Se borrará su historial de todos los años.')) return;
     metas = metas.filter(x => x.id !== id);
     if (metaSelId === id) metaSelId = metas.length ? metas[0].id : null;
@@ -1360,11 +1419,20 @@
 
   /* ── Arranque ── */
   cargarMetas();
-  agregarProyeccion2027();
-  agregarProyeccion10();
+  limpiarRecaudoViejo();
+  vincularRecaudo();
   if (metas.length) metaSelId = metas[0].id;
   render();
   guardarMetas();  // persiste el formato nuevo si se migró algo viejo
+
+  /* Si la Recopilación cambia en otra pestaña (o llega de la nube), se recalcula. */
+  window.addEventListener('storage', e => {
+    if (e.key === null || /^taller_metas_\d{4}$/.test(e.key) || e.key === METAS_KEY) {
+      if (e.key === METAS_KEY || e.key === null) { cargarMetas(); limpiarRecaudoViejo(); }
+      vincularRecaudo(); render();
+    }
+  });
+  window.addEventListener('pageshow', e => { if (e.persisted) { vincularRecaudo(); render(); } });
   </script>
 </body>
 </html>

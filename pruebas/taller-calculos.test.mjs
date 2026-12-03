@@ -515,3 +515,23 @@ describe('Año modificable (año meta Y, año base Y−1)', () => {
     assert.equal(n.datos.ventas2026[0], null); assert.equal(n.datos.ventas_2025, null); assert.equal(n.datos.horas_mes, null);
   });
 });
+
+/* ════════ 11. Año en curso (regla compartida con el módulo de Metas) ════════ */
+describe('Año en curso por defecto', () => {
+  test('enero–octubre: el año en curso; noviembre–diciembre: el siguiente', () => {
+    assert.equal(T.anioEnCurso(new Date(2028, 0, 15)), 2028);
+    assert.equal(T.anioEnCurso(new Date(2028, 9, 31)), 2028);
+    assert.equal(T.anioEnCurso(new Date(2028, 10, 1)), 2029);
+    assert.equal(T.anioEnCurso(new Date(2028, 11, 31)), 2029);
+  });
+  test('nunca antes del primer año del sistema (2027)', () => {
+    assert.equal(T.anioEnCurso(new Date(2026, 5, 1)), 2027);
+    assert.equal(T.anioEnCurso(new Date(2026, 11, 2)), 2027);
+    assert.equal(T.ANIO_PRIMERO, 2027);
+  });
+  test('el selector llega hasta 5 años después del año en curso', () => {
+    assert.equal(T.anioMaximo(new Date(2026, 11, 2)), 2031);
+    assert.equal(T.anioMaximo(new Date(2030, 3, 1)), 2035);
+    assert.equal(T.anioMaximo(new Date(2030, 11, 1)), 2035);
+  });
+});

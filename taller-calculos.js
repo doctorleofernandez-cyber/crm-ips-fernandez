@@ -35,6 +35,19 @@
   var PERIODO_ANIO = 'Año (ene–nov 2026)';
   var PERIODOS = [PERIODO_TRIM, PERIODO_ANIO];
   var ANIO_LIBRO = 2027;
+  var ANIO_PRIMERO = 2027;   // primer año del sistema (las metas arrancan aquí)
+  /* Año que se abre por defecto en Metas y en la Recopilación: el año en curso,
+     y en noviembre–diciembre el siguiente (es cuando se planea la meta del año
+     que viene). Nunca antes del primer año del sistema. */
+  function anioEnCurso(fecha) {
+    var f = fecha || new Date();
+    return Math.max(f.getFullYear() + (f.getMonth() >= 10 ? 1 : 0), ANIO_PRIMERO);
+  }
+  /* Último año que se ofrece en los selectores: 5 años después del año en curso. */
+  function anioMaximo(fecha) {
+    var f = fecha || new Date();
+    return Math.max(f.getFullYear() + 5, anioEnCurso(f) + 1);
+  }
   /* Opciones de "Periodo" para el año meta (se refieren al año base Y−1) */
   function periodos(anio) {
     var b = (anio || ANIO_LIBRO) - 1;
@@ -513,6 +526,7 @@
     MODO_SI: MODO_SI, MODO_NO: MODO_NO, MODOS: MODOS,
     PERIODO_TRIM: PERIODO_TRIM, PERIODO_ANIO: PERIODO_ANIO, PERIODOS: PERIODOS, ANIO_LIBRO: ANIO_LIBRO,
     periodos: periodos, traerDelAnterior: traerDelAnterior,
+    ANIO_PRIMERO: ANIO_PRIMERO, anioEnCurso: anioEnCurso, anioMaximo: anioMaximo,
     INDICADORES: INDICADORES, CATEGORIAS: CATEGORIAS, COSTOS_FIJOS: COSTOS_FIJOS, COSTOS_VARIABLES: COSTOS_VARIABLES,
     N_TRAT: N_TRAT, TEXTOS: TXT,
     estadoInicial: estadoInicial, normalizar: normalizar, calcular: calcular,

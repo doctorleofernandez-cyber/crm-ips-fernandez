@@ -148,6 +148,11 @@
     .tm-hero { background: linear-gradient(135deg, rgba(255,255,255,0.75), rgba(250,245,234,0.9)); border: 1px solid rgba(180,154,98,0.30); border-radius: 16px; padding: 22px 24px; margin-bottom: 18px; box-shadow: 0 4px 18px rgba(120,98,40,0.07); }
     .tm-hero-k { font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: #7a5c1e; margin-bottom: 8px; }
     html[data-theme="oscuro"] .tm-hero-k { color: var(--o-dorado, #d6b56c); }
+    .tm-vinculo { font-size: 12.5px; color: #5a4e3a; margin: 10px 0 14px; font-style: normal !important; }
+    .tm-hero .tm-vinculo { margin: 10px 0 0; }
+    .tm-vinculo a { color: #7a5c1e; font-weight: 600; }
+    html[data-theme="oscuro"] .tm-vinculo { color: var(--o-sub, #c9bba0) !important; }
+    html[data-theme="oscuro"] .tm-vinculo a { color: var(--o-dorado, #d6b56c) !important; }
     .tm-hero h2 { font-family: 'Playfair Display', serif; font-size: 23px; color: #1a1208; line-height: 1.3; }
     .tm-hero p { font-size: 13px; color: #5a4e3a; font-style: italic; margin-top: 6px; }
     .tm-resumen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
@@ -327,7 +332,7 @@
 
   <script src="sidebar.js?v=38"></script>
   <script src="animo.js?v=16"></script>
-  <script src="taller-calculos.js?v=1"></script>
+  <script src="taller-calculos.js?v=2"></script>
   <script>
   /* ════════ RECOPILACIÓN DE DATOS PARA METAS (Taller de Metas) ════════
      Pantalla del taller: arma las 8 hojas, lee lo que escribe el usuario,
@@ -340,9 +345,8 @@
        es cuando se planea la meta del año que viene (nunca antes de 2027,
        el primer año del sistema). Cada año guarda aparte: 'taller_metas_<Y>'.
        La lista va de 2026 hasta 5 años después del año en curso. */
-    var HOY = new Date(), ANIO_CURSO = HOY.getFullYear() + (HOY.getMonth() >= 10 ? 1 : 0);
-    ANIO_CURSO = Math.max(ANIO_CURSO, T.ANIO_LIBRO);
-    var ANIO_MIN = 2026, ANIO_MAX = Math.max(HOY.getFullYear() + 5, ANIO_CURSO + 1);
+    var ANIO_CURSO = T.anioEnCurso();   // misma regla que el módulo de Metas (taller-calculos.js)
+    var ANIO_MIN = 2026, ANIO_MAX = T.anioMaximo();
     function claveDe(a) { return 'taller_metas_' + a; }
     function anioValido(a) { a = parseInt(a, 10); return a >= ANIO_MIN && a <= ANIO_MAX ? a : null; }
     var Y = anioValido(new URLSearchParams(location.search).get('anio'));
@@ -415,7 +419,7 @@
 
     /* ════════ HOJA: INICIO ════════ */
     function hojaInicio() {
-      return '<div class="tm-hero"><div class="tm-hero-k">🧭 Recopilación de datos para metas</div><h2>Tu consultorio en ' + A27 + ': cuánto vender, cómo lograrlo y qué medir cada mes</h2><p>Taller OdontoAsesores · Plantilla de trabajo</p></div>' +
+      return '<div class="tm-hero"><div class="tm-hero-k">🧭 Recopilación de datos para metas</div><h2>Tu consultorio en ' + A27 + ': cuánto vender, cómo lograrlo y qué medir cada mes</h2><p>Taller OdontoAsesores · Plantilla de trabajo</p><p class="tm-vinculo">🔗 Lo que escribas aquí alimenta el módulo de <a href="metas.html">Metas</a> (meta mensual y ventas del mes).</p></div>' +
         '<div class="tm-resumen">' +
           '<button type="button" class="tm-kpi" data-ir="meta"><span class="k-lbl">Meta mensual ' + A27 + '</span><span class="k-val" id="iMeta"></span><span class="k-sub">La misma todos los meses · ver Meta</span></button>' +
           '<button type="button" class="tm-kpi" data-ir="meta"><span class="k-lbl">% de utilidad con tu meta</span><span class="k-val" id="iUtil"></span><span class="k-sub" id="iUtilSub"></span></button>' +
@@ -620,7 +624,7 @@
           '<td>' + out('bD' + m) + '</td><td>' + out('bE' + m) + '</td><td>' + out('bF' + m) + '</td><td>' + out('bG' + m) + '</td><td>' + out('bH' + m) + '</td><td>' + out('bI' + m) + '</td>' +
           '<td>' + out('bJ' + m) + '</td><td>' + out('bK' + m) + '</td><td>' + out('bL' + m) + '</td><td>' + inp('tablero.horas.' + m, 'dec', { aria: 'Horas con paciente ' + MES3[m] }) + '</td><td>' + out('bN' + m) + '</td></tr>';
       });
-      return encabezado('Tablero de 5 indicadores', 'Cada mes escribe tus ventas (todo el dinero recibido) y las horas con paciente. Lo demás se calcula.') +
+      return encabezado('Tablero de 5 indicadores', 'Cada mes escribe tus ventas (todo el dinero recibido) y las horas con paciente. Lo demás se calcula.') + '<p class="tm-vinculo">🔗 Lo que escribas aquí alimenta el módulo de <a href="metas.html">Metas</a> (meta mensual y ventas del mes).</p>' +
         leer([
           'El cumplimiento del mes (1) va a quedar bajo en los meses flojos y alto en los fuertes; el que manda es el acumulado (2).',
           'Los tratamientos (3) muestran si tu equipo cumple su cantidad fija.',

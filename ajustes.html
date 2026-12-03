@@ -1308,10 +1308,9 @@
         <div class="config-card" data-esp="ips">
           <div class="config-card-title">🎯 Metas</div>
           <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">
-            Carga una meta de ejemplo de ingresos con avance mes a mes, para explorar el panel de metas.
+            El módulo de Metas no lleva cifras de ejemplo: la meta de Recaudo se llena sola con la Recopilación de datos para metas.
           </p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px">
-            <button class="btn-save" style="margin-top:0" onclick="cargarDemoMetas()">📥 &nbsp;Cargar metas</button>
             <button class="btn-danger" onclick="limpiarMetas()">🧹 &nbsp;Limpiar metas</button>
           </div>
         </div>
@@ -2081,23 +2080,6 @@
       showToast(n ? 'Contabilidad: ' + n + ' revisiones de ejemplo quitadas' : 'No había revisiones de ejemplo');
     }
 
-    // ── Metas: una meta de ejemplo de ingresos con avance mes a mes ──
-    function cargarDemoMetas() {
-      const existen = JSON.parse(localStorage.getItem('metas_ips') || '[]');
-      if (Array.isArray(existen) && existen.length > 0 &&
-          !confirm(`Ya tiene ${existen.length} meta(s). ¿Agregar la de prueba de todas formas?`)) return;
-
-      const y = String(Math.max(new Date().getFullYear(), 2027));  // las metas arrancan en 2027
-      const r = () => Math.random().toString(36).slice(2, 6);
-      const nuevas = [
-        { id:'meta_ing'+r(), nombre:'Ingresos', tipo:'dinero', unidad:'$', color:'#6f93bd',
-          anios:{ [y]:{ objetivos:Array(12).fill(10000000), meses:[8500000,9200000,7800000,11000000,9500000,8000000,null,null,null,null,null,null] } } },
-      ];
-      const base = Array.isArray(existen) ? existen : [];
-      localStorage.setItem('metas_ips', JSON.stringify([...base, ...nuevas]));
-      showToast('Metas: meta de ejemplo cargada');
-    }
-
     // ── Marketing: parrilla de contenido + metas por canal ──
     function cargarDemoMarketing() {
       const existen = JSON.parse(localStorage.getItem('mkt_contenido') || '[]');
@@ -2166,7 +2148,7 @@
     }
 
     function limpiarMetas() {
-      if (!confirm('¿Borrar todas las metas y su avance mes a mes?\n\nNo afecta Facturación ni Marketing.')) return;
+      if (!confirm('¿Borrar las metas creadas a mano?\n\nLa meta de Recaudo vuelve sola con los datos de la Recopilación. No afecta Facturación ni Marketing.')) return;
       localStorage.removeItem('metas_ips');
       showToast('Metas limpias');
     }
