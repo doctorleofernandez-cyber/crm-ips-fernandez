@@ -222,7 +222,7 @@ try {
   /* 4b. Año modificable */
   console.log('4b. Cambiar de año y traer datos del año anterior');
   igual(await f.inputValue('#anioSelect'), '2027', 'año por defecto 2027');
-  igual(await texto(f, 'tmAnioTit'), '2027', 'título con el año');
+  igual((await f.evaluate(() => document.querySelector('.page-title').textContent)).trim(), 'Recopilación de datos para metas', 'título sin año');
   ok((await p.title()).includes('Recopilación de datos para metas'), 'título de la ventana con el nombre nuevo');
   await f.selectOption('#anioSelect', '2028');
   await p.waitForURL(/anio%3D2028|anio=2028/, { timeout: 10000 });

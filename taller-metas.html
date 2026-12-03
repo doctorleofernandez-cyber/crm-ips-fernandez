@@ -306,7 +306,7 @@
   <main class="main tm">
     <div class="topbar">
       <div>
-        <h1 class="page-title">Recopilación de datos para <span>metas <b id="tmAnioTit">2027</b></span></h1>
+        <h1 class="page-title">Recopilación de datos <span>para metas</span></h1>
         <div class="page-sub">Cuánto vender, cómo lograrlo y qué medir cada mes · método del Taller OdontoAsesores</div>
       </div>
       <div class="topbar-actions">
@@ -335,19 +335,22 @@
      pinta los resultados que calcula taller-calculos.js. */
   (function () {
     var T = window.TallerCalc;
-    /* ── Año de la meta: ?anio=Y, o el último abierto en esta pestaña, o el más
-       reciente que tenga datos, o 2027. Cada año guarda aparte: 'taller_metas_<Y>'. */
-    var ANIO_MIN = 2026, ANIO_MAX = 2035;
+    /* ── Año de la meta: ?anio=Y, o el último abierto en esta pestaña, o el
+       AÑO EN CURSO. En noviembre y diciembre se pasa al año siguiente, porque
+       es cuando se planea la meta del año que viene (nunca antes de 2027,
+       el primer año del sistema). Cada año guarda aparte: 'taller_metas_<Y>'.
+       La lista va de 2026 hasta 5 años después del año en curso. */
+    var HOY = new Date(), ANIO_CURSO = HOY.getFullYear() + (HOY.getMonth() >= 10 ? 1 : 0);
+    ANIO_CURSO = Math.max(ANIO_CURSO, T.ANIO_LIBRO);
+    var ANIO_MIN = 2026, ANIO_MAX = Math.max(HOY.getFullYear() + 5, ANIO_CURSO + 1);
     function claveDe(a) { return 'taller_metas_' + a; }
     function anioValido(a) { a = parseInt(a, 10); return a >= ANIO_MIN && a <= ANIO_MAX ? a : null; }
     var Y = anioValido(new URLSearchParams(location.search).get('anio'));
     if (!Y) { try { Y = anioValido(sessionStorage.getItem('taller_anio')); } catch (e) {} }
-    if (!Y) { for (var a = ANIO_MAX; a >= ANIO_MIN && !Y; a--) if (localStorage.getItem(claveDe(a))) Y = a; }
-    if (!Y) Y = T.ANIO_LIBRO;
+    if (!Y) Y = ANIO_CURSO;
     try { sessionStorage.setItem('taller_anio', String(Y)); } catch (e) {}
     var CLAVE = claveDe(Y), A27 = Y, A26 = Y - 1, A25 = Y - 2, A24 = Y - 3, A23 = Y - 4;
-    document.title = 'Recopilación de datos para metas ' + Y + ' | IPS Fernández O&M';
-    document.getElementById('tmAnioTit').textContent = Y;
+    document.title = 'Recopilación de datos para metas | IPS Fernández O&M';
     var MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
     var MES3 = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
     var HOJAS = [
@@ -368,7 +371,13 @@
     }
     var tGuardado;
     function guardar() {
+      var primera = !localStorage.getItem(CLAVE);
       try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch (e) { return; }
+      if (primera) {   // el año ya tiene datos: quitar el aviso y el «sin datos» del selector
+        var nv = document.getElementById('tmNuevo'); if (nv) nv.hidden = true;
+        var op = document.querySelector('#anioSelect option[value="' + Y + '"]');
+        if (op) op.textContent = op.textContent.replace(' · sin datos', '');
+      }
       var g = document.getElementById('tmGuardado');
       g.classList.add('ver'); clearTimeout(tGuardado);
       tGuardado = setTimeout(function () { g.classList.remove('ver'); }, 1600);
@@ -406,7 +415,7 @@
 
     /* ════════ HOJA: INICIO ════════ */
     function hojaInicio() {
-      return '<div class="tm-hero"><div class="tm-hero-k">🧭 Recopilación de datos para metas · ' + Y + '</div><h2>Tu consultorio en ' + A27 + ': cuánto vender, cómo lograrlo y qué medir cada mes</h2><p>Taller OdontoAsesores · Plantilla de trabajo</p></div>' +
+      return '<div class="tm-hero"><div class="tm-hero-k">🧭 Recopilación de datos para metas</div><h2>Tu consultorio en ' + A27 + ': cuánto vender, cómo lograrlo y qué medir cada mes</h2><p>Taller OdontoAsesores · Plantilla de trabajo</p></div>' +
         '<div class="tm-resumen">' +
           '<button type="button" class="tm-kpi" data-ir="meta"><span class="k-lbl">Meta mensual ' + A27 + '</span><span class="k-val" id="iMeta"></span><span class="k-sub">La misma todos los meses · ver Meta</span></button>' +
           '<button type="button" class="tm-kpi" data-ir="meta"><span class="k-lbl">% de utilidad con tu meta</span><span class="k-val" id="iUtil"></span><span class="k-sub" id="iUtilSub"></span></button>' +
@@ -925,7 +934,7 @@
     var selAnio = document.getElementById('anioSelect');
     for (var ya = ANIO_MIN; ya <= ANIO_MAX; ya++) {
       var op = document.createElement('option'); op.value = ya;
-      op.textContent = ya + (localStorage.getItem(claveDe(ya)) ? '' : ' · sin datos');
+      op.textContent = ya + (ya === ANIO_CURSO ? ' (año en curso)' : '') + (localStorage.getItem(claveDe(ya)) ? '' : ' · sin datos');
       selAnio.appendChild(op);
     }
     selAnio.value = String(Y);
