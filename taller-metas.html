@@ -6,7 +6,7 @@
   <script src="nube.js?v=2"></script>
   <script src="descargas.js?v=3"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Taller de Metas 2027 | IPS Fernández O&M</title>
+  <title>Recopilación de datos para metas | IPS Fernández O&M</title>
   <script src="tema.js?v=3"></script>
   <link rel="stylesheet" href="light-theme.css?v=3" />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
@@ -51,6 +51,17 @@
     .btn-descargar:hover { background: rgba(180,154,98,0.12); border-color: rgba(180,154,98,0.35); color: #8a7444; }
     .tm-guardado { font-size: 12px; font-weight: 600; color: #7a5c1e; background: rgba(180,154,98,0.14); border: 1px solid rgba(180,154,98,0.35); padding: 6px 12px; border-radius: 20px; opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; }
     .tm-guardado.ver { opacity: 1; }
+    /* Selector de año (se puede usar también en solo lectura) */
+    .tm-anio-lbl { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #9c8c72; }
+    .tm-anio { font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 700; color: #7a5c1e; background: rgba(255,255,255,0.8); border: 1px solid rgba(180,154,98,0.45); border-radius: 8px; padding: 9px 12px; cursor: pointer; outline: none; }
+    .tm-anio:focus { border-color: #b49a62; box-shadow: 0 0 0 3px rgba(180,154,98,0.22); }
+    body.solo-lectura .main select.tm-anio { pointer-events: auto !important; opacity: 1 !important; }
+    /* Aviso de año sin datos */
+    .tm-nuevo { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; background: rgba(201,168,76,0.12); border: 1px solid rgba(201,168,76,0.40); border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; }
+    .tm-nuevo[hidden] { display: none; }
+    .tm-nuevo-txt { flex: 1; min-width: 220px; font-size: 13px; color: #3a2e1c; line-height: 1.5; }
+    .tm-traer { font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; background: linear-gradient(135deg, #b49a62, #d4c39a); color: #1a1208; border: none; border-radius: 8px; padding: 10px 16px; cursor: pointer; white-space: nowrap; }
+    .tm-traer:hover { opacity: 0.88; }
 
     /* ── Pestañas (una por hoja del libro) ── */
     .tm-tabs { display: flex; gap: 4px; background: rgba(255,255,255,0.55); border: 1px solid rgba(0,0,0,0.08); border-radius: 10px; padding: 4px; margin-bottom: 20px; overflow-x: auto; max-width: 100%; scrollbar-width: thin; }
@@ -135,6 +146,8 @@
 
     /* ── Inicio ── */
     .tm-hero { background: linear-gradient(135deg, rgba(255,255,255,0.75), rgba(250,245,234,0.9)); border: 1px solid rgba(180,154,98,0.30); border-radius: 16px; padding: 22px 24px; margin-bottom: 18px; box-shadow: 0 4px 18px rgba(120,98,40,0.07); }
+    .tm-hero-k { font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: #7a5c1e; margin-bottom: 8px; }
+    html[data-theme="oscuro"] .tm-hero-k { color: var(--o-dorado, #d6b56c); }
     .tm-hero h2 { font-family: 'Playfair Display', serif; font-size: 23px; color: #1a1208; line-height: 1.3; }
     .tm-hero p { font-size: 13px; color: #5a4e3a; font-style: italic; margin-top: 6px; }
     .tm-resumen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
@@ -185,6 +198,8 @@
       .page-title { font-size: 20px; }
       .topbar-actions { width: 100%; }
       .topbar-actions .btn-descargar { flex: 1 1 100%; min-height: 44px; }
+      .topbar-actions .tm-anio { flex: 1; min-height: 44px; }
+      .tm-traer { width: 100%; min-height: 44px; white-space: normal; }
       .tm-tab { padding: 10px 12px; min-height: 40px; }
       .tm-panel { padding: 16px 14px; }
       .tm-h { font-size: 19px; }
@@ -226,6 +241,11 @@
     html[data-theme="oscuro"] .tm-tab.active, html[data-theme="oscuro"] .tm-paso-n { background: rgba(214,181,108,0.18) !important; color: var(--o-dorado, #d6b56c) !important; }
     html[data-theme="oscuro"] .tm-destacado { background: rgba(214,181,108,0.12) !important; border-color: var(--o-borde-dorado, rgba(214,181,108,0.38)) !important; color: var(--o-dorado-claro, #e8cf94) !important; }
     html[data-theme="oscuro"] .tm-ir, html[data-theme="oscuro"] .btn-descargar { background: var(--o-boton, rgba(255,236,200,0.07)) !important; color: var(--o-dorado, #d6b56c) !important; border-color: var(--o-borde-dorado, rgba(214,181,108,0.38)) !important; }
+    html[data-theme="oscuro"] .tm-anio { background: var(--o-campo, #17140f) !important; color: var(--o-dorado, #d6b56c) !important; border-color: var(--o-borde-dorado, rgba(214,181,108,0.38)) !important; }
+    html[data-theme="oscuro"] .tm-anio-lbl { color: var(--o-tenue, #ab9d84) !important; }
+    html[data-theme="oscuro"] .tm-nuevo { background: rgba(214,181,108,0.10) !important; border-color: var(--o-borde-dorado, rgba(214,181,108,0.38)) !important; }
+    html[data-theme="oscuro"] .tm-nuevo-txt { color: var(--o-cuerpo, #ddd1bb) !important; }
+    html[data-theme="oscuro"] .tm-traer { background: var(--o-dorado, #d6b56c) !important; color: var(--o-sobre-dorado, #1f1a12) !important; }
     html[data-theme="oscuro"] .tm-guardado { background: rgba(214,181,108,0.12) !important; border-color: var(--o-borde-dorado, rgba(214,181,108,0.38)) !important; }
     html[data-theme="oscuro"] .tm-fila { border-bottom-color: var(--o-borde, rgba(232,210,170,0.10)) !important; }
     /* Casillas editables (amarillo dorado suave) y calculadas */
@@ -266,7 +286,7 @@
       <div class="nav-divider"></div>
       <div class="nav-section">IPS Fernández O&amp;M</div>
       <a href="metas.html" class="nav-item"><span class="nav-icon">🎯</span> Metas</a>
-      <a href="taller-metas.html" class="nav-item active"><span class="nav-icon">🧭</span> Taller de Metas 2027</a>
+      <a href="taller-metas.html" class="nav-item active"><span class="nav-icon">🧭</span> Recopilación de datos para metas</a>
       <div class="nav-divider"></div>
       <a href="ajustes.html" class="nav-item"><span class="nav-icon">⚙</span> Ajustes</a>
     </nav>
@@ -286,15 +306,21 @@
   <main class="main tm">
     <div class="topbar">
       <div>
-        <h1 class="page-title">Taller de Metas <span>2027</span></h1>
+        <h1 class="page-title">Recopilación de datos para <span>metas <b id="tmAnioTit">2027</b></span></h1>
         <div class="page-sub">Cuánto vender, cómo lograrlo y qué medir cada mes · método del Taller OdontoAsesores</div>
       </div>
       <div class="topbar-actions">
         <span class="tm-guardado" id="tmGuardado" aria-live="polite">✓ Guardado</span>
-        <button class="btn-descargar" onclick="bajarTaller()" title="Descargar el taller en Excel, Word o Google Drive">↓ Descargar</button>
+        <label class="tm-anio-lbl" for="anioSelect">Año de la meta</label>
+        <select class="tm-anio libre" id="anioSelect" aria-label="Año de la meta"></select>
+        <button class="btn-descargar" onclick="bajarTaller()" title="Descargar en Excel, Word o Google Drive">↓ Descargar</button>
       </div>
     </div>
 
+    <div class="tm-nuevo" id="tmNuevo" hidden>
+      <div class="tm-nuevo-txt" id="tmNuevoTxt"></div>
+      <button type="button" class="tm-traer" id="tmTraer"></button>
+    </div>
     <nav class="tm-tabs" id="tmTabs" aria-label="Hojas del taller"></nav>
     <div id="tmHojas"></div>
   </main>
@@ -303,29 +329,42 @@
   <script src="animo.js?v=16"></script>
   <script src="taller-calculos.js?v=1"></script>
   <script>
-  /* ════════ TALLER DE METAS 2027 ════════
+  /* ════════ RECOPILACIÓN DE DATOS PARA METAS (Taller de Metas) ════════
      Pantalla del taller: arma las 8 hojas, lee lo que escribe el usuario,
-     guarda todo en 'taller_metas_2027' (se sincroniza solo con la nube) y
+     guarda cada año en 'taller_metas_<año>' (se sincroniza solo con la nube) y
      pinta los resultados que calcula taller-calculos.js. */
   (function () {
-    var T = window.TallerCalc, CLAVE = 'taller_metas_2027';
+    var T = window.TallerCalc;
+    /* ── Año de la meta: ?anio=Y, o el último abierto en esta pestaña, o el más
+       reciente que tenga datos, o 2027. Cada año guarda aparte: 'taller_metas_<Y>'. */
+    var ANIO_MIN = 2026, ANIO_MAX = 2035;
+    function claveDe(a) { return 'taller_metas_' + a; }
+    function anioValido(a) { a = parseInt(a, 10); return a >= ANIO_MIN && a <= ANIO_MAX ? a : null; }
+    var Y = anioValido(new URLSearchParams(location.search).get('anio'));
+    if (!Y) { try { Y = anioValido(sessionStorage.getItem('taller_anio')); } catch (e) {} }
+    if (!Y) { for (var a = ANIO_MAX; a >= ANIO_MIN && !Y; a--) if (localStorage.getItem(claveDe(a))) Y = a; }
+    if (!Y) Y = T.ANIO_LIBRO;
+    try { sessionStorage.setItem('taller_anio', String(Y)); } catch (e) {}
+    var CLAVE = claveDe(Y), A27 = Y, A26 = Y - 1, A25 = Y - 2, A24 = Y - 3, A23 = Y - 4;
+    document.title = 'Recopilación de datos para metas ' + Y + ' | IPS Fernández O&M';
+    document.getElementById('tmAnioTit').textContent = Y;
     var MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
     var MES3 = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
     var HOJAS = [
       ['inicio', '🧭 Inicio', 'Cómo usar el taller y resumen'],
-      ['datos', '📋 Mis datos', 'Consultorio, ventas 2026, costos y tratamientos estrella'],
+      ['datos', '📋 Mis datos', 'Consultorio, ventas ' + A26 + ', costos y tratamientos estrella'],
       ['meta', '🎯 Meta', 'Cuánto vender y si te deja la utilidad que esperas'],
       ['trat', '🦷 Tratamientos', 'La meta en cantidades y la revisión de tu agenda'],
       ['vendidos', '🧾 Tratamientos vendidos', 'Cuántos hiciste de cada tratamiento cada mes'],
       ['tablero', '📊 Tablero', 'Los 5 indicadores de cada mes'],
-      ['comparativo', '📈 2026 vs 2027', 'Ventas 2026 frente a la meta y lo real de 2027'],
+      ['comparativo', '📈 ' + A26 + ' vs ' + A27 + '', 'Ventas ' + A26 + ' frente a la meta y lo real de ' + A27 + ''],
       ['revision', '🔍 Revisión', 'Revisión mensual y trimestral']
     ];
     var estado = cargar(), r = null;
     var soloLectura = typeof window.puedeEditar === 'function' ? !window.puedeEditar('metas') : false;
 
     function cargar() {
-      try { return T.normalizar(JSON.parse(localStorage.getItem(CLAVE) || 'null')); } catch (e) { return T.estadoInicial(); }
+      try { return T.normalizar(JSON.parse(localStorage.getItem(CLAVE) || 'null'), Y); } catch (e) { return T.estadoInicial(Y); }
     }
     var tGuardado;
     function guardar() {
@@ -367,9 +406,9 @@
 
     /* ════════ HOJA: INICIO ════════ */
     function hojaInicio() {
-      return '<div class="tm-hero"><h2>Tu consultorio en 2027: cuánto vender, cómo lograrlo y qué medir cada mes</h2><p>Taller OdontoAsesores · Plantilla de trabajo</p></div>' +
+      return '<div class="tm-hero"><div class="tm-hero-k">🧭 Recopilación de datos para metas · ' + Y + '</div><h2>Tu consultorio en ' + A27 + ': cuánto vender, cómo lograrlo y qué medir cada mes</h2><p>Taller OdontoAsesores · Plantilla de trabajo</p></div>' +
         '<div class="tm-resumen">' +
-          '<button type="button" class="tm-kpi" data-ir="meta"><span class="k-lbl">Meta mensual 2027</span><span class="k-val" id="iMeta"></span><span class="k-sub">La misma todos los meses · ver Meta</span></button>' +
+          '<button type="button" class="tm-kpi" data-ir="meta"><span class="k-lbl">Meta mensual ' + A27 + '</span><span class="k-val" id="iMeta"></span><span class="k-sub">La misma todos los meses · ver Meta</span></button>' +
           '<button type="button" class="tm-kpi" data-ir="meta"><span class="k-lbl">% de utilidad con tu meta</span><span class="k-val" id="iUtil"></span><span class="k-sub" id="iUtilSub"></span></button>' +
           '<button type="button" class="tm-kpi" data-ir="trat"><span class="k-lbl">Uso de la agenda</span><span class="k-val" id="iAgenda"></span><span class="k-sub" id="iAgendaSub"></span></button>' +
           '<button type="button" class="tm-kpi" data-ir="tablero"><span class="k-lbl">Cumplimiento acumulado</span><span class="k-val" id="iAcum"></span><span class="k-sub" id="iAcumSub"></span></button>' +
@@ -380,11 +419,11 @@
             paso(2, 'Sesión 1', 'Pasa a \'Mis datos\' (bloques A a D) los datos que anotaste en tu hoja de datos.', ir('datos')) +
             paso(3, 'Sesión 1', '\'Meta\' (cuánto vender y si te deja la utilidad que esperas).', ir('meta')) +
             paso(4, 'Sesión 2', 'Llena tus tratamientos estrella (bloque E de \'Mis datos\') y trabaja \'Tratamientos\'.', ir('datos', 'Bloque E de Mis datos') + ir('trat')) +
-            paso(5, 'Cada mes de 2027', 'Llena \'Tratamientos vendidos\' y \'Tablero\', y haz la \'Revisión\' (30 minutos).', ir('vendidos') + ir('tablero') + ir('revision')) +
+            paso(5, 'Cada mes de ' + A27 + '', 'Llena \'Tratamientos vendidos\' y \'Tablero\', y haz la \'Revisión\' (30 minutos).', ir('vendidos') + ir('tablero') + ir('revision')) +
           '</div>' +
           '<p class="tm-destacado">¿Vas a abrir tu consultorio? Escoge \'No (estoy empezando)\' abajo y, en \'Mis datos\', la categoría de cada tratamiento: el % de costos sale solo.</p>') +
         panel('Datos generales',
-          fila('¿Tienes ventas de 2026?', inp('inicio.modo', 'sel', { opciones: T.MODOS, aria: '¿Tienes ventas de 2026?' }), 'Si estás empezando, tu meta sale de tus costos fijos y del % aproximado de tus tratamientos.') +
+          fila('¿Tienes ventas de ' + A26 + '?', inp('inicio.modo', 'sel', { opciones: T.MODOS, aria: '¿Tienes ventas de ' + A26 + '?' }), 'Si estás empezando, tu meta sale de tus costos fijos y del % aproximado de tus tratamientos.') +
           fila('Unidades odontológicas', inp('inicio.unidades', 'num', { aria: 'Unidades odontológicas' }), 'Sillas. La capacidad la ponen las unidades, no las personas.') +
           fila('Odontólogos (informativo)', inp('inicio.odontologos', 'num', { aria: 'Odontólogos' }), 'Incluye los que van por turnos o por prestación de servicios. No afecta los cálculos.')) +
         panel('Convenciones',
@@ -416,7 +455,7 @@
       var B = '';
       for (var m = 0; m < 12; m++) {
         var nota = m === 0 ? 'Suma caja (efectivo), transferencias y datáfono. El extracto bancario solo no basta.' : (m === 11 ? 'Si lo dejas vacío, se usa el promedio de enero a noviembre.' : '');
-        B += fila(m === 11 ? 'Diciembre 2026 (estimado, opcional)' : MESES[m] + ' 2026', inp('datos.ventas2026.' + m, 'moneda', { aria: 'Ventas ' + MESES[m] + ' 2026' }), nota);
+        B += fila(m === 11 ? 'Diciembre ' + A26 + ' (estimado, opcional)' : MESES[m] + ' ' + A26 + '', inp('datos.ventas2026.' + m, 'moneda', { aria: 'Ventas ' + MESES[m] + ' ' + A26 + '' }), nota);
       }
       var CF = T.COSTOS_FIJOS.map(function (c) {
         var nota = c[0] === 'creditos' ? 'No es gasto contable, pero lo debes cubrir.' : (c[0] === 'salario' ? 'Lo que le pagarías a otro odontólogo por tu trabajo. Si te pagas por %, déjalo en 0 y ponlo en costos variables.' : '');
@@ -440,12 +479,12 @@
       var ref = T.CATEGORIAS.map(function (c) {
         return '<tr><td>' + esc(c.nombre) + '</td><td class="num">' + Math.round(c.bajo * 100) + '%</td><td class="num medio">' + Math.round(c.medio * 100) + '%</td><td class="num">' + Math.round(c.alto * 100) + '%</td><td>' + esc(c.nota) + '</td></tr>';
       }).join('');
-      return encabezado('Mis datos 2026', 'Se llena en el taller con tu hoja de datos. Escribe en las casillas amarillas; se aceptan datos aproximados.') +
+      return encabezado('Mis datos ' + A26 + '', 'Se llena en el taller con tu hoja de datos. Escribe en las casillas amarillas; se aceptan datos aproximados.') +
         leer([
           'Bloques A a D: se llenan en la sesión 1 con tu hoja de datos. El bloque E (tratamientos estrella) es de la sesión 2; si estás empezando, llénalo en la sesión 1.',
           'Ventas = todo el dinero recibido por tratamientos: suma caja (efectivo), transferencias y datáfono. El extracto bancario solo no basta.',
-          'Si dejas vacío diciembre de 2026, las ventas del año se calculan con el promedio de enero a noviembre × 12.',
-          'Los totales de años anteriores (2023 a 2025) son opcionales: te ayudan a escoger un crecimiento realista en la hoja Meta.',
+          'Si dejas vacío diciembre de ' + A26 + ', las ventas del año se calculan con el promedio de enero a noviembre × 12.',
+          'Los totales de años anteriores (' + A23 + ' a ' + A25 + ') son opcionales: te ayudan a escoger un crecimiento realista en la hoja Meta.',
           'Tu propio pago: si te pagas un salario fijo, va en costos fijos; si te pagas un % como un especialista, va en costos variables.',
           'El % de costos variables sale de dividir los costos variables del periodo entre las ventas de ese mismo periodo (el año de enero a noviembre o el último trimestre).',
           'Si estás empezando, ese % sale de las categorías de tus tratamientos (bloque E y tabla de referencias) más el % del datáfono.'
@@ -453,16 +492,16 @@
         panel('A. Consultorio',
           fila('Horas abiertas al mes, por unidad', inp('datos.horas_mes', 'dec', { aria: 'Horas abiertas al mes, por unidad' }), 'Horas que abres de lunes a sábado en una semana × 4. Ej.: 8 h × 5 días = 40 h × 4 = 160 h.') +
           fila('Días que abres por semana', inp('datos.dias_semana', 'dec', { aria: 'Días que abres por semana' }), '')) +
-        panel('B. Ventas 2026 · todo el dinero recibido por tratamientos', B +
-          fila('Promedio mensual 2026', out('dProm'), '', 'fuerte') +
-          fila('Ventas del año 2026', out('dAnio', 'clave'), '', 'fuerte') +
+        panel('B. Ventas ' + A26 + ' · todo el dinero recibido por tratamientos', B +
+          fila('Promedio mensual ' + A26 + '', out('dProm'), '', 'fuerte') +
+          fila('Ventas del año ' + A26 + '', out('dAnio', 'clave'), '', 'fuerte') +
           '<h4 class="tm-subbloque">Opcional: totales de años anteriores (te ayudan a escoger un crecimiento realista)</h4>' +
-          fila('Ventas totales 2023 (opcional)', inp('datos.ventas_2023', 'moneda', { aria: 'Ventas totales 2023' }), '') +
-          fila('Ventas totales 2024 (opcional)', inp('datos.ventas_2024', 'moneda', { aria: 'Ventas totales 2024' }), '') +
-          fila('Ventas totales 2025 (opcional)', inp('datos.ventas_2025', 'moneda', { aria: 'Ventas totales 2025' }), '')) +
+          fila('Ventas totales ' + A23 + ' (opcional)', inp('datos.ventas_2023', 'moneda', { aria: 'Ventas totales ' + A23 + '' }), '') +
+          fila('Ventas totales ' + A24 + ' (opcional)', inp('datos.ventas_2024', 'moneda', { aria: 'Ventas totales ' + A24 + '' }), '') +
+          fila('Ventas totales ' + A25 + ' (opcional)', inp('datos.ventas_2025', 'moneda', { aria: 'Ventas totales ' + A25 + '' }), '')) +
         panel('C. Costos fijos mensuales', CF + libres + fila('Total costos fijos', out('dCF', 'clave'), '', 'fuerte')) +
         panel('D. Costos variables',
-          fila('Periodo', inp('datos.periodo', 'sel', { opciones: T.PERIODOS, aria: 'Periodo' }), 'Usa la información del último trimestre o la del año si la tienes.') + CV +
+          fila('Periodo', inp('datos.periodo', 'sel', { opciones: T.periodos(Y), aria: 'Periodo' }), 'Usa la información del último trimestre o la del año si la tienes.') + CV +
           fila('Total del periodo', out('dCV'), '', 'fuerte') +
           fila('Ventas del mismo periodo', out('dVP'), '') +
           fila('% de costos variables calculado', out('dPctCalc'), '') +
@@ -473,29 +512,29 @@
           '<p class="tm-nota-pie">Si estás empezando: en \'Cantidad al mes\' escribe cuántos crees que harás de cada uno, y escoge la categoría. El % aparece solo.</p>') +
         panel('Referencias: materiales y laboratorio como % del precio (solo si estás empezando)',
           '<div class="tm-scroll"><table class="tm-tabla t-ref"><thead><tr><th>Categoría</th><th>Bajo</th><th>Medio (se usa)</th><th>Alto</th><th>Nota</th></tr></thead><tbody>' + ref + '</tbody></table></div>' +
-          '<p class="tm-nota-pie">Fuente: matrices financieras de 10 consultorios asesorados por OdontoAsesores (Bogotá, Cajicá, Cali, Medellín, Pasto y Yopal), nov. 2026.</p>');
+          '<p class="tm-nota-pie">Fuente: matrices financieras de 10 consultorios asesorados por OdontoAsesores (Bogotá, Cajicá, Cali, Medellín, Pasto y Yopal), nov. ' + A26 + '.</p>');
     }
 
     /* ════════ HOJA: META ════════ */
     function hojaMeta() {
-      return encabezado('Meta de ventas 2027', 'Paso 1: cuánto vender. Paso 2: si esa meta te deja la utilidad que esperas.') +
+      return encabezado('Meta de ventas ' + A27 + '', 'Paso 1: cuánto vender. Paso 2: si esa meta te deja la utilidad que esperas.') +
         leer([
-          'Paso 1: tu meta mensual = ventas del año 2026 × (1 + el crecimiento que quieres) ÷ 12. La anual es la mensual × 12; por semana, la mensual ÷ 4; por día, la semanal ÷ los días que abres.',
+          'Paso 1: tu meta mensual = ventas del año ' + A26 + ' × (1 + el crecimiento que quieres) ÷ 12. La anual es la mensual × 12; por semana, la mensual ÷ 4; por día, la semanal ÷ los días que abres.',
           'La meta es la misma todos los meses. En los meses flojos quedarás por debajo y en los fuertes por encima: lo que cuenta es el acumulado.',
-          'Tu crecimiento de años anteriores es el promedio de 2024 frente a 2023, 2025 frente a 2024 y 2026 frente a 2025. Solo aparece si escribes en \'Mis datos\' tus ventas de años anteriores y el crecimiento que quieres.',
+          'Tu crecimiento de años anteriores es el promedio de ' + A24 + ' frente a ' + A23 + ', ' + A25 + ' frente a ' + A24 + ' y ' + A26 + ' frente a ' + A25 + '. Solo aparece si escribes en \'Mis datos\' tus ventas de años anteriores y el crecimiento que quieres.',
           'Paso 2: ventas mínimas al mes = costos fijos ÷ (margen de contribución − utilidad que esperas). Margen de contribución = 1 − % de costos variables: de cada $100.000 que vendes, lo que queda para costos fijos y utilidad.',
           'Si estás empezando, no llenes el crecimiento: tu meta sale del Paso 2 (ventas mínimas).',
           'El % de utilidad con tu meta se pinta verde si llega a la utilidad que esperas y rojo si no.'
         ]) +
         panel('Paso 1. ¿Cuánto debo vender?',
-          fila('Ventas del año 2026', out('mVentas'), '') +
-          fila('Crecimiento que quieres frente a 2026', inp('meta.crecimiento', 'pct', { aria: 'Crecimiento que quieres frente a 2026', ph: '%' }), 'Si estás empezando, no lo llenes: tu meta sale del Paso 2 (ventas mínimas).') +
-          fila('Meta mensual 2027', out('mMeta', 'clave'), 'La misma todos los meses. En los meses flojos quedarás por debajo y en los fuertes por encima: lo que cuenta es el acumulado.', 'fuerte') +
-          fila('Meta anual 2027', out('mAnual'), '', 'fuerte') +
+          fila('Ventas del año ' + A26 + '', out('mVentas'), '') +
+          fila('Crecimiento que quieres frente a ' + A26 + '', inp('meta.crecimiento', 'pct', { aria: 'Crecimiento que quieres frente a ' + A26 + '', ph: '%' }), 'Si estás empezando, no lo llenes: tu meta sale del Paso 2 (ventas mínimas).') +
+          fila('Meta mensual ' + A27 + '', out('mMeta', 'clave'), 'La misma todos los meses. En los meses flojos quedarás por debajo y en los fuertes por encima: lo que cuenta es el acumulado.', 'fuerte') +
+          fila('Meta anual ' + A27 + '', out('mAnual'), '', 'fuerte') +
           fila('Meta por semana', out('mSemana'), '') +
           fila('Meta por día', out('mDia'), '') +
-          fila('Tu crecimiento de años anteriores', out('mHist'), 'Este dato y la lectura de tu crecimiento solo aparecen si escribes en \'Mis datos\' tus ventas de años anteriores (2023 a 2025) y el crecimiento que quieres.') +
-          fila('&nbsp;&nbsp;&nbsp;2024 · 2025 · 2026', '<div class="tm-trio"><div><small>2024</small>' + out('mC1') + '</div><div><small>2025</small>' + out('mC2') + '</div><div><small>2026</small>' + out('mC3') + '</div></div>', 'Crecimiento de cada año frente al anterior.', 'trio') +
+          fila('Tu crecimiento de años anteriores', out('mHist'), 'Este dato y la lectura de tu crecimiento solo aparecen si escribes en \'Mis datos\' tus ventas de años anteriores (' + A23 + ' a ' + A25 + ') y el crecimiento que quieres.') +
+          fila('&nbsp;&nbsp;&nbsp;' + A24 + ' · ' + A25 + ' · ' + A26 + '', '<div class="tm-trio"><div><small>' + A24 + '</small>' + out('mC1') + '</div><div><small>' + A25 + '</small>' + out('mC2') + '</div><div><small>' + A26 + '</small>' + out('mC3') + '</div></div>', 'Crecimiento de cada año frente al anterior.', 'trio') +
           fila('Lectura de tu crecimiento', out('mLectura', 'texto'), undefined, 'ancha texto-largo')) +
         panel('Paso 2. ¿Esa meta me deja la utilidad que espero?',
           fila('Costos fijos mensuales', out('mCF'), '') +
@@ -505,7 +544,7 @@
           fila('Utilidad que esperas (antes de impuestos)', inp('meta.utilidad', 'pct', { aria: 'Utilidad que esperas' }), '20% es la referencia del taller; puedes cambiarla. Se mide después de pagarte por tu trabajo clínico.') +
           fila('Utilidad mensual con tu meta', out('mUtilM'), '') +
           fila('% de utilidad con tu meta', out('mPctUtil', 'clave'), 'Verde: deja la utilidad que esperas · rojo: no la deja.', 'fuerte') +
-          fila('Crecimiento mínimo frente a 2026', out('mCrecMin'), '') +
+          fila('Crecimiento mínimo frente a ' + A26 + '', out('mCrecMin'), '') +
           fila('Diagnóstico', out('mDiag', 'diag'), undefined, 'ancha fuerte texto-largo') +
           fila('Utilidad anual con tu meta', out('mUtilA'), ''));
     }
@@ -547,14 +586,14 @@
 
     /* ════════ HOJA: TRATAMIENTOS VENDIDOS ════════ */
     function hojaVendidos() {
-      var th = '<th>Tratamiento</th><th>Meta al mes</th>' + MES3.map(function (m) { return '<th>' + m + ' 2027</th>'; }).join('') + '<th>Total año</th>';
+      var th = '<th>Tratamiento</th><th>Meta al mes</th>' + MES3.map(function (m) { return '<th>' + m + ' ' + A27 + '</th>'; }).join('') + '<th>Total año</th>';
       var filas = rango(T.N_TRAT, function (i) {
         return '<tr><td class="w-nom">' + out('vN' + i, 'nom') + '</td><td>' + out('vM' + i, 'clave') + '</td>' +
           rango(12, function (m) { return '<td>' + inp('vendidos.' + i + '.' + m, 'dec', { aria: 'Vendidos ' + (i + 1) + ' ' + MES3[m] }) + '</td>'; }) +
           '<td>' + out('vT' + i) + '</td></tr>';
       });
       var total = '<tr class="total"><td class="mes">Total</td><td>' + out('vMT') + '</td>' + rango(12, function (m) { return '<td>' + out('vTM' + m) + '</td>'; }) + '<td>' + out('vTA') + '</td></tr>';
-      return encabezado('Tratamientos vendidos en 2027', 'Escribe cada mes cuántos hiciste de cada tratamiento en la columna de ese mes. Verde: llegaste a la meta · amarillo: 90% o más · rojo: menos.') +
+      return encabezado('Tratamientos vendidos en ' + A27 + '', 'Escribe cada mes cuántos hiciste de cada tratamiento en la columna de ese mes. Verde: llegaste a la meta · amarillo: 90% o más · rojo: menos.') +
         leer([
           'La \'Meta al mes\' de cada tratamiento es su \'Cantidad final\' de la hoja Tratamientos: la meta fija de tu equipo todos los meses.',
           'Verde: llegaste a la meta · amarillo: 90% o más · rojo: menos. El color solo aparece cuando escribes la cantidad del mes y el tratamiento tiene meta.',
@@ -568,7 +607,7 @@
       var th = ['Mes', 'Meta del mes', 'Ventas del mes', '1. Cumplimiento del mes', 'Ventas acumuladas', 'Meta acumulada', '2. Cumplimiento acumulado', 'Tratamientos vendidos', 'Meta de tratamientos', '3. Cumplimiento de tratamientos', '4. Ticket promedio', 'Horas abiertas', 'Horas con paciente', '5. Ocupación']
         .map(function (h) { return '<th>' + h + '</th>'; }).join('');
       var filas = rango(12, function (m) {
-        return '<tr><td class="mes">' + MES3[m] + ' 2027</td><td>' + out('bB' + m) + '</td><td>' + inp('tablero.ventas.' + m, 'moneda', { aria: 'Ventas ' + MES3[m] + ' 2027', clase: 'ancho' }) + '</td>' +
+        return '<tr><td class="mes">' + MES3[m] + ' ' + A27 + '</td><td>' + out('bB' + m) + '</td><td>' + inp('tablero.ventas.' + m, 'moneda', { aria: 'Ventas ' + MES3[m] + ' ' + A27 + '', clase: 'ancho' }) + '</td>' +
           '<td>' + out('bD' + m) + '</td><td>' + out('bE' + m) + '</td><td>' + out('bF' + m) + '</td><td>' + out('bG' + m) + '</td><td>' + out('bH' + m) + '</td><td>' + out('bI' + m) + '</td>' +
           '<td>' + out('bJ' + m) + '</td><td>' + out('bK' + m) + '</td><td>' + out('bL' + m) + '</td><td>' + inp('tablero.horas.' + m, 'dec', { aria: 'Horas con paciente ' + MES3[m] }) + '</td><td>' + out('bN' + m) + '</td></tr>';
       });
@@ -589,22 +628,22 @@
         '<section class="tm-panel"><div class="tm-chart-tit">Ventas acumuladas frente a meta acumulada</div><div class="tm-chart"><canvas id="gAcum" aria-label="Gráfica de ventas acumuladas frente a meta acumulada" role="img"></canvas></div></section>';
     }
 
-    /* ════════ HOJA: 2026 VS 2027 ════════ */
+    /* ════════ HOJA: ' + A26 + ' VS ' + A27 + ' ════════ */
     function hojaComparativo() {
-      var th = ['Mes', 'Ventas 2026', 'Meta 2027', 'La meta frente a 2026', 'Ventas reales 2027', 'Real frente a 2026', 'Real frente a la meta'].map(function (h) { return '<th>' + h + '</th>'; }).join('');
+      var th = ['Mes', 'Ventas ' + A26 + '', 'Meta ' + A27 + '', 'La meta frente a ' + A26 + '', 'Ventas reales ' + A27 + '', 'Real frente a ' + A26 + '', 'Real frente a la meta'].map(function (h) { return '<th>' + h + '</th>'; }).join('');
       var cols = ['B', 'C', 'D', 'E', 'F', 'G'];
       var filas = rango(12, function (m) { return '<tr><td class="mes">' + MESES[m] + '</td>' + cols.map(function (c) { return '<td>' + out('c' + c + m) + '</td>'; }).join('') + '</tr>'; });
       var total = '<tr class="total"><td class="mes">Total</td>' + cols.map(function (c) { return '<td>' + out('c' + c + 'T') + '</td>'; }).join('') + '</tr>';
-      return encabezado('Ventas 2026 frente a 2027', 'Solo de referencia. Las ventas reales de 2027 vienen del Tablero.') +
+      return encabezado('Ventas ' + A26 + ' frente a ' + A27 + '', 'Solo de referencia. Las ventas reales de ' + A27 + ' vienen del Tablero.') +
         leer([
-          'Ventas 2026 vienen de \'Mis datos\'; la meta 2027 es la meta mensual; las ventas reales de 2027 vienen del Tablero. En esta hoja no se escribe nada.',
-          'Real frente a 2026: verde si vendiste igual o más que el mismo mes de 2026, rojo si menos.',
+          'Ventas ' + A26 + ' vienen de \'Mis datos\'; la meta ' + A27 + ' es la meta mensual; las ventas reales de ' + A27 + ' vienen del Tablero. En esta hoja no se escribe nada.',
+          'Real frente a ' + A26 + ': verde si vendiste igual o más que el mismo mes de ' + A26 + ', rojo si menos.',
           'Real frente a la meta: verde desde 100%, amarillo desde 90%, rojo por debajo.',
-          'Los totales de ventas reales comparan solo los meses que ya llenaste, contra esos mismos meses de 2026 y de la meta. Si no escribiste diciembre de 2026, se usa el promedio del año.'
+          'Los totales de ventas reales comparan solo los meses que ya llenaste, contra esos mismos meses de ' + A26 + ' y de la meta. Si no escribiste diciembre de ' + A26 + ', se usa el promedio del año.'
         ]) +
         '<section class="tm-panel"><div class="tm-scroll"><table class="tm-tabla"><thead><tr>' + th + '</tr></thead><tbody>' + filas + total + '</tbody></table></div>' +
-          '<p class="tm-nota-pie">Los totales de ventas reales comparan solo los meses que ya llenaste, contra esos mismos meses de 2026 y de la meta. Si no escribiste diciembre de 2026, se usa el promedio del año.</p></section>' +
-        '<section class="tm-panel"><div class="tm-chart-tit">Ventas 2026, meta 2027 y ventas reales 2027</div><div class="tm-chart"><canvas id="gComp" aria-label="Gráfica de ventas 2026, meta 2027 y ventas reales 2027" role="img"></canvas></div></section>';
+          '<p class="tm-nota-pie">Los totales de ventas reales comparan solo los meses que ya llenaste, contra esos mismos meses de ' + A26 + ' y de la meta. Si no escribiste diciembre de ' + A26 + ', se usa el promedio del año.</p></section>' +
+        '<section class="tm-panel"><div class="tm-chart-tit">Ventas ' + A26 + ', meta ' + A27 + ' y ventas reales ' + A27 + '</div><div class="tm-chart"><canvas id="gComp" aria-label="Gráfica de ventas ' + A26 + ', meta ' + A27 + ' y ventas reales ' + A27 + '" role="img"></canvas></div></section>';
     }
 
     /* ════════ HOJA: REVISIÓN ════════ */
@@ -617,7 +656,7 @@
           '<td>' + inp(p + 'responsable', 'texto', { aria: 'Responsable ' + MESES[m] }) + '</td><td>' + inp(p + 'limite', 'fecha', { aria: 'Fecha límite ' + MESES[m] }) + '</td></tr>';
       });
       var trim = rango(4, function (q) {
-        return '<tr><td class="mes">T' + (q + 1) + ' 2027</td><td>' + out('qB' + q) + '</td><td>' + inp('revision.costos_variables.' + q, 'moneda', { aria: 'Costos variables T' + (q + 1), clase: 'ancho' }) + '</td>' +
+        return '<tr><td class="mes">T' + (q + 1) + ' ' + A27 + '</td><td>' + out('qB' + q) + '</td><td>' + inp('revision.costos_variables.' + q, 'moneda', { aria: 'Costos variables T' + (q + 1), clase: 'ancho' }) + '</td>' +
           '<td>' + out('qD' + q) + '</td><td>' + out('qE' + q) + '</td><td>' + out('qF' + q, 'texto') + '</td><td>' + out('qG' + q) + '</td><td>' + out('qH' + q) + '</td></tr>';
       });
       return encabezado('Revisión mensual (30 minutos)', '1. ¿Qué indicador está en rojo?&nbsp; 2. ¿Cuál es la causa?&nbsp; 3. ¿Qué acción concreta tomas y quién la ejecuta?') +
@@ -709,7 +748,7 @@
       if (sem) el.classList.add('sem-' + sem);
     }
     function pintar() {
-      r = T.calcular(estado);
+      r = T.calcular(estado, Y);
       var d = r.datos, m = r.meta, t = r.tratamientos;
       // Inicio
       poner_('iMeta', M(m.metaMensual) || '—');
@@ -719,7 +758,7 @@
       poner_('iAgendaSub', T.esNum(t.usoAgenda) ? t.diagnostico : 'Completa horas y tratamientos');
       var ua = r.tablero.ultimoAcumulado;
       poner_('iAcum', ua ? P(ua.cumplAcum) : '—', ua ? ua.semCumplAcum : null);
-      poner_('iAcumSub', ua ? 'Hasta ' + MESES[ua.mes - 1].toLowerCase() + ' de 2027' : 'Se llena en el Tablero cada mes de 2027');
+      poner_('iAcumSub', ua ? 'Hasta ' + MESES[ua.mes - 1].toLowerCase() + ' de ' + A27 + '' : 'Se llena en el Tablero cada mes de ' + A27 + '');
       // Mis datos
       poner_('dProm', M(d.promedio)); poner_('dAnio', M(d.ventasAnio)); poner_('dCF', M(d.totalCostosFijos));
       poner_('dCV', M(d.totalCostosVariables)); poner_('dVP', M(d.ventasPeriodo)); poner_('dPctCalc', P(d.pctCVCalculado)); poner_('dPctUsa', P(d.pctCVUsado));
@@ -758,7 +797,7 @@
         poner_('bG' + i, P(f.cumplAcum), f.semCumplAcum); poner_('bH' + i, N0(f.tratVendidos)); poner_('bI' + i, N0(f.metaTrat)); poner_('bJ' + i, P(f.cumplTrat), f.semCumplTrat);
         poner_('bK' + i, M(f.ticket)); poner_('bL' + i, N1(f.horasAbiertas)); poner_('bN' + i, P(f.ocupacion));
       });
-      // 2026 vs 2027
+      // ' + A26 + ' vs ' + A27 + '
       r.comparativo.filas.forEach(function (f, i) {
         poner_('cB' + i, M(f.ventas2026)); poner_('cC' + i, M(f.meta2027)); poner_('cD' + i, P(f.metaVs2026)); poner_('cE' + i, M(f.real2027));
         poner_('cF' + i, P(f.realVs2026), f.semRealVs2026); poner_('cG' + i, P(f.realVsMeta), f.semRealVsMeta);
@@ -812,9 +851,9 @@
       if (visibleComp) {
         var f = r.comparativo.filas;
         var dsC = [
-          { label: 'Ventas 2026', data: f.map(function (x) { return x.ventas2026; }), backgroundColor: c.v2026, borderRadius: 4 },
-          { label: 'Meta 2027', data: f.map(function (x) { return x.meta2027; }), backgroundColor: c.meta27, borderRadius: 4 },
-          { label: 'Ventas reales 2027', data: f.map(function (x) { return x.real2027; }), backgroundColor: c.reales, borderRadius: 4 }
+          { label: 'Ventas ' + A26 + '', data: f.map(function (x) { return x.ventas2026; }), backgroundColor: c.v2026, borderRadius: 4 },
+          { label: 'Meta ' + A27 + '', data: f.map(function (x) { return x.meta2027; }), backgroundColor: c.meta27, borderRadius: 4 },
+          { label: 'Ventas reales ' + A27 + '', data: f.map(function (x) { return x.real2027; }), backgroundColor: c.reales, borderRadius: 4 }
         ];
         if (graficas.comp && graficas.comp.$tema === c.texto) { dsC.forEach(function (ds, i) { graficas.comp.data.datasets[i].data = ds.data; }); graficas.comp.update('none'); }
         else { if (graficas.comp) graficas.comp.destroy(); graficas.comp = new Chart(document.getElementById('gComp'), { type: 'bar', data: { labels: etiquetas, datasets: dsC }, options: opciones(c) }); graficas.comp.$tema = c.texto; }
@@ -826,18 +865,18 @@
     /* ════════ DESCARGA (Excel, Word o Drive) ════════ */
     window.bajarTaller = function () {
       if (!window.Descargas) return;
-      if (!r) r = T.calcular(estado);
+      if (!r) r = T.calcular(estado, Y);
       var e = estado, d = r.datos, m = r.meta, t = r.tratamientos, NUM = function (x) { return T.esNum(x) ? x : ''; };
       var kv = function (pares) { return pares.map(function (p) { return [p[0], p[1] == null ? '' : p[1]]; }); };
       var hojas = [];
       hojas.push({ nombre: 'Inicio', columnas: ['Dato', 'Valor'], filas: kv([
-        ['¿Tienes ventas de 2026?', e.inicio.modo], ['Unidades odontológicas', NUM(e.inicio.unidades)], ['Odontólogos (informativo)', NUM(e.inicio.odontologos)],
-        ['Meta mensual 2027', M(m.metaMensual)], ['% de utilidad con tu meta', P(m.pctUtilidad)], ['Uso de la agenda', P(t.usoAgenda)],
+        ['¿Tienes ventas de ' + A26 + '?', e.inicio.modo], ['Unidades odontológicas', NUM(e.inicio.unidades)], ['Odontólogos (informativo)', NUM(e.inicio.odontologos)],
+        ['Meta mensual ' + A27 + '', M(m.metaMensual)], ['% de utilidad con tu meta', P(m.pctUtilidad)], ['Uso de la agenda', P(t.usoAgenda)],
         ['Cumplimiento acumulado', r.tablero.ultimoAcumulado ? P(r.tablero.ultimoAcumulado.cumplAcum) + ' (hasta ' + MESES[r.tablero.ultimoAcumulado.mes - 1] + ')' : '']]) });
       var filasD = [['A. Consultorio', 'Horas abiertas al mes, por unidad', T.fmtNumero(e.datos.horas_mes, 1)], ['A. Consultorio', 'Días que abres por semana', T.fmtNumero(e.datos.dias_semana, 1)]];
-      MESES.forEach(function (mm, i) { filasD.push(['B. Ventas 2026', i === 11 ? 'Diciembre 2026 (estimado, opcional)' : mm + ' 2026', M(e.datos.ventas2026[i])]); });
-      filasD.push(['B. Ventas 2026', 'Promedio mensual 2026', M(d.promedio)], ['B. Ventas 2026', 'Ventas del año 2026', M(d.ventasAnio)],
-        ['B. Ventas 2026', 'Ventas totales 2023 (opcional)', M(e.datos.ventas_2023)], ['B. Ventas 2026', 'Ventas totales 2024 (opcional)', M(e.datos.ventas_2024)], ['B. Ventas 2026', 'Ventas totales 2025 (opcional)', M(e.datos.ventas_2025)]);
+      MESES.forEach(function (mm, i) { filasD.push(['B. Ventas ' + A26 + '', i === 11 ? 'Diciembre ' + A26 + ' (estimado, opcional)' : mm + ' ' + A26 + '', M(e.datos.ventas2026[i])]); });
+      filasD.push(['B. Ventas ' + A26 + '', 'Promedio mensual ' + A26 + '', M(d.promedio)], ['B. Ventas ' + A26 + '', 'Ventas del año ' + A26 + '', M(d.ventasAnio)],
+        ['B. Ventas ' + A26 + '', 'Ventas totales ' + A23 + ' (opcional)', M(e.datos.ventas_2023)], ['B. Ventas ' + A26 + '', 'Ventas totales ' + A24 + ' (opcional)', M(e.datos.ventas_2024)], ['B. Ventas ' + A26 + '', 'Ventas totales ' + A25 + ' (opcional)', M(e.datos.ventas_2025)]);
       T.COSTOS_FIJOS.forEach(function (c) { filasD.push(['C. Costos fijos mensuales', c[1], M(e.datos.costos_fijos[c[0]])]); });
       e.datos.otros_fijos.forEach(function (o) { if (o.nombre || T.esNum(o.valor)) filasD.push(['C. Costos fijos mensuales', o.nombre || 'Otro', M(o.valor)]); });
       filasD.push(['C. Costos fijos mensuales', 'Total costos fijos', M(d.totalCostosFijos)], ['D. Costos variables', 'Periodo', e.datos.periodo]);
@@ -851,12 +890,12 @@
       });
       hojas.push({ nombre: 'Mis datos', columnas: ['Bloque', 'Concepto', 'Valor'], filas: filasD });
       hojas.push({ nombre: 'Meta', columnas: ['Paso', 'Concepto', 'Valor'], filas: [
-        ['Paso 1', 'Ventas del año 2026', M(m.ventas2026)], ['Paso 1', 'Crecimiento que quieres frente a 2026', P(e.meta.crecimiento)], ['Paso 1', 'Meta mensual 2027', M(m.metaMensual)],
-        ['Paso 1', 'Meta anual 2027', M(m.metaAnual)], ['Paso 1', 'Meta por semana', M(m.metaSemana)], ['Paso 1', 'Meta por día', M(m.metaDia)],
-        ['Paso 1', 'Tu crecimiento de años anteriores', P(m.crecimientoHistorico)], ['Paso 1', '2024 · 2025 · 2026', m.crecimientos.map(P).join(' · ')], ['Paso 1', 'Lectura de tu crecimiento', m.lectura || ''],
+        ['Paso 1', 'Ventas del año ' + A26 + '', M(m.ventas2026)], ['Paso 1', 'Crecimiento que quieres frente a ' + A26 + '', P(e.meta.crecimiento)], ['Paso 1', 'Meta mensual ' + A27 + '', M(m.metaMensual)],
+        ['Paso 1', 'Meta anual ' + A27 + '', M(m.metaAnual)], ['Paso 1', 'Meta por semana', M(m.metaSemana)], ['Paso 1', 'Meta por día', M(m.metaDia)],
+        ['Paso 1', 'Tu crecimiento de años anteriores', P(m.crecimientoHistorico)], ['Paso 1', '' + A24 + ' · ' + A25 + ' · ' + A26 + '', m.crecimientos.map(P).join(' · ')], ['Paso 1', 'Lectura de tu crecimiento', m.lectura || ''],
         ['Paso 2', 'Costos fijos mensuales', M(m.costosFijos)], ['Paso 2', '% de costos variables', P(m.pctCV)], ['Paso 2', 'Ventas mínimas al mes para tu utilidad', M(m.ventasMinimas)],
         ['Paso 2', 'Margen de contribución', P(m.margen)], ['Paso 2', 'Utilidad que esperas (antes de impuestos)', P(e.meta.utilidad)], ['Paso 2', 'Utilidad mensual con tu meta', M(m.utilidadMensual)],
-        ['Paso 2', '% de utilidad con tu meta', P(m.pctUtilidad)], ['Paso 2', 'Crecimiento mínimo frente a 2026', P(m.crecimientoMinimo)], ['Paso 2', 'Diagnóstico', m.diagnostico],
+        ['Paso 2', '% de utilidad con tu meta', P(m.pctUtilidad)], ['Paso 2', 'Crecimiento mínimo frente a ' + A26 + '', P(m.crecimientoMinimo)], ['Paso 2', 'Diagnóstico', m.diagnostico],
         ['Paso 2', 'Utilidad anual con tu meta', M(m.utilidadAnual)]] });
       var filasT = t.filas.filter(function (f) { return f.nombre; }).map(function (f) {
         return [f.nombre, NUM(f.precio), NUM(f.cantidad), NUM(f.horas), NUM(f.ventasHoy), NUM(f.metaMes), NUM(f.metaSemana), NUM(f.tuCantidad), NUM(f.cantidadFinal), NUM(f.ventasFinal), NUM(f.horasMes)];
@@ -867,22 +906,59 @@
       hojas.push({ nombre: 'Tratamientos', columnas: ['Tratamiento', 'Precio', t.rotulos.hoyAlMes, 'Horas de silla', t.rotulos.ventasHoy, 'Meta al mes', 'Meta por semana', 'Tu cantidad (opcional)', 'Cantidad final', 'Ventas con esa cantidad', 'Horas de silla al mes'], filas: filasT, moneda: [1, 4, 9] });
       var filasV = r.vendidos.filas.filter(function (f) { return f.nombre; }).map(function (f) { return [f.nombre, NUM(f.metaAlMes)].concat(f.cantidades.map(NUM), [f.totalAnio]); });
       filasV.push(['Total', r.vendidos.metaTotal].concat(r.vendidos.totalMes, [r.vendidos.totalAnio]));
-      hojas.push({ nombre: 'Tratamientos vendidos', columnas: ['Tratamiento', 'Meta al mes'].concat(MES3.map(function (x) { return x + ' 2027'; }), ['Total año']), filas: filasV });
+      hojas.push({ nombre: 'Tratamientos vendidos', columnas: ['Tratamiento', 'Meta al mes'].concat(MES3.map(function (x) { return x + ' ' + A27 + ''; }), ['Total año']), filas: filasV });
       hojas.push({ nombre: 'Tablero', columnas: ['Mes', 'Meta del mes', 'Ventas del mes', '1. Cumplimiento del mes', 'Ventas acumuladas', 'Meta acumulada', '2. Cumplimiento acumulado', 'Tratamientos vendidos', 'Meta de tratamientos', '3. Cumplimiento de tratamientos', '4. Ticket promedio', 'Horas abiertas', 'Horas con paciente', '5. Ocupación'],
-        filas: r.tablero.filas.map(function (f, i) { return [MES3[i] + ' 2027', NUM(f.metaMes), NUM(f.ventas), P(f.cumplMes), NUM(f.ventasAcum), NUM(f.metaAcum), P(f.cumplAcum), NUM(f.tratVendidos), NUM(f.metaTrat), P(f.cumplTrat), NUM(f.ticket), NUM(f.horasAbiertas), NUM(f.horasPaciente), P(f.ocupacion)]; }),
+        filas: r.tablero.filas.map(function (f, i) { return [MES3[i] + ' ' + A27 + '', NUM(f.metaMes), NUM(f.ventas), P(f.cumplMes), NUM(f.ventasAcum), NUM(f.metaAcum), P(f.cumplAcum), NUM(f.tratVendidos), NUM(f.metaTrat), P(f.cumplTrat), NUM(f.ticket), NUM(f.horasAbiertas), NUM(f.horasPaciente), P(f.ocupacion)]; }),
         moneda: [1, 2, 4, 5, 10] });
       var filasC = r.comparativo.filas.map(function (f, i) { return [MESES[i], NUM(f.ventas2026), NUM(f.meta2027), P(f.metaVs2026), NUM(f.real2027), P(f.realVs2026), P(f.realVsMeta)]; });
       filasC.push(['Total', ct2(r).ventas2026, ct2(r).meta2027, P(ct2(r).metaVs2026), NUM(ct2(r).real2027), P(ct2(r).realVs2026), P(ct2(r).realVsMeta)]);
-      hojas.push({ nombre: '2026 vs 2027', columnas: ['Mes', 'Ventas 2026', 'Meta 2027', 'La meta frente a 2026', 'Ventas reales 2027', 'Real frente a 2026', 'Real frente a la meta'], filas: filasC, moneda: [1, 2, 4] });
+      hojas.push({ nombre: '' + A26 + ' vs ' + A27 + '', columnas: ['Mes', 'Ventas ' + A26 + '', 'Meta ' + A27 + '', 'La meta frente a ' + A26 + '', 'Ventas reales ' + A27 + '', 'Real frente a ' + A26 + '', 'Real frente a la meta'], filas: filasC, moneda: [1, 2, 4] });
       var filasR = e.revision.meses.map(function (x, i) { return [MESES[i], x.fecha, x.indicador, x.causa, x.accion, x.responsable, x.limite, '']; });
       filasR.push([], ['Revisión trimestral de costos variables'], ['Trimestre', 'Ventas', 'Costos variables', '% real', '% de tu plan', 'Lectura', 'Utilidad con el % real', 'Ventas para mantener tu utilidad']);
-      r.revision.trimestres.forEach(function (q) { filasR.push(['T' + q.trimestre + ' 2027', M(q.ventas), M(q.costosVariables), P(q.pctReal), P(q.pctPlan), q.lectura || '', P(q.utilidadPctReal), M(q.ventasMantener)]); });
+      r.revision.trimestres.forEach(function (q) { filasR.push(['T' + q.trimestre + ' ' + A27 + '', M(q.ventas), M(q.costosVariables), P(q.pctReal), P(q.pctPlan), q.lectura || '', P(q.utilidadPctReal), M(q.ventasMantener)]); });
       hojas.push({ nombre: 'Revisión', columnas: ['Mes', 'Fecha de revisión', 'Indicador en rojo', 'Causa', 'Acción', 'Responsable', 'Fecha límite', ''], filas: filasR });
-      Descargas.excel('Taller de Metas 2027', hojas);
+      Descargas.excel('Recopilación de datos para metas ' + Y, hojas);
     };
     function ct2(res) { return res.comparativo.totales; }
 
+    /* ── Selector de año (libre en solo lectura) ── */
+    var selAnio = document.getElementById('anioSelect');
+    for (var ya = ANIO_MIN; ya <= ANIO_MAX; ya++) {
+      var op = document.createElement('option'); op.value = ya;
+      op.textContent = ya + (localStorage.getItem(claveDe(ya)) ? '' : ' · sin datos');
+      selAnio.appendChild(op);
+    }
+    selAnio.value = String(Y);
+    selAnio.addEventListener('change', function () {
+      try { sessionStorage.setItem('taller_anio', selAnio.value); } catch (e) {}
+      location.href = 'taller-metas.html?anio=' + selAnio.value;
+    });
+
+    /* ── Año sin datos: arranca con los valores iniciales y ofrece traer los del año anterior ── */
+    function avisoAnioNuevo() {
+      var caja = document.getElementById('tmNuevo'), btn = document.getElementById('tmTraer');
+      var hay = !!localStorage.getItem(CLAVE), previo = localStorage.getItem(claveDe(Y - 1));
+      if (hay) { caja.hidden = true; return; }
+      caja.hidden = false;
+      document.getElementById('tmNuevoTxt').innerHTML = '<b>' + Y + ' todavía no tiene datos.</b> Arranca con los valores iniciales del libro.' +
+        (previo ? ' Puedes traer de ' + (Y - 1) + ' la configuración del consultorio (unidades, horas, costos fijos y variables, tratamientos estrella) y usar las ventas del Tablero de ' + (Y - 1) + ' como ventas del año base.' : '');
+      btn.textContent = '↥ Traer datos del año anterior (' + (Y - 1) + ')';
+      btn.hidden = !previo || soloLectura;
+    }
+    document.getElementById('tmTraer').addEventListener('click', function () {
+      if (soloLectura) return;
+      var previo; try { previo = JSON.parse(localStorage.getItem(claveDe(Y - 1)) || 'null'); } catch (e) { previo = null; }
+      if (!previo) return;
+      estado = T.traerDelAnterior(previo, Y);
+      guardar();
+      entradas.forEach(rellenar);
+      pintar(); avisoAnioNuevo();
+      var op = selAnio.querySelector('option[value="' + Y + '"]'); if (op) op.textContent = String(Y);
+      if (window.avisoFlotante) window.avisoFlotante('Listo: se trajeron los datos de ' + (Y - 1) + '. Revisa Mis datos y escribe el crecimiento en Meta.');
+    });
+
     /* ── Arranque ── */
+    avisoAnioNuevo();
     pintar();
     var pedida = new URLSearchParams(location.search).get('tab');
     var guardada = null; try { guardada = sessionStorage.getItem('taller_tab'); } catch (e) {}

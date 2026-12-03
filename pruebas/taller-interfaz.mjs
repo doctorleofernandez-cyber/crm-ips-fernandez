@@ -1,4 +1,4 @@
-/* Prueba de interfaz del Taller de Metas 2027 (Playwright).
+/* Prueba de interfaz de "Recopilación de datos para metas" (Taller de Metas, Playwright).
    Uso, desde la carpeta del proyecto:
      CAPTURAS=/ruta/de/capturas node pruebas/taller-interfaz.mjs
    - Sirve la carpeta con python3 -m http.server en un puerto al azar (9500–9599).
@@ -62,6 +62,10 @@ function vigilar(p) {
   p.on('pageerror', e => errores.push('pageerror: ' + e.message));
   p.on('console', m => { if (m.type() === 'error' && !/youtube|ytimg|ERR_FAILED|net::ERR_BLOCKED|Failed to load resource/i.test(m.text())) errores.push('console: ' + m.text()); });
 }
+async function esperarMarco(p) {
+  await p.waitForFunction(() => { const fr = document.getElementById('marco'); return fr && fr.contentWindow && fr.contentWindow.TallerCalc && fr.contentDocument.querySelector('.tm-hoja.active') && fr.contentDocument.getElementById('anioSelect').options.length; }, null, { timeout: 15000 });
+  return p.frame({ name: 'marco' });
+}
 async function abrir(ctx, pagina = 'taller-metas.html') {
   const p = await ctx.newPage(); vigilar(p);
   await p.goto(URL0 + pagina);
@@ -100,8 +104,8 @@ async function llenar(f, e) {
 }
 
 /* Comprueba en pantalla los resultados clave contra taller-calculos.js */
-async function comprobar(f, e, etiqueta) {
-  const r = T.calcular(e), M = T.fmtMoneda, P = T.fmtPct;
+async function comprobar(f, e, etiqueta, anio = 2027) {
+  const r = T.calcular(e, anio), M = T.fmtMoneda, P = T.fmtPct;
   await verHoja(f, 'meta');
   igual(await texto(f, 'mMeta'), M(r.meta.metaMensual), etiqueta + ' meta mensual');
   igual(await texto(f, 'mVentas'), M(r.meta.ventas2026), etiqueta + ' ventas 2026');
@@ -128,7 +132,8 @@ async function comprobar(f, e, etiqueta) {
   await verHoja(f, 'tablero');
   for (let m = 0; m < 4; m++) {
     igual(await texto(f, 'bG' + m), P(r.tablero.filas[m].cumplAcum), etiqueta + ' cumpl. acumulado ' + m);
-    ok((await clase(f, 'bG' + m)).includes('sem-' + r.tablero.filas[m].semCumplAcum), etiqueta + ' semáforo acumulado ' + m);
+    const sg = r.tablero.filas[m].semCumplAcum, cl = await clase(f, 'bG' + m);
+    ok(sg ? cl.includes('sem-' + sg) : !/sem-/.test(cl), etiqueta + ' semáforo acumulado ' + m);
     igual(await texto(f, 'bK' + m), M(r.tablero.filas[m].ticket), etiqueta + ' ticket ' + m);
   }
   igual(await texto(f, 'bG4'), '', etiqueta + ' mes sin ventas queda vacío');
@@ -214,6 +219,50 @@ try {
   await f.fill('[data-c="meta.crecimiento"]', '15');
   igual(await texto(f, 'mMeta'), T.fmtMoneda(T.calcular(e).meta.metaMensual), 'meta vuelve al escribir 15');
 
+  /* 4b. Año modificable */
+  console.log('4b. Cambiar de año y traer datos del año anterior');
+  igual(await f.inputValue('#anioSelect'), '2027', 'año por defecto 2027');
+  igual(await texto(f, 'tmAnioTit'), '2027', 'título con el año');
+  ok((await p.title()).includes('Recopilación de datos para metas'), 'título de la ventana con el nombre nuevo');
+  await f.selectOption('#anioSelect', '2028');
+  await p.waitForURL(/anio%3D2028|anio=2028/, { timeout: 10000 });
+  f = await esperarMarco(p);
+  igual(await f.inputValue('#anioSelect'), '2028', 'año 2028 abierto');
+  ok(await f.isVisible('#tmNuevo'), 'aviso de año sin datos visible');
+  ok(await f.isVisible('#tmTraer'), 'botón Traer datos del año anterior visible');
+  await verHoja(f, 'meta');
+  igual(await f.textContent('#hoja-meta .tm-h'), 'Meta de ventas 2028', 'encabezado con el año 2028');
+  igual(await texto(f, 'mDiag'), 'Completa tus datos', '2028 arranca vacío');
+  igual(await f.inputValue('[data-c="meta.utilidad"]'), '20%', '2028 arranca con los valores iniciales');
+  await verHoja(f, 'datos');
+  ok((await f.textContent('#hoja-datos')).includes('Enero 2027'), 'ventas del año base 2027 en Mis datos');
+  ok((await f.textContent('#hoja-datos')).includes('Ventas totales 2024 (opcional)'), 'históricos Y−4..Y−2');
+  await verHoja(f, 'tablero');
+  ok((await f.textContent('#hoja-tablero')).includes('Ene 2028'), 'meses Ene 2028 en el Tablero');
+  ok((await f.textContent('.tm-tab[data-tab="comparativo"]')).includes('2027 vs 2028'), 'pestaña 2027 vs 2028');
+  await p.screenshot({ path: path.join(CAP, 'anio-2028-sin-datos.png') });
+  await f.click('#tmTraer');
+  await f.waitForTimeout(400);
+  ok(!(await f.isVisible('#tmNuevo')), 'el aviso se oculta después de traer');
+  const e28 = T.traerDelAnterior(e, 2028);
+  const g28 = await f.evaluate(() => JSON.parse(localStorage.getItem('taller_metas_2028')));
+  ok(JSON.stringify(g28) === JSON.stringify(T.normalizar(e28, 2028)), 'taller_metas_2028 guardado con lo traído');
+  await verHoja(f, 'datos');
+  igual(await f.inputValue('[data-c="datos.horas_mes"]'), '192', 'horas abiertas traídas');
+  igual(await f.inputValue('[data-c="datos.ventas2026.0"]'), '$47.000.000', 'enero 2027 = ventas del Tablero de 2027');
+  igual(await f.inputValue('[data-c="datos.tratamientos.3.nombre"]'), 'Corona en zirconio', 'tratamientos traídos');
+  await verHoja(f, 'meta'); await f.fill('[data-c="meta.crecimiento"]', '10');
+  e28.meta.crecimiento = 0.1;
+  await comprobar(f, e28, '[2028]', 2028);
+  await capturas(f, p, 'anio-2028', ['inicio', 'meta']);
+  await f.selectOption('#anioSelect', '2027');
+  await p.waitForURL(/anio%3D2027|anio=2027/, { timeout: 10000 });
+  f = await esperarMarco(p);
+  ok(!(await f.isVisible('#tmNuevo')), '2027 con datos: sin aviso');
+  await comprobar(f, e, '[2027 conserva sus datos]');
+  const g27 = await f.evaluate(() => JSON.parse(localStorage.getItem('taller_metas_2027')));
+  ok(JSON.stringify(g27) === JSON.stringify(T.normalizar(e)), 'taller_metas_2027 intacto');
+
   /* 5. Descarga */
   console.log('5. Descarga');
   await f.click('.btn-descargar');
@@ -221,10 +270,11 @@ try {
   const [descarga] = await Promise.all([p.waitForEvent('download', { timeout: 30000 }), f.click('.dsc-op >> nth=0')]);
   const archivo = path.join(CAP, descarga.suggestedFilename()); await descarga.saveAs(archivo);
   ok(/\.xlsx$/.test(archivo) && fs.statSync(archivo).size > 3000, 'descarga Excel: ' + path.basename(archivo));
+  ok(/Recopilaci/.test(path.basename(archivo)) && /2027/.test(path.basename(archivo)), 'nombre del archivo con el nombre nuevo y el año');
 
   /* 6. Modo oscuro */
   console.log('6. Modo oscuro');
-  await f.evaluate(() => localStorage.setItem('tema_ips', 'oscuro'));
+  await f.evaluate(() => localStorage.setItem('apariencia_doctorleofernandez@gmail.com', JSON.stringify({ tema: 'oscuro', letra: 'normal' })));   // tema.js v3: apariencia por usuario
   await p.reload();
   await p.waitForFunction(() => { const fr = document.getElementById('marco'); return fr && fr.contentWindow && fr.contentWindow.TallerCalc && fr.contentDocument.querySelector('.tm-hoja.active'); });
   f = p.frame({ name: 'marco' });
@@ -233,7 +283,7 @@ try {
   ok(/rgba\(214, 181, 108/.test(fondoEd), 'casilla editable dorada en oscuro: ' + fondoEd);
   await capturas(f, p, 'oscuro-1280', ['inicio', 'datos', 'meta', 'trat', 'vendidos', 'tablero', 'comparativo', 'revision']);
   await capturaCompleta(f, p, 'oscuro-1280-tablero-completo', 'tablero');
-  await f.evaluate(() => localStorage.setItem('tema_ips', 'claro'));
+  await f.evaluate(() => localStorage.setItem('apariencia_doctorleofernandez@gmail.com', JSON.stringify({ tema: 'claro', letra: 'normal' })));
   const datosNube = await f.evaluate(() => localStorage.getItem('taller_metas_2027'));
   await ctx.close();
 
@@ -274,6 +324,13 @@ try {
   igual(await f.evaluate(() => JSON.parse(localStorage.getItem('taller_metas_2027')).meta.crecimiento), 0.15, 'en solo lectura no se modifica');
   await verHoja(f, 'tablero'); ok(await f.isVisible('.tm-tab[data-tab="tablero"].active'), 'en solo lectura se puede cambiar de pestaña');
   await capturas(f, p, 'solo-lectura-1280', ['meta']);
+  // El selector de año se puede usar en solo lectura (y no ofrece traer datos)
+  await f.selectOption('#anioSelect', '2029');
+  await p.waitForURL(/anio%3D2029|anio=2029/, { timeout: 10000 });
+  f = await esperarMarco(p);
+  igual(await f.inputValue('#anioSelect'), '2029', 'solo lectura puede cambiar de año');
+  ok(!(await f.isVisible('#tmTraer')), 'solo lectura: sin botón de traer datos');
+  igual(await f.evaluate(() => localStorage.getItem('taller_metas_2029')), null, 'solo lectura no crea datos del año');
   await ctxL.close();
 } catch (err) {
   fallas++; console.log('  ✖ Error en la prueba:', err.message);

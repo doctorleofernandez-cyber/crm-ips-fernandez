@@ -1,7 +1,14 @@
-/* ════════ TALLER DE METAS 2027 — CÁLCULOS ════════
+/* ════════ RECOPILACIÓN DE DATOS PARA METAS — CÁLCULOS ════════
    Reproduce, fórmula por fórmula, el libro de Excel "TALLER METAS 2027"
    (plantilla del Taller OdontoAsesores). La fuente de verdad es el volcado
    FORMULAS_CELDA_POR_CELDA.md que entregó el Dr.
+
+   AÑO MODIFICABLE: el libro original es para 2027, pero aquí el año se
+   escoge. Con año meta Y: año base = Y−1 (ventas mensuales), históricos
+   Y−4, Y−3, Y−2 y crecimientos Y−3, Y−2, Y−1. Por compatibilidad con los
+   datos ya guardados, los nombres internos de los campos conservan los años
+   del libro (ventas2026 = ventas del año base; ventas_2023/2024/2025 =
+   totales de Y−4/Y−3/Y−2; meta2027 = meta del año Y, etc.).
 
    Este archivo NO toca la pantalla: recibe el "estado" (lo que el usuario
    escribió) y devuelve todos los resultados. Así se puede probar solo, en
@@ -27,6 +34,13 @@
   var PERIODO_TRIM = 'Último trimestre (sep–nov 2026)';
   var PERIODO_ANIO = 'Año (ene–nov 2026)';
   var PERIODOS = [PERIODO_TRIM, PERIODO_ANIO];
+  var ANIO_LIBRO = 2027;
+  /* Opciones de "Periodo" para el año meta (se refieren al año base Y−1) */
+  function periodos(anio) {
+    var b = (anio || ANIO_LIBRO) - 1;
+    return ['Último trimestre (sep–nov ' + b + ')', 'Año (ene–nov ' + b + ')'];
+  }
+  function periodoEsAnio(p) { return /^Año\b/.test(String(p || '')); }
   var INDICADORES = ['Ninguno', '1. Cumplimiento del mes', '2. Cumplimiento acumulado', '3. Tratamientos', '4. Ticket promedio', '5. Ocupación'];
   var N_TRAT = 10;
 
@@ -111,12 +125,14 @@
   }
 
   /* ── Estado inicial (valores iniciales del libro) ── */
-  function estadoInicial() {
+  function estadoInicial(anio) {
+    anio = anio || ANIO_LIBRO;
     var cf = {}, cv = {};
     COSTOS_FIJOS.forEach(function (c) { cf[c[0]] = null; });
     COSTOS_VARIABLES.forEach(function (c) { cv[c[0]] = null; });
     return {
       version: 1,
+      anio: anio,
       inicio: { modo: MODO_SI, unidades: 1, odontologos: 1 },
       datos: {
         horas_mes: null,              // A. horas abiertas al mes, por unidad
@@ -125,7 +141,7 @@
         ventas_2023: null, ventas_2024: null, ventas_2025: null,
         costos_fijos: cf,             // C. conceptos fijos
         otros_fijos: lista(4, function () { return { nombre: '', valor: null }; }),
-        periodo: PERIODO_ANIO,        // D.
+        periodo: periodos(anio)[1],   // D. (año base completo)
         costos_variables: cv,
         pct_datafono: 0.05,
         tratamientos: lista(N_TRAT, function () { return { nombre: '', precio: null, cantidad: null, horas: null, categoria: '' }; })
@@ -160,15 +176,40 @@
     if (esNum(dato)) return dato;
     return base;
   }
-  function normalizar(estado) {
-    var e = fusionar(estadoInicial(), estado || {});
-    e.version = 1;
+  function normalizar(estado, anio) {
+    var dato = estado || {};
+    anio = anio || (esNum(dato.anio) ? dato.anio : ANIO_LIBRO);
+    var e = fusionar(estadoInicial(anio), dato);
+    e.version = 1; e.anio = anio;
+    // El periodo guardado se ajusta al año (mismo tipo: año o último trimestre)
+    var ps = periodos(anio);
+    if (periodoEsAnio(e.datos.periodo)) e.datos.periodo = ps[1];
+    else if (/^Último trimestre/.test(e.datos.periodo)) e.datos.periodo = ps[0];
+    return e;
+  }
+
+  /* "Traer datos del año anterior": copia la configuración del consultorio
+     (unidades, bloques A, C, D y E de Mis datos) del año Y−1 y llena las
+     ventas mensuales del año base con las ventas del Tablero de Y−1. Los
+     totales de años anteriores se corren un año (el de Y−2 sale de las
+     ventas del año base de Y−1). Lo demás arranca con los valores iniciales. */
+  function traerDelAnterior(previo, anio) {
+    var p = normalizar(previo, anio - 1), e = estadoInicial(anio), rp = calcular(p, anio - 1);
+    e.inicio.modo = p.inicio.modo; e.inicio.unidades = p.inicio.unidades; e.inicio.odontologos = p.inicio.odontologos;
+    ['horas_mes', 'dias_semana', 'costos_fijos', 'otros_fijos', 'costos_variables', 'pct_datafono', 'tratamientos'].forEach(function (k) {
+      e.datos[k] = JSON.parse(JSON.stringify(p.datos[k]));
+    });
+    e.datos.periodo = periodoEsAnio(p.datos.periodo) ? periodos(anio)[1] : periodos(anio)[0];
+    p.tablero.ventas.forEach(function (v, m) { e.datos.ventas2026[m] = esNum(v) ? v : null; });
+    e.datos.ventas_2023 = p.datos.ventas_2024;
+    e.datos.ventas_2024 = p.datos.ventas_2025;
+    e.datos.ventas_2025 = esNum(rp.datos.ventasAnio) ? rp.datos.ventasAnio : null;
     return e;
   }
 
   /* ════════ CÁLCULO COMPLETO ════════ */
-  function calcular(entrada) {
-    var e = normalizar(entrada);
+  function calcular(entrada, anio) {
+    var e = normalizar(entrada, anio);
     var d = e.datos, noModo = e.inicio.modo === MODO_NO;
     var v = d.ventas2026;
 
@@ -178,7 +219,7 @@
     var totalCF = suma(COSTOS_FIJOS.map(function (c) { return d.costos_fijos[c[0]]; })) +
                   suma(d.otros_fijos.map(function (o) { return o.valor; }));          // C42
     var totalCV = suma(COSTOS_VARIABLES.map(function (c) { return d.costos_variables[c[0]]; })); // C51
-    var ventasPeriodo = d.periodo === PERIODO_ANIO ? suma(v.slice(0, 11)) : suma(v.slice(8, 11)); // C52
+    var ventasPeriodo = periodoEsAnio(d.periodo) ? suma(v.slice(0, 11)) : suma(v.slice(8, 11)); // C52
     var pctCVCalc = ventasPeriodo !== 0 ? totalCV / ventasPeriodo : null;              // C53
     var pctCategoria = d.tratamientos.map(function (t) {                               // G59:G68
       if (!noModo || vacio(t.categoria)) return null;
@@ -363,7 +404,7 @@
     });
 
     return {
-      modo: e.inicio.modo, empezando: noModo,
+      anio: e.anio, anioBase: e.anio - 1, modo: e.inicio.modo, empezando: noModo,
       datos: { promedio: prom, ventasAnio: ventasAnio, totalCostosFijos: totalCF, totalCostosVariables: totalCV,
                ventasPeriodo: ventasPeriodo, pctCVCalculado: pctCVCalc, pctCVUsado: pctCVUsado, pctCategoria: pctCategoria },
       meta: { ventas2026: mVentas, metaMensual: metaMensual, metaAnual: metaAnual, metaSemana: metaSemana, metaDia: metaDia,
@@ -470,7 +511,8 @@
 
   var API = {
     MODO_SI: MODO_SI, MODO_NO: MODO_NO, MODOS: MODOS,
-    PERIODO_TRIM: PERIODO_TRIM, PERIODO_ANIO: PERIODO_ANIO, PERIODOS: PERIODOS,
+    PERIODO_TRIM: PERIODO_TRIM, PERIODO_ANIO: PERIODO_ANIO, PERIODOS: PERIODOS, ANIO_LIBRO: ANIO_LIBRO,
+    periodos: periodos, traerDelAnterior: traerDelAnterior,
     INDICADORES: INDICADORES, CATEGORIAS: CATEGORIAS, COSTOS_FIJOS: COSTOS_FIJOS, COSTOS_VARIABLES: COSTOS_VARIABLES,
     N_TRAT: N_TRAT, TEXTOS: TXT,
     estadoInicial: estadoInicial, normalizar: normalizar, calcular: calcular,

@@ -456,3 +456,62 @@ describe('Coincide con el Excel original (copia recalculada con Microsoft Excel)
     });
   }
 });
+
+/* ════════ 10. Año modificable ════════ */
+describe('Año modificable (año meta Y, año base Y−1)', () => {
+  test('periodos según el año', () => {
+    assert.deepEqual(T.periodos(2027), [T.PERIODO_TRIM, T.PERIODO_ANIO]);
+    assert.deepEqual(T.periodos(2031), ['Último trimestre (sep–nov 2030)', 'Año (ene–nov 2030)']);
+  });
+  test('estado inicial de otro año: su periodo y su año', () => {
+    const e = T.estadoInicial(2030);
+    assert.equal(e.anio, 2030); assert.equal(e.datos.periodo, 'Año (ene–nov 2029)');
+    assert.equal(T.estadoInicial().anio, 2027);
+  });
+  test('datos guardados de 2027 sin campo "anio" siguen funcionando igual', () => {
+    const viejo = JSON.parse(JSON.stringify(ESCENARIOS.A())); delete viejo.anio;
+    const r = T.calcular(viejo);
+    assert.equal(r.anio, 2027); assert.equal(r.anioBase, 2026);
+    cerca(r.meta.metaMensual, ESPERADO_EXCEL.A.valores['meta.metaMensual']);
+  });
+  test('los mismos datos en otro año dan los mismos resultados (la lógica no cambia)', () => {
+    for (const k of Object.keys(ESCENARIOS)) {
+      const a = T.calcular(ESCENARIOS[k](), 2027), b = T.calcular(ESCENARIOS[k](), 2032);
+      assert.equal(b.anio, 2032); assert.equal(b.anioBase, 2031);
+      cerca(b.meta.metaMensual === null ? '' : b.meta.metaMensual, a.meta.metaMensual === null ? '' : a.meta.metaMensual, k);
+      cerca(b.datos.ventasPeriodo, a.datos.ventasPeriodo, k + ' periodo');
+      assert.equal(b.meta.diagnostico, a.meta.diagnostico);
+    }
+  });
+  test('el periodo guardado se adapta al año (año o trimestre)', () => {
+    const e = ESCENARIOS.C();            // último trimestre
+    const n = T.normalizar(e, 2029);
+    assert.equal(n.datos.periodo, 'Último trimestre (sep–nov 2028)');
+    cerca(T.calcular(e, 2029).datos.ventasPeriodo, T.calcular(e).datos.ventasPeriodo);
+    assert.equal(T.normalizar(ESCENARIOS.A(), 2029).datos.periodo, 'Año (ene–nov 2028)');
+  });
+  test('traer datos del año anterior', () => {
+    const prev = ESCENARIOS.A();          // 2027, con ventas del Tablero ene–abr
+    const n = T.traerDelAnterior(prev, 2028);
+    assert.equal(n.anio, 2028);
+    assert.equal(n.inicio.unidades, 2); assert.equal(n.datos.horas_mes, 192); assert.equal(n.datos.dias_semana, 6);
+    assert.deepEqual(n.datos.costos_fijos, prev.datos.costos_fijos);
+    assert.deepEqual(n.datos.otros_fijos, prev.datos.otros_fijos);
+    assert.deepEqual(n.datos.costos_variables, prev.datos.costos_variables);
+    assert.deepEqual(n.datos.tratamientos, prev.datos.tratamientos);
+    assert.equal(n.datos.periodo, 'Año (ene–nov 2027)');
+    assert.deepEqual(n.datos.ventas2026.slice(0, 5), [47000000, 52500000, 58900000, 55000000, null]);
+    assert.equal(n.datos.ventas_2023, 430000000); assert.equal(n.datos.ventas_2024, 470000000);
+    cerca(n.datos.ventas_2025, ESPERADO_EXCEL.A.valores['datos.ventasAnio']);
+    // Lo del año nuevo arranca limpio, con los valores iniciales del libro
+    assert.equal(n.meta.crecimiento, null); assert.equal(n.meta.utilidad, 0.2); assert.equal(n.tratamientos.tope, 0.85);
+    assert.deepEqual(n.tablero.ventas, Array(12).fill(null)); assert.deepEqual(n.tratamientos.tu_cantidad, Array(10).fill(null));
+    assert.equal(n.vendidos[0][0], null);
+    // y no cambia el año anterior
+    assert.equal(prev.tablero.ventas[0], 47000000); assert.equal(prev.meta.crecimiento, 0.15);
+  });
+  test('traer de un año vacío no inventa datos', () => {
+    const n = T.traerDelAnterior(null, 2030);
+    assert.equal(n.datos.ventas2026[0], null); assert.equal(n.datos.ventas_2025, null); assert.equal(n.datos.horas_mes, null);
+  });
+});
