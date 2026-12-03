@@ -199,39 +199,6 @@
       </div>
     </div>
 
-    <!-- Metas comerciales y proyecciones del laboratorio -->
-    <div id="labProy" style="display:none">
-      <div class="panel">
-        <div class="panel-head">
-          <div class="ph-title">🎯 Metas comerciales — <span id="proyAnioTxt"></span></div>
-          <button class="btn-sec" onclick="abrirModalProy()">⚙ Base y crecimiento</button>
-        </div>
-        <div class="stats-grid" style="margin-bottom:16px">
-          <div class="stat-card"><div class="stat-label">Ventas del mes (facturado)</div><div class="stat-value" id="pVentas">$0</div><div class="stock-min" id="pVentasMeta"></div></div>
-          <div class="stat-card"><div class="stat-label">Cumplimiento de ventas</div><div class="stat-value" id="pCump">0%</div></div>
-          <div class="stat-card"><div class="stat-label">Clientes nuevos del mes</div><div class="stat-value ok" id="pClientes">0</div><div class="stock-min" id="pClientesMeta"></div></div>
-          <div class="stat-card"><div class="stat-label">Ventas del año</div><div class="stat-value" id="pAnio">$0</div><div class="stock-min" id="pAnioMeta"></div></div>
-        </div>
-        <div class="tbl-wrap">
-          <table class="tbl">
-            <thead><tr><th>Mes</th><th class="num">Meta de ventas</th><th class="num">Facturado</th><th class="num">Cumplimiento</th><th class="num">Clientes nuevos</th></tr></thead>
-            <tbody id="proyMesBody"></tbody>
-          </table>
-        </div>
-        <div class="stock-min" style="margin-top:10px">💡 Lo facturado y los clientes nuevos se toman solos de <b>Facturación del laboratorio</b> y de los <b>trabajos</b> (cliente que hace su primer pedido).</div>
-      </div>
-      <div class="panel">
-        <div class="panel-head"><div class="ph-title">📈 Proyección de ventas a 20 años (<span id="proyCrecTxt"></span> anual)</div></div>
-        <div class="tbl-wrap">
-          <table class="tbl">
-            <thead><tr><th>Año</th><th class="num">Meta del año</th><th class="num">Meta mensual</th><th class="num">Facturado</th><th class="num">Cumplimiento</th></tr></thead>
-            <tbody id="proy20Body"></tbody>
-          </table>
-        </div>
-      </div>
-      <div class="section-title" style="margin-top:4px">📣 Contenido y visitas</div>
-    </div>
-
     <!-- KPIs -->
     <div class="stats-grid">
       <div class="stat-card"><div class="stat-label">Publicado <span id="lblPer1">este mes</span></div><div class="stat-value" id="kPub">0</div></div>
@@ -274,6 +241,39 @@
         </table>
       </div>
     </div>
+    <!-- Metas comerciales y proyecciones del laboratorio -->
+    <div id="labProy" style="display:none">
+      <div class="section-title">Metas comerciales del laboratorio</div>
+      <div class="panel">
+        <div class="panel-head">
+          <div class="ph-title">🎯 Metas comerciales — <span id="proyAnioTxt"></span></div>
+          <button class="btn-sec" onclick="abrirModalProy()">⚙ Base y crecimiento</button>
+        </div>
+        <div class="stats-grid" style="margin-bottom:16px">
+          <div class="stat-card"><div class="stat-label">Ventas del mes (facturado)</div><div class="stat-value" id="pVentas">$0</div><div class="stock-min" id="pVentasMeta"></div></div>
+          <div class="stat-card"><div class="stat-label">Cumplimiento de ventas</div><div class="stat-value" id="pCump">0%</div></div>
+          <div class="stat-card"><div class="stat-label">Clientes nuevos del mes</div><div class="stat-value ok" id="pClientes">0</div><div class="stock-min" id="pClientesMeta"></div></div>
+          <div class="stat-card"><div class="stat-label">Ventas del año</div><div class="stat-value" id="pAnio">$0</div><div class="stock-min" id="pAnioMeta"></div></div>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Mes</th><th class="num">Meta de ventas</th><th class="num">Facturado</th><th class="num">Cumplimiento</th><th class="num">Clientes nuevos</th></tr></thead>
+            <tbody id="proyMesBody"></tbody>
+          </table>
+        </div>
+        <div class="stock-min" style="margin-top:10px">💡 Lo facturado y los clientes nuevos se toman solos de <b>Facturación del laboratorio</b> y de los <b>trabajos</b> (cliente que hace su primer pedido).</div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="ph-title">📈 Proyección de ventas a 20 años (<span id="proyCrecTxt"></span> anual)</div></div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Año</th><th class="num">Meta del año</th><th class="num">Meta mensual</th><th class="num">Facturado</th><th class="num">Cumplimiento</th></tr></thead>
+            <tbody id="proy20Body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
   </main>
 
   <!-- Modal pieza -->
