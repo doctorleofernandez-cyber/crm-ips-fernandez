@@ -107,7 +107,7 @@ try {
   ok((await txt(f, '#yearSelect option:checked')).includes('(año en curso)'), 'selector marca el año en curso');
   const opciones = await f.evaluate(() => Array.from(document.querySelectorAll('#yearSelect option')).map(o => Number(o.value)));
   igual(opciones[0], 2027, 'lista desde 2027'); igual(opciones[opciones.length - 1], T.anioMaximo(), 'lista hasta 5 años después del año en curso');
-  igual(await txt(f, '#metasTitle'), 'Tus metas del ' + ANIO, 'título de la sección con el año elegido');
+  igual(await txt(f, '#metasTitle'), 'Tu meta del ' + ANIO, 'título de la sección con el año elegido');
   igual(await txt(f, '#ibPeriodo'), String(ANIO), 'Ingresos con el año elegido');
   igual(await txt(f, '#ibLogrado'), '$0', 'Ingresos logrado $0'); igual(await txt(f, '#ibMeta'), '$0', 'Ingresos meta $0');
   igual(await txt(f, '#ibFalta'), 'Sin meta para este periodo', 'sin "¡Meta alcanzada!" cuando no hay meta');

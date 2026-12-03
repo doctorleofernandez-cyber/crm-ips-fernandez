@@ -346,16 +346,15 @@
         <select class="year-select" id="yearSelect" onchange="cambiarAnio(this.value)"></select>
         <select class="year-select" id="mesSelect" onchange="cambiarMes(this.value)" style="display:none"></select>
         <button class="btn-descarga" onclick="bajarExcel()" title="Descargar en Excel, Word o Google Drive lo que está viendo">↓ Descargar</button>
-        <button class="btn-primary" onclick="abrirModalMeta()">＋ Nueva meta</button>
       </div>
     </div>
 
     <!-- KPIs -->
     <div class="stats-grid">
-      <div class="stat-card"><div class="stat-label">Metas activas</div><div class="stat-value" id="kMetas">0</div></div>
+      <div class="stat-card"><div class="stat-label" id="lblKMetaMes">Meta del mes</div><div class="stat-value" id="kMetas">$0</div></div>
+      <div class="stat-card"><div class="stat-label" id="lblKVentas">Ventas del mes</div><div class="stat-value ok" id="kAldia">$0</div></div>
       <div class="stat-card"><div class="stat-label" id="lblKCump">Cumplimiento del año</div><div class="stat-value" id="kCump">0%</div></div>
-      <div class="stat-card"><div class="stat-label">Metas al día</div><div class="stat-value ok" id="kAldia">0</div></div>
-      <div class="stat-card"><div class="stat-label">Metas atrasadas</div><div class="stat-value warn" id="kAtras">0</div></div>
+      <div class="stat-card"><div class="stat-label">Meses cumplidos</div><div class="stat-value warn" id="kAtras">0</div></div>
     </div>
 
     <!-- Panel ejecutivo de INGRESOS (resume todas las metas de dinero) -->
@@ -787,10 +786,22 @@
       });
     }
     document.getElementById('lblKCump').textContent = esAnual ? 'Cumplimiento del año' : 'Cumplimiento del mes';
-    document.getElementById('kMetas').textContent = metas.length;
     document.getElementById('kCump').textContent = (conObj ? Math.round(sumaPct / conObj) : 0) + '%';
-    document.getElementById('kAldia').textContent = alDia;
-    document.getElementById('kAtras').textContent = atras;
+    // Recuadros del recaudo: meta y ventas del mes elegido, y meses cumplidos del año
+    const rec = metas.find(x => esRecaudo(x)) || metas[0];
+    const dr = rec ? datosAnio(rec, anioActual) : { objetivos: [], meses: [] };
+    const nomMes = MESES_LARGO[mesSel] + ' ' + anioActual;
+    document.getElementById('lblKMetaMes').textContent = 'Meta de ' + nomMes.toLowerCase();
+    document.getElementById('lblKVentas').textContent = 'Ventas de ' + nomMes.toLowerCase();
+    document.getElementById('kMetas').textContent = rec ? fmt(rec, Number(dr.objetivos[mesSel]) || 0) : '$0';
+    document.getElementById('kAldia').textContent = rec ? fmt(rec, Number(dr.meses[mesSel]) || 0) : '$0';
+    let conDato = 0, cumplidos = 0;
+    for (let i = 0; i < 12; i++) {
+      const o = Number(dr.objetivos[i]) || 0, l = dr.meses[i];
+      if (l === null || l === undefined || l === '') continue;
+      conDato++; if (o > 0 && Number(l) >= o) cumplidos++;
+    }
+    document.getElementById('kAtras').textContent = cumplidos + ' de ' + conDato;
   }
 
   /* ── Tarjetas de metas (se adaptan a la vista) ── */
@@ -854,10 +865,6 @@
           </div>
         </div>`;
     });
-    html += `
-      <div class="meta-card add" onclick="abrirModalMeta()">
-        <span class="plus">＋</span> Crear nueva meta
-      </div>`;
     cont.innerHTML = html;
   }
 
@@ -1196,7 +1203,7 @@
     const hoy = new Date();
     document.getElementById('mesChip').textContent = '📅 Hoy, ' + hoy.getDate() + ' de ' + MESES_LARGO[hoy.getMonth()].toLowerCase() + ' de ' + hoy.getFullYear();
     // Título de la sección según la vista
-    let titulo = 'Tus metas del ' + anioActual;
+    let titulo = 'Tu meta del ' + anioActual;
     if (vista === 'mensual') titulo = 'Tus metas — ' + MESES_LARGO[mesSel] + ' ' + anioActual;
     if (vista === 'semanal') titulo = 'Tus metas — ritmo semanal de ' + MESES_LARGO[mesSel] + ' ' + anioActual;
     document.getElementById('metasTitle').textContent = titulo;
