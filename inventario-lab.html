@@ -6,7 +6,7 @@
   <script src="nube.js?v=2"></script>
   <script src="descargas.js?v=3"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Inventario | Leo Fernández NU SAS</title>
+  <title>Inventario | Laboratorio Fernández</title>
   <script src="tema.js?v=2"></script>
   <link rel="stylesheet" href="light-theme.css?v=2" />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
@@ -189,12 +189,12 @@
   <aside class="sidebar">
     <div class="sidebar-logo">
       <img src="assets/logo.png" alt="IPS Fernández" class="logo-icon" />
-      <div><div class="logo-text" style="white-space:nowrap;font-size:12.5px">Leo Fernández <span>NU SAS</span></div><div class="logo-sub">Laboratorio</div></div>
+      <div><div class="logo-text" style="white-space:nowrap;font-size:12.5px">Laboratorio <span>Fernández</span></div><div class="logo-sub">Leo Fernández NU SAS</div></div>
     </div>
     <nav class="nav">
       <a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a>
       <div class="nav-divider"></div>
-      <div class="nav-section">Laboratorio</div>
+      <div class="nav-section">Laboratorio Fernández</div>
       <a href="laboratorio.html" class="nav-item"><span class="nav-icon">🦷</span> Panel del laboratorio</a>
       <a href="inventario-lab.html" class="nav-item active"><span class="nav-icon">📦</span> Inventario</a>
       <a href="equipos-lab.html" class="nav-item"><span class="nav-icon">🔧</span> Equipos y mantenimiento</a>
@@ -204,7 +204,7 @@
     <div class="sidebar-footer">
       <div class="user-info">
         <div class="user-avatar">LF</div>
-        <div><div class="user-name">Leo Fernández NU SAS</div><div class="user-role">doctorleofernandez</div></div>
+        <div><div class="user-name">Laboratorio Fernández</div><div class="user-role">doctorleofernandez</div></div>
       </div>
       <button class="logout-btn" onclick="cerrarSesion()">→ Cerrar sesión</button>
     </div>
@@ -603,7 +603,7 @@
     const l = lineasCompra();
     return 'PEDIDO DE MATERIALES — Leo Fernández NU SAS\n' + '────────────────────────────\n' +
       l.map(x => '• ' + x.m.nombre + ': ' + num(x.cant) + ' ' + x.m.unidad + (x.m.prov ? ' (' + x.m.prov + ')' : '')).join('\n') +
-      '\n\nTotal estimado: ' + money(l.reduce((a, x) => a + x.sub, 0)) + '\n\n— Leo Fernández NU SAS · Laboratorio dental';
+      '\n\nTotal estimado: ' + money(l.reduce((a, x) => a + x.sub, 0)) + '\n\n— Leo Fernández NU SAS · Laboratorio Fernández';
   }
   function copiarCompras() {
     if (!lineasCompra().length) { avisoFlotante('No hay materiales en la lista.'); return; }
@@ -664,7 +664,7 @@
       ['Trabajo del laboratorio', v => { const o = v.ordenId ? ords.find(x => x.id === v.ordenId) : null; return o ? (o.ref || 'Trabajo') + (o.cliente ? ' · ' + o.cliente : '') : ''; }],
       ['Registró', v => usuarioNombre(v.quien)]
     ]);
-    Descargas.excel('Inventario Laboratorio', [
+    Descargas.excel('Inventario Laboratorio Fernández', [
       { nombre: 'Materiales', columnas: ['Material', 'Categoría', 'Stock', 'Unidad', 'Stock mínimo', 'Estado', 'Costo unitario', 'Valor en inventario', 'Proveedor', 'Correo del proveedor', 'Ubicación', 'Lote', 'Vencimiento', 'Observaciones'], filas: mats, moneda: [6, 7] },
       { nombre: 'Movimientos', columnas: ['Fecha', 'Material', 'Tipo', 'Cantidad', 'Unidad', 'Motivo / nota', 'Trabajo del laboratorio', 'Registró'], filas: filasMov }
     ]);

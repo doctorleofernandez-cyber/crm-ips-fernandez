@@ -240,7 +240,7 @@
     <div style="background:#fff;border:1px solid rgba(180,154,98,0.35);border-radius:18px;padding:34px 30px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(70,60,40,0.12)">
       <div style="font-size:46px">🔒</div>
       <div style="font-family:'Playfair Display',serif;font-size:24px;font-weight:700;margin:6px 0 2px">Gestión <span style="color:#b49a62">Humana</span></div>
-      <div style="font-size:12.5px;color:#8a867c;margin-bottom:20px" id="candadoSub">Clínica Dental y Laboratorio Dental</div>
+      <div style="font-size:12.5px;color:#8a867c;margin-bottom:20px" id="candadoSub">Clínica Dental y Laboratorio Fernández</div>
       <form onsubmit="abrirGH(event)">
         <input type="password" id="ghClave" placeholder="Clave de Gestión humana" autocomplete="off" style="width:100%;padding:12px 14px;border:1px solid rgba(0,0,0,0.15);border-radius:10px;font-size:15px;text-align:center;outline:none" />
         <input type="password" id="ghClave2" placeholder="Repita la clave" autocomplete="off" style="display:none;width:100%;margin-top:10px;padding:12px 14px;border:1px solid rgba(0,0,0,0.15);border-radius:10px;font-size:15px;text-align:center;outline:none" />
@@ -659,7 +659,7 @@
     ips: { nombre: 'IPS Fernández O&M', marca: 'IPS Fernández <span>O&M</span>', usuario: 'IPS Fernández O & M',
            menu: [['facturacion.html', '🧾', 'Facturación'], ['metas.html', '🎯', 'Metas'], ['marketing.html', '📣', 'Marketing'], ['gestion-humana.html', '🧑‍💼', 'Gestión humana']],
            cargos: ['Odontólogo general', 'Odontólogo especialista', 'Médico general', 'Auxiliar de odontología', 'Higienista oral', 'Recepcionista', 'Auxiliar administrativa', 'Coordinador(a) administrativo', 'Community manager', 'Servicios generales', 'Contador(a)'] },
-    lab: { nombre: 'Leo Fernández NU SAS', marca: 'Leo Fernández <span style="white-space:nowrap">NU SAS</span>', usuario: 'Leo Fernández NU SAS',
+    lab: { nombre: 'Laboratorio Fernández', marca: 'Laboratorio <span style="white-space:nowrap">Fernández</span>', usuario: 'Laboratorio Fernández',
            menu: [['laboratorio.html', '🦷', 'Panel del laboratorio'], ['inventario-lab.html', '📦', 'Inventario'], ['equipos-lab.html', '🔧', 'Equipos y mantenimiento'], ['facturacion-lab.html', '🧾', 'Facturación del laboratorio'], ['gestion-humana.html?esp=lab', '🧑‍💼', 'Gestión humana']],
            cargos: ['Técnico dental', 'Ceramista dental', 'Diseñador digital CAD/CAM', 'Operador de fresadora', 'Operador de impresión 3D', 'Auxiliar de laboratorio', 'Mensajero', 'Coordinador(a) de laboratorio', 'Auxiliar administrativa'] },
   };
@@ -671,12 +671,12 @@
     const ls = document.querySelector('.logo-sub'); ls.textContent = 'Clínica y laboratorio'; ls.style.whiteSpace = 'nowrap'; ls.style.letterSpacing = '0.8px';
     document.querySelector('.user-name').textContent = 'Gestión Humana';
     document.getElementById('subtitulo').textContent = e.nombre + ' · personal, contratos, afiliaciones, vacaciones y ausencias';
-    document.querySelector('.page-title').innerHTML = 'Gestión humana · <span>' + (ESP === 'lab' ? 'Laboratorio Dental' : 'Clínica Dental') + '</span>';
+    document.querySelector('.page-title').innerHTML = 'Gestión humana · <span>' + (ESP === 'lab' ? 'Laboratorio Fernández' : 'Clínica Dental') + '</span>';
     document.querySelector('.sidebar .nav').innerHTML =
       '<a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a><div class="nav-divider"></div>' +
       '<div class="nav-section">Empresas</div>' +
       `<a href="gestion-humana.html" class="nav-item${ESP === 'ips' ? ' active' : ''}"><span class="nav-icon">🏥</span> <span style="display:flex;flex-direction:column;line-height:1.25">Clínica Dental<span style="font-size:10px;color:#8a867c;letter-spacing:.3px">IPS Fernández O&amp;M</span></span></a>` +
-      `<a href="gestion-humana.html?esp=lab" class="nav-item${ESP === 'lab' ? ' active' : ''}"><span class="nav-icon">🦷</span> <span style="display:flex;flex-direction:column;line-height:1.25">Laboratorio Dental<span style="font-size:10px;color:#8a867c;letter-spacing:.3px">Leo Fernández NU SAS</span></span></a>` +
+      `<a href="gestion-humana.html?esp=lab" class="nav-item${ESP === 'lab' ? ' active' : ''}"><span class="nav-icon">🦷</span> <span style="display:flex;flex-direction:column;line-height:1.25">Laboratorio Fernández<span style="font-size:10px;color:#8a867c;letter-spacing:.3px">Leo Fernández NU SAS</span></span></a>` +
       '<div class="nav-divider"></div>' +
       '<a href="ajustes.html?esp=gh" class="nav-item"><span class="nav-icon">⚙</span> Ajustes</a>' +
       (GH_CLAVE_ACTIVA ? '<a href="#" class="nav-item" onclick="cerrarGH();return false"><span class="nav-icon">🔒</span> Cerrar Gestión humana</a>' : '');
@@ -1393,7 +1393,7 @@
         });
       });
       hojas.push({ nombre: 'Documentos', columnas: ['Empleado', 'Documento', 'Entregado', 'Archivo', 'Fecha del archivo'], filas });
-      Descargas.excel(ESP === 'lab' ? 'Gestión Humana Laboratorio' : 'Gestión Humana Clínica', hojas);
+      Descargas.excel(ESP === 'lab' ? 'Gestión Humana Laboratorio Fernández' : 'Gestión Humana Clínica', hojas);
     });
   }
 

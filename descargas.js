@@ -19,7 +19,7 @@
   /* ── Configuración ── */
   // Identificador de la app en Google Cloud (es público, no es una clave secreta)
   var GOOGLE_CLIENT_ID = '';
-  var CARPETA_DRIVE = 'Sistema de Gestión Fernández';
+  var CARPETA_DRIVE = 'Sistema de Gestión Clínica Fernández';
   var LIB_XLSX = 'https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js';
   var LIB_DOCX = 'https://cdn.jsdelivr.net/npm/docx@9.5.1/dist/index.iife.js';
   var LIB_GOOGLE = 'https://accounts.google.com/gsi/client';
@@ -165,7 +165,7 @@
         hijos.push(new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: [new D.ImageRun({ type: 'png', data: logo.data, transformation: { width: Math.round(70 * logo.w / Math.max(logo.w, logo.h)), height: Math.round(70 * logo.h / Math.max(logo.w, logo.h)) } })] }));
       } catch (e) {}
     }
-    hijos.push(new D.Paragraph({ alignment: D.AlignmentType.CENTER, spacing: { after: 60 }, children: [new D.TextRun({ text: 'Sistema de Gestión Fernández', color: DORADO, size: 20, font: 'Calibri' })] }));
+    hijos.push(new D.Paragraph({ alignment: D.AlignmentType.CENTER, spacing: { after: 60 }, children: [new D.TextRun({ text: 'Sistema de Gestión Clínica Fernández', color: DORADO, size: 20, font: 'Calibri' })] }));
     hijos.push(new D.Paragraph({ alignment: D.AlignmentType.CENTER, spacing: { after: 80 }, children: [new D.TextRun({ text: String(titulo || 'Informe'), bold: true, size: 36, color: TINTA, font: 'Calibri' })] }));
     var d = new Date();
     hijos.push(new D.Paragraph({ alignment: D.AlignmentType.CENTER, spacing: { after: 360 }, children: [new D.TextRun({ text: 'Generado el ' + d.toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' }) + ' a las ' + d.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' }), color: GRIS, size: 18, font: 'Calibri' })] }));
@@ -209,7 +209,7 @@
     });
 
     var doc = new D.Document({
-      creator: 'Sistema de Gestión Fernández',
+      creator: 'Sistema de Gestión Clínica Fernández',
       title: String(titulo || 'Informe'),
       sections: [{
         properties: { page: {
@@ -217,7 +217,7 @@
           margin: { top: 1080, bottom: 1080, left: 1080, right: 1080 }
         } },
         footers: { default: new D.Footer({ children: [new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: [
-          new D.TextRun({ text: 'Sistema de Gestión Fernández' + (correo ? ' · ' + correo : '') + ' · Página ', color: GRIS, size: 16, font: 'Calibri' }),
+          new D.TextRun({ text: 'Sistema de Gestión Clínica Fernández' + (correo ? ' · ' + correo : '') + ' · Página ', color: GRIS, size: 16, font: 'Calibri' }),
           new D.TextRun({ children: [D.PageNumber.CURRENT], color: GRIS, size: 16, font: 'Calibri' })
         ] })] }) },
         children: hijos

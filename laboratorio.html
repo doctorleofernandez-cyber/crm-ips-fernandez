@@ -6,7 +6,7 @@
   <script src="nube.js?v=2"></script>
   <script src="descargas.js?v=3"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Laboratorio | Leo Fernández NU SAS</title>
+  <title>Laboratorio Fernández</title>
   <script src="tema.js?v=2"></script>
   <link rel="stylesheet" href="light-theme.css?v=2" />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
@@ -174,12 +174,12 @@
   <aside class="sidebar">
     <div class="sidebar-logo">
       <img src="assets/logo.png" alt="IPS Fernández" class="logo-icon" />
-      <div><div class="logo-text" style="white-space:nowrap;font-size:12.5px">Leo Fernández <span>NU SAS</span></div><div class="logo-sub">Laboratorio</div></div>
+      <div><div class="logo-text" style="white-space:nowrap;font-size:12.5px">Laboratorio <span>Fernández</span></div><div class="logo-sub">Leo Fernández NU SAS</div></div>
     </div>
     <nav class="nav">
       <a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a>
       <div class="nav-divider"></div>
-      <div class="nav-section">Laboratorio</div>
+      <div class="nav-section">Laboratorio Fernández</div>
       <a href="laboratorio.html" class="nav-item active"><span class="nav-icon">🦷</span> Panel del laboratorio</a>
       <a href="inventario-lab.html" class="nav-item"><span class="nav-icon">📦</span> Inventario</a>
       <a href="equipos-lab.html" class="nav-item"><span class="nav-icon">🔧</span> Equipos y mantenimiento</a>
@@ -189,7 +189,7 @@
     <div class="sidebar-footer">
       <div class="user-info">
         <div class="user-avatar">LF</div>
-        <div><div class="user-name">Leo Fernández NU SAS</div><div class="user-role">doctorleofernandez</div></div>
+        <div><div class="user-name">Laboratorio Fernández</div><div class="user-role">doctorleofernandez</div></div>
       </div>
       <button class="logout-btn" onclick="cerrarSesion()">→ Cerrar sesión</button>
     </div>
@@ -198,7 +198,7 @@
   <main class="main">
     <div class="topbar">
       <div>
-        <h1 class="page-title">Laboratorio <span>Dental</span></h1>
+        <h1 class="page-title">Laboratorio <span>Fernández</span></h1>
         <div class="page-sub">Metas de producción por procedimiento y seguimiento de trabajos</div>
         <div class="mes-chip" id="mesChip">📅 —</div>
       </div>
@@ -704,7 +704,7 @@
   function render() {
     const hoy = new Date();
     document.getElementById('mesChip').textContent = enInicio
-      ? '📅 Laboratorio desde enero ' + ANIO_INICIO
+      ? '📅 Laboratorio Fernández desde enero ' + ANIO_INICIO
       : '📅 ' + MESES_LARGO[hoy.getMonth()] + ' ' + hoy.getFullYear();
     pintarYear(); pintarMes(); pintarSem(); pintarFiltro();
     renderKPIs(); renderProcs(); renderChart(); renderTecnicos(); renderOrdenes();
@@ -873,7 +873,7 @@
     const o = ordenEnvio, cfg = correosCfg();
     const destinos = [
       { k: 'cliente', lbl: '👤 ' + (o.cliente || 'Cliente o doctor'), mail: o.clienteEmail },
-      { k: 'lab', lbl: '📧 Laboratorio', mail: cfg.lab },
+      { k: 'lab', lbl: '📧 Laboratorio Fernández', mail: cfg.lab },
       { k: 'odo', lbl: '🩺 ' + (o.odontologoId ? nombreTec(o.odontologoId) : 'Odontólogo'), mail: correoDe(o.odontologoId) },
       { k: 'dis', lbl: '🖥️ ' + (o.disenadorId ? nombreTec(o.disenadorId) : 'Diseñador'), mail: correoDe(o.disenadorId) },
       { k: 'tec', lbl: '🛠️ ' + (o.tecnicoId ? nombreTec(o.tecnicoId) : 'Técnico'), mail: correoDe(o.tecnicoId) },
@@ -908,7 +908,7 @@
     t += '\nEstado actual: ' + EST_LBL[o.estado] + '\n';
     if (tipo === 'avance') t += pasos.map((e, k) => (k < idx ? '✔ ' : k === idx ? '▶ ' : '○ ') + EST_LBL[e]).join('\n') + '\n';
     t += '\nObservaciones:\n' + (o.obs || 'Sin observaciones.') + '\n';
-    t += '\n— Leo Fernández NU SAS · Laboratorio dental';
+    t += '\n— Leo Fernández NU SAS · Laboratorio Fernández';
     return t;
   }
   function prepararCorreo() {
@@ -1018,7 +1018,7 @@
         personas.push([nombreTec(k), TIPOS[pp.tipo].label, m.listas, m.pend, tot, tot > 0 ? Math.round(m.listas / tot * 100) : 0]);
       });
     });
-    const titulo = 'Trabajos Laboratorio ' + per + (filtro ? ' ' + procInfo(filtro).corto : '');
+    const titulo = 'Trabajos Laboratorio Fernández ' + per + (filtro ? ' ' + procInfo(filtro).corto : '');
     Descargas.excel(titulo, [
       { nombre: 'Trabajos', columnas: ['Fecha', 'Referencia', 'Cliente o doctor', 'Correo del cliente', 'Procedimiento', 'Unidades', 'Odontólogo', 'Diseño digital', 'Técnico dental', 'Ceramista', 'Estado', 'Observaciones', 'Correos enviados'], filas: trabajos },
       { nombre: 'Metas por procedimiento', columnas: ['Procedimiento', 'Meta mensual (unid.)', 'Meta del período (' + per + ')', 'Unidades terminadas', 'Cumplimiento (%)', 'Estado'], filas: metas },

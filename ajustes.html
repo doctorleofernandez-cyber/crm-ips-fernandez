@@ -1334,7 +1334,7 @@
         </div>
 
         <div class="config-card" data-esp="lab">
-          <div class="config-card-title">🦷 Laboratorio Dental</div>
+          <div class="config-card-title">🦷 Laboratorio Fernández</div>
           <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">
             <b>📥 Poner ejemplos:</b> carga 8 trabajos (con clientes ficticios), metas por procedimiento, tarifas, 10 materiales en el inventario y 6 equipos con su mantenimiento. Reemplaza lo que haya.<br>
             <b>🧹 Quitar ejemplos:</b> deja vacíos los trabajos, el inventario, los equipos y la facturación del laboratorio. Conserva los procedimientos, las metas, las tarifas, el equipo de trabajo, los correos y los datos de la empresa.
@@ -1456,14 +1456,14 @@
     const ESPACIOS = {
       ips: { nombre: 'IPS Fernández O&M', marca: 'IPS Fernández <span>O&M</span>', icon: '🏥',
              menu: [['metas.html', '🎯', 'Metas']] },
-      lab: { nombre: 'Leo Fernández NU SAS · Laboratorio', marca: 'Leo Fernández <span>NU SAS</span>', icon: '🦷',
+      lab: { nombre: 'Laboratorio Fernández · Leo Fernández NU SAS', marca: 'Laboratorio <span>Fernández</span>', icon: '🦷',
              menu: [['laboratorio.html', '🦷', 'Panel del laboratorio'], ['inventario-lab.html', '📦', 'Inventario'], ['equipos-lab.html', '🔧', 'Equipos y mantenimiento']] },
       gh:  { nombre: 'Gestión Humana', marca: 'Gestión <span>Humana</span>', icon: '🧑‍💼',
-             menu: [['gestion-humana.html', '🏥', 'Clínica Dental'], ['gestion-humana.html?esp=lab', '🦷', 'Laboratorio Dental']] },
+             menu: [['gestion-humana.html', '🏥', 'Clínica Dental'], ['gestion-humana.html?esp=lab', '🦷', 'Laboratorio Fernández']] },
       mkt: { nombre: 'Marketing', marca: 'Marketing', icon: '📣',
-             menu: [['marketing.html', '🏥', 'Clínica Dental'], ['marketing.html?esp=lab', '🦷', 'Laboratorio Dental']] },
+             menu: [['marketing.html', '🏥', 'Clínica Dental'], ['marketing.html?esp=lab', '🦷', 'Laboratorio Fernández']] },
       fac: { nombre: 'Facturación', marca: 'Facturación', icon: '🧾',
-             menu: [['facturacion.html', '🏥', 'Clínica Dental'], ['facturacion-lab.html', '🦷', 'Laboratorio Dental']] },
+             menu: [['facturacion.html', '🏥', 'Clínica Dental'], ['facturacion-lab.html', '🦷', 'Laboratorio Fernández']] },
       con: { nombre: 'Contabilidad', marca: 'Contabilidad', icon: '📒',
              menu: [['contabilidad.html', '📥', 'Auditoría de facturas'], ['contabilidad.html?tab=alertas', '⚠️', 'Alertas'], ['contabilidad.html?tab=cierre', '🔒', 'Cierre de mes'], ['contabilidad.html?tab=impuestos', '📅', 'Impuestos']] },
     };
@@ -1471,14 +1471,14 @@
     (function prepararEspacio() {
       const e = ESPACIOS[ESP];
       document.body.classList.add('esp-' + ESP);
-      document.title = 'Ajustes · ' + ({ ips: 'IPS Fernández O&M', lab: 'Leo Fernández NU SAS', gh: 'Gestión Humana', mkt: 'Marketing', fac: 'Facturación', con: 'Contabilidad' })[ESP];
+      document.title = 'Ajustes · ' + ({ ips: 'IPS Fernández O&M', lab: 'Laboratorio Fernández', gh: 'Gestión Humana', mkt: 'Marketing', fac: 'Facturación', con: 'Contabilidad' })[ESP];
       const lt = document.querySelector('.sidebar .logo-text'); lt.innerHTML = e.marca;
       if (ESP !== 'ips') { lt.style.whiteSpace = 'nowrap'; if (ESP === 'lab') lt.style.fontSize = '12.5px'; }   // nombre en un renglón
-      const lsub = document.querySelector('.sidebar .logo-sub'); lsub.textContent = ({ ips: 'Ajustes', lab: 'Laboratorio · Ajustes', gh: 'Ajustes', mkt: 'Ajustes', fac: 'Ajustes', con: 'Ajustes' })[ESP]; lsub.style.whiteSpace = 'nowrap';
-      const un = document.querySelector('.sidebar .user-name'); if (un) un.textContent = ({ ips: 'IPS Fernández O & M', lab: 'Leo Fernández NU SAS', gh: 'Gestión Humana', mkt: 'Marketing', fac: 'Facturación', con: 'Contabilidad' })[ESP];
+      const lsub = document.querySelector('.sidebar .logo-sub'); lsub.textContent = ({ ips: 'Ajustes', lab: 'Laboratorio Fernández · Ajustes', gh: 'Ajustes', mkt: 'Ajustes', fac: 'Ajustes', con: 'Ajustes' })[ESP]; lsub.style.whiteSpace = 'nowrap';
+      const un = document.querySelector('.sidebar .user-name'); if (un) un.textContent = ({ ips: 'IPS Fernández O & M', lab: 'Laboratorio Fernández', gh: 'Gestión Humana', mkt: 'Marketing', fac: 'Facturación', con: 'Contabilidad' })[ESP];
       document.querySelector('.sidebar .nav').innerHTML =
         '<a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a><div class="nav-divider"></div>' +
-        '<div class="nav-section">' + ({ ips: 'IPS Fernández O&amp;M', lab: 'Laboratorio', gh: 'Empresas', mkt: 'Empresas', fac: 'Empresas', con: 'Contabilidad' })[ESP] + '</div>' +
+        '<div class="nav-section">' + ({ ips: 'IPS Fernández O&amp;M', lab: 'Laboratorio Fernández', gh: 'Empresas', mkt: 'Empresas', fac: 'Empresas', con: 'Contabilidad' })[ESP] + '</div>' +
         e.menu.map(m => `<a href="${m[0]}" class="nav-item"><span class="nav-icon">${m[1]}</span> ${m[2]}</a>`).join('') +
         `<div class="nav-divider"></div><a href="ajustes.html${SUF}" class="nav-item active"><span class="nav-icon">⚙</span> Ajustes</a>`;
       document.getElementById('espChip').textContent = e.icon + ' ' + e.nombre;
@@ -1631,7 +1631,7 @@
         { id: 'ajustes_ips',  label: 'Ajustes de la IPS' },
       ],
       lab: [
-        { id: 'laboratorio',  label: 'Laboratorio (trabajos, inventario, equipos y facturación)' },
+        { id: 'laboratorio',  label: 'Laboratorio Fernández (trabajos, inventario, equipos y facturación)' },
         { id: 'ajustes_lab',  label: 'Ajustes del laboratorio' },
       ],
       fac: [

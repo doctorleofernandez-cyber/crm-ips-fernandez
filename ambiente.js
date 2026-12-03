@@ -52,7 +52,7 @@
     { id: 'clasica',       icon: '🎻', nombre: 'Clásica',       url: '' },
     { id: 'frecuencias',   icon: '🔔', nombre: 'Frecuencias',   url: '' }
   ];
-  var NOMBRES = { ips: 'Clínica Dental', lab: 'Laboratorio Dental', gh: 'Gestión Humana', mkt: 'Marketing', fac: 'Facturación', con: 'Contabilidad' };
+  var NOMBRES = { ips: 'Clínica Dental', lab: 'Laboratorio Fernández', gh: 'Gestión Humana', mkt: 'Marketing', fac: 'Facturación', con: 'Contabilidad' };
   var UID = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario') || 'u_owner';
   var MODULO = null, KEY = '', POS = '', pref = {};
   var player = null, listo = false, bloqueado = false, sonando = false;
