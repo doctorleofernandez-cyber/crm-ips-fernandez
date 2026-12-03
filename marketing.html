@@ -95,6 +95,9 @@
     .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 11px; }
     .resp-nom { font-weight: 600; color: #2b2a26; }
 
+    .aviso-dueno { display: none; font-size: 12px; font-weight: 600; color: #8a6d2b; background: rgba(180,154,98,0.10); border: 1px solid rgba(180,154,98,0.25); border-radius: 8px; padding: 9px 12px; margin-bottom: 14px; }
+    .no-dueno .aviso-dueno { display: block; }
+    .no-dueno .solo-dueno { display: none !important; }
     .enlace-ayuda { font-size: 11px; color: #8a867c; margin-top: 6px; }
     .pub-link { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 11px; font-weight: 600; color: var(--dorado, #a8893f); text-decoration: none; border: 1px solid rgba(180,154,98,0.35); border-radius: 10px; padding: 2px 8px; }
     .pub-link:hover { background: rgba(180,154,98,0.10); }
@@ -316,6 +319,7 @@
     <div class="modal">
       <button class="modal-close" onclick="cerrar('ovProy')">✕</button>
       <div class="modal-title">Base y <span>crecimiento</span></div>
+      <div class="aviso-dueno">🔒 Solo el administrador principal puede cambiar estas metas. Usted puede verlas.</div>
       <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">La meta de ventas de cada año se calcula así: <b>venta mensual base × (1 + crecimiento)</b> por cada año desde 2027.</p>
       <div class="form-grid">
         <div class="form-group full"><label>Venta mensual base 2027 ($)</label><input type="number" id="prBase" min="0" step="any" /></div>
@@ -325,7 +329,7 @@
       <div id="prSug" style="font-size:12px;color:#6b675e;margin-top:10px"></div>
       <div class="modal-footer">
         <button type="button" class="btn-cancel" onclick="cerrar('ovProy')">Cancelar</button>
-        <button type="button" class="btn-guardar" onclick="guardarProy()">Guardar</button>
+        <button type="button" class="btn-guardar solo-dueno" onclick="guardarProy()">Guardar</button>
       </div>
     </div>
   </div>
@@ -336,10 +340,11 @@
       <button class="modal-close" onclick="cerrar('ovMetas')">✕</button>
       <div class="modal-title">Metas <span>por canal</span></div>
       <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">Cuántas piezas quieres publicar <b>al mes</b> en cada canal. La meta de la semana y del año se calculan solas.</p>
+      <div class="aviso-dueno">🔒 Solo el administrador principal puede cambiar estas metas. Usted puede verlas.</div>
       <div id="metasCanalCont"></div>
       <div class="modal-footer">
         <button type="button" class="btn-cancel" onclick="cerrar('ovMetas')">Cancelar</button>
-        <button type="button" class="btn-guardar" onclick="guardarMetasCanal()">Guardar metas</button>
+        <button type="button" class="btn-guardar solo-dueno" onclick="guardarMetasCanal()">Guardar metas</button>
       </div>
     </div>
   </div>
@@ -759,9 +764,11 @@
     document.getElementById('prBase').value = c.base; document.getElementById('prCrec').value = c.crec; document.getElementById('prClientes').value = c.clientes;
     const prom = promedioFacturado();
     document.getElementById('prSug').textContent = (prom ? '📊 Promedio facturado por mes hasta hoy: ' + money(prom) + '. ' : '') + '💡 Con estos valores, en 2036 la meta sería de ' + money(metaMensualAnio(c, 2036)) + ' al mes, y en 2046 de ' + money(metaMensualAnio(c, 2046)) + '.';
+    bloquearMetas('ovProy');
     document.getElementById('ovProy').classList.add('open');
   }
   function guardarProy() {
+    if (!soyDueno()) { cerrar('ovProy'); return; }
     const c = { base: Number(document.getElementById('prBase').value) || 0, crec: Number(document.getElementById('prCrec').value) || 0, clientes: Number(document.getElementById('prClientes').value) || 0 };
     localStorage.setItem(PR_KEY, JSON.stringify(c)); cerrar('ovProy'); render(); Animo.clic();
   }
@@ -832,6 +839,14 @@
     contenido = contenido.filter(x => x.id !== id); guardar(); render();
   }
 
+  /* ── Las metas solo las cambia el administrador principal (el dueño) ── */
+  function soyDueno() { return !window.esDuenoActual || window.esDuenoActual(); }
+  function bloquearMetas(ovId) {
+    const ov = document.getElementById(ovId), dueno = soyDueno();
+    ov.classList.toggle('no-dueno', !dueno);
+    ov.querySelectorAll('input').forEach(i => { i.disabled = !dueno; });
+  }
+
   /* ── Modal metas por canal ── */
   function abrirModalMetas() {
     document.getElementById('metasCanalCont').innerHTML = CANALES.map(c => `
@@ -839,9 +854,11 @@
         <div class="mc-nom"><span>${c.icon}</span> ${c.label}</div>
         <input type="number" min="0" id="mc_${c.id}" value="${Number(metasCanal[c.id]) || 0}" /> <span style="font-size:11px;color:#8a867c">/ mes</span>
       </div>`).join('');
+    bloquearMetas('ovMetas');
     document.getElementById('ovMetas').classList.add('open');
   }
   function guardarMetasCanal() {
+    if (!soyDueno()) { cerrar('ovMetas'); return; }
     CANALES.forEach(c => { metasCanal[c.id] = Number(document.getElementById('mc_' + c.id).value) || 0; });
     guardar(); cerrar('ovMetas'); render();
     Animo.clic();
