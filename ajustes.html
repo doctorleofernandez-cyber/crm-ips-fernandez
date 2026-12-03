@@ -1377,7 +1377,7 @@
       </div>
       <div class="form-group">
         <label>Clave de ingreso</label>
-        <input type="password" id="uClave" placeholder="Mínimo 4 caracteres" autocomplete="new-password" />
+        <input type="password" id="uClave" placeholder="Mínimo 6 caracteres" autocomplete="new-password" />
         <div style="font-size:11px;color:#8a867c;margin-top:6px" id="uClaveHint">Con clave, nadie más puede entrar con este usuario.</div>
       </div>
       <div class="form-group">
@@ -1816,7 +1816,7 @@
             <div class="u-email">${escapeHtmlU(x.email)}</div>
           </div>
           <span class="u-role-badge ${r.badge}">${r.label}</span>
-          <span class="u-niveles">${resumenNiveles(x)} · ${x.claveHash ? '🔒 con clave' : '<b style="color:#c0392b">⚠️ sin clave</b>'}</span>
+          <span class="u-niveles">${resumenNiveles(x)} · ${(x.owner || x.nube || x.claveHash) ? '🔒 puede entrar' : '<b style="color:#b07a1f">⏳ falta crear su clave</b>'}</span>
           <div class="u-actions">
             <button class="btn-sm" onclick="abrirUsuario('${x.id}')">Editar</button>
             ${x.owner ? '' : `<button class="btn-sm danger" onclick="eliminarUsuario('${x.id}')">Eliminar</button>`}
@@ -1833,9 +1833,9 @@
       document.getElementById('uNombre').value = x ? x.nombre : '';
       document.getElementById('uEmail').value  = x ? x.email  : '';
       document.getElementById('uClave').value  = '';
-      document.getElementById('uClaveHint').textContent = (x && x.claveHash)
-        ? '🔒 Ya tiene clave. Déjelo en blanco para no cambiarla, o escriba una nueva.'
-        : '⚠️ Sin clave: cualquiera podría entrar como este usuario. Escriba una (mínimo 4 caracteres).';
+      document.getElementById('uClaveHint').textContent = (x && (x.nube || x.claveHash))
+        ? '🔒 Ya tiene clave. Si la olvidó, en la entrada toca «¿Olvidó su clave?» y le llega un correo para escoger otra.'
+        : 'Escriba la clave con la que esta persona entrará (mínimo 6 caracteres). Si la deja en blanco, la persona la crea en la entrada con «¿Primera vez? Crear mi clave».';
       document.getElementById('uRol').value    = (x && !x.owner) ? x.rol : (x ? ROLES_POR_ESP[ESP][0][0] : ROL_INICIAL[ESP]);
       document.getElementById('uRol').disabled = !!(x && x.owner);   // el admin principal no cambia de rol
       const niveles = x ? nivelesDeUsuario(x) : nivelesDeRol(ROL_INICIAL[ESP]);
@@ -1852,10 +1852,11 @@
       const email  = document.getElementById('uEmail').value.trim();
       const rol    = document.getElementById('uRol').value;
       if (!nombre) { showToast('Escribe el nombre'); return; }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showToast('Escribe el correo completo: con él entra al sistema'); return; }
       // Recoger los niveles (sin acceso / solo ver / puede editar)
       const niveles = leerNiveles('uPermisos'), permisos = permisosDeNiveles(niveles);
       const clave = document.getElementById('uClave').value;
-      if (clave && clave.length < 4) { showToast('La clave debe tener mínimo 4 caracteres'); return; }
+      if (clave && clave.length < 6) { showToast('La clave debe tener mínimo 6 caracteres'); return; }
       const u = cargarUsuarios();
       if (usuarioEditando) {
         const i = u.findIndex(y => y.id === usuarioEditando);
@@ -1872,7 +1873,40 @@
       guardarUsuarios(u);
       renderUsuarios();
       cerrarUsuario();
-      showToast('Usuario guardado');
+      darAccesoNube(email, nombre, clave);
+    }
+
+    /* ── ACCESO EN LA NUBE (Supabase) ──
+       Para que alguien pueda entrar hacen falta dos cosas:
+       1) su correo en la lista de autorizados (solo el dueño puede agregarlo);
+       2) su cuenta con clave (se crea aquí si se escribe la clave, o la persona
+          la crea en la entrada con «¿Primera vez? Crear mi clave»). */
+    function puedoAutorizar() { return !!(window.Nube && Nube.permitir && window.esDuenoActual && window.esDuenoActual()); }
+    function darAccesoNube(email, nombre, clave) {
+      email = (email || '').toLowerCase().trim();
+      if (!email) { showToast('Usuario guardado'); return; }
+      if (!puedoAutorizar()) { showToast('Usuario guardado. Solo el Dr. Leo puede autorizar su entrada.'); return; }
+      Nube.permitir(email, nombre, function (err) {
+        if (err) { showToast('Usuario guardado, pero no se pudo autorizar su correo (revise internet e intente de nuevo).'); return; }
+        if (!clave) { showToast('✅ Autorizado. Que entre con su correo y toque «¿Primera vez? Crear mi clave».'); return; }
+        Nube.crearAcceso(email, clave, function (err2, datos) {
+          if (err2 && /already|registered|exists/i.test(String(err2))) { marcarNube(email); showToast('✅ Autorizado. Ese correo ya tenía clave: que entre con ella (o use «¿Olvidó su clave?»).'); return; }
+          if (err2) { showToast('Autorizado, pero no se pudo crear la clave. Que la cree en la entrada con «¿Primera vez? Crear mi clave».'); return; }
+          marcarNube(email);
+          if (datos && !datos.access_token) showToast('✅ Listo. Le llegó un correo para confirmar; después entra con su correo y esta clave.');
+          else showToast('✅ Listo. Ya puede entrar con su correo y esta clave.');
+        });
+      });
+    }
+    function marcarNube(email) {
+      const u = cargarUsuarios(); let cambio = false;
+      u.forEach(x => { if ((x.email || '').toLowerCase().trim() === email && !x.nube) { x.nube = true; cambio = true; } });
+      if (cambio) { guardarUsuarios(u); renderUsuarios(); }
+    }
+    /* Autoriza en silencio a los usuarios que ya estaban creados antes de esta conexión */
+    function autorizarExistentes() {
+      if (!puedoAutorizar()) return;
+      cargarUsuarios().forEach(x => { if (!x.owner && x.email && /@/.test(x.email)) Nube.permitir(x.email, x.nombre); });
     }
     function eliminarUsuario(id) {
       const u = cargarUsuarios();
@@ -1881,10 +1915,13 @@
       if (!confirm('¿Eliminar a ' + (x ? x.nombre : 'este usuario') + '?')) return;
       guardarUsuarios(u.filter(y => y.id !== id));
       renderUsuarios();
-      showToast('Usuario eliminado');
+      const sigue = x && x.email && cargarUsuarios().some(y => (y.email || '').toLowerCase().trim() === x.email.toLowerCase().trim());
+      if (x && x.email && !sigue && puedoAutorizar()) Nube.quitarPermiso(x.email, err => showToast(err ? 'Usuario eliminado (no se pudo quitar su permiso en la nube; intente de nuevo)' : 'Usuario eliminado y sin acceso al sistema'));
+      else showToast('Usuario eliminado');
     }
 
     renderUsuarios();
+    window.addEventListener('load', () => setTimeout(autorizarExistentes, 1500));
 
     // ── LOGO PREVIEW ──
     function previewLogo(input) {
