@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Ajustes | IPS Fernández O&M</title>
   <script src="tema.js?v=2"></script>
-  <link rel="stylesheet" href="light-theme.css?v=2" />
+  <link rel="stylesheet" href="light-theme.css?v=3" />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -536,10 +536,10 @@
     }
 
     /* Preview oscuro — «noche cálida»: café oscuro con dorado */
-    .prev-oscuro .prev-sidebar { width: 32px; background: #15120f; }
+    .prev-oscuro .prev-sidebar { width: 32px; background: #0a0a0b; }
     .prev-oscuro .prev-body    { flex: 1; background: linear-gradient(145deg,#201c17,#1b1814,#1e1a15); padding: 6px; display: flex; flex-direction: column; gap: 4px; }
-    .prev-oscuro .prev-bar     { height: 7px; background: #27221c; border-radius: 3px; }
-    .prev-oscuro .prev-card    { flex: 1; background: #27221c; border-radius: 4px; border: 1px solid rgba(214,181,108,0.18); }
+    .prev-oscuro .prev-bar     { height: 7px; background: #1a1a1d; border-radius: 3px; }
+    .prev-oscuro .prev-card    { flex: 1; background: #1a1a1d; border-radius: 4px; border: 1px solid rgba(214,181,108,0.18); }
     .prev-oscuro .prev-accent  { background: #d6b56c; }
 
     /* Preview claro — crema oficial (paleta diurna del CRM) */
@@ -550,8 +550,8 @@
     .prev-claro .prev-accent   { background: #b49a62; }
 
     /* Preview sistema — mitad noche, mitad crema */
-    .prev-sistema .prev-sidebar { width: 32px; background: #15120f; }
-    .prev-sistema .prev-body    { flex: 1; background: linear-gradient(135deg, #1c1915 50%, #faf9f6 50%); padding: 6px; }
+    .prev-sistema .prev-sidebar { width: 32px; background: #0a0a0b; }
+    .prev-sistema .prev-body    { flex: 1; background: linear-gradient(135deg, #111113 50%, #faf9f6 50%); padding: 6px; }
     .prev-sistema .prev-bar     { height: 7px; background: rgba(180,154,98,0.5); border-radius: 3px; }
 
     .tema-label {
@@ -2143,7 +2143,7 @@
     // ── APARIENCIA ──
     const TEMAS = {
       claro:   'Paleta crema cálida con dorado. Ideal para uso diurno (predeterminado).',
-      oscuro:  'Noche cálida: fondos café oscuro, texto crema y acentos dorados. Descansa la vista con poca luz.',
+      oscuro:  'Negro elegante: fondo negro sobrio con acentos dorados, como la pantalla de entrada. Descansa la vista con poca luz.',
       sistema: 'Sigue automáticamente el modo claro u oscuro de tu dispositivo.',
     };
 

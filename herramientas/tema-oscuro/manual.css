@@ -6,7 +6,7 @@ html[data-theme="oscuro"] .sidebar {
   border-right: 1px solid rgba(214,181,108,0.14) !important;
   box-shadow: 2px 0 18px rgba(0,0,0,0.30) !important;
 }
-html[data-theme="oscuro"] .nav-divider { background: rgba(232,210,170,0.10) !important; }
+html[data-theme="oscuro"] .nav-divider { background: rgba(255,255,255,0.08) !important; }
 html[data-theme="oscuro"] .section-chevron { color: var(--o-tenue-2) !important; }
 html[data-theme="oscuro"] .nav-item.active { color: var(--o-dorado-claro) !important; }
 

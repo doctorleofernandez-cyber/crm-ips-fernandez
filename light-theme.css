@@ -1,13 +1,13 @@
 /* ══════════════════════════════════════════════════════════
-   MODO OSCURO «NOCHE CÁLIDA» — Sistema de Gestión Fernández
+   MODO OSCURO «NEGRO ELEGANTE» — Sistema de Gestión Fernández
    ------------------------------------------------------------
    Se activa con html[data-theme="oscuro"] (lo pone tema.js).
    Con data-theme="claro" este archivo NO aplica nada: la paleta
    clara vive en crm.css y en los <style> de cada página.
 
-   Sensación buscada: una sala cálida de noche — fondos café-
-   carbón (nunca negro azulado), tarjetas un poco más claras,
-   texto crema suave y el dorado como único acento.
+   Sensación buscada: negro sobrio con dorado, como la pantalla
+   de entrada — fondos casi negros neutros, tarjetas apenas más
+   claras, texto crema suave y el dorado como único acento.
 
    ESTRUCTURA
    1. Paleta (variables) ............ cambiar aquí cambia todo
@@ -26,27 +26,27 @@ html[data-theme="oscuro"] {
   color-scheme: dark;
 
   /* Fondos (de más hondo a más elevado) */
-  --o-sidebar:   #15120f;   /* menú lateral */
-  --o-fondo:     #1c1915;   /* fondo de página */
-  --o-fondo-grad: linear-gradient(145deg, #201c17 0%, #1b1814 55%, #1e1a15 100%);
-  --o-campo:     #17140f;   /* campos de texto (hundidos) */
-  --o-franja:    #211d18;   /* encabezados de tabla, barras vacías */
-  --o-sup:       #27221c;   /* tarjetas y paneles */
-  --o-sup-2:     #2e2821;   /* tarjeta dentro de tarjeta */
-  --o-elev:      #322b24;   /* ventanas emergentes, menús, avisos */
-  --o-boton:     rgba(255,236,200,0.07);  /* botones secundarios, pestañas */
+  --o-sidebar:   #0a0a0b;   /* menú lateral */
+  --o-fondo:     #111113;   /* fondo de página */
+  --o-fondo-grad: linear-gradient(145deg, #141416 0%, #0f0f11 60%, #121214 100%);
+  --o-campo:     #0c0c0d;   /* campos de texto (hundidos) */
+  --o-franja:    #18181b;   /* encabezados de tabla, barras vacías */
+  --o-sup:       #1a1a1d;   /* tarjetas y paneles */
+  --o-sup-2:     #222226;   /* tarjeta dentro de tarjeta */
+  --o-elev:      #27272b;   /* ventanas emergentes, menús, avisos */
+  --o-boton:     rgba(255,255,255,0.06);  /* botones secundarios, pestañas */
 
   /* Bordes */
-  --o-borde:        rgba(232,210,170,0.10);
-  --o-borde-fuerte: rgba(232,210,170,0.17);
+  --o-borde:        rgba(255,255,255,0.08);
+  --o-borde-fuerte: rgba(255,255,255,0.14);
   --o-borde-dorado: rgba(214,181,108,0.38);
 
   /* Texto (todos con contraste AA sobre las superficies) */
-  --o-texto:  #f2e9d8;   /* títulos y datos */
-  --o-cuerpo: #ddd1bb;   /* texto de lectura */
-  --o-sub:    #c0b39b;   /* secundario */
-  --o-tenue:  #ab9d84;   /* etiquetas y pistas */
-  --o-tenue-2:#8e826c;   /* solo marcadores de posición */
+  --o-texto:  #f6f2ea;   /* títulos y datos */
+  --o-cuerpo: #dcd7cd;   /* texto de lectura */
+  --o-sub:    #bab4a8;   /* secundario */
+  --o-tenue:  #9f998d;   /* etiquetas y pistas */
+  --o-tenue-2:#7f7a70;   /* solo marcadores de posición */
 
   /* Dorado de marca, un poco más luminoso para la noche */
   --o-dorado:        #d6b56c;
@@ -2420,7 +2420,7 @@ html[data-theme="oscuro"] .sidebar {
   border-right: 1px solid rgba(214,181,108,0.14) !important;
   box-shadow: 2px 0 18px rgba(0,0,0,0.30) !important;
 }
-html[data-theme="oscuro"] .nav-divider { background: rgba(232,210,170,0.10) !important; }
+html[data-theme="oscuro"] .nav-divider { background: rgba(255,255,255,0.08) !important; }
 html[data-theme="oscuro"] .section-chevron { color: var(--o-tenue-2) !important; }
 html[data-theme="oscuro"] .nav-item.active { color: var(--o-dorado-claro) !important; }
 
