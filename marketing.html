@@ -377,7 +377,6 @@
   const CANALES = ESP === 'lab' ? [
     // Canales para llegar a odontólogos y clínicas
     { id:'instagram',  label:'Instagram',          icon:'📸', color:'#E1306C' },
-    { id:'linkedin',   label:'LinkedIn',           icon:'💼', color:'#0A66C2' },
     { id:'whatsapp',   label:'WhatsApp Business',  icon:'💬', color:'#25D366' },
     { id:'visitas',    label:'Visitas a clínicas', icon:'🤝', color:'#b49a62' },
     { id:'eventos',    label:'Congresos y cursos', icon:'🎓', color:'#9b59b6' },
@@ -407,7 +406,7 @@
   let vista = 'mensual';
   let chartCanal = null;
 
-  function canalInfo(id) { return CANALES.find(c => c.id === id) || { label: id, icon: '•', color: '#999' }; }
+  function canalInfo(id) { return CANALES.find(c => c.id === id) || (id === 'linkedin' ? { label: 'LinkedIn', icon: '💼', color: '#0A66C2' } : { label: id, icon: '•', color: '#999' }); }
   function semanasDelMes(anio, mesIdx) { return Math.ceil(new Date(anio, mesIdx + 1, 0).getDate() / 7); }
 
   /* ── Usuarios del sistema (responsables) ── */
@@ -431,14 +430,13 @@
       contenido = [
         { id:'c'+r(), titulo:'Post: caso de carillas en disilicato',     canal:'instagram', tipo:'post',    fecha:iso(3),  responsableId:'u_owner', estado:'publicado' },
         { id:'c'+r(), titulo:'Reel: proceso de estratificación',         canal:'instagram', tipo:'video',   fecha:iso(10), responsableId:'u_owner', estado:'publicado' },
-        { id:'c'+r(), titulo:'Artículo: ventajas del circonio multicapa', canal:'linkedin',  tipo:'blog',    fecha:iso(6),  responsableId:'u_owner', estado:'publicado' },
         { id:'c'+r(), titulo:'Catálogo de tarifas a odontólogos',        canal:'whatsapp',  tipo:'post',    fecha:iso(4),  responsableId:'u_owner', estado:'publicado' },
         { id:'c'+r(), titulo:'Visita: Clínica Sonrisa Plena',             canal:'visitas',   tipo:'visita',  fecha:iso(8),  responsableId:'u_owner', estado:'publicado' },
         { id:'c'+r(), titulo:'Visita: consultorio Dr. Andrés Ruiz',       canal:'visitas',   tipo:'visita',  fecha:iso(15), responsableId:'u_owner', estado:'planeado'  },
         { id:'c'+r(), titulo:'Stand en congreso de odontología estética', canal:'eventos',   tipo:'evento',  fecha:iso(20), responsableId:'u_owner', estado:'planeado'  },
         { id:'c'+r(), titulo:'Boletín mensual a odontólogos',            canal:'correo',    tipo:'correo',  fecha:iso(12), responsableId:'u_owner', estado:'proceso'   },
       ];
-      metasCanal = { instagram:8, linkedin:2, whatsapp:4, visitas:6, eventos:1, correo:1 };
+      metasCanal = { instagram:8, whatsapp:4, visitas:6, eventos:1, correo:1 };
       guardar(); return;
     }
     contenido = [
@@ -459,7 +457,13 @@
   function cargar() {
     try { contenido = JSON.parse(localStorage.getItem(C_KEY)); } catch (e) { contenido = null; }
     try { metasCanal = JSON.parse(localStorage.getItem(M_KEY)); } catch (e) { metasCanal = null; }
-    if (!Array.isArray(contenido) || !metasCanal) seedEjemplo();
+    if (!Array.isArray(contenido) || !metasCanal) { seedEjemplo(); return; }
+    // LinkedIn ya no es un canal del laboratorio: se quita su meta y la publicación de ejemplo
+    if (ESP === 'lab' && ('linkedin' in metasCanal || contenido.some(p => p.canal === 'linkedin' && p.titulo === 'Artículo: ventajas del circonio multicapa'))) {
+      delete metasCanal.linkedin;
+      contenido = contenido.filter(p => !(p.canal === 'linkedin' && p.titulo === 'Artículo: ventajas del circonio multicapa'));
+      guardar();
+    }
   }
   function guardar() { localStorage.setItem(C_KEY, JSON.stringify(contenido)); localStorage.setItem(M_KEY, JSON.stringify(metasCanal)); }
 
