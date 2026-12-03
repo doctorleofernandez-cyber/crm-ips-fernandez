@@ -138,7 +138,7 @@ function permisosActuales() {
 var PAGINA_MODULO = {
   'facturacion.html':'fac', 'reportes-facturacion.html':'fac', 'facturacion-lab.html':'fac',
   'contabilidad.html':'con',
-  'metas.html':'metas',
+  'metas.html':'metas', 'taller-metas.html':'metas',
   'marketing.html':'mkt',
   'laboratorio.html':'laboratorio', 'inventario-lab.html':'laboratorio', 'equipos-lab.html':'laboratorio',
   'ajustes.html':'ajustes_ips'
@@ -209,7 +209,7 @@ if (!window.esDuenoActual()) {
    'correos_sistema' = { principal, ips, lab, gh, mkt, fac, con } (se configura en Ajustes).
    Cada módulo usa su correo; si no tiene, usa el principal. */
 var ESPACIO_PAGINA = {
-  'metas.html':'ips', 'laboratorio.html':'lab', 'inventario-lab.html':'lab', 'equipos-lab.html':'lab',
+  'metas.html':'ips', 'taller-metas.html':'ips', 'laboratorio.html':'lab', 'inventario-lab.html':'lab', 'equipos-lab.html':'lab',
   'facturacion.html':'fac', 'facturacion-lab.html':'fac', 'marketing.html':'mkt', 'gestion-humana.html':'gh',
   'contabilidad.html':'con'
 };
