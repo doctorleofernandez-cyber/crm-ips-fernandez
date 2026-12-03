@@ -95,6 +95,10 @@
     .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 11px; }
     .resp-nom { font-weight: 600; color: #2b2a26; }
 
+    .enlace-ayuda { font-size: 11px; color: #8a867c; margin-top: 6px; }
+    .pub-link { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 11px; font-weight: 600; color: var(--dorado, #a8893f); text-decoration: none; border: 1px solid rgba(180,154,98,0.35); border-radius: 10px; padding: 2px 8px; }
+    .pub-link:hover { background: rgba(180,154,98,0.10); }
+    .pub-falta { display: inline-block; margin-top: 4px; font-size: 11px; font-weight: 600; color: #b5651d; }
     .estado-sel { font-size: 11.5px; font-weight: 600; border: 1px solid rgba(0,0,0,0.12); border-radius: 7px; padding: 5px 8px; cursor: pointer; outline: none; background: rgba(255,255,255,0.8); }
     .e-planeado { color: #8a7a52; } .e-proceso { color: #2f6fb0; } .e-publicado { color: #3f8a3f; }
 
@@ -296,6 +300,8 @@
           <div class="form-group full"><label>Estado</label><select id="pEstado">
             <option value="planeado">Planeado</option><option value="proceso">En proceso</option><option value="publicado">Publicado</option>
           </select></div>
+          <div class="form-group full"><label>Enlace de la publicación</label><input type="text" id="pEnlace" inputmode="url" autocomplete="off" placeholder="Ej: https://www.instagram.com/p/…" />
+            <div class="enlace-ayuda">Pegue aquí el enlace cuando se publique. Así se comprueba que sí se hizo.</div></div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn-cancel" onclick="cerrar('ovPieza')">Cancelar</button>
@@ -624,7 +630,7 @@
       const fStr = f.getDate() + ' ' + MESES[f.getMonth()].toLowerCase();
       html += `<tr>
         <td>${fStr}</td>
-        <td style="font-weight:500;color:#2b2a26">${p.titulo}</td>
+        <td style="font-weight:500;color:#2b2a26">${p.titulo}${htmlEnlace(p)}</td>
         <td><span class="canal-tag"><span class="canal-dot" style="background:${c.color}"></span>${c.label}</span></td>
         <td>${TIPO_LBL[p.tipo] || p.tipo}</td>
         <td>${nombreResp(p.responsableId)}</td>
@@ -638,6 +644,21 @@
       </tr>`;
     });
     document.getElementById('parrillaBody').innerHTML = html;
+  }
+
+  /* ── Enlace de la publicación (para comprobar que sí se publicó) ── */
+  const CANALES_SIN_ENLACE = ['visitas', 'eventos'];
+  function limpiarEnlace(v) {
+    v = (v || '').trim();
+    if (!v) return '';
+    if (!/^https?:\/\//i.test(v)) v = 'https://' + v.replace(/^\/+/, '');
+    try { const u = new URL(v); return (u.protocol === 'http:' || u.protocol === 'https:') ? u.href : ''; } catch (e) { return ''; }
+  }
+  function htmlEnlace(p) {
+    const url = limpiarEnlace(p.enlace);
+    if (url) return `<br><a class="pub-link" href="${url.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}" target="_blank" rel="noopener noreferrer" title="Abrir la publicación">🔗 Ver publicación</a>`;
+    if (p.estado === 'publicado' && !CANALES_SIN_ENLACE.includes(p.canal)) return '<br><span class="pub-falta" title="Edite la publicación y pegue el enlace">⚠ Falta el enlace</span>';
+    return '';
   }
 
   function setEstado(id, v) {
@@ -775,6 +796,7 @@
     document.getElementById('pFecha').value = p.fecha;
     document.getElementById('pResp').value = p.responsableId;
     document.getElementById('pEstado').value = p.estado;
+    document.getElementById('pEnlace').value = p.enlace || '';
     document.getElementById('ovPieza').classList.add('open');
   }
   function guardarPieza(e) {
@@ -787,7 +809,10 @@
       fecha: document.getElementById('pFecha').value,
       responsableId: document.getElementById('pResp').value,
       estado: document.getElementById('pEstado').value,
+      enlace: limpiarEnlace(document.getElementById('pEnlace').value),
     };
+    const escrito = document.getElementById('pEnlace').value.trim();
+    if (escrito && !datos.enlace) { alert('El enlace no parece válido. Cópielo de nuevo desde la publicación.'); return; }
     if (!datos.titulo || !datos.fecha) return;
     let pieza = id ? contenido.find(x => x.id === id) : null;
     const antes = pieza ? foto(pieza) : foto(Object.assign({}, datos, { estado: '' }));
@@ -832,11 +857,11 @@
     const hojas = [];
 
     // 1) Parrilla de contenido (con el filtro de canal aplicado)
-    hojas.push({ nombre: 'Parrilla de contenido', columnas: ['Fecha', 'Título', 'Canal', 'Tipo', 'Responsable', 'Estado'],
+    hojas.push({ nombre: 'Parrilla de contenido', columnas: ['Fecha', 'Título', 'Canal', 'Tipo', 'Responsable', 'Estado', 'Enlace'],
       filas: Descargas.filas(visibles, [
         ['Fecha', 'fecha'], ['Título', 'titulo'], ['Canal', p => canalInfo(p.canal).label],
         ['Tipo', p => TIPO_LBL[p.tipo] || p.tipo], ['Responsable', p => nombreResp(p.responsableId)],
-        ['Estado', p => EST_LBL[p.estado] || p.estado]]) });
+        ['Estado', p => EST_LBL[p.estado] || p.estado], ['Enlace', p => limpiarEnlace(p.enlace)]]) });
 
     // 2) Cumplimiento por canal (igual que las tarjetas)
     hojas.push({ nombre: 'Cumplimiento por canal', columnas: ['Canal', 'Período', 'Meta del período', 'Publicadas', 'En proceso o planeadas', '% de la meta', 'Estado'],
