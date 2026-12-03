@@ -98,6 +98,17 @@
     .aviso-dueno { display: none; font-size: 12px; font-weight: 600; color: #8a6d2b; background: rgba(180,154,98,0.10); border: 1px solid rgba(180,154,98,0.25); border-radius: 8px; padding: 9px 12px; margin-bottom: 14px; }
     .no-dueno .aviso-dueno { display: block; }
     .no-dueno .solo-dueno { display: none !important; }
+    .dip-lista { border: 1px solid rgba(0,0,0,0.08); border-radius: 8px; padding: 6px 10px; max-height: 210px; overflow: auto; background: rgba(255,255,255,0.6); }
+    .dip-fila { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid rgba(0,0,0,0.05); font-size: 13px; }
+    .dip-fila:last-child { border-bottom: none; }
+    .dip-fila label { display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0; margin: 0; text-transform: none; letter-spacing: 0; font-size: 13px; color: #2b2a26; font-weight: 500; cursor: pointer; }
+    .dip-fila .dip-arch { font-size: 11.5px; color: #3f8a3f; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dip-fila .dip-arch a { color: inherit; }
+    .dip-fila button { font-size: 11.5px; font-weight: 600; border: 1px solid rgba(180,154,98,0.4); background: rgba(255,255,255,0.9); color: #8a7444; border-radius: 7px; padding: 4px 9px; cursor: pointer; white-space: nowrap; }
+    .dip-extra { display: grid; grid-template-columns: 110px 1fr; gap: 10px; margin-top: 10px; }
+    .dip-extra label { font-size: 10px; }
+    .pub-dip { display: inline-block; margin-top: 4px; font-size: 11px; font-weight: 600; color: #6b5a8e; }
+    .pub-dip a { color: inherit; }
     .enlace-ayuda { font-size: 11px; color: #8a867c; margin-top: 6px; }
     .pub-link { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 11px; font-weight: 600; color: var(--dorado, #a8893f); text-decoration: none; border: 1px solid rgba(180,154,98,0.35); border-radius: 10px; padding: 2px 8px; }
     .pub-link:hover { background: rgba(180,154,98,0.10); }
@@ -289,22 +300,33 @@
       <button class="modal-close" onclick="cerrar('ovPieza')">✕</button>
       <div class="modal-title" id="tituloPieza">Nueva <span>publicación</span></div>
       <form id="piezaForm" onsubmit="guardarPieza(event)">
-        <input type="hidden" id="pId" />
+          <input type="hidden" id="pId" />
+        <input type="file" id="dipArchivo" accept=".pdf,image/*" style="display:none" onchange="elegidoDiploma(this)" />
         <div class="form-grid">
           <div class="form-group full"><label>Título</label><input type="text" id="pTitulo" placeholder="Ej: Reel sobre ortodoncia invisible" required /></div>
-          <div class="form-group"><label>Canal</label><select id="pCanal"></select></div>
-          <div class="form-group"><label>Tipo</label><select id="pTipo">
+          <div class="form-group"><label>Canal</label><select id="pCanal" onchange="pintarDiplomas()"></select></div>
+          <div class="form-group"><label>Tipo</label><select id="pTipo" onchange="pintarDiplomas()">
             <option value="video">Video</option><option value="anuncio">Anuncio</option>
             <option value="post">Post</option><option value="blog">Blog</option><option value="noticia">Noticia</option>
             <option value="visita">Visita comercial</option><option value="evento">Evento / congreso</option><option value="correo">Correo / boletín</option>
           </select></div>
           <div class="form-group"><label>Fecha</label><input type="date" id="pFecha" required /></div>
           <div class="form-group"><label>Responsable</label><select id="pResp"></select></div>
-          <div class="form-group full"><label>Estado</label><select id="pEstado">
+          <div class="form-group full"><label>Estado</label><select id="pEstado" onchange="pintarDiplomas()">
             <option value="planeado">Planeado</option><option value="proceso">En proceso</option><option value="publicado">Publicado</option>
           </select></div>
           <div class="form-group full"><label>Enlace de la publicación</label><input type="text" id="pEnlace" inputmode="url" autocomplete="off" placeholder="Ej: https://www.instagram.com/p/…" />
             <div class="enlace-ayuda">Pegue aquí el enlace cuando se publique. Así se comprueba que sí se hizo.</div></div>
+          <div class="form-group full" id="bloqueDiplomas" style="display:none">
+            <label>🎓 Asistentes y diplomas</label>
+            <div class="enlace-ayuda" style="margin:0 0 8px">Marque quién asistió y suba su diploma (PDF o foto). Queda en <b>Gestión Humana</b>: en <b>Cursos y capacitaciones</b> y en la carpeta del empleado, en <b>Títulos y certificados</b>.</div>
+            <div id="dipLista" class="dip-lista"></div>
+            <div class="dip-extra">
+              <div><label>Horas</label><input type="number" id="pHoras" min="0" step="0.5" placeholder="Ej: 8" /></div>
+              <div><label>Entidad / quién lo dictó</label><input type="text" id="pEntidad" placeholder="Ej: Federación Odontológica" /></div>
+            </div>
+            <div class="enlace-ayuda" id="dipNota"></div>
+          </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn-cancel" onclick="cerrar('ovPieza')">Cancelar</button>
@@ -665,15 +687,119 @@
   }
   function htmlEnlace(p) {
     const url = limpiarEnlace(p.enlace);
-    if (url) return `<br><a class="pub-link" href="${url.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}" target="_blank" rel="noopener noreferrer" title="Abrir la publicación">🔗 Ver publicación</a>`;
+    if (url) return (esEventoP(p) ? htmlDiplomas(p) : '') + `<br><a class="pub-link" href="${url.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}" target="_blank" rel="noopener noreferrer" title="Abrir la publicación">🔗 Ver publicación</a>`;
+    if (esEventoP(p)) return htmlDiplomas(p);
     if (p.estado === 'publicado' && !CANALES_SIN_ENLACE.includes(p.canal)) return '<br><span class="pub-falta" title="Edite la publicación y pegue el enlace">⚠ Falta el enlace</span>';
     return '';
+  }
+
+  /* ════════ CONGRESOS Y CURSOS: asistentes y diplomas, enlazados con Gestión Humana ════════
+     - Quién asistió y las horas quedan en la publicación (asistentes, horas, entidad).
+     - Cuando está "Publicado" (ya se hizo), cada asistente queda con el curso registrado en
+       Gestión Humana (gh_capacitaciones, marcado con origen = id de la publicación).
+     - Los diplomas se guardan en la carpeta del empleado (base 'gh_archivos', Títulos y
+       certificados), igual que si se subieran desde Gestión Humana. Como allá, el archivo
+       queda en el aparato donde se sube; el registro del curso sí va a la nube. */
+  const esEventoP = (p) => !!p && (p.canal === 'eventos' || p.tipo === 'evento');
+  const escM = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const DIP_MAX_MB = 10;
+  let dip = { asis: new Set(), diplomas: {}, pend: {}, quien: null };
+  function empleadosGH() {
+    try { return (JSON.parse(localStorage.getItem('gh_empleados')) || []).filter(e => (e.espacio || 'ips') === ESP && e.estado !== 'retirado').sort((a, b) => (a.nombre || '').localeCompare(b.nombre || '')); }
+    catch (e) { return []; }
+  }
+  function prepararDiplomas(p) {
+    dip = { asis: new Set((p && p.asistentes) || []), diplomas: Object.assign({}, (p && p.diplomas) || {}), pend: {}, quien: null };
+    document.getElementById('pHoras').value = (p && p.horas) || '';
+    document.getElementById('pEntidad').value = (p && p.entidad) || '';
+    pintarDiplomas();
+  }
+  function pintarDiplomas() {
+    const ev = document.getElementById('pCanal').value === 'eventos' || document.getElementById('pTipo').value === 'evento';
+    document.getElementById('bloqueDiplomas').style.display = ev ? '' : 'none';
+    if (!ev) return;
+    const emps = empleadosGH();
+    document.getElementById('dipLista').innerHTML = emps.length ? emps.map(e => {
+      const nuevo = dip.pend[e.id], d = dip.diplomas[e.id];
+      const arch = nuevo ? `📜 ${escM(nuevo.name)} <span style="color:#8a867c">(se guarda al dar Guardar)</span>`
+        : (d ? `📜 <a href="#" onclick="verDiploma('${d.id}');return false">${escM(d.nombre)}</a>` : '');
+      return `<div class="dip-fila"><label><input type="checkbox" ${dip.asis.has(e.id) ? 'checked' : ''} onchange="marcarAsistente('${e.id}', this.checked)" /> ${escM(e.nombre)}</label>
+        <span class="dip-arch">${arch}</span><button type="button" onclick="pedirDiploma('${e.id}')">⬆️ ${d || nuevo ? 'Cambiar' : 'Diploma'}</button></div>`;
+    }).join('') : '<div style="font-size:12.5px;color:#8a867c;padding:6px 0">No hay personal activo de ' + (ESP === 'lab' ? 'el laboratorio' : 'la clínica') + ' en Gestión Humana. Agréguelo allá para poder marcar asistentes.</div>';
+    document.getElementById('dipNota').textContent = document.getElementById('pEstado').value === 'publicado'
+      ? '✔ Al guardar, el curso queda registrado en Gestión Humana para cada asistente.'
+      : 'ℹ️ El curso se registra en Gestión Humana cuando el estado sea "Publicado" (ya se hizo). Los diplomas sí se guardan en la carpeta al dar Guardar.';
+  }
+  function marcarAsistente(empId, si) { if (si) dip.asis.add(empId); else dip.asis.delete(empId); }
+  function pedirDiploma(empId) { dip.quien = empId; const i = document.getElementById('dipArchivo'); i.value = ''; i.click(); }
+  function elegidoDiploma(input) {
+    const f = input.files && input.files[0]; if (!f || !dip.quien) return;
+    if (f.size > DIP_MAX_MB * 1048576) { alert('El archivo pesa más de ' + DIP_MAX_MB + ' MB. Suba una versión más liviana.'); return; }
+    dip.pend[dip.quien] = f; dip.asis.add(dip.quien); pintarDiplomas();
+  }
+  /* Base de archivos de Gestión Humana (la misma que usa la carpeta del empleado) */
+  function dbGH() {
+    return new Promise((ok, mal) => {
+      const r = indexedDB.open('gh_archivos', 1);
+      r.onupgradeneeded = () => { const st = r.result.createObjectStore('archivos', { keyPath: 'id' }); st.createIndex('empId', 'empId'); };
+      r.onsuccess = () => ok(r.result); r.onerror = () => mal(r.error);
+    });
+  }
+  function almacenGH(modo) { return dbGH().then(db => db.transaction('archivos', modo).objectStore('archivos')); }
+  const pedirIDB = (req) => new Promise((ok, mal) => { req.onsuccess = () => ok(req.result); req.onerror = () => mal(req.error); });
+  function verDiploma(id) {
+    almacenGH('readonly').then(st => pedirIDB(st.get(id))).then(a => {
+      if (!a) { alert('Este diploma está guardado en el aparato donde se subió. Ábralo desde ese aparato, o súbalo de nuevo aquí.'); return; }
+      const url = URL.createObjectURL(a.blob), w = window.open(url, '_blank');
+      if (!w) { const l = document.createElement('a'); l.href = url; l.download = a.nombre; document.body.appendChild(l); l.click(); l.remove(); }
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }).catch(() => alert('No se pudo abrir el diploma en este aparato.'));
+  }
+  /* Guarda los diplomas nuevos en la carpeta del empleado */
+  function guardarDiplomasPendientes(pieza) {
+    const hoy = new Date(), fh = hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0');
+    const ids = Object.keys(dip.pend); if (!ids.length) return Promise.resolve(0);
+    return almacenGH('readwrite').then(st => Promise.all(ids.map(empId => {
+      const f = dip.pend[empId], viejo = (pieza.diplomas || {})[empId];
+      const reg = { id: 'f' + Date.now() + Math.random().toString(36).slice(2, 6), empId, docKey: 'titulos', nombre: f.name, tipo: f.type, tamano: f.size, fecha: fh, blob: f, origen: pieza.id, curso: pieza.titulo };
+      return pedirIDB(st.put(reg)).then(() => { if (viejo && viejo.id) return pedirIDB(st.delete(viejo.id)).catch(() => {}); }).then(() => {
+        pieza.diplomas = pieza.diplomas || {}; pieza.diplomas[empId] = { id: reg.id, nombre: f.name };
+      });
+    }))).then(() => {
+      // La carpeta del empleado queda con "Títulos y certificados" entregado
+      try {
+        const emps = JSON.parse(localStorage.getItem('gh_empleados')) || [];
+        ids.forEach(id => { const e = emps.find(x => x.id === id); if (e) { e.docs = e.docs || {}; e.docs.titulos = true; } });
+        localStorage.setItem('gh_empleados', JSON.stringify(emps));
+      } catch (e) {}
+      return ids.length;
+    });
+  }
+  /* Deja los cursos de Gestión Humana al día con la publicación */
+  function enlazarConGH(pieza, quitar) {
+    let caps; try { caps = JSON.parse(localStorage.getItem('gh_capacitaciones')) || []; } catch (e) { caps = []; }
+    const asis = (!quitar && esEventoP(pieza) && pieza.estado === 'publicado') ? (pieza.asistentes || []) : [];
+    const antes = JSON.stringify(caps);
+    caps = caps.filter(c => c.origen !== pieza.id || asis.includes(c.empId));
+    asis.forEach(empId => {
+      const d = (pieza.diplomas || {})[empId];
+      const datos = { curso: pieza.titulo, fecha: pieza.fecha, horas: Number(pieza.horas) || 0, entidad: pieza.entidad || '', cert: !!d, archivoId: d ? d.id : '', origen: pieza.id, deMarketing: true };
+      const c = caps.find(x => x.origen === pieza.id && x.empId === empId);
+      if (c) Object.assign(c, datos); else caps.push(Object.assign({ id: 'c' + Date.now() + Math.random().toString(36).slice(2, 5), empId, vence: '' }, datos));
+    });
+    if (JSON.stringify(caps) !== antes) localStorage.setItem('gh_capacitaciones', JSON.stringify(caps));
+    return asis.length;
+  }
+  function htmlDiplomas(p) {
+    const n = (p.asistentes || []).length, d = Object.keys(p.diplomas || {}).filter(k => (p.asistentes || []).includes(k)).length;
+    if (!n) return p.estado === 'publicado' ? '<br><span class="pub-falta" title="Edite y marque quién asistió">⚠ Falta marcar asistentes</span>' : '';
+    return `<br><span class="pub-dip">🎓 ${n} asistente${n === 1 ? '' : 's'} · 📜 ${d} diploma${d === 1 ? '' : 's'}${d < n && p.estado === 'publicado' ? ' <span style="color:#b5651d">(faltan ' + (n - d) + ')</span>' : ''}</span>`;
   }
 
   function setEstado(id, v) {
     const p = contenido.find(x => x.id === id); if (!p) return;
     const antes = foto(p);
-    p.estado = v; guardar(); render();
+    p.estado = v; guardar(); enlazarConGH(p); render();
     animarPieza(p, antes);
   }
 
@@ -794,6 +920,7 @@
     document.getElementById('tituloPieza').innerHTML = 'Nueva <span>publicación</span>';
     // fecha por defecto: hoy
     document.getElementById('pFecha').value = hoyRef().toISOString().slice(0, 10);
+    prepararDiplomas(null);
     document.getElementById('ovPieza').classList.add('open');
   }
   function editarPieza(id) {
@@ -808,6 +935,7 @@
     document.getElementById('pResp').value = p.responsableId;
     document.getElementById('pEstado').value = p.estado;
     document.getElementById('pEnlace').value = p.enlace || '';
+    prepararDiplomas(p);
     document.getElementById('ovPieza').classList.add('open');
   }
   function guardarPieza(e) {
@@ -829,14 +957,23 @@
     const antes = pieza ? foto(pieza) : foto(Object.assign({}, datos, { estado: '' }));
     if (pieza) { Object.assign(pieza, datos); }
     else { pieza = Object.assign({ id: 'c' + Date.now() }, datos); contenido.push(pieza); }
+    if (esEventoP(pieza)) {
+      pieza.asistentes = [...dip.asis];
+      pieza.horas = Number(document.getElementById('pHoras').value) || 0;
+      pieza.entidad = document.getElementById('pEntidad').value.trim();
+    } else if (pieza.asistentes) { pieza.asistentes = []; }
+    const piezaGuardada = pieza;
     guardar(); cerrar('ovPieza'); render();
+    guardarDiplomasPendientes(piezaGuardada)
+      .catch(() => { alert('No se pudieron guardar los diplomas en este aparato (¿espacio lleno o navegación privada?). El resto quedó guardado.'); return 0; })
+      .then(() => { guardar(); enlazarConGH(piezaGuardada); render(); });
     if (!id && datos.estado !== 'publicado') Animo.celebrar({ emoji: '🗓️', titulo: '¡Publicación planeada!', sub: datos.titulo });
     else animarPieza(pieza, antes);
   }
   function eliminarPieza(id) {
     const p = contenido.find(x => x.id === id); if (!p) return;
     if (!confirm('¿Eliminar la publicación "' + p.titulo + '"?')) return;
-    contenido = contenido.filter(x => x.id !== id); guardar(); render();
+    contenido = contenido.filter(x => x.id !== id); guardar(); enlazarConGH(p, true); render();
   }
 
   /* ── Las metas solo las cambia el administrador principal (el dueño) ── */

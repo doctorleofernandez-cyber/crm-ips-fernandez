@@ -941,7 +941,7 @@
     }
     const l = deMios(capacitaciones).sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
     document.getElementById('capBody').innerHTML = l.length ? l.map(c => { const k = (catalogo[ESP] || []).find(x => x.nombre.toLowerCase() === c.curso.toLowerCase()), vence = c.vence || (k ? sumarMeses(c.fecha, k.meses) : '');
-      return `<tr><td>${fechaTxt(c.fecha)}</td><td style="font-weight:600">${esc(nombreEmp(c.empId))}</td><td>${esc(c.curso)}</td><td class="num">${c.horas || '—'}</td><td>${esc(c.entidad) || '—'}</td><td>${c.cert ? '📜 Sí' : '—'}</td><td>${vence ? fechaTxt(vence) : 'No vence'}</td>
+      return `<tr><td>${fechaTxt(c.fecha)}</td><td style="font-weight:600">${esc(nombreEmp(c.empId))}</td><td>${esc(c.curso)}${c.deMarketing ? ' <span class="stock-min" title="Registrado desde Marketing (Congresos y cursos)">· 🎓 desde Marketing</span>' : ''}</td><td class="num">${c.horas || '—'}</td><td>${esc(c.entidad) || '—'}</td><td>${c.archivoId ? `<a href="#" onclick="verArchivoCurso('${esc(c.archivoId)}');return false">📜 Ver diploma</a>` : (c.cert ? '📜 Sí' : '—')}</td><td>${vence ? fechaTxt(vence) : 'No vence'}</td>
         <td class="num"><button class="btn-mini" title="Eliminar" onclick="eliminarCapacitacion('${c.id}')">🗑</button></td></tr>`; }).join('')
       : '<tr><td colspan="8" class="empty">Todavía no hay capacitaciones registradas.</td></tr>';
   }
@@ -1207,6 +1207,11 @@
       if (!w) { const l = document.createElement('a'); l.href = url; l.download = a.nombre; document.body.appendChild(l); l.click(); l.remove(); }
       setTimeout(() => URL.revokeObjectURL(url), 60000);
     });
+  }
+  // Diploma subido desde Marketing: está en el aparato donde se subió
+  function verArchivoCurso(id) {
+    tx('readonly').then(st => pedir(st.get(id))).then(a => { if (!a) { avisoFlotante('Este diploma está guardado en el aparato donde se subió. Ábralo desde ese aparato.'); return; } verArchivo(id); })
+      .catch(() => avisoFlotante('No se pudo abrir el diploma en este aparato.'));
   }
   function borrarArchivo(id) {
     if (!confirm('¿Eliminar este archivo de la carpeta?')) return;
