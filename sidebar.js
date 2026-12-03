@@ -65,13 +65,14 @@ var NIVELES_ROL = {
   // Facturación (las dos empresas)
   admin_fac:     { fac:'editar', ajustes_fac:'editar' },
   auxiliar_fac:  { fac:'editar' },
+  asistente_adm_fac: { fac:'editar' },
   consulta_fac:  { fac:'ver' },
   // Contabilidad (audita las facturas de las dos empresas)
   admin_con:     { con:'editar', ajustes_con:'editar' },
   auxiliar_con:  { con:'editar' },
   consulta_con:  { con:'ver' }
 };
-var ESPACIO_ROL = { admin_lab:'lab', disenador:'lab', tecnico:'lab', ceramista:'lab', odontologo:'lab', admin_gh:'gh', auxiliar_gh:'gh', consulta_gh:'gh', admin_mkt:'mkt', auxiliar_mkt:'mkt', consulta_mkt:'mkt', admin_fac:'fac', auxiliar_fac:'fac', consulta_fac:'fac', admin_con:'con', auxiliar_con:'con', consulta_con:'con' };
+var ESPACIO_ROL = { admin_lab:'lab', disenador:'lab', tecnico:'lab', ceramista:'lab', odontologo:'lab', admin_gh:'gh', auxiliar_gh:'gh', consulta_gh:'gh', admin_mkt:'mkt', auxiliar_mkt:'mkt', consulta_mkt:'mkt', admin_fac:'fac', auxiliar_fac:'fac', consulta_fac:'fac', asistente_adm_fac:'fac', admin_con:'con', auxiliar_con:'con', consulta_con:'con' };
 function espacioDeRol(rol) { return ESPACIO_ROL[rol] || 'ips'; }
 var NIVELES_DUENO = {};
 TODOS_MODULOS.forEach(function (k) { NIVELES_DUENO[k] = 'editar'; });
