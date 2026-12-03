@@ -6,7 +6,7 @@
   <script src="nube.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Ajustes | IPS Fernández O&M</title>
-  <script src="tema.js?v=2"></script>
+  <script src="tema.js?v=3"></script>
   <link rel="stylesheet" href="light-theme.css?v=3" />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
   <style>
@@ -1073,25 +1073,19 @@
         </div>
 
         <div class="config-card">
-          <div class="config-card-title">🔡 Tipografía y densidad</div>
+          <div class="config-card-title">🔡 Tamaño de letra</div>
           <div class="form-grid">
             <div class="form-group">
-              <label>Tamaño de fuente</label>
-              <select id="fontSizeSelect" onchange="aplicarFontSize(this.value)">
-                <option value="13">Normal (13px)</option>
-                <option value="14">Mediano (14px)</option>
-                <option value="15">Grande (15px)</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>Densidad de la interfaz</label>
-              <select id="densidadSelect" onchange="guardarPrefs()">
+              <label>Tamaño de letra</label>
+              <select id="fontSizeSelect" class="libre" onchange="cambiarLetra(this.value)">
+                <option value="pequena">Pequeña</option>
                 <option value="normal">Normal</option>
-                <option value="compacta">Compacta</option>
+                <option value="grande">Grande</option>
+                <option value="muy">Muy grande</option>
               </select>
             </div>
           </div>
-          <button class="btn-save" onclick="guardarPrefs()">✓ &nbsp;Guardar preferencias</button>
+          <p class="tema-desc">Se guarda solo y es personal: cada usuario escoge su modo de color y su tamaño de letra. También puede cambiarlos desde el botón «🎨 Apariencia» al pie del menú.</p>
         </div>
       </div>
 
@@ -2155,36 +2149,22 @@
         document.getElementById('opt-' + t).classList.toggle('selected', t === tema);
       });
       document.getElementById('temaDesc').textContent = TEMAS[tema];
-      showToast('Tema ' + tema + ' activado');
+      showToast('Modo ' + tema + ' activado (solo para usted)');
     }
 
-    // Marcar el tema actual al cargar
-    const temaActual = localStorage.getItem('tema_ips') || 'claro';
+    // Marcar el tema actual al cargar (es el de este usuario)
+    const temaActual = window.Apariencia ? Apariencia.leer().tema : (localStorage.getItem('tema_ips') || 'claro');
     ['oscuro','claro','sistema'].forEach(t => {
       document.getElementById('opt-' + t).classList.toggle('selected', t === temaActual);
     });
     document.getElementById('temaDesc').textContent = TEMAS[temaActual];
 
-    // ── PREFERENCIAS DE FUENTE ──
-    function aplicarFontSize(px) {
-      document.documentElement.style.fontSize = px + 'px';
-      localStorage.setItem('fontsize_ips', px);
+    // ── TAMAÑO DE LETRA (personal) ──
+    function cambiarLetra(v) {
+      if (window.Apariencia) Apariencia.guardar({ letra: v });
+      showToast('Tamaño de letra: ' + (window.Apariencia ? Apariencia.LETRAS[v] : v).toLowerCase());
     }
-
-    function guardarPrefs() {
-      const fs = document.getElementById('fontSizeSelect').value;
-      const den = document.getElementById('densidadSelect').value;
-      aplicarFontSize(fs);
-      localStorage.setItem('densidad_ips', den);
-      showToast('Preferencias guardadas');
-    }
-
-    // Cargar preferencias guardadas
-    const fsSaved = localStorage.getItem('fontsize_ips') || '13';
-    document.getElementById('fontSizeSelect').value = fsSaved;
-    aplicarFontSize(fsSaved);
-    const denSaved = localStorage.getItem('densidad_ips') || 'normal';
-    document.getElementById('densidadSelect').value = denSaved;
+    document.getElementById('fontSizeSelect').value = window.Apariencia ? Apariencia.leer().letra : 'normal';
 
     // ── COPIA DE SEGURIDAD ──
     function mostrarUltimaCopia() {
