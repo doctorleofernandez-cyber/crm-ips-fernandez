@@ -1296,6 +1296,16 @@
           </div>
         </div>
 
+        <div class="config-card" id="cardBlanco" style="display:none;border-left:3px solid #c0392b">
+          <div class="config-card-title">🧹 Empezar en blanco (para datos reales)</div>
+          <p style="font-size:12.5px;color:#6b675e;margin-bottom:10px;line-height:1.55">
+            Deja <b>en blanco</b> el Laboratorio (trabajos, inventario, equipos), Facturación (clínica y laboratorio), Contabilidad, Marketing (clínica y laboratorio, con sus diplomas) y Gestión Humana (personal, ausencias, permisos, novedades, cursos y documentos).<br>
+            <b>No se toca:</b> Metas y Recopilación de datos para metas, los usuarios y sus claves, los ajustes, los datos de las empresas, los procedimientos y tarifas, el catálogo de cursos y los nombres de los canales.<br>
+            <span style="color:#a0522d">Antes de borrar se descarga sola una copia de seguridad. Solo el administrador principal ve este botón.</span>
+          </p>
+          <button class="btn-danger" id="btnBlanco" onclick="empezarEnBlanco()">🧹 &nbsp;Empezar en blanco (conservar Metas y Recopilación)</button>
+        </div>
+
         <div class="config-card" data-esp="fac">
           <div class="config-card-title">🧾 Facturación</div>
           <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">
@@ -2253,6 +2263,52 @@
       Nube.subirYa(function () { Nube.traer(function () { bajar(); }); });
     }
     mostrarUltimaCopia();
+
+    /* ── EMPEZAR EN BLANCO: todo menos Metas y Recopilación (solo el dueño) ──
+       Las listas quedan vacías (no se borran las claves) para que los módulos no vuelvan
+       a llenarse solos con datos de ejemplo. */
+    if (window.esDuenoActual && window.esDuenoActual()) document.getElementById('cardBlanco').style.display = '';
+    const BLANCO_LISTAS = ['lab_ordenes', 'lab_inventario', 'lab_movimientos', 'lab_equipos', 'lab_mantenimientos', 'lab_facturas', 'facturas_ips',
+      'mkt_contenido', 'lab_mkt_contenido', 'mkt_cursos', 'gh_empleados', 'gh_ausencias', 'gh_permisos', 'gh_novedades', 'gh_capacitaciones', 'gh_documentos'];
+    const BLANCO_OBJETOS = ['lab_metas', 'mkt_metas', 'lab_mkt_metas', 'con_auditoria', 'con_cierres'];
+    const BLANCO_BORRAR = ['con_impuestos', 'con_nits'];
+    const TXT_BLANCO = '🧹 Empezar en blanco (conservar Metas y Recopilación)';
+    function empezarEnBlanco() {
+      if (!(window.esDuenoActual && window.esDuenoActual())) { showToast('Solo el administrador principal puede hacer esto'); return; }
+      const r = prompt('⚠️ Se borran los datos del Laboratorio, Facturación, Contabilidad, Marketing y Gestión Humana.\nMetas y Recopilación NO se tocan. Primero se descarga una copia de seguridad.\n\nPara confirmar, escriba la palabra:  BORRAR');
+      if (r === null) return;
+      if (r.trim().toUpperCase() !== 'BORRAR') { showToast('Cancelado: debe escribir BORRAR'); return; }
+      const btn = document.getElementById('btnBlanco'); btn.disabled = true; btn.textContent = 'Preparando copia…';
+      const seguir = () => {
+        // 1) Copia de seguridad en este aparato (si falla, no se borra nada)
+        try {
+          const c = Nube.copia(), d = new Date(), z = x => String(x).padStart(2, '0');
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(new Blob([JSON.stringify(c, null, 1)], { type: 'application/json' }));
+          a.download = 'Copia antes de empezar en blanco ' + d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + ' ' + z(d.getHours()) + 'h' + z(d.getMinutes()) + '.json';
+          document.body.appendChild(a); a.click(); a.remove();
+          localStorage.setItem('nube_ultima_copia', String(Date.now()));
+        } catch (e) { btn.disabled = false; btn.textContent = TXT_BLANCO; showToast('No se pudo hacer la copia: no se borró nada'); return; }
+        btn.textContent = 'Borrando…';
+        // 2) Archivos en la nube: documentos de Gestión Humana y diplomas de Marketing
+        const rutas = [];
+        try { (JSON.parse(localStorage.getItem('gh_documentos') || '[]') || []).forEach(x => x && x.ruta && rutas.push(x.ruta)); } catch (e) {}
+        ['mkt_contenido', 'lab_mkt_contenido'].forEach(k => { try { (JSON.parse(localStorage.getItem(k) || '[]') || []).forEach(p => Object.values((p && p.diplomas) || {}).forEach(x => x && x.ruta && rutas.push(x.ruta))); } catch (e) {} });
+        if (window.Nube && Nube.archivos) rutas.forEach(rt => Nube.archivos.borrar(rt).catch(() => {}));
+        try { indexedDB.deleteDatabase('gh_archivos'); } catch (e) {}
+        // 3) Datos (Metas y Recopilación no están en estas listas)
+        BLANCO_LISTAS.forEach(k => localStorage.setItem(k, '[]'));
+        BLANCO_OBJETOS.forEach(k => localStorage.setItem(k, '{}'));
+        BLANCO_BORRAR.forEach(k => localStorage.removeItem(k));
+        localStorage.setItem('lab_mkt_proy', JSON.stringify({ base: 0, crec: 0, clientes: 0 }));
+        // 4) Subir a la nube ya mismo
+        Nube.subirYa(ok => {
+          showToast(ok === false ? 'Listo en este aparato; se termina de subir a la nube cuando haya internet' : '✅ Listo: todo en blanco, menos Metas y Recopilación');
+          setTimeout(() => location.reload(), 1800);
+        });
+      };
+      if (window.Nube && Nube.subirYa) Nube.subirYa(() => Nube.traer(() => seguir())); else { btn.disabled = false; btn.textContent = TXT_BLANCO; showToast('Sin conexión con la nube: no se borró nada'); }
+    }
 
     // ── CORREOS DEL SISTEMA (principal + uno por módulo) ──
     const CORREO_SUGERIDO = { ips: 'clinica@drleofernandez.com', lab: 'laboratorio@drleofernandez.com', fac: 'facturacion@drleofernandez.com', con: 'contabilidad@drleofernandez.com', mkt: 'marketing@drleofernandez.com', gh: 'talentohumano@drleofernandez.com' };
