@@ -161,7 +161,7 @@
     </div>
   </div>
 
-  <script src="sidebar.js?v=40"></script>
+  <script src="sidebar.js?v=41"></script>
   <script src="animo.js?v=17"></script>
   <script>
     // Exige sesión (si no hay, sidebar.js ya redirige; reforzamos por si acaso)
@@ -197,14 +197,16 @@
         if (!window.esDuenoActual || window.esDuenoActual()) {
           var hoyD = new Date(); hoyD.setHours(0, 0, 0, 0);
           var imps = JSON.parse(localStorage.getItem('con_impuestos') || '[]') || [], venc = 0, pronto = 0;
+          var ala = JSON.parse(localStorage.getItem('con_alarmas') || '{}') || {};
+          var maxDe = function (e) { var d = ala[e] && Array.isArray(ala[e].dias) ? ala[e].dias : [15, 7, 3, 1, 0]; return d.length ? Math.max.apply(null, d) : -1; };
           imps.forEach(function (o) {
             if (!o || !o.fecha || o.estado === 'pagada') return;
             var d = Math.round((new Date(o.fecha + 'T00:00:00') - hoyD) / 86400000);
-            if (d < 0 && o.estado === 'pendiente') venc++; else if (d >= 0 && d <= 7) pronto++;
+            if (d < 0 && o.estado === 'pendiente') venc++; else if (d >= 0 && d <= maxDe(o.empresa)) pronto++;
           });
           if (venc || pronto) {
             var av = document.getElementById('avisoImp');
-            av.textContent = '📅 ' + (venc ? venc + ' impuesto' + (venc > 1 ? 's' : '') + ' vencido' + (venc > 1 ? 's' : '') : '') + (venc && pronto ? ' · ' : '') + (pronto ? pronto + ' vence' + (pronto > 1 ? 'n' : '') + ' en 7 días o menos' : '') + ' — ver en Contabilidad';
+            av.textContent = '📅 ' + (venc ? venc + ' impuesto' + (venc > 1 ? 's' : '') + ' vencido' + (venc > 1 ? 's' : '') : '') + (venc && pronto ? ' · ' : '') + (pronto ? pronto + ' vence' + (pronto > 1 ? 'n' : '') + ' pronto' : '') + ' — ver en Contabilidad';
             if (venc) av.className += ' rojo';
             av.style.display = '';
           }

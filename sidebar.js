@@ -633,3 +633,63 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(function () {});
   });
 }
+
+
+/* ════════ ALARMAS DEL CALENDARIO TRIBUTARIO ════════
+   Para quien puede ver Contabilidad (el dueño y el equipo contable). Cada empresa tiene sus
+   días de aviso (Contabilidad → Impuestos → Alarmas). Se avisa una vez por cada etapa
+   (p. ej. 15, 7, 3, 1 días antes y el mismo día) y cada día si la obligación está vencida.
+   Lo ya avisado se recuerda solo en este aparato ('nube_alarmas_vistas', no se sube). */
+(function () {
+  if (typeof puedeAcceder !== 'function' || !puedeAcceder('con')) return;
+  var EMP = { ips: 'Clínica Fernández', lab: 'Laboratorio Fernández' }, DEF = [15, 7, 3, 1, 0];
+  function leerJ(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function revisar() {
+    var L = leerJ('con_impuestos', []) || [], A = leerJ('con_alarmas', {}) || {}, vistas = leerJ('nube_alarmas_vistas', {}) || {};
+    var hoy = iso(new Date()), h0 = new Date(hoy + 'T00:00:00'), nuevas = [];
+    L.forEach(function (o) {
+      if (!o || !o.fecha || o.estado === 'pagada') return;
+      var dias = (A[o.empresa] && Array.isArray(A[o.empresa].dias) ? A[o.empresa].dias : DEF).slice().sort(function (a, b) { return a - b; });
+      var d = Math.round((new Date(o.fecha + 'T00:00:00') - h0) / 86400000), clave = null;
+      if (d < 0) { if (o.estado === 'pendiente') clave = o.id + '|vencida|' + hoy; }
+      else for (var i = 0; i < dias.length; i++) if (d <= dias[i]) { clave = o.id + '|' + dias[i] + '|' + o.fecha; break; }
+      if (clave && !vistas[clave]) { nuevas.push({ o: o, d: d }); vistas[clave] = hoy; }
+    });
+    if (!nuevas.length) return;
+    // Limpia lo avisado hace más de 60 días
+    var lim = iso(new Date(Date.now() - 60 * 86400000));
+    Object.keys(vistas).forEach(function (k) { if (vistas[k] < lim) delete vistas[k]; });
+    localStorage.setItem('nube_alarmas_vistas', JSON.stringify(vistas));
+    nuevas.sort(function (a, b) { return a.d - b.d; });
+    var txt = function (x) { return x.d < 0 ? 'vencida hace ' + (-x.d) + ' día' + (x.d === -1 ? '' : 's') : x.d === 0 ? 'vence HOY' : 'vence en ' + x.d + ' día' + (x.d === 1 ? '' : 's'); };
+    mostrar(nuevas, txt);
+    try {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        var cuerpo = nuevas.slice(0, 4).map(function (x) { return (EMP[x.o.empresa] || '') + ': ' + x.o.impuesto + ' (' + (x.o.periodo || '') + ') ' + txt(x); }).join('\n');
+        new Notification('🔔 Calendario tributario', { body: cuerpo + (nuevas.length > 4 ? '\n… y ' + (nuevas.length - 4) + ' más' : ''), tag: 'alarma-tributaria' });
+      }
+    } catch (e) {}
+  }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function mostrar(nuevas, txt) {
+    var viejo = document.getElementById('alarmaTrib'); if (viejo) viejo.remove();
+    var rojo = nuevas.some(function (x) { return x.d < 0; });
+    var c = document.createElement('div'); c.id = 'alarmaTrib';
+    c.style.cssText = 'position:fixed;top:18px;right:18px;z-index:9500;width:340px;max-width:calc(100vw - 36px);background:#fffdf8;border:1px solid ' + (rojo ? 'rgba(192,57,43,0.4)' : 'rgba(212,168,90,0.5)') + ';border-left:5px solid ' + (rojo ? '#c0392b' : '#d4a85a') + ';border-radius:12px;box-shadow:0 14px 38px rgba(0,0,0,0.18);padding:14px 16px;font-family:Inter,sans-serif;color:#2b2a26';
+    var emps = {}; nuevas.forEach(function (x) { emps[x.o.empresa] = 1; });
+    var destino = 'contabilidad.html?' + (Object.keys(emps).length === 1 ? 'emp=' + Object.keys(emps)[0] + '&' : '') + 'tab=impuestos';
+    c.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:14px">🔔 Calendario tributario</b>' +
+      '<button type="button" class="libre" aria-label="Cerrar" style="border:none;background:none;font-size:16px;cursor:pointer;color:#8a867c">✕</button></div>' +
+      nuevas.slice(0, 5).map(function (x) {
+        return '<div style="font-size:12.5px;line-height:1.45;padding:6px 0;border-top:1px solid rgba(0,0,0,0.06)"><b>' + esc(x.o.impuesto) + '</b> · ' + esc(x.o.periodo || '') +
+          '<div style="font-size:11.5px;color:#8a867c">' + esc(EMP[x.o.empresa] || '') + ' · <span style="font-weight:700;color:' + (x.d < 0 ? '#c0392b' : '#a8741c') + '">' + txt(x) + '</span></div></div>';
+      }).join('') + (nuevas.length > 5 ? '<div style="font-size:11.5px;color:#8a867c;padding-top:4px">… y ' + (nuevas.length - 5) + ' más</div>' : '') +
+      '<a href="' + destino + '" style="display:block;text-align:center;margin-top:10px;font-size:12.5px;font-weight:600;color:#fff;background:#b49a62;padding:9px;border-radius:8px;text-decoration:none">Ver calendario</a>';
+    c.querySelector('button').onclick = function () { c.remove(); };
+    document.body.appendChild(c);
+    try { if (window.Animo && Animo.clic) Animo.clic(); } catch (e) {}
+  }
+  // Espera a que la nube traiga lo último; luego revisa cada hora mientras la página esté abierta
+  setTimeout(revisar, 5000); setInterval(revisar, 3600000);
+})();
