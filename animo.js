@@ -160,6 +160,7 @@
   function ponerBoton() {
     var pie = document.querySelector('.sidebar-footer');
     if (!pie || pie.querySelector('.animo-btn-sonido')) return;
+    if (window.controlesEnAjustes && window.controlesEnAjustes()) return;   // está en Ajustes → Apariencia
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'animo-btn-sonido';
     b.onclick = alternar; pintarBoton(b);

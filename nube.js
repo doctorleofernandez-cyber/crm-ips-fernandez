@@ -22,7 +22,7 @@
   var enLogin = /^(index\.html)?$/.test(pagina);
 
   /* Datos propios de cada aparato: no se comparten */
-  var LOCALES = /^(crm_sesion|crm_usuario|crm_rol|sb_sesion|nube_.*|tema_ips|letra_ips|sidebarPinned|fontsize_ips|densidad_ips|amb_modulo|metas_sonido|gh_abierto|ambiente|ambiente_pos:.*)$/;
+  var LOCALES = /^(crm_sesion|crm_usuario|crm_rol|sb_sesion|nube_.*|tema_ips|letra_ips|sonido_sistema|sidebarPinned|fontsize_ips|densidad_ips|amb_modulo|metas_sonido|gh_abierto|ambiente|ambiente_pos:.*)$/;
   function compartida(k) { return typeof k === 'string' && !LOCALES.test(k); }
 
   function leerJSON(store, k, def) { try { var v = JSON.parse(getOrig.call(store, k)); return v == null ? def : v; } catch (e) { return def; } }

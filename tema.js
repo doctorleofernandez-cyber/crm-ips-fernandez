@@ -103,9 +103,20 @@
     });
   }
 
+  /* Apariencia y sonido viven en Ajustes → Apariencia. Solo quien NO puede entrar a
+     Ajustes de su módulo los conserva al pie del menú (para no quedarse sin ellos). */
+  window.controlesEnAjustes = function () {
+    if (/ajustes\.html$/.test(location.pathname)) return true;
+    try {
+      var esp = window.espacioDePagina && window.espacioDePagina();
+      if (!esp || typeof puedeAcceder !== 'function') return false;
+      return puedeAcceder('ajustes_' + esp);
+    } catch (e) { return false; }
+  };
   function ponerBoton() {
     var pie = document.querySelector('.sidebar-footer');
     if (!pie || pie.querySelector('.apar-wrap')) return;
+    if (window.controlesEnAjustes()) return;
     var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     var w = document.createElement('div'); w.className = 'apar-wrap';
     w.innerHTML =
