@@ -542,8 +542,8 @@ describe('Año en curso por defecto', () => {
     assert.equal(T.ANIO_PRIMERO, 2027);
   });
   test('el selector llega hasta 5 años después del año en curso', () => {
-    assert.equal(T.anioMaximo(new Date(2026, 11, 2)), 2031);
-    assert.equal(T.anioMaximo(new Date(2030, 3, 1)), 2035);
-    assert.equal(T.anioMaximo(new Date(2030, 11, 1)), 2035);
+    assert.equal(T.anioMaximo(new Date(2026, 11, 2)), 2041);
+    assert.equal(T.anioMaximo(new Date(2030, 3, 1)), 2045);
+    assert.equal(T.anioMaximo(new Date(2030, 11, 1)), 2045);
   });
 });

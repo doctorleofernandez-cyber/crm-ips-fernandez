@@ -855,7 +855,8 @@
     const anios = new Set([new Date().getFullYear(), anio]);
     ['ips', 'lab'].forEach(e => facturasDe(e).forEach(f => { const y = parseInt(String(f.fecha).slice(0, 4), 10); if (y > 2000) anios.add(y); }));
     (leer(K_IMP, []) || []).forEach(o => { if (o.anio) anios.add(Number(o.anio)); });
-    const lista = [...anios]; const max = Math.max(...lista) + 1; anios.add(max);
+    // Mínimo 15 años hacia adelante y 5 hacia atrás (más cualquier año con datos)
+    { const y0 = new Date().getFullYear(); for (let y = y0 - 5; y <= y0 + 15; y++) anios.add(y); }
     document.getElementById('yearSelect').innerHTML = [...anios].sort((a, b) => b - a).map(y => `<option value="${y}"${y === anio ? ' selected' : ''}>${y}</option>`).join('');
     const ms = document.getElementById('mesSelect');
     ms.innerHTML = `<option value="-1"${mes < 0 ? ' selected' : ''}>Todo el año</option>` + MESES_LARGO.map((m, i) => `<option value="${i}"${i === mes ? ' selected' : ''}>${m}</option>`).join('');

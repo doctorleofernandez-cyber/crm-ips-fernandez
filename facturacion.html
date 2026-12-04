@@ -1215,7 +1215,8 @@
       if (typeof Chart === 'undefined') return;
       const sel = document.getElementById('repAnio');
       const hoy = new Date().getFullYear();
-      const anios = [...new Set(facturas.map(f => parseInt((f.fecha || '').slice(0, 4))).filter(Boolean).concat(hoy))].sort((a, b) => b - a);
+      const rango = Array.from({ length: 21 }, (_, k) => hoy - 5 + k);   // 5 años atrás y 15 adelante, más los años con facturas
+      const anios = [...new Set(facturas.map(f => parseInt((f.fecha || '').slice(0, 4))).filter(Boolean).concat(rango))].sort((a, b) => b - a);
       const elegido = parseInt(sel.value) || hoy;
       sel.innerHTML = anios.map(a => `<option value="${a}"${a === elegido ? ' selected' : ''}>Año ${a}</option>`).join('');
       const lista = facturas.filter(f => parseInt((f.fecha || '').slice(0, 4)) === elegido);

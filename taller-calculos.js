@@ -43,10 +43,10 @@
     var f = fecha || new Date();
     return Math.max(f.getFullYear() + (f.getMonth() >= 10 ? 1 : 0), ANIO_PRIMERO);
   }
-  /* Último año que se ofrece en los selectores: 5 años después del año en curso. */
+  /* Último año que se ofrece en los selectores: 15 años después del año en curso. */
   function anioMaximo(fecha) {
     var f = fecha || new Date();
-    return Math.max(f.getFullYear() + 5, anioEnCurso(f) + 1);
+    return Math.max(f.getFullYear() + 15, anioEnCurso(f) + 1);
   }
   /* Opciones de "Periodo" para el año meta (se refieren al año base Y−1) */
   function periodos(anio) {
