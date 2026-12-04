@@ -1217,18 +1217,22 @@
           <div class="form-grid" style="max-width:420px">
             <div class="form-group full">
               <label>Contraseña actual</label>
-              <input type="password" placeholder="••••••••" />
+              <input type="password" id="segActual" class="libre" placeholder="••••••••" autocomplete="current-password" />
             </div>
             <div class="form-group">
               <label>Nueva contraseña</label>
-              <input type="password" placeholder="••••••••" />
+              <input type="password" id="segNueva" class="libre" placeholder="Mínimo 6 caracteres" autocomplete="new-password" />
             </div>
             <div class="form-group">
               <label>Confirmar contraseña</label>
-              <input type="password" placeholder="••••••••" />
+              <input type="password" id="segNueva2" class="libre" placeholder="••••••••" autocomplete="new-password" />
             </div>
           </div>
-          <button class="btn-save" onclick="guardar('password')">✓ &nbsp;Cambiar contraseña</button>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <button class="btn-save libre" style="margin-top:0" onclick="cambiarMiClave()">✓ &nbsp;Cambiar contraseña</button>
+            <button type="button" class="libre" onclick="correoMiClave()" style="font-size:12.5px;font-weight:600;padding:10px 14px;border-radius:8px;border:1px solid rgba(180,154,98,0.4);background:#fff;color:#6b5a2e;cursor:pointer">📧 Prefiero que me llegue un correo</button>
+          </div>
+          <p class="tema-desc" style="margin-top:10px">Cada persona cambia aquí su propia clave. Si no recuerda la actual, use el correo: le llega un enlace para escoger una nueva.</p>
         </div>
 
         <div class="config-card">
@@ -1412,8 +1416,8 @@
         <input type="email" id="uEmail" placeholder="correo@ipsfernandez.com" />
       </div>
       <div class="form-group">
-        <label>Clave de ingreso</label>
-        <input type="password" id="uClave" placeholder="Mínimo 6 caracteres" autocomplete="new-password" />
+        <label>Clave de ingreso <span style="text-transform:none;letter-spacing:0;font-weight:500;color:#8a867c">(opcional)</span></label>
+        <input type="password" id="uClave" placeholder="Recomendado: déjela en blanco" autocomplete="new-password" />
         <div style="font-size:11px;color:#8a867c;margin-top:6px" id="uClaveHint">Con clave, nadie más puede entrar con este usuario.</div>
       </div>
       <div class="form-group">
@@ -1877,6 +1881,8 @@
           <span class="u-role-badge ${r.badge}">${r.label}</span>
           <span class="u-niveles">${resumenNiveles(x)} · ${(x.owner || x.nube || x.claveHash) ? '🔒 puede entrar' : '<b style="color:#b07a1f">⏳ falta crear su clave</b>'}</span>
           <div class="u-actions">
+            ${!x.owner && puedoAutorizar() && x.email ? `<button class="btn-sm" title="Copiar las instrucciones para entrar y crear su propia clave" onclick="copiarInvitacion('${x.id}')">📋 Invitación</button>` : ''}
+            ${!x.owner && puedoAutorizar() && x.email && (x.nube || x.claveHash) ? `<button class="btn-sm" title="Le llega un correo para escoger una clave nueva" onclick="correoCambioClave('${x.id}')">📧 Cambio de clave</button>` : ''}
             <button class="btn-sm" onclick="abrirUsuario('${x.id}')">Editar</button>
             ${x.owner ? '' : `<button class="btn-sm danger" onclick="eliminarUsuario('${x.id}')">Eliminar</button>`}
           </div>
@@ -1894,7 +1900,7 @@
       document.getElementById('uClave').value  = '';
       document.getElementById('uClaveHint').textContent = (x && (x.nube || x.claveHash))
         ? '🔒 Ya tiene clave. Si la olvidó, en la entrada toca «¿Olvidó su clave?» y le llega un correo para escoger otra.'
-        : 'Escriba la clave con la que esta persona entrará (mínimo 6 caracteres). Si la deja en blanco, la persona la crea en la entrada con «¿Primera vez? Crear mi clave».';
+        : '✅ Recomendado: déjela en blanco. La persona escoge su propia clave al entrar por primera vez («¿Primera vez? Crear mi clave»). Después de guardar, toque «📋 Invitación» para enviarle las instrucciones.';
       document.getElementById('uRol').value    = (x && !x.owner) ? x.rol : (x ? ROLES_POR_ESP[ESP][0][0] : ROL_INICIAL[ESP]);
       document.getElementById('uRol').disabled = !!(x && x.owner);   // el admin principal no cambia de rol
       const niveles = x ? nivelesDeUsuario(x) : nivelesDeRol(ROL_INICIAL[ESP]);
@@ -1958,6 +1964,26 @@
         });
       }, accesoNubeDe(email));
     }
+    /* Invitación: instrucciones para que la persona entre y escoja SU PROPIA clave */
+    const ENLACE_SISTEMA = location.href.split('#')[0].replace(/[^/]*$/, '') + 'index.html';
+    function copiarInvitacion(id) {
+      const x = cargarUsuarios().find(y => y.id === id); if (!x) return;
+      const primerNombre = (x.nombre || '').split(' ')[0] || '';
+      const texto = 'Hola ' + primerNombre + ', ya tienes acceso al Sistema de Gestión Clínica Fernández.\n\n' +
+        '1. Entra a: ' + ENLACE_SISTEMA + '\n' +
+        '2. Escribe tu correo: ' + x.email + '\n' +
+        '3. Toca «¿Primera vez? Crear mi clave» y escoge tu propia clave (mínimo 6 caracteres).\n\n' +
+        'Si algún día olvidas tu clave, toca «¿Olvidó su clave?» en la entrada y te llega un correo para escoger una nueva.';
+      const listo = () => showToast('📋 Invitación copiada: péguela en WhatsApp o en un correo para ' + primerNombre);
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(listo, () => prompt('Copie este texto:', texto));
+      else prompt('Copie este texto:', texto);
+    }
+    /* Le llega un correo para escoger una clave nueva (el mismo de «¿Olvidó su clave?») */
+    function correoCambioClave(id) {
+      const x = cargarUsuarios().find(y => y.id === id); if (!x || !window.Nube || !Nube.recuperar) return;
+      if (!confirm('¿Enviar a ' + x.email + ' un correo para que escoja una clave nueva?')) return;
+      Nube.recuperar(x.email.toLowerCase().trim(), err => showToast(err ? 'No se pudo enviar el correo. Intente de nuevo en unos minutos.' : '📧 Correo enviado a ' + x.email + '. Que revise también la carpeta de spam.'));
+    }
     function marcarNube(email) {
       const u = cargarUsuarios(); let cambio = false;
       u.forEach(x => { if ((x.email || '').toLowerCase().trim() === email && !x.nube) { x.nube = true; cambio = true; } });
@@ -1982,7 +2008,7 @@
     }
 
     renderUsuarios();
-    window.addEventListener('load', () => setTimeout(autorizarExistentes, 1500));
+    window.addEventListener('load', () => { renderUsuarios(); setTimeout(autorizarExistentes, 1500); });   // al cargar ya se sabe quién es el dueño (botones de invitación)
 
     // ── LOGO PREVIEW ──
     function previewLogo(input) {
@@ -2322,6 +2348,28 @@
       document.getElementById('claveBlanco').value = ''; document.getElementById('claveBlancoMsg').textContent = '';
       ov.style.display = 'flex';
       setTimeout(() => document.getElementById('claveBlanco').focus(), 50);
+    }
+    /* ── SEGURIDAD: cada quien cambia su propia clave ── */
+    function cambiarMiClave() {
+      const a = document.getElementById('segActual').value, n = document.getElementById('segNueva').value, n2 = document.getElementById('segNueva2').value;
+      if (!window.Nube || !Nube.verificarClave) { showToast('Sin conexión con la nube'); return; }
+      if (!a) { showToast('Escriba su contraseña actual'); return; }
+      if (n.length < 6) { showToast('La nueva contraseña debe tener mínimo 6 caracteres'); return; }
+      if (n !== n2) { showToast('Las dos contraseñas nuevas no son iguales'); return; }
+      Nube.verificarClave(a, err => {
+        if (err === 'red') { showToast('Sin internet. Intente de nuevo'); return; }
+        if (err) { showToast('La contraseña actual no es correcta'); return; }
+        Nube.cambiarClave(n, err2 => {
+          if (err2) { showToast(/same|different/i.test(String(err2)) ? 'La nueva contraseña debe ser distinta de la actual' : 'No se pudo cambiar. Intente de nuevo'); return; }
+          ['segActual', 'segNueva', 'segNueva2'].forEach(id => document.getElementById(id).value = '');
+          showToast('✅ Contraseña cambiada. Úsela la próxima vez que entre');
+        });
+      });
+    }
+    function correoMiClave() {
+      const s = window.Nube && Nube.sesion && Nube.sesion();
+      if (!s || !s.email) { showToast('Sin conexión con la nube'); return; }
+      Nube.recuperar(s.email, err => showToast(err ? 'No se pudo enviar el correo. Intente en unos minutos' : '📧 Le enviamos un correo a ' + s.email + ' para escoger una clave nueva (revise también spam)'));
     }
     function cerrarClaveBlanco() { document.getElementById('ovClaveBlanco').style.display = 'none'; document.getElementById('claveBlanco').value = ''; alConfirmarClave = null; }
     let intentosBlanco = 0;
