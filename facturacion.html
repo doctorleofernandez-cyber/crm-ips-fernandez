@@ -520,6 +520,25 @@
       border-top: 1px solid rgba(0,0,0,0.07);
     }
 
+    /* ── Caja menor ── */
+    .caja-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .caja-kpi { background: rgba(255,255,255,0.72); border: 1px solid rgba(0,0,0,0.07); border-radius: 14px; padding: 16px 18px; box-shadow: 0 4px 18px rgba(70,60,40,0.06); }
+    .caja-kpi .ck-l { font-size: 10px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: #8a867c; }
+    .caja-kpi .ck-v { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: #2b2a26; margin-top: 4px; }
+    .caja-kpi .ck-s { font-size: 11.5px; color: #96928a; margin-top: 2px; }
+    .caja-barra { height: 8px; border-radius: 6px; background: rgba(0,0,0,0.07); overflow: hidden; margin-top: 10px; }
+    .caja-barra > div { height: 100%; border-radius: 6px; transition: width .4s; }
+    .caja-aviso { font-size: 12.5px; padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; background: rgba(212,168,90,0.14); border: 1px solid rgba(212,168,90,0.38); color: #8a5f12; }
+    .caja-aviso.rojo { background: rgba(192,57,43,0.08); border-color: rgba(192,57,43,0.3); color: #a2321f; }
+    .caja-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+    .caja-bar .sp { flex: 1; }
+    .btn-caja { font-size: 12.5px; font-weight: 600; padding: 10px 14px; border-radius: 8px; cursor: pointer; border: 1px solid rgba(0,0,0,0.12); background: #fff; color: #6b675e; font-family: 'Inter', sans-serif; }
+    .btn-caja.prin { background: var(--dorado); color: #fff; border-color: transparent; }
+    .btn-caja:hover { filter: brightness(0.97); }
+    .caja-cat { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .caja-cat span { font-size: 11.5px; background: rgba(180,154,98,0.1); color: #6b5a2e; padding: 5px 10px; border-radius: 14px; }
+    .caja-hist { margin-top: 18px; }
+    .caja-hist h4 { font-family: 'Playfair Display', serif; font-size: 16px; margin-bottom: 8px; color: #2b2a26; }
     .btn-cancel {
       padding: 10px 20px;
       border-radius: 8px;
@@ -759,6 +778,7 @@
     <div class="fac-tabs">
       <button class="fac-tab active" data-tab="facturas" onclick="mostrarTab('facturas')">🧾 Facturas</button>
       <button class="fac-tab" data-tab="reportes" onclick="mostrarTab('reportes')">📊 Reportes</button>
+      <button class="fac-tab" data-tab="caja" onclick="mostrarTab('caja')">💵 Caja menor</button>
     </div>
 
     <div id="tabFacturas">
@@ -836,7 +856,82 @@
       </div>
     </div>
 
+    <!-- ── CAJA MENOR ── -->
+    <div id="tabCaja" style="display:none">
+      <div class="caja-top">
+        <div class="caja-kpi"><div class="ck-l">Fondo de caja menor</div><div class="ck-v" id="ckFondo">$0</div><div class="ck-s" id="ckResp">Sin responsable</div></div>
+        <div class="caja-kpi"><div class="ck-l">Gastado en este período</div><div class="ck-v" id="ckGastado">$0</div><div class="ck-s" id="ckGastadoCnt">0 gastos</div></div>
+        <div class="caja-kpi"><div class="ck-l">Disponible en caja</div><div class="ck-v" id="ckSaldo">$0</div><div class="caja-barra"><div id="ckBarra"></div></div></div>
+      </div>
+      <div id="cajaAviso"></div>
+      <div class="caja-bar">
+        <div class="search-wrap" style="flex:1;min-width:200px"><span style="color:#444;font-size:13px">🔍</span><input type="text" id="cajaBuscar" class="libre" placeholder="Buscar por beneficiario, concepto o N° de recibo…" oninput="renderCaja()" /></div>
+        <button class="btn-caja" onclick="abrirFondoCaja()">⚙ Fondo y responsable</button>
+        <button class="btn-caja" onclick="abrirReembolso()">🔄 Cerrar período y reembolsar</button>
+        <button class="btn-caja prin" onclick="abrirGastoCaja()">＋ Registrar gasto</button>
+      </div>
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Fecha</th><th>N° recibo / factura</th><th>Beneficiario</th><th>Concepto</th><th>Categoría</th><th>Valor</th><th>Soporte</th><th>Registró</th><th></th></tr></thead>
+            <tbody id="cajaBody"></tbody>
+          </table>
+        </div>
+        <div id="cajaVacia" class="table-empty" style="display:none"><div class="table-empty-icon">💵</div><div class="table-empty-text">No hay gastos de caja menor en este período.</div></div>
+      </div>
+      <div class="caja-cat" id="cajaCat"></div>
+      <div class="caja-hist">
+        <h4>Períodos cerrados (reembolsos)</h4>
+        <div class="table-wrap"><div class="table-scroll"><table>
+          <thead><tr><th>Período</th><th>Gastos</th><th>Total reembolsado</th><th>Cerró</th><th></th></tr></thead>
+          <tbody id="cajaHist"></tbody>
+        </table></div></div>
+      </div>
+    </div>
+
   </main>
+
+  <!-- ── MODAL: GASTO DE CAJA MENOR ── -->
+  <div class="overlay" id="ovCaja" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="modal" style="max-width:560px">
+      <button class="modal-close" onclick="document.getElementById('ovCaja').classList.remove('open')" aria-label="Cerrar">✕</button>
+      <div class="modal-title" id="cajaTit">Registrar gasto de <span>caja menor</span></div>
+      <input type="hidden" id="cjId" />
+      <div class="form-grid">
+        <div class="form-group"><label for="cjFecha">Fecha</label><input type="date" id="cjFecha" /></div>
+        <div class="form-group"><label for="cjNum">N° de recibo o factura</label><input type="text" id="cjNum" placeholder="Opcional" /></div>
+        <div class="form-group"><label for="cjBen">Beneficiario (a quién se pagó)</label><input type="text" id="cjBen" placeholder="Ej: Papelería El Punto" /></div>
+        <div class="form-group"><label for="cjDoc">NIT o cédula</label><input type="text" id="cjDoc" placeholder="Opcional" /></div>
+        <div class="form-group full"><label for="cjCon">Concepto</label><input type="text" id="cjCon" placeholder="Ej: Resma de papel y lapiceros" /></div>
+        <div class="form-group"><label for="cjCat">Categoría</label>
+          <select id="cjCat"><option>Papelería y oficina</option><option>Aseo y cafetería</option><option>Transporte y mensajería</option><option>Insumos menores</option><option>Mantenimiento y reparaciones</option><option>Atención a pacientes</option><option>Otros</option></select></div>
+        <div class="form-group"><label for="cjValor">Valor</label><input type="number" id="cjValor" min="0" step="100" placeholder="$" /></div>
+        <div class="form-group full"><label for="cjSop">Soporte (foto o PDF del recibo · opcional)</label><input type="file" id="cjSop" accept="image/*,.pdf" /><div class="form-nota" id="cjSopActual" style="font-size:11.5px;color:#8a867c"></div></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px">
+        <button class="btn-cancel" onclick="document.getElementById('ovCaja').classList.remove('open')">Cancelar</button>
+        <button class="btn-guardar" id="cjGuardar" onclick="guardarGastoCaja()">Guardar gasto</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MODAL: FONDO Y RESPONSABLE ── -->
+  <div class="overlay" id="ovFondo" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="modal" style="max-width:440px">
+      <button class="modal-close" onclick="document.getElementById('ovFondo').classList.remove('open')" aria-label="Cerrar">✕</button>
+      <div class="modal-title">Fondo de <span>caja menor</span></div>
+      <div class="form-grid">
+        <div class="form-group full"><label for="cfMonto">Valor del fondo (lo que se entrega a la caja)</label><input type="number" id="cfMonto" min="0" step="1000" placeholder="Ej: 500000" /></div>
+        <div class="form-group full"><label for="cfResp">Responsable de la caja</label><input type="text" id="cfResp" placeholder="Ej: Recepción — María Gómez" /></div>
+        <div class="form-group full"><label for="cfAlerta">Avisar cuando quede menos de</label>
+          <select id="cfAlerta"><option value="10">10 % del fondo</option><option value="20">20 % del fondo</option><option value="30">30 % del fondo</option></select></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px">
+        <button class="btn-cancel" onclick="document.getElementById('ovFondo').classList.remove('open')">Cancelar</button>
+        <button class="btn-guardar" onclick="guardarFondoCaja()">Guardar</button>
+      </div>
+    </div>
+  </div>
 
   <!-- ── MODAL NUEVA FACTURA ── -->
   <div class="overlay" id="overlay" onclick="cerrarOverlay(event)">
@@ -1205,8 +1300,141 @@
       document.querySelectorAll('.fac-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
       document.getElementById('tabFacturas').style.display = t === 'facturas' ? '' : 'none';
       document.getElementById('tabReportes').style.display = t === 'reportes' ? '' : 'none';
-      history.replaceState(null, '', t === 'reportes' ? '?tab=reportes' : location.pathname);
+      document.getElementById('tabCaja').style.display = t === 'caja' ? '' : 'none';
+      document.querySelector('.stats-grid').style.display = t === 'caja' ? 'none' : '';
+      document.querySelector('.btn-nueva-factura').style.display = t === 'caja' ? 'none' : '';
+      const q = new URLSearchParams(location.search); if (t === 'facturas') q.delete('tab'); else q.set('tab', t);
+      history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
       if (t === 'reportes') renderReportes();
+      if (t === 'caja') renderCaja();
+    }
+
+    /* ════════ CAJA MENOR ════════
+       'fac_caja_ips' = { fondo, responsable, alerta, gastos: [{ id, fecha, numero, beneficiario, doc, concepto, categoria, valor, soporte:{ruta,nombre}, por, creado }],
+                          periodos: [{ id, desde, hasta, gastos:[...], total, por, fecha }] }
+       Los gastos del período abierto restan del fondo; al reembolsar se cierran y la caja vuelve a quedar llena. */
+    const K_CAJA = 'fac_caja_ips';
+    const PUEDE_CAJA = typeof window.puedeEditar === 'function' ? window.puedeEditar('fac') : true;
+    const leerCaja = () => { try { const c = JSON.parse(localStorage.getItem(K_CAJA) || 'null'); return Object.assign({ fondo: 0, responsable: '', alerta: 20, gastos: [], periodos: [] }, c || {}); } catch (e) { return { fondo: 0, responsable: '', alerta: 20, gastos: [], periodos: [] }; } };
+    const guardarCaja = (c) => localStorage.setItem(K_CAJA, JSON.stringify(c));
+    const pesos = (v) => '$' + Math.round(Number(v) || 0).toLocaleString('es-CO');
+    const escC = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fechaC = (f) => { if (!f) return '—'; const d = new Date(f + 'T00:00:00'); return isNaN(d) ? '—' : d.toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' }); };
+    const quienC = () => { try { const u = typeof usuarioActual === 'function' ? usuarioActual() : null; if (u && u.nombre) return u.nombre; } catch (e) {} return 'Usuario'; };
+    function renderCaja() {
+      const c = leerCaja(), gastado = c.gastos.reduce((a, g) => a + (Number(g.valor) || 0), 0), saldo = (Number(c.fondo) || 0) - gastado;
+      const pct = c.fondo ? Math.max(0, Math.min(100, saldo / c.fondo * 100)) : 0;
+      document.getElementById('ckFondo').textContent = pesos(c.fondo);
+      document.getElementById('ckResp').textContent = c.responsable ? 'Responsable: ' + c.responsable : 'Sin responsable asignado';
+      document.getElementById('ckGastado').textContent = pesos(gastado);
+      document.getElementById('ckGastadoCnt').textContent = c.gastos.length + ' gasto' + (c.gastos.length === 1 ? '' : 's') + (c.gastos.length ? ' desde el ' + fechaC(c.gastos.map(g => g.fecha).sort()[0]) : '');
+      const ckS = document.getElementById('ckSaldo'); ckS.textContent = saldo < 0 ? '−' + pesos(-saldo) : pesos(saldo); ckS.style.color = saldo < 0 ? '#c0392b' : pct <= c.alerta ? '#a8741c' : '#3f8a3f';
+      const bar = document.getElementById('ckBarra'); bar.style.width = pct + '%'; bar.style.background = pct <= c.alerta ? (pct <= 5 ? '#c0392b' : '#d4a85a') : '#4f9d4f';
+      const av = document.getElementById('cajaAviso');
+      av.innerHTML = !c.fondo ? '<div class="caja-aviso">Primero defina el <b>valor del fondo</b> y el <b>responsable</b> en “⚙ Fondo y responsable”.</div>'
+        : saldo < 0 ? '<div class="caja-aviso rojo">⚠️ Se gastó más de lo que tiene la caja (' + pesos(-saldo) + ' de más). Revise los gastos o haga el reembolso.</div>'
+        : pct <= c.alerta ? '<div class="caja-aviso">🔔 Queda poco en la caja (' + Math.round(pct) + ' %). Es momento de <b>cerrar el período y pedir el reembolso</b>.</div>' : '';
+      const q = (document.getElementById('cajaBuscar').value || '').toLowerCase();
+      const lista = c.gastos.filter(g => !q || [g.beneficiario, g.concepto, g.numero, g.categoria].join(' ').toLowerCase().includes(q)).sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+      document.getElementById('cajaBody').innerHTML = lista.map(g => `<tr>
+        <td>${fechaC(g.fecha)}</td><td class="td-num">${escC(g.numero) || '—'}</td>
+        <td><div class="pac-name">${escC(g.beneficiario) || '—'}</div><div style="font-size:11px;color:#96928a">${escC(g.doc)}</div></td>
+        <td>${escC(g.concepto)}</td><td>${escC(g.categoria)}</td><td class="td-valor">${pesos(g.valor)}</td>
+        <td>${g.soporte ? `<button class="btn-action" title="Ver soporte" onclick="verSoporteCaja('${g.id}')">📎</button>` : '<span style="color:#b07a1f;font-size:11.5px">Sin soporte</span>'}</td>
+        <td style="font-size:11.5px;color:#8a867c">${escC(g.por)}</td>
+        <td style="white-space:nowrap">${PUEDE_CAJA ? `<button class="btn-action" title="Editar" onclick="abrirGastoCaja('${g.id}')">✎</button> <button class="btn-action" title="Borrar" onclick="borrarGastoCaja('${g.id}')">🗑</button>` : ''}</td>
+      </tr>`).join('');
+      document.getElementById('cajaVacia').style.display = lista.length ? 'none' : '';
+      const cats = {}; c.gastos.forEach(g => cats[g.categoria || 'Otros'] = (cats[g.categoria || 'Otros'] || 0) + (Number(g.valor) || 0));
+      document.getElementById('cajaCat').innerHTML = Object.keys(cats).sort((a, b) => cats[b] - cats[a]).map(k => `<span>${escC(k)}: <b>${pesos(cats[k])}</b></span>`).join('');
+      document.getElementById('cajaHist').innerHTML = c.periodos.length ? c.periodos.slice().reverse().map(p => `<tr>
+        <td>${fechaC(p.desde)} – ${fechaC(p.hasta)}</td><td>${p.gastos.length}</td><td class="td-valor">${pesos(p.total)}</td>
+        <td style="font-size:11.5px;color:#8a867c">${escC(p.por)} · ${fechaC(String(p.fecha).slice(0, 10))}</td>
+        <td><button class="btn-action" title="Descargar el detalle" onclick="descargarPeriodoCaja('${p.id}')">⬇</button></td></tr>`).join('')
+        : '<tr><td colspan="5" style="text-align:center;color:#96928a;padding:18px">Todavía no se ha cerrado ningún período.</td></tr>';
+    }
+    function abrirFondoCaja() {
+      if (!PUEDE_CAJA) return;
+      const c = leerCaja();
+      document.getElementById('cfMonto').value = c.fondo || ''; document.getElementById('cfResp').value = c.responsable || ''; document.getElementById('cfAlerta').value = String(c.alerta || 20);
+      document.getElementById('ovFondo').classList.add('open');
+    }
+    function guardarFondoCaja() {
+      const c = leerCaja(); c.fondo = Number(document.getElementById('cfMonto').value) || 0; c.responsable = document.getElementById('cfResp').value.trim(); c.alerta = Number(document.getElementById('cfAlerta').value) || 20;
+      guardarCaja(c); document.getElementById('ovFondo').classList.remove('open'); renderCaja(); avisoFlotante('Fondo de caja menor guardado');
+    }
+    function abrirGastoCaja(id) {
+      if (!PUEDE_CAJA) return;
+      const g = id ? leerCaja().gastos.find(x => x.id === id) : null;
+      document.getElementById('cjId').value = g ? g.id : '';
+      document.getElementById('cajaTit').innerHTML = (g ? 'Editar' : 'Registrar') + ' gasto de <span>caja menor</span>';
+      document.getElementById('cjFecha').value = g ? g.fecha : new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      document.getElementById('cjNum').value = g ? g.numero || '' : ''; document.getElementById('cjBen').value = g ? g.beneficiario || '' : '';
+      document.getElementById('cjDoc').value = g ? g.doc || '' : ''; document.getElementById('cjCon').value = g ? g.concepto || '' : '';
+      document.getElementById('cjCat').value = g ? g.categoria || 'Otros' : 'Papelería y oficina'; document.getElementById('cjValor').value = g ? g.valor : '';
+      document.getElementById('cjSop').value = ''; document.getElementById('cjSopActual').textContent = g && g.soporte ? 'Soporte actual: ' + g.soporte.nombre + ' (si escoge otro, lo reemplaza)' : '';
+      document.getElementById('ovCaja').classList.add('open');
+      setTimeout(() => document.getElementById('cjBen').focus(), 60);
+    }
+    function guardarGastoCaja() {
+      const id = document.getElementById('cjId').value, valor = Number(document.getElementById('cjValor').value) || 0;
+      const datos = { fecha: document.getElementById('cjFecha').value, numero: document.getElementById('cjNum').value.trim(), beneficiario: document.getElementById('cjBen').value.trim(),
+        doc: document.getElementById('cjDoc').value.trim(), concepto: document.getElementById('cjCon').value.trim(), categoria: document.getElementById('cjCat').value, valor };
+      if (!datos.fecha) { avisoFlotante('Escriba la fecha'); return; }
+      if (!datos.beneficiario && !datos.concepto) { avisoFlotante('Escriba a quién se pagó o el concepto'); return; }
+      if (valor <= 0) { avisoFlotante('Escriba el valor del gasto'); return; }
+      const archivo = document.getElementById('cjSop').files[0];
+      if (archivo && archivo.size > 10 * 1024 * 1024) { avisoFlotante('El soporte pesa más de 10 MB'); return; }
+      const gid = id || ('cj' + Date.now() + Math.random().toString(36).slice(2, 6));
+      const terminar = (soporte) => {
+        const c = leerCaja(); let g = c.gastos.find(x => x.id === gid);
+        if (!g) { g = { id: gid, por: quienC(), creado: new Date().toISOString() }; c.gastos.push(g); }
+        Object.assign(g, datos); if (soporte) { if (g.soporte && g.soporte.ruta && window.Nube && Nube.archivos) Nube.archivos.borrar(g.soporte.ruta).catch(() => {}); g.soporte = soporte; }
+        guardarCaja(c); document.getElementById('ovCaja').classList.remove('open'); renderCaja();
+        avisoFlotante(id ? 'Gasto actualizado' : '✅ Gasto registrado'); if (window.Animo && Animo.clic) Animo.clic();
+      };
+      if (!archivo) { terminar(null); return; }
+      if (!(window.Nube && Nube.archivos && Nube.sesion && Nube.sesion())) { avisoFlotante('Sin conexión con la nube: se guarda el gasto sin soporte'); terminar(null); return; }
+      const ruta = Nube.archivos.ruta('fac', 'caja-ips', gid + '-' + archivo.name), b = document.getElementById('cjGuardar');
+      b.disabled = true; b.textContent = 'Subiendo soporte…';
+      Nube.archivos.subir(ruta, archivo).then(() => terminar({ ruta, nombre: archivo.name }), () => { avisoFlotante('No se pudo subir el soporte; se guarda el gasto sin él'); terminar(null); })
+        .finally(() => { b.disabled = false; b.textContent = 'Guardar gasto'; });
+    }
+    function borrarGastoCaja(id) {
+      if (!PUEDE_CAJA) return;
+      const c = leerCaja(), g = c.gastos.find(x => x.id === id); if (!g) return;
+      if (!confirm('¿Borrar el gasto “' + (g.concepto || g.beneficiario) + '” por ' + pesos(g.valor) + '?')) return;
+      if (g.soporte && g.soporte.ruta && window.Nube && Nube.archivos) Nube.archivos.borrar(g.soporte.ruta).catch(() => {});
+      c.gastos = c.gastos.filter(x => x.id !== id); guardarCaja(c); renderCaja();
+    }
+    function verSoporteCaja(id) {
+      const c = leerCaja(), g = c.gastos.concat(...c.periodos.map(p => p.gastos)).find(x => x.id === id);
+      if (!g || !g.soporte) return;
+      if (!(window.Nube && Nube.archivos)) { avisoFlotante('Sin conexión con la nube'); return; }
+      Nube.archivos.abrir(g.soporte.ruta, g.soporte.nombre).catch(() => avisoFlotante('No se pudo abrir el soporte'));
+    }
+    function abrirReembolso() {
+      if (!PUEDE_CAJA) return;
+      const c = leerCaja(); if (!c.gastos.length) { avisoFlotante('No hay gastos en este período para reembolsar'); return; }
+      const total = c.gastos.reduce((a, g) => a + (Number(g.valor) || 0), 0), sinSop = c.gastos.filter(g => !g.soporte).length;
+      if (!confirm('Cerrar el período de caja menor:\n\n• ' + c.gastos.length + ' gastos por ' + pesos(total) + '\n' + (sinSop ? '• ⚠️ ' + sinSop + ' sin soporte\n' : '') + '\nSe reembolsan ' + pesos(total) + ' para que la caja vuelva a quedar en ' + pesos(c.fondo) + '. ¿Continuar?')) return;
+      const fechas = c.gastos.map(g => g.fecha).sort();
+      const p = { id: 'cp' + Date.now(), desde: fechas[0], hasta: fechas[fechas.length - 1], gastos: c.gastos, total, por: quienC(), fecha: new Date().toISOString() };
+      c.periodos.push(p); c.gastos = []; guardarCaja(c); renderCaja();
+      descargarPeriodoCaja(p.id);
+      if (window.Animo && Animo.celebrar) Animo.celebrar({ emoji: '💵', titulo: 'Período cerrado', sub: 'Reembolso de ' + pesos(total) });
+    }
+    function descargarPeriodoCaja(pid) {
+      const p = leerCaja().periodos.find(x => x.id === pid); if (!p) return;
+      const filas = p.gastos.map(g => [g.fecha, g.numero || '', g.beneficiario || '', g.doc || '', g.concepto || '', g.categoria || '', Number(g.valor) || 0, g.soporte ? 'Sí' : 'No', g.por || '']);
+      if (window.Descargas && Descargas.excel) {
+        Descargas.excel('Caja menor ' + p.desde + ' a ' + p.hasta, [{ nombre: 'Caja menor', columnas: ['Fecha', 'N° recibo', 'Beneficiario', 'NIT/CC', 'Concepto', 'Categoría', 'Valor', 'Soporte', 'Registró'], filas: filas.concat([['', '', '', '', '', 'TOTAL', p.total, '', '']]), moneda: [6] }]);
+        return;
+      }
+      const csv = [['Fecha', 'N° recibo', 'Beneficiario', 'NIT/CC', 'Concepto', 'Categoría', 'Valor', 'Soporte', 'Registró']].concat(filas, [['', '', '', '', '', 'TOTAL', p.total, '', '']])
+        .map(r => r.map(x => '"' + String(x).replace(/"/g, '""') + '"').join(';')).join('\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' })); a.download = 'Caja menor ' + p.desde + ' a ' + p.hasta + '.csv';
+      document.body.appendChild(a); a.click(); a.remove();
     }
 
     // ── REPORTES (gráficas de los pagos a proveedores) ──
@@ -1259,7 +1487,7 @@
         ? top.map(([n, v], i) => `<div class="rep-prov-item"><span class="rep-prov-rank">${i + 1}</span><div class="rep-prov-body"><div class="rep-prov-name">${n.replace(/</g, '&lt;')}</div><div class="rep-bar-wrap"><div class="rep-bar" style="width:${Math.max(4, v / max * 100)}%"></div></div></div><span class="rep-prov-val">${fmt(v)}</span></div>`).join('')
         : `<div class="rep-vacio">No hay facturas registradas en ${elegido}</div>`;
     }
-    if (new URLSearchParams(location.search).get('tab') === 'reportes') mostrarTab('reportes');
+    { const t0 = new URLSearchParams(location.search).get('tab'); if (t0 === 'reportes' || t0 === 'caja') mostrarTab(t0); }
 
     // ── UTILS ──
     function iniciales(nombre) {
