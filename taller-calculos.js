@@ -154,9 +154,9 @@
         ventas_2023: null, ventas_2024: null, ventas_2025: null,
         costos_fijos: cf,             // C. conceptos fijos
         otros_fijos: lista(4, function () { return { nombre: '', valor: null }; }),
-        periodo: periodos(anio)[1],   // D. (año base completo)
+        periodo: periodos(anio)[0],   // D. (último trimestre, como la plantilla)
         costos_variables: cv,
-        pct_datafono: 0.05,
+        pct_datafono: 0.02,
         tratamientos: lista(N_TRAT, function () { return { nombre: '', precio: null, cantidad: null, horas: null, categoria: '' }; })
       },
       meta: { crecimiento: null, utilidad: 0.2 },
@@ -347,6 +347,8 @@
     /* ── 5. Tablero ── */
     var verde = e.tablero.verde, amarillo = e.tablero.amarillo;
     function semTablero(x) { return esNum(x) ? (x >= num0(verde) ? 'verde' : (x >= num0(amarillo) ? 'amarillo' : 'rojo')) : null; }
+    /* Ocupación (N7:N18): verde hasta el tope de uso (Tratamientos C30), rojo si lo pasa; sin color si falta alguno */
+    function semOcupacion(x) { return (esNum(x) && esNum(tope)) ? (x > tope ? 'rojo' : 'verde') : null; }
     var ventasMes = e.tablero.ventas.map(function (x) { return vacio(x) ? null : x; });
     var horasPac = e.tablero.horas.map(function (x) { return vacio(x) ? null : x; });
     var filasTab = lista(12, function (m) {
@@ -363,7 +365,7 @@
       var N = (M === null || L === 0) ? null : M / L;
       return { mes: m + 1, metaMes: B, ventas: C, cumplMes: D, ventasAcum: E, metaAcum: F, cumplAcum: G,
                tratVendidos: H, metaTrat: I, cumplTrat: J, ticket: K, horasAbiertas: L, horasPaciente: M, ocupacion: N,
-               semCumplMes: semTablero(D), semCumplAcum: semTablero(G), semCumplTrat: semTablero(J) };
+               semCumplMes: semTablero(D), semCumplAcum: semTablero(G), semCumplTrat: semTablero(J), semOcupacion: semOcupacion(N) };
     });
     var grafica = {
       ventasAcumuladas: filasTab.map(function (f) { return f.ventasAcum; }),
