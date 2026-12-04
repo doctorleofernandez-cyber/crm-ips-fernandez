@@ -5,8 +5,10 @@
   <meta charset="UTF-8" />
   <script src="nube.js?v=7"></script>
   <script src="descargas.js?v=4"></script>
+  <script src="caja-menor.js?v=3"></script>
+  <script src="fac-ventas.js?v=1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Facturación | IPS Fernández O&M</title>
+  <title>Facturación | Empresas Fernández</title>
   <script src="tema.js?v=4"></script>
   <link rel="stylesheet" href="light-theme.css?v=3" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -111,7 +113,11 @@
 
     .page-title span { color: var(--dorado); }
 
-    .topbar-actions { display: flex; gap: 10px; align-items: center; }
+    .topbar-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .page-sub { font-size: 12.5px; color: #8a867c; margin-top: 4px; }
+    .sel { font-size: 13px; font-weight: 600; color: #6b675e; background: rgba(255,255,255,0.75); border: 1px solid rgba(0,0,0,0.12); padding: 10px 12px; border-radius: 8px; cursor: pointer; outline: none; font-family: 'Inter', sans-serif; }
+    .btn-sec { font-size: 13px; font-weight: 600; background: rgba(255,255,255,0.75); border: 1px solid rgba(0,0,0,0.12); color: #6b675e; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-family: 'Inter', sans-serif; }
+    .btn-sec:hover, .sel:hover { border-color: rgba(180,154,98,0.4); color: #8a7444; }
 
     .btn-nueva-factura {
       font-size: 12px;
@@ -539,7 +545,7 @@
     .caja-cat span { font-size: 11.5px; background: rgba(180,154,98,0.1); color: #6b5a2e; padding: 5px 10px; border-radius: 14px; }
     .caja-hist { margin-top: 18px; }
     .caja-hist h4 { font-family: 'Playfair Display', serif; font-size: 16px; margin-bottom: 8px; color: #2b2a26; }
-    .caja-sel { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .caja-sel { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
     .caja-sel button { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid rgba(0,0,0,0.1); background: #fff; cursor: pointer; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; color: #2b2a26; }
     .caja-sel button small { font-size: 11px; font-weight: 400; color: #8a867c; }
     .caja-sel button.on { border-color: var(--dorado); background: rgba(180,154,98,0.1); box-shadow: 0 0 0 3px rgba(180,154,98,0.15); }
@@ -748,10 +754,16 @@
 
     <!-- Topbar -->
     <div class="topbar">
-      <h1 class="page-title">Facturación <span>de la clínica</span></h1>
+      <div>
+        <h1 class="page-title" id="facTitulo">Facturación <span>de la clínica</span></h1>
+        <div class="page-sub" id="facSub">Proveedores, ventas y caja menor</div>
+      </div>
       <div class="topbar-actions">
+        <select class="sel per-ctl libre" id="vistaSel" onchange="cambiarPeriodo()" aria-label="Ver por mes o por año"><option value="mensual">🗓️ Mensual</option><option value="anual">📅 Anual</option></select>
+        <select class="sel per-ctl libre" id="anioSel" onchange="cambiarPeriodo()" aria-label="Año"></select>
+        <select class="sel per-ctl libre" id="mesSel" onchange="cambiarPeriodo()" aria-label="Mes"></select>
         <button class="btn-descargar" onclick="descargarExcel()" title="Descargar en Excel, Word o Google Drive lo que está viendo">↓ Descargar</button>
-        <button class="btn-nueva-factura" onclick="abrirModal()">+ Nueva Factura</button>
+        <button class="btn-nueva-factura" onclick="nuevaFactura()">+ Nueva Factura</button>
       </div>
     </div>
 
@@ -781,9 +793,10 @@
 
     <!-- Pestañas -->
     <div class="fac-tabs">
-      <button class="fac-tab active" data-tab="facturas" onclick="mostrarTab('facturas')">🧾 Facturas</button>
-      <button class="fac-tab" data-tab="reportes" onclick="mostrarTab('reportes')">📊 Reportes</button>
+      <button class="fac-tab active" data-tab="facturas" onclick="mostrarTab('facturas')">🧾 Facturas de proveedores</button>
+      <button class="fac-tab" data-tab="ventas" onclick="mostrarTab('ventas')">💰 Facturas de venta</button>
       <button class="fac-tab" data-tab="caja" onclick="mostrarTab('caja')">💵 Caja menor</button>
+      <button class="fac-tab" data-tab="reportes" onclick="mostrarTab('reportes')">📊 Reportes</button>
     </div>
 
     <div id="tabFacturas">
@@ -833,10 +846,13 @@
     </div>
     </div><!-- /tabFacturas -->
 
+    <!-- Pestaña Facturas de venta (fac-ventas.js) -->
+    <div id="tabVentas" style="display:none"></div>
+
     <!-- Pestaña Reportes -->
     <div id="tabReportes" style="display:none">
       <div class="rep-top">
-        <span class="rep-top-txt">Gráficas de los pagos a proveedores de la clínica</span>
+        <span class="rep-top-txt" id="repTxt">Gráficas de los pagos a proveedores</span>
         <select id="repAnio" class="rep-anio" onchange="renderReportes()" aria-label="Año del reporte"></select>
       </div>
       <div class="rep-row">
@@ -861,82 +877,10 @@
       </div>
     </div>
 
-    <!-- ── CAJA MENOR ── -->
-    <div id="tabCaja" style="display:none">
-      <div class="caja-top">
-        <div class="caja-kpi"><div class="ck-l">Fondo de caja menor</div><div class="ck-v" id="ckFondo">$0</div><div class="ck-s" id="ckResp">Sin responsable</div></div>
-        <div class="caja-kpi"><div class="ck-l">Gastado en este período</div><div class="ck-v" id="ckGastado">$0</div><div class="ck-s" id="ckGastadoCnt">0 gastos</div></div>
-        <div class="caja-kpi"><div class="ck-l">Disponible en caja</div><div class="ck-v" id="ckSaldo">$0</div><div class="caja-barra"><div id="ckBarra"></div></div></div>
-      </div>
-      <div id="cajaAviso"></div>
-      <div class="caja-bar">
-        <div class="search-wrap" style="flex:1;min-width:200px"><span style="color:#444;font-size:13px">🔍</span><input type="text" id="cajaBuscar" class="libre" placeholder="Buscar por beneficiario, concepto o N° de recibo…" oninput="renderCaja()" /></div>
-        <button class="btn-caja solo-dueno-caja" onclick="abrirFondoCaja()">⚙ Fondo y responsable</button>
-        <button class="btn-caja solo-dueno-caja" onclick="abrirReembolso()">🔄 Cerrar período y reembolsar</button>
-        <button class="btn-caja prin" onclick="abrirGastoCaja()">＋ Registrar gasto</button>
-      </div>
-      <div class="table-wrap">
-        <div class="table-scroll">
-          <table>
-            <thead><tr><th>Fecha</th><th>N° recibo / factura</th><th>Beneficiario</th><th>Concepto</th><th>Categoría</th><th>Valor</th><th>Soporte</th><th>Registró</th><th></th></tr></thead>
-            <tbody id="cajaBody"></tbody>
-          </table>
-        </div>
-        <div id="cajaVacia" class="table-empty" style="display:none"><div class="table-empty-icon">💵</div><div class="table-empty-text">No hay gastos de caja menor en este período.</div></div>
-      </div>
-      <div class="caja-cat" id="cajaCat"></div>
-      <div class="caja-hist">
-        <h4>Períodos cerrados (reembolsos)</h4>
-        <div class="table-wrap"><div class="table-scroll"><table>
-          <thead><tr><th>Período</th><th>Gastos</th><th>Total reembolsado</th><th>Cerró</th><th></th></tr></thead>
-          <tbody id="cajaHist"></tbody>
-        </table></div></div>
-      </div>
-    </div>
+    <!-- ── CAJA MENOR (caja-menor.js) ── -->
+    <div id="tabCaja" style="display:none"></div>
 
   </main>
-
-  <!-- ── MODAL: GASTO DE CAJA MENOR ── -->
-  <div class="overlay" id="ovCaja" onclick="if(event.target===this)this.classList.remove('open')">
-    <div class="modal" style="max-width:560px">
-      <button class="modal-close" onclick="document.getElementById('ovCaja').classList.remove('open')" aria-label="Cerrar">✕</button>
-      <div class="modal-title" id="cajaTit">Registrar gasto de <span>caja menor</span></div>
-      <input type="hidden" id="cjId" />
-      <div class="form-grid">
-        <div class="form-group"><label for="cjFecha">Fecha</label><input type="date" id="cjFecha" /></div>
-        <div class="form-group"><label for="cjNum">N° de recibo o factura</label><input type="text" id="cjNum" placeholder="Opcional" /></div>
-        <div class="form-group"><label for="cjBen">Beneficiario (a quién se pagó)</label><input type="text" id="cjBen" placeholder="Ej: Papelería El Punto" /></div>
-        <div class="form-group"><label for="cjDoc">NIT o cédula</label><input type="text" id="cjDoc" placeholder="Opcional" /></div>
-        <div class="form-group full"><label for="cjCon">Concepto</label><input type="text" id="cjCon" placeholder="Ej: Resma de papel y lapiceros" /></div>
-        <div class="form-group"><label for="cjCat">Categoría</label>
-          <select id="cjCat"><option>Papelería y oficina</option><option>Aseo y cafetería</option><option>Transporte y mensajería</option><option>Insumos menores</option><option>Mantenimiento y reparaciones</option><option>Atención a pacientes</option><option>Otros</option></select></div>
-        <div class="form-group"><label for="cjValor">Valor</label><input type="number" id="cjValor" min="0" step="100" placeholder="$" /></div>
-        <div class="form-group full"><label for="cjSop">Soporte (foto o PDF del recibo · opcional)</label><input type="file" id="cjSop" accept="image/*,.pdf" /><div class="form-nota" id="cjSopActual" style="font-size:11.5px;color:#8a867c"></div></div>
-      </div>
-      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px">
-        <button class="btn-cancel" onclick="document.getElementById('ovCaja').classList.remove('open')">Cancelar</button>
-        <button class="btn-guardar" id="cjGuardar" onclick="guardarGastoCaja()">Guardar gasto</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ── MODAL: FONDO Y RESPONSABLE ── -->
-  <div class="overlay" id="ovFondo" onclick="if(event.target===this)this.classList.remove('open')">
-    <div class="modal" style="max-width:440px">
-      <button class="modal-close" onclick="document.getElementById('ovFondo').classList.remove('open')" aria-label="Cerrar">✕</button>
-      <div class="modal-title">Fondo de <span>caja menor</span></div>
-      <div class="form-grid">
-        <div class="form-group full"><label for="cfMonto">Valor del fondo (lo que se entrega a la caja)</label><input type="number" id="cfMonto" min="0" step="1000" placeholder="Ej: 500000" /></div>
-        <div class="form-group full"><label for="cfResp">Responsable de la caja</label><input type="text" id="cfResp" placeholder="Ej: Recepción — María Gómez" /></div>
-        <div class="form-group full"><label for="cfAlerta">Avisar cuando quede menos de</label>
-          <select id="cfAlerta"><option value="10">10 % del fondo</option><option value="20">20 % del fondo</option><option value="30">30 % del fondo</option></select></div>
-      </div>
-      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px">
-        <button class="btn-cancel" onclick="document.getElementById('ovFondo').classList.remove('open')">Cancelar</button>
-        <button class="btn-guardar" onclick="guardarFondoCaja()">Guardar</button>
-      </div>
-    </div>
-  </div>
 
   <!-- ── MODAL NUEVA FACTURA ── -->
   <div class="overlay" id="overlay" onclick="cerrarOverlay(event)">
@@ -947,10 +891,11 @@
       <form id="facturaForm" onsubmit="guardarFactura(event)">
         <!-- ¿De qué caja se paga? -->
         <div id="fCajaWrap" style="margin-bottom:16px">
-          <label style="font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#8a7444;display:block;margin-bottom:6px">¿De qué caja se paga?</label>
+          <label style="font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#8a7444;display:block;margin-bottom:6px">¿Qué factura va a ingresar?</label>
           <div class="caja-sel">
-            <button type="button" class="libre" data-caja="mayor" onclick="elegirCaja('mayor')">🏦 Caja mayor<small>Factura de proveedor (cuenta del banco)</small></button>
+            <button type="button" class="libre" data-caja="mayor" onclick="elegirCaja('mayor')">🏦 Caja mayor<small>Factura de proveedor (se paga del banco)</small></button>
             <button type="button" class="libre" data-caja="menor" onclick="elegirCaja('menor')">💵 Caja menor<small>Gasto pequeño pagado en efectivo</small></button>
+            <button type="button" class="libre" data-caja="venta" onclick="elegirCaja('venta')">💰 Venta<small>Factura que la empresa le cobra a un cliente</small></button>
           </div>
           <div id="fCajaInfo" style="font-size:11.5px;color:#8a867c;margin-top:6px"></div>
         </div>
@@ -1013,19 +958,51 @@
   </div>
 
   <script>
+    // ── EMPRESA (una sola pantalla para las dos: ?esp=ips clínica · ?esp=lab laboratorio) ──
+    const EMP = new URLSearchParams(location.search).get('esp') === 'lab' ? 'lab' : 'ips';
+    const EMP_TXT = EMP === 'lab' ? { de: 'del laboratorio', nombre: 'Laboratorio Fernández', la: 'el laboratorio' } : { de: 'de la clínica', nombre: 'Clínica Fernández', la: 'la clínica' };
+    const K_PROV = EMP === 'lab' ? 'fac_proveedores_lab' : 'facturas_ips';   // facturas de proveedores de cada empresa
+    document.getElementById('facTitulo').innerHTML = 'Facturación <span>' + EMP_TXT.de + '</span>';
+    document.title = 'Facturación · ' + EMP_TXT.nombre;
+    document.getElementById('repTxt').textContent = 'Gráficas de los pagos a proveedores ' + EMP_TXT.de;
+
+    // ── PERÍODO (mensual o anual), el mismo para proveedores y ventas ──
+    const MESES_LARGO = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+    const ANIO_INICIO = 2027;   // el sistema arranca en 2027: antes de esa fecha se muestra enero de 2027
+    function FacHoy() { return new Date().getFullYear() < ANIO_INICIO ? new Date(ANIO_INICIO, 0, 1) : new Date(); }
+    window.FacHoy = FacHoy;
+    const hoyISO = () => { const d = FacHoy(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+    const per = { vista: 'mensual', anio: FacHoy().getFullYear(), mes: FacHoy().getMonth() };
+    function periodoActual() { return { vista: per.vista, anio: per.anio, mes: per.mes, etiqueta: per.vista === 'anual' ? String(per.anio) : MESES_LARGO[per.mes] + ' ' + per.anio }; }
+    function enPeriodo(fecha) { const d = new Date(String(fecha || '') + 'T00:00:00'); return d.getFullYear() === per.anio && (per.vista === 'anual' || d.getMonth() === per.mes); }
+    function pintarPeriodo() {
+      const a0 = Math.max(new Date().getFullYear(), ANIO_INICIO);
+      const anios = [...new Set(Array.from({ length: 21 }, (_, k) => a0 - 5 + k).concat([per.anio]))].sort((a, b) => a - b);   // mínimo 15 años hacia adelante
+      document.getElementById('vistaSel').value = per.vista;
+      document.getElementById('anioSel').innerHTML = anios.map(x => `<option value="${x}"${x === per.anio ? ' selected' : ''}>${x}</option>`).join('');
+      const m = document.getElementById('mesSel');
+      m.innerHTML = MESES_LARGO.map((x, i) => `<option value="${i}"${i === per.mes ? ' selected' : ''}>${x}</option>`).join('');
+      m.style.display = per.vista === 'anual' ? 'none' : '';
+    }
+    function cambiarPeriodo() {
+      per.vista = document.getElementById('vistaSel').value; per.anio = Number(document.getElementById('anioSel').value); per.mes = Number(document.getElementById('mesSel').value);
+      pintarPeriodo(); paginaActual = 1; actualizarStats(); renderTabla(); if (window.Ventas) Ventas.render();
+    }
+    const money = (v) => '$' + Math.round(Number(v) || 0).toLocaleString('es-CO');
+
     // ── DATOS ──
-    let facturas = JSON.parse(localStorage.getItem('facturas_ips') || '[]');
+    let facturas = JSON.parse(localStorage.getItem(K_PROV) || '[]');
     // Migración: facturas viejas con estado 'cobrado' pasan a 'pagado' (proveedores)
     (function () {
       let cambio = false;
       facturas.forEach(f => { if (f.estado === 'cobrado') { f.estado = 'pagado'; cambio = true; } });
-      if (cambio) localStorage.setItem('facturas_ips', JSON.stringify(facturas));
+      if (cambio) localStorage.setItem(K_PROV, JSON.stringify(facturas));
     })();
     // ── CONTABILIDAD: solo lee la revisión ('con_auditoria') y los meses cerrados ('con_cierres') ──
     function conLeer(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
-    function conMesCerrado(fecha) { const c = conLeer('con_cierres')['ips:' + String(fecha || '').slice(0, 7)]; return !!(c && c.cerrado); }
+    function conMesCerrado(fecha) { const c = conLeer('con_cierres')[EMP + ':' + String(fecha || '').slice(0, 7)]; return !!(c && c.cerrado); }
     function conChips(f) {
-      const a = conLeer('con_auditoria')['ips:' + f.id], t = { aprobada: 'Aprobada', observada: 'Observada', rechazada: 'Rechazada' }[a && a.estado];
+      const a = conLeer('con_auditoria')[EMP + ':' + f.id], t = { aprobada: 'Aprobada', observada: 'Observada', rechazada: 'Rechazada' }[a && a.estado];
       return (t ? `<span class="aud-chip aud-${a.estado}" title="Revisión de Contabilidad">${t}</span> ` : '') + (conMesCerrado(f.fecha) ? '<span class="aud-chip aud-cerrado" title="Mes cerrado por Contabilidad">🔒 Mes cerrado</span>' : '');
     }
     const AVISO_CERRADO = '🔒 El mes está cerrado por Contabilidad. Pida que lo reabran para cambiar esta factura.';
@@ -1035,16 +1012,18 @@
     let paginaActual = 1;
 
     // ── INICIALIZAR ──
+    pintarPeriodo();
+    CajaMenor.montar({ contenedor: document.getElementById('tabCaja'), clave: 'fac_caja_' + EMP, carpeta: 'caja-' + EMP, empresa: EMP_TXT.la });
+    Ventas.montar({ contenedor: document.getElementById('tabVentas'), emp: EMP, periodo: periodoActual });
     inicializarFecha();
     actualizarStats();
     renderTabla();
 
     function inicializarFecha() {
-      const hoy = new Date().toISOString().split('T')[0];
-      document.getElementById('fFecha').value = hoy;
+      document.getElementById('fFecha').value = hoyISO();
       // vencimiento por defecto: 30 días
-      const v = new Date(); v.setDate(v.getDate() + 30);
-      document.getElementById('fVencimiento').value = v.toISOString().split('T')[0];
+      const v = new Date(hoyISO() + 'T00:00:00'); v.setDate(v.getDate() + 30);
+      document.getElementById('fVencimiento').value = v.getFullYear() + '-' + String(v.getMonth() + 1).padStart(2, '0') + '-' + String(v.getDate()).padStart(2, '0');
       // Número sugerido
       document.getElementById('fNumero').value = 'FAC-' + String(facturas.length + 1).padStart(4, '0');
     }
@@ -1052,14 +1031,15 @@
     // ── STATS ──
     function actualizarStats() {
       const fmt = n => '$' + n.toLocaleString('es-CO');
+      const delPer = facturas.filter(f => enPeriodo(f.fecha));   // las del período elegido (mes o año)
 
-      const pagadas  = facturas.filter(f => f.estado === 'pagado');
-      const pendientes = facturas.filter(f => f.estado === 'pendiente');
-      const vencidas  = facturas.filter(f => f.estado === 'vencido');
-      const total = facturas.reduce((s, f) => s + Number(f.valor), 0);
+      const pagadas  = delPer.filter(f => f.estado === 'pagado');
+      const pendientes = delPer.filter(f => f.estado === 'pendiente');
+      const vencidas  = delPer.filter(f => f.estado === 'vencido');
+      const total = delPer.reduce((s, f) => s + Number(f.valor), 0);
 
       document.getElementById('statTotal').textContent    = fmt(total);
-      document.getElementById('statTotalCnt').textContent = facturas.length + ' factura' + (facturas.length !== 1 ? 's' : '');
+      document.getElementById('statTotalCnt').textContent = delPer.length + ' factura' + (delPer.length !== 1 ? 's' : '') + ' · ' + periodoActual().etiqueta;
 
       document.getElementById('statPagado').textContent    = fmt(pagadas.reduce((s,f)=>s+Number(f.valor),0));
       document.getElementById('statPagadoCnt').textContent = pagadas.length + ' factura' + (pagadas.length !== 1 ? 's' : '');
@@ -1086,6 +1066,7 @@
     function facturasFiltradas() {
       const q = document.getElementById('searchInput').value.toLowerCase();
       return facturas.filter(f => {
+        if (!enPeriodo(f.fecha)) return false;
         const matchEstado = !filtroEstado || f.estado === filtroEstado;
         const matchSearch = !q ||
           f.paciente.toLowerCase().includes(q) ||
@@ -1173,6 +1154,12 @@
       elegirCaja('mayor');
       document.getElementById('overlay').classList.add('open');
     }
+    /* "+ Nueva Factura": en la pestaña de ventas abre directo la de venta; en las demás pregunta qué factura es */
+    function nuevaFactura() {
+      const t = (document.querySelector('.fac-tab.active') || {}).dataset;
+      if (t && t.tab === 'ventas') { Ventas.nueva(); return; }
+      abrirModal();
+    }
 
     function cerrarModal() {
       document.getElementById('overlay').classList.remove('open');
@@ -1186,6 +1173,11 @@
     /* Caja mayor = factura normal de proveedor · Caja menor = gasto en efectivo que resta del fondo */
     let cajaElegida = 'mayor';
     function elegirCaja(c) {
+      if (c === 'venta') {   // la factura de venta tiene su propio formulario (líneas, IVA, pagos)
+        document.querySelectorAll('.caja-sel button').forEach(b => b.classList.toggle('on', b.dataset.caja === 'venta'));
+        setTimeout(() => { cerrarModal(); mostrarTab('ventas'); Ventas.nueva(); }, 160);
+        return;
+      }
       cajaElegida = c;
       document.querySelectorAll('.caja-sel button').forEach(b => b.classList.toggle('on', b.dataset.caja === c));
       document.querySelectorAll('#facturaForm .solo-mayor').forEach(el => el.style.display = c === 'mayor' ? '' : 'none');
@@ -1199,18 +1191,18 @@
       document.getElementById('facModalTit').innerHTML = c === 'menor' ? 'Nuevo gasto de <span>caja menor</span>' : (editandoId ? 'Editar' : 'Nueva') + ' <span>Factura</span>';
       const info = document.getElementById('fCajaInfo');
       if (c === 'menor') {
-        const k = leerCaja(), saldo = (Number(k.fondo) || 0) - k.gastos.reduce((a, g) => a + (Number(g.valor) || 0), 0);
-        info.innerHTML = k.fondo ? 'Disponible en caja menor: <b style="color:' + (saldo <= 0 ? '#c0392b' : '#3f8a3f') + '">' + pesos(saldo) + '</b> de ' + pesos(k.fondo) : '⚠️ Todavía no se ha definido el fondo de caja menor (pestaña 💵 Caja menor → ⚙ Fondo y responsable).';
+        const saldo = CajaMenor.disponible();
+        info.innerHTML = 'Disponible en caja menor: <b style="color:' + (saldo <= 0 ? '#c0392b' : '#3f8a3f') + '">' + money(saldo) + '</b>' + (saldo <= 0 ? ' · el administrador principal registra el dinero que entrega en 💵 Caja menor → ＋ Entregar dinero' : '');
       } else info.textContent = '';
     }
     function guardarComoCajaMenor() {
-      // Pasa los datos al registro de caja menor (mismo guardado, con soporte en la nube)
-      const set = (id, v) => document.getElementById(id).value = v;
-      set('cjId', ''); set('cjFecha', document.getElementById('fFecha').value); set('cjNum', document.getElementById('fNumero').value.trim());
-      set('cjBen', document.getElementById('fProveedor').value.trim()); set('cjDoc', document.getElementById('fDocumento').value.trim());
-      set('cjCon', document.getElementById('fConcepto').value.trim()); set('cjCat', document.getElementById('fCat').value); set('cjValor', document.getElementById('fValor').value);
-      const sop = document.getElementById('cjSop'); sop.value = ''; const f = document.getElementById('fSop').files; if (f && f.length) sop.files = f;
-      cerrarModal(); guardarGastoCaja(); mostrarTab('caja');
+      // Se guarda como gasto de la caja menor de esta empresa (con soporte en la nube)
+      const v = id => document.getElementById(id).value.trim();
+      const sop = document.getElementById('fSop').files;
+      const btn = document.getElementById('fGuardarBtn'); btn.disabled = true;
+      const ok = CajaMenor.agregarGasto({ fecha: v('fFecha'), numero: v('fNumero'), beneficiario: v('fProveedor'), doc: v('fDocumento'), concepto: v('fConcepto'), categoria: document.getElementById('fCat').value, valor: v('fValor') },
+        sop && sop.length ? sop[0] : null, null, () => { btn.disabled = false; cerrarModal(); mostrarTab('caja'); });
+      if (!ok) btn.disabled = false;
     }
 
     function guardarFactura(e) {
@@ -1241,7 +1233,7 @@
         facturas.unshift(factura);
       }
 
-      localStorage.setItem('facturas_ips', JSON.stringify(facturas));
+      localStorage.setItem(K_PROV, JSON.stringify(facturas));
       cerrarModal();
       actualizarStats();
       renderTabla();
@@ -1253,7 +1245,7 @@
       const vencidasAhora = facturas.filter(f => f.estado === 'vencido').length;
       const sePago = factura.estado === 'pagado' && (!anterior || anterior.estado !== 'pagado');
       if (vencidasAntes > 0 && vencidasAhora === 0) {
-        Animo.celebrar({ emoji: '🏆', titulo: '¡Cero facturas vencidas!', sub: 'Las cuentas de la clínica están al día', premio: Animo.frase(), grande: true });
+        Animo.celebrar({ emoji: '🏆', titulo: '¡Cero facturas vencidas!', sub: 'Las cuentas de ' + EMP_TXT.la + ' están al día', premio: Animo.frase(), grande: true });
       } else if (sePago) {
         Animo.celebrar({ emoji: '💸', titulo: '¡Factura pagada!', sub: factura.proveedor + ' · $' + Number(factura.valor).toLocaleString('es-CO') });
       } else if (!anterior) {
@@ -1288,7 +1280,7 @@
       const f = facturas.find(x => x.id === id);
       if (!f) return;
       f.revisado = !f.revisado;
-      localStorage.setItem('facturas_ips', JSON.stringify(facturas));
+      localStorage.setItem(K_PROV, JSON.stringify(facturas));
       renderTabla();
       if (f.revisado && facturas.length && facturas.every(x => x.revisado)) {
         Animo.celebrar({ emoji: '✅', titulo: '¡Todo revisado!', sub: 'No queda ninguna factura por revisar', premio: Animo.frase(), grande: true });
@@ -1303,7 +1295,7 @@
       if (fx && conMesCerrado(fx.fecha)) { avisoFlotante(AVISO_CERRADO); return; }
       if (!confirm('¿Eliminar esta factura?')) return;
       facturas = facturas.filter(f => f.id !== id);
-      localStorage.setItem('facturas_ips', JSON.stringify(facturas));
+      localStorage.setItem(K_PROV, JSON.stringify(facturas));
       actualizarStats();
       renderTabla();
     }
@@ -1312,6 +1304,8 @@
     // Hoja 1: las facturas que se están viendo (respeta filtro de estado y búsqueda).
     // Hoja 2: resumen por mes del año elegido en Reportes.
     function descargarExcel() {
+      const tab = (document.querySelector('.fac-tab.active') || {}).dataset || {};
+      if (tab.tab === 'ventas') { Descargas.excel('Facturas de venta ' + EMP_TXT.nombre + ' ' + periodoActual().etiqueta, Ventas.hojas()); return; }
       const nomEstado = e => e ? e.charAt(0).toUpperCase() + e.slice(1) : '';
       const lista = facturasFiltradas();
       const facturasHoja = {
@@ -1348,7 +1342,7 @@
         moneda: [2, 3, 4, 5]
       };
 
-      Descargas.excel('Facturas proveedores IPS' + (filtroEstado ? ' - ' + nomEstado(filtroEstado) : ''), [facturasHoja, resumenHoja]);
+      Descargas.excel('Facturas proveedores ' + EMP_TXT.nombre + ' ' + periodoActual().etiqueta + (filtroEstado ? ' - ' + nomEstado(filtroEstado) : ''), [facturasHoja, resumenHoja]);
     }
 
     // ── PESTAÑAS ──
@@ -1357,144 +1351,14 @@
       document.getElementById('tabFacturas').style.display = t === 'facturas' ? '' : 'none';
       document.getElementById('tabReportes').style.display = t === 'reportes' ? '' : 'none';
       document.getElementById('tabCaja').style.display = t === 'caja' ? '' : 'none';
-      document.querySelector('.stats-grid').style.display = t === 'caja' ? 'none' : '';
-      document.querySelector('.btn-nueva-factura').style.display = t === 'caja' ? 'none' : '';
+      document.getElementById('tabVentas').style.display = t === 'ventas' ? '' : 'none';
+      document.querySelector('main > .stats-grid').style.display = (t === 'facturas' || t === 'reportes') ? '' : 'none';
+      document.querySelectorAll('.per-ctl').forEach(el => el.style.display = (t === 'facturas' || t === 'ventas') && !(el.id === 'mesSel' && per.vista === 'anual') ? '' : 'none');
       const q = new URLSearchParams(location.search); if (t === 'facturas') q.delete('tab'); else q.set('tab', t);
       history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
       if (t === 'reportes') renderReportes();
-      if (t === 'caja') renderCaja();
-    }
-
-    /* ════════ CAJA MENOR ════════
-       'fac_caja_ips' = { fondo, responsable, alerta, gastos: [{ id, fecha, numero, beneficiario, doc, concepto, categoria, valor, soporte:{ruta,nombre}, por, creado }],
-                          periodos: [{ id, desde, hasta, gastos:[...], total, por, fecha }] }
-       Los gastos del período abierto restan del fondo; al reembolsar se cierran y la caja vuelve a quedar llena. */
-    const K_CAJA = 'fac_caja_ips';
-    window.addEventListener('load', () => { try { renderCaja(); } catch (e) {} });
-    const PUEDE_CAJA = typeof window.puedeEditar === 'function' ? window.puedeEditar('fac') : true;
-    const leerCaja = () => { try { const c = JSON.parse(localStorage.getItem(K_CAJA) || 'null'); return Object.assign({ fondo: 0, responsable: '', alerta: 20, gastos: [], periodos: [] }, c || {}); } catch (e) { return { fondo: 0, responsable: '', alerta: 20, gastos: [], periodos: [] }; } };
-    const guardarCaja = (c) => localStorage.setItem(K_CAJA, JSON.stringify(c));
-    const pesos = (v) => '$' + Math.round(Number(v) || 0).toLocaleString('es-CO');
-    const escC = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const fechaC = (f) => { if (!f) return '—'; const d = new Date(f + 'T00:00:00'); return isNaN(d) ? '—' : d.toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' }); };
-    const quienC = () => { try { const u = typeof usuarioActual === 'function' ? usuarioActual() : null; if (u && u.nombre) return u.nombre; } catch (e) {} return 'Usuario'; };
-    function esDuenoCaja() { return !!(window.esDuenoActual && window.esDuenoActual()); }
-    function renderCaja() {
-      document.querySelectorAll('.solo-dueno-caja').forEach(b => b.style.display = esDuenoCaja() ? '' : 'none');
-      const c = leerCaja(), gastado = c.gastos.reduce((a, g) => a + (Number(g.valor) || 0), 0), saldo = (Number(c.fondo) || 0) - gastado;
-      const pct = c.fondo ? Math.max(0, Math.min(100, saldo / c.fondo * 100)) : 0;
-      document.getElementById('ckFondo').textContent = pesos(c.fondo);
-      document.getElementById('ckResp').textContent = c.responsable ? 'Responsable: ' + c.responsable : 'Sin responsable asignado';
-      document.getElementById('ckGastado').textContent = pesos(gastado);
-      document.getElementById('ckGastadoCnt').textContent = c.gastos.length + ' gasto' + (c.gastos.length === 1 ? '' : 's') + (c.gastos.length ? ' desde el ' + fechaC(c.gastos.map(g => g.fecha).sort()[0]) : '');
-      const ckS = document.getElementById('ckSaldo'); ckS.textContent = saldo < 0 ? '−' + pesos(-saldo) : pesos(saldo); ckS.style.color = saldo < 0 ? '#c0392b' : pct <= c.alerta ? '#a8741c' : '#3f8a3f';
-      const bar = document.getElementById('ckBarra'); bar.style.width = pct + '%'; bar.style.background = pct <= c.alerta ? (pct <= 5 ? '#c0392b' : '#d4a85a') : '#4f9d4f';
-      const av = document.getElementById('cajaAviso');
-      av.innerHTML = !c.fondo ? '<div class="caja-aviso">Primero defina el <b>valor del fondo</b> y el <b>responsable</b> en “⚙ Fondo y responsable”.</div>'
-        : saldo < 0 ? '<div class="caja-aviso rojo">⚠️ Se gastó más de lo que tiene la caja (' + pesos(-saldo) + ' de más). Revise los gastos o haga el reembolso.</div>'
-        : pct <= c.alerta ? '<div class="caja-aviso">🔔 Queda poco en la caja (' + Math.round(pct) + ' %). Es momento de <b>cerrar el período y pedir el reembolso</b>.</div>' : '';
-      const q = (document.getElementById('cajaBuscar').value || '').toLowerCase();
-      const lista = c.gastos.filter(g => !q || [g.beneficiario, g.concepto, g.numero, g.categoria].join(' ').toLowerCase().includes(q)).sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
-      document.getElementById('cajaBody').innerHTML = lista.map(g => `<tr>
-        <td>${fechaC(g.fecha)}</td><td class="td-num">${escC(g.numero) || '—'}</td>
-        <td><div class="pac-name">${escC(g.beneficiario) || '—'}</div><div style="font-size:11px;color:#96928a">${escC(g.doc)}</div></td>
-        <td>${escC(g.concepto)}</td><td>${escC(g.categoria)}</td><td class="td-valor">${pesos(g.valor)}</td>
-        <td>${g.soporte ? `<button class="btn-action" title="Ver soporte" onclick="verSoporteCaja('${g.id}')">📎</button>` : '<span style="color:#b07a1f;font-size:11.5px">Sin soporte</span>'}</td>
-        <td style="font-size:11.5px;color:#8a867c">${escC(g.por)}</td>
-        <td style="white-space:nowrap">${PUEDE_CAJA ? `<button class="btn-action" title="Editar" onclick="abrirGastoCaja('${g.id}')">✎</button> <button class="btn-action" title="Borrar" onclick="borrarGastoCaja('${g.id}')">🗑</button>` : ''}</td>
-      </tr>`).join('');
-      document.getElementById('cajaVacia').style.display = lista.length ? 'none' : '';
-      const cats = {}; c.gastos.forEach(g => cats[g.categoria || 'Otros'] = (cats[g.categoria || 'Otros'] || 0) + (Number(g.valor) || 0));
-      document.getElementById('cajaCat').innerHTML = Object.keys(cats).sort((a, b) => cats[b] - cats[a]).map(k => `<span>${escC(k)}: <b>${pesos(cats[k])}</b></span>`).join('');
-      document.getElementById('cajaHist').innerHTML = c.periodos.length ? c.periodos.slice().reverse().map(p => `<tr>
-        <td>${fechaC(p.desde)} – ${fechaC(p.hasta)}</td><td>${p.gastos.length}</td><td class="td-valor">${pesos(p.total)}</td>
-        <td style="font-size:11.5px;color:#8a867c">${escC(p.por)} · ${fechaC(String(p.fecha).slice(0, 10))}</td>
-        <td><button class="btn-action" title="Descargar el detalle" onclick="descargarPeriodoCaja('${p.id}')">⬇</button></td></tr>`).join('')
-        : '<tr><td colspan="5" style="text-align:center;color:#96928a;padding:18px">Todavía no se ha cerrado ningún período.</td></tr>';
-    }
-    function abrirFondoCaja() {
-      if (!esDuenoCaja()) { avisoFlotante('🔒 Solo el administrador principal define el fondo de la caja menor'); return; }
-      const c = leerCaja();
-      document.getElementById('cfMonto').value = c.fondo || ''; document.getElementById('cfResp').value = c.responsable || ''; document.getElementById('cfAlerta').value = String(c.alerta || 20);
-      document.getElementById('ovFondo').classList.add('open');
-    }
-    function guardarFondoCaja() {
-      if (!esDuenoCaja()) return;
-      const c = leerCaja(); c.fondo = Number(document.getElementById('cfMonto').value) || 0; c.responsable = document.getElementById('cfResp').value.trim(); c.alerta = Number(document.getElementById('cfAlerta').value) || 20;
-      guardarCaja(c); document.getElementById('ovFondo').classList.remove('open'); renderCaja(); avisoFlotante('Fondo de caja menor guardado');
-    }
-    function abrirGastoCaja(id) {
-      if (!PUEDE_CAJA) return;
-      const g = id ? leerCaja().gastos.find(x => x.id === id) : null;
-      document.getElementById('cjId').value = g ? g.id : '';
-      document.getElementById('cajaTit').innerHTML = (g ? 'Editar' : 'Registrar') + ' gasto de <span>caja menor</span>';
-      document.getElementById('cjFecha').value = g ? g.fecha : new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-      document.getElementById('cjNum').value = g ? g.numero || '' : ''; document.getElementById('cjBen').value = g ? g.beneficiario || '' : '';
-      document.getElementById('cjDoc').value = g ? g.doc || '' : ''; document.getElementById('cjCon').value = g ? g.concepto || '' : '';
-      document.getElementById('cjCat').value = g ? g.categoria || 'Otros' : 'Papelería y oficina'; document.getElementById('cjValor').value = g ? g.valor : '';
-      document.getElementById('cjSop').value = ''; document.getElementById('cjSopActual').textContent = g && g.soporte ? 'Soporte actual: ' + g.soporte.nombre + ' (si escoge otro, lo reemplaza)' : '';
-      document.getElementById('ovCaja').classList.add('open');
-      setTimeout(() => document.getElementById('cjBen').focus(), 60);
-    }
-    function guardarGastoCaja() {
-      const id = document.getElementById('cjId').value, valor = Number(document.getElementById('cjValor').value) || 0;
-      const datos = { fecha: document.getElementById('cjFecha').value, numero: document.getElementById('cjNum').value.trim(), beneficiario: document.getElementById('cjBen').value.trim(),
-        doc: document.getElementById('cjDoc').value.trim(), concepto: document.getElementById('cjCon').value.trim(), categoria: document.getElementById('cjCat').value, valor };
-      if (!datos.fecha) { avisoFlotante('Escriba la fecha'); return; }
-      if (!datos.beneficiario && !datos.concepto) { avisoFlotante('Escriba a quién se pagó o el concepto'); return; }
-      if (valor <= 0) { avisoFlotante('Escriba el valor del gasto'); return; }
-      const archivo = document.getElementById('cjSop').files[0];
-      if (archivo && archivo.size > 10 * 1024 * 1024) { avisoFlotante('El soporte pesa más de 10 MB'); return; }
-      const gid = id || ('cj' + Date.now() + Math.random().toString(36).slice(2, 6));
-      const terminar = (soporte) => {
-        const c = leerCaja(); let g = c.gastos.find(x => x.id === gid);
-        if (!g) { g = { id: gid, por: quienC(), creado: new Date().toISOString() }; c.gastos.push(g); }
-        Object.assign(g, datos); if (soporte) { if (g.soporte && g.soporte.ruta && window.Nube && Nube.archivos) Nube.archivos.borrar(g.soporte.ruta).catch(() => {}); g.soporte = soporte; }
-        guardarCaja(c); document.getElementById('ovCaja').classList.remove('open'); renderCaja();
-        avisoFlotante(id ? 'Gasto actualizado' : '✅ Gasto registrado'); if (window.Animo && Animo.clic) Animo.clic();
-      };
-      if (!archivo) { terminar(null); return; }
-      if (!(window.Nube && Nube.archivos && Nube.sesion && Nube.sesion())) { avisoFlotante('Sin conexión con la nube: se guarda el gasto sin soporte'); terminar(null); return; }
-      const ruta = Nube.archivos.ruta('fac', 'caja-ips', gid + '-' + archivo.name), b = document.getElementById('cjGuardar');
-      b.disabled = true; b.textContent = 'Subiendo soporte…';
-      Nube.archivos.subir(ruta, archivo).then(() => terminar({ ruta, nombre: archivo.name }), () => { avisoFlotante('No se pudo subir el soporte; se guarda el gasto sin él'); terminar(null); })
-        .finally(() => { b.disabled = false; b.textContent = 'Guardar gasto'; });
-    }
-    function borrarGastoCaja(id) {
-      if (!PUEDE_CAJA) return;
-      const c = leerCaja(), g = c.gastos.find(x => x.id === id); if (!g) return;
-      if (!confirm('¿Borrar el gasto “' + (g.concepto || g.beneficiario) + '” por ' + pesos(g.valor) + '?')) return;
-      if (g.soporte && g.soporte.ruta && window.Nube && Nube.archivos) Nube.archivos.borrar(g.soporte.ruta).catch(() => {});
-      c.gastos = c.gastos.filter(x => x.id !== id); guardarCaja(c); renderCaja();
-    }
-    function verSoporteCaja(id) {
-      const c = leerCaja(), g = c.gastos.concat(...c.periodos.map(p => p.gastos)).find(x => x.id === id);
-      if (!g || !g.soporte) return;
-      if (!(window.Nube && Nube.archivos)) { avisoFlotante('Sin conexión con la nube'); return; }
-      Nube.archivos.abrir(g.soporte.ruta, g.soporte.nombre).catch(() => avisoFlotante('No se pudo abrir el soporte'));
-    }
-    function abrirReembolso() {
-      if (!esDuenoCaja()) { avisoFlotante('🔒 Solo el administrador principal hace los reembolsos'); return; }
-      const c = leerCaja(); if (!c.gastos.length) { avisoFlotante('No hay gastos en este período para reembolsar'); return; }
-      const total = c.gastos.reduce((a, g) => a + (Number(g.valor) || 0), 0), sinSop = c.gastos.filter(g => !g.soporte).length;
-      if (!confirm('Cerrar el período de caja menor:\n\n• ' + c.gastos.length + ' gastos por ' + pesos(total) + '\n' + (sinSop ? '• ⚠️ ' + sinSop + ' sin soporte\n' : '') + '\nSe reembolsan ' + pesos(total) + ' para que la caja vuelva a quedar en ' + pesos(c.fondo) + '. ¿Continuar?')) return;
-      const fechas = c.gastos.map(g => g.fecha).sort();
-      const p = { id: 'cp' + Date.now(), desde: fechas[0], hasta: fechas[fechas.length - 1], gastos: c.gastos, total, por: quienC(), fecha: new Date().toISOString() };
-      c.periodos.push(p); c.gastos = []; guardarCaja(c); renderCaja();
-      descargarPeriodoCaja(p.id);
-      if (window.Animo && Animo.celebrar) Animo.celebrar({ emoji: '💵', titulo: 'Período cerrado', sub: 'Reembolso de ' + pesos(total) });
-    }
-    function descargarPeriodoCaja(pid) {
-      const p = leerCaja().periodos.find(x => x.id === pid); if (!p) return;
-      const filas = p.gastos.map(g => [g.fecha, g.numero || '', g.beneficiario || '', g.doc || '', g.concepto || '', g.categoria || '', Number(g.valor) || 0, g.soporte ? 'Sí' : 'No', g.por || '']);
-      if (window.Descargas && Descargas.excel) {
-        Descargas.excel('Caja menor ' + p.desde + ' a ' + p.hasta, [{ nombre: 'Caja menor', columnas: ['Fecha', 'N° recibo', 'Beneficiario', 'NIT/CC', 'Concepto', 'Categoría', 'Valor', 'Soporte', 'Registró'], filas: filas.concat([['', '', '', '', '', 'TOTAL', p.total, '', '']]), moneda: [6] }]);
-        return;
-      }
-      const csv = [['Fecha', 'N° recibo', 'Beneficiario', 'NIT/CC', 'Concepto', 'Categoría', 'Valor', 'Soporte', 'Registró']].concat(filas, [['', '', '', '', '', 'TOTAL', p.total, '', '']])
-        .map(r => r.map(x => '"' + String(x).replace(/"/g, '""') + '"').join(';')).join('\n');
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' })); a.download = 'Caja menor ' + p.desde + ' a ' + p.hasta + '.csv';
-      document.body.appendChild(a); a.click(); a.remove();
+      if (t === 'caja') CajaMenor.render();
+      if (t === 'ventas') Ventas.render();
     }
 
     // ── REPORTES (gráficas de los pagos a proveedores) ──
@@ -1547,7 +1411,7 @@
         ? top.map(([n, v], i) => `<div class="rep-prov-item"><span class="rep-prov-rank">${i + 1}</span><div class="rep-prov-body"><div class="rep-prov-name">${n.replace(/</g, '&lt;')}</div><div class="rep-bar-wrap"><div class="rep-bar" style="width:${Math.max(4, v / max * 100)}%"></div></div></div><span class="rep-prov-val">${fmt(v)}</span></div>`).join('')
         : `<div class="rep-vacio">No hay facturas registradas en ${elegido}</div>`;
     }
-    { const t0 = new URLSearchParams(location.search).get('tab'); if (t0 === 'reportes' || t0 === 'caja') mostrarTab(t0); }
+    { const t0 = new URLSearchParams(location.search).get('tab'); if (['reportes', 'caja', 'ventas'].includes(t0)) mostrarTab(t0); else mostrarTab('facturas'); }
 
     // ── UTILS ──
     function iniciales(nombre) {
@@ -1567,14 +1431,14 @@
     const pag = location.pathname.split('/').pop();
     const lt = document.querySelector('.logo-text'); lt.innerHTML = 'Facturación'; lt.style.whiteSpace = 'nowrap'; lt.style.fontSize = '';
     // Desde el menú principal cada empresa tiene su tarjeta (?esp=ips / ?esp=lab): el menú queda solo con esa empresa
-    const fija = ['ips', 'lab'].includes(new URLSearchParams(location.search).get('esp'));
-    const ls = document.querySelector('.logo-sub'); ls.textContent = fija ? 'Clínica Fernández' : 'Clínica y laboratorio'; ls.style.whiteSpace = 'nowrap'; ls.style.letterSpacing = '0.8px';
+    const esp = new URLSearchParams(location.search).get('esp'), fija = ['ips', 'lab'].includes(esp);
+    const ls = document.querySelector('.logo-sub'); ls.textContent = fija ? (esp === 'lab' ? 'Laboratorio Fernández' : 'Clínica Fernández') : 'Clínica y laboratorio'; ls.style.whiteSpace = 'nowrap'; ls.style.letterSpacing = '0.8px';
     const un = document.querySelector('.user-name'); if (un) un.textContent = 'Facturación';
-    const item = (href, ic, nom, sub, extra) => `<a href="${href}" class="nav-item${pag === href.split('?')[0] ? ' active' : ''}"${extra || ''}><span class="nav-icon">${ic}</span> ${sub ? `<span style="display:flex;flex-direction:column;line-height:1.25">${nom}<span style="font-size:10px;color:#8a867c;letter-spacing:.3px">${sub}</span></span>` : nom}</a>`;
+    const item = (href, ic, nom, sub, extra) => `<a href="${href}" class="nav-item${href.indexOf('esp=' + (esp === 'lab' ? 'lab' : 'ips')) !== -1 ? ' active' : ''}"${extra || ''}><span class="nav-icon">${ic}</span> ${sub ? `<span style="display:flex;flex-direction:column;line-height:1.25">${nom}<span style="font-size:10px;color:#8a867c;letter-spacing:.3px">${sub}</span></span>` : nom}</a>`;
     document.querySelector('.sidebar .nav').innerHTML =
       '<a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a><div class="nav-divider"></div><div class="nav-section">Empresas</div>' +
-      item('facturacion.html' + (fija ? '?esp=ips' : ''), '🏥', 'Clínica Dental', 'IPS Fernández O&amp;M') +
-      (fija ? '' : item('facturacion-lab.html', '🦷', 'Laboratorio Fernández', 'Leo Fernández NU SAS')) +
+      (fija && esp !== 'ips' ? '' : item('facturacion.html?esp=ips', '🏥', 'Clínica Fernández', 'IPS Fernández O&amp;M')) +
+      (fija && esp !== 'lab' ? '' : item('facturacion.html?esp=lab', '🦷', 'Laboratorio Fernández', 'Leo Fernández NU SAS')) +
       '<div class="nav-divider"></div><a href="ajustes.html?esp=fac" class="nav-item"><span class="nav-icon">⚙</span> Ajustes</a>';
   })();
   </script>
