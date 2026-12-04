@@ -656,18 +656,32 @@ if ('serviceWorker' in navigator) {
       else for (var i = 0; i < dias.length; i++) if (d <= dias[i]) { clave = o.id + '|' + dias[i] + '|' + o.fecha; break; }
       if (clave && !vistas[clave]) { nuevas.push({ o: o, d: d }); vistas[clave] = hoy; }
     });
+    // Estados financieros trimestrales que el contador debe entregar
+    var EF = leerJ('con_eeff', {}) || {}, LIM = [['-04-30', 0], ['-07-31', 0], ['-10-31', 0], ['-03-31', 1]], y0 = new Date().getFullYear();
+    ['ips', 'lab'].forEach(function (e) {
+      [y0 - 1, y0].forEach(function (y) {
+        [1, 2, 3, 4].forEach(function (q) {
+          var r = EF[e + ':' + y + ':' + q] || {}, tipos = (r.archivos || []).map(function (a) { return a.tipo; });
+          if (r.revisado || (tipos.indexOf('resultados') !== -1 && tipos.indexOf('balance') !== -1)) return;
+          var lim = (y + LIM[q - 1][1]) + LIM[q - 1][0], d = Math.round((new Date(lim + 'T00:00:00') - h0) / 86400000), clave = null;
+          if (d < 0 && d >= -90) clave = 'eeff|' + e + y + q + '|' + hoy;            // atrasado: cada día (hasta 3 meses)
+          else if (d >= 0 && d <= 7) clave = 'eeff|' + e + y + q + '|' + (d <= 1 ? 1 : 7);
+          if (clave && !vistas[clave]) { nuevas.push({ o: { empresa: e, impuesto: 'Estados financieros', periodo: 'Trimestre ' + q + ' de ' + y + ' (entrega del contador)' }, d: d, ef: true }); vistas[clave] = hoy; }
+        });
+      });
+    });
     if (!nuevas.length) return;
     // Limpia lo avisado hace más de 60 días
     var lim = iso(new Date(Date.now() - 60 * 86400000));
     Object.keys(vistas).forEach(function (k) { if (vistas[k] < lim) delete vistas[k]; });
     localStorage.setItem('nube_alarmas_vistas', JSON.stringify(vistas));
     nuevas.sort(function (a, b) { return a.d - b.d; });
-    var txt = function (x) { return x.d < 0 ? 'vencida hace ' + (-x.d) + ' día' + (x.d === -1 ? '' : 's') : x.d === 0 ? 'vence HOY' : 'vence en ' + x.d + ' día' + (x.d === 1 ? '' : 's'); };
+    var txt = function (x) { if (x.ef) return x.d < 0 ? 'atrasado ' + (-x.d) + ' día' + (x.d === -1 ? '' : 's') : x.d === 0 ? 'se entrega HOY' : 'se entrega en ' + x.d + ' día' + (x.d === 1 ? '' : 's'); return x.d < 0 ? 'vencida hace ' + (-x.d) + ' día' + (x.d === -1 ? '' : 's') : x.d === 0 ? 'vence HOY' : 'vence en ' + x.d + ' día' + (x.d === 1 ? '' : 's'); };
     mostrar(nuevas, txt);
     try {
       if ('Notification' in window && Notification.permission === 'granted') {
         var cuerpo = nuevas.slice(0, 4).map(function (x) { return (EMP[x.o.empresa] || '') + ': ' + x.o.impuesto + ' (' + (x.o.periodo || '') + ') ' + txt(x); }).join('\n');
-        new Notification('🔔 Calendario tributario', { body: cuerpo + (nuevas.length > 4 ? '\n… y ' + (nuevas.length - 4) + ' más' : ''), tag: 'alarma-tributaria' });
+        new Notification('🔔 Contabilidad: fechas límite', { body: cuerpo + (nuevas.length > 4 ? '\n… y ' + (nuevas.length - 4) + ' más' : ''), tag: 'alarma-tributaria' });
       }
     } catch (e) {}
   }
@@ -678,8 +692,9 @@ if ('serviceWorker' in navigator) {
     var c = document.createElement('div'); c.id = 'alarmaTrib';
     c.style.cssText = 'position:fixed;top:18px;right:18px;z-index:9500;width:340px;max-width:calc(100vw - 36px);background:#fffdf8;border:1px solid ' + (rojo ? 'rgba(192,57,43,0.4)' : 'rgba(212,168,90,0.5)') + ';border-left:5px solid ' + (rojo ? '#c0392b' : '#d4a85a') + ';border-radius:12px;box-shadow:0 14px 38px rgba(0,0,0,0.18);padding:14px 16px;font-family:Inter,sans-serif;color:#2b2a26';
     var emps = {}; nuevas.forEach(function (x) { emps[x.o.empresa] = 1; });
-    var destino = 'contabilidad.html?' + (Object.keys(emps).length === 1 ? 'emp=' + Object.keys(emps)[0] + '&' : '') + 'tab=impuestos';
-    c.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:14px">🔔 Calendario tributario</b>' +
+    var soloEF = nuevas.every(function (x) { return x.ef; });
+    var destino = 'contabilidad.html?' + (Object.keys(emps).length === 1 ? 'emp=' + Object.keys(emps)[0] + '&' : '') + 'tab=' + (soloEF ? 'estados' : 'impuestos');
+    c.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:14px">🔔 Contabilidad: fechas límite</b>' +
       '<button type="button" class="libre" aria-label="Cerrar" style="border:none;background:none;font-size:16px;cursor:pointer;color:#8a867c">✕</button></div>' +
       nuevas.slice(0, 5).map(function (x) {
         return '<div style="font-size:12.5px;line-height:1.45;padding:6px 0;border-top:1px solid rgba(0,0,0,0.06)"><b>' + esc(x.o.impuesto) + '</b> · ' + esc(x.o.periodo || '') +

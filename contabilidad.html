@@ -118,6 +118,18 @@
     .p-ok { background: rgba(79,157,79,0.12); color: #3f8a3f; }
     .p-warn { background: rgba(212,168,90,0.18); color: #a8741c; }
     .p-bad { background: rgba(192,57,43,0.12); color: #c0392b; }
+    /* Estados financieros trimestrales */
+    .trim-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+    .trim { background: #fff; border: 1px solid rgba(0,0,0,0.08); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .trim-tit { font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 700; color: #2b2a26; }
+    .trim-sub { font-size: 11.5px; color: #8a867c; margin-top: 2px; }
+    .trim-doc { display: flex; align-items: center; gap: 8px; font-size: 12.5px; padding: 7px 9px; background: rgba(180,154,98,0.07); border-radius: 8px; min-width: 0; }
+    .trim-doc .td-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .trim-doc .td-t { display: block; white-space: normal; font-size: 10.5px; font-weight: 700; color: #8a7444; text-transform: uppercase; letter-spacing: .5px; }
+    .trim-falta { font-size: 11.5px; color: #a8741c; }
+    .trim-acc { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+    .trim-acc button { font-size: 11.5px; padding: 8px 10px; }
+    .cifras td.num, .cifras th.num { text-align: right; }
     /* Alarmas y calendario mensual */
     .ala-dias { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
     .ala-dia { font-size: 12.5px; font-weight: 600; padding: 7px 13px; border-radius: 18px; border: 1px solid rgba(0,0,0,0.12); background: #fff; color: #6b675e; cursor: pointer; font-family: 'Inter', sans-serif; }
@@ -374,6 +386,7 @@
       <button class="fac-tab" data-tab="alertas" onclick="verTab('alertas')">⚠️ Alertas <span class="tab-n" id="nAlertas"></span></button>
       <button class="fac-tab" data-tab="cierre" onclick="verTab('cierre')">🔒 Cierre de mes</button>
       <button class="fac-tab" data-tab="impuestos" onclick="verTab('impuestos')">📅 Impuestos <span class="tab-n" id="nImp"></span></button>
+      <button class="fac-tab" data-tab="estados" onclick="verTab('estados')">📊 Estados financieros <span class="tab-n" id="nEeff"></span></button>
     </div>
 
     <!-- ═══ BANDEJA DE AUDITORÍA ═══ -->
@@ -517,7 +530,70 @@
         </table>
       </div>
     </section>
+
+    <!-- ── ESTADOS FINANCIEROS TRIMESTRALES ── -->
+    <section id="tabEstados" style="display:none">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="ph-title" id="eeffTit">📊 Estados financieros</div>
+            <div class="ph-sub">Cada trimestre el contador sube aquí el <b>estado de resultados</b> y el <b>balance general</b> (estado de situación financiera) de la empresa, más los documentos que quiera agregar. El trimestre queda <b>entregado</b> cuando están los dos, y usted lo marca como <b>revisado</b>.</div>
+          </div>
+        </div>
+        <div class="trim-grid" id="trimGrid"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="ph-title">📈 Cifras principales por trimestre</div>
+            <div class="ph-sub">Opcional: el contador anota las cifras clave de cada trimestre (en el botón “Cifras”) para comparar de un vistazo.</div>
+          </div>
+        </div>
+        <div style="overflow-x:auto"><table class="tbl cifras" id="cifrasTbl"></table></div>
+      </div>
+    </section>
   </main>
+
+  <!-- ── MODAL: SUBIR DOCUMENTO DE ESTADOS FINANCIEROS ── -->
+  <div class="overlay" id="ovEeff" onclick="cerrarOverlay(event,'ovEeff')">
+    <div class="modal" style="max-width:480px">
+      <button class="modal-close" onclick="cerrar('ovEeff')" aria-label="Cerrar">✕</button>
+      <div class="modal-title" id="eeffModalTit">Subir <span>documento</span></div>
+      <div class="form-grid">
+        <div class="form-group full"><label for="eTipo">Documento</label>
+          <select id="eTipo">
+            <option value="resultados">Estado de resultados (pérdidas y ganancias)</option>
+            <option value="balance">Balance general (estado de situación financiera)</option>
+            <option value="flujo">Flujo de efectivo</option>
+            <option value="patrimonio">Cambios en el patrimonio</option>
+            <option value="notas">Notas a los estados financieros</option>
+            <option value="certificacion">Certificación o dictamen</option>
+            <option value="otro">Otro documento</option>
+          </select></div>
+        <div class="form-group full"><label for="eArchivo">Archivo (PDF, Excel, Word o imagen · máximo 10 MB)</label>
+          <input type="file" id="eArchivo" accept=".pdf,.xls,.xlsx,.doc,.docx,.csv,image/*" /></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px">
+        <button class="btn-sec" onclick="cerrar('ovEeff')">Cancelar</button>
+        <button class="btn-primary" id="btnSubirEeff" onclick="subirEeff()">⬆ Subir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MODAL: CIFRAS PRINCIPALES DEL TRIMESTRE ── -->
+  <div class="overlay" id="ovCifras" onclick="cerrarOverlay(event,'ovCifras')">
+    <div class="modal" style="max-width:520px">
+      <button class="modal-close" onclick="cerrar('ovCifras')" aria-label="Cerrar">✕</button>
+      <div class="modal-title" id="cifrasTit">Cifras <span>principales</span></div>
+      <p class="form-nota" style="margin-bottom:12px">Valores en pesos, tal como aparecen en los estados financieros. Los del estado de resultados son del trimestre; los del balance son al cierre del trimestre.</p>
+      <div class="form-grid" id="cifrasForm"></div>
+      <div class="form-group full" style="margin-top:12px"><label for="cNota">Comentario del contador</label><textarea id="cNota" rows="2"></textarea></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px">
+        <button class="btn-sec" onclick="cerrar('ovCifras')">Cancelar</button>
+        <button class="btn-primary" onclick="guardarCifras()">✓ Guardar</button>
+      </div>
+    </div>
+  </div>
 
   <!-- ── MODAL: REVISIÓN DE UNA FACTURA ── -->
   <div class="overlay" id="ovRev" onclick="cerrarOverlay(event,'ovRev')">
@@ -615,11 +691,11 @@
     const item = (tab, ic, nom) => `<a href="${enlace(tab)}" class="nav-item${t === tab ? ' active' : ''}" data-tab-nav="${tab || 'bandeja'}"><span class="nav-icon">${ic}</span> ${nom}</a>`;
     document.querySelector('.sidebar .nav').innerHTML =
       '<a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a><div class="nav-divider"></div><div class="nav-section">' + (e === 'ips' ? 'Contabilidad · Clínica' : e === 'lab' ? 'Contabilidad · Laboratorio' : 'Contabilidad') + '</div>' +
-      item('', '📥', 'Auditoría de facturas') + item('alertas', '⚠️', 'Alertas') + item('cierre', '🔒', 'Cierre de mes') + item('impuestos', '📅', 'Impuestos') +
+      item('', '📥', 'Auditoría de facturas') + item('alertas', '⚠️', 'Alertas') + item('cierre', '🔒', 'Cierre de mes') + item('impuestos', '📅', 'Impuestos') + item('estados', '📊', 'Estados financieros') +
       '<div class="nav-divider"></div><a href="ajustes.html?esp=con" class="nav-item"><span class="nav-icon">⚙</span> Ajustes</a>';
   })();
   </script>
-  <script src="sidebar.js?v=41"></script>
+  <script src="sidebar.js?v=42"></script>
   <script src="animo.js?v=17"></script>
   <script>
   /* ════════ CONTABILIDAD: AUDITORÍA DE FACTURAS ════════
@@ -681,7 +757,7 @@
       : 'Leo Fernández NU SAS · facturas de venta, cierre de mes e impuestos';
     document.title = 'Contabilidad ' + (emp === 'ips' ? 'Clínica' : 'Laboratorio') + ' | Fernández';
   }
-  let tab = ['alertas', 'cierre', 'impuestos'].includes(qs.get('tab')) ? qs.get('tab') : 'bandeja';
+  let tab = ['alertas', 'cierre', 'impuestos', 'estados'].includes(qs.get('tab')) ? qs.get('tab') : 'bandeja';
   let anio = new Date().getFullYear(), mes = new Date().getMonth();   // mes = -1 → todo el año
   { const y = new Date().getFullYear(), ip = document.getElementById('iPeriodo'); if (ip) ip.placeholder = 'Ej: Bimestre 1 ' + y + ' · Año gravable ' + (y - 1); }
   let filtroAud = '', filtroAlerta = '';
@@ -1196,16 +1272,139 @@
   }
 
   /* ── Pintar todo ── */
+  /* ════════ ESTADOS FINANCIEROS TRIMESTRALES ════════
+     'con_eeff' = { 'ips:2026:1': { archivos: [{ id, tipo, nombre, ruta, fecha, por }], cifras: {...}, nota, revisado: { por, fecha } } }
+     Los archivos van a la nube: carpeta privada "archivos", ruta con/<empresa>/<año>-T<n>/... */
+  const K_EEFF = 'con_eeff';
+  const TRIM = [['1er trimestre', 'enero a marzo', '-04-30', 0], ['2º trimestre', 'abril a junio', '-07-31', 0], ['3er trimestre', 'julio a septiembre', '-10-31', 0], ['4º trimestre y cierre del año', 'octubre a diciembre', '-03-31', 1]];
+  const DOC_LBL = { resultados: 'Estado de resultados', balance: 'Balance general', flujo: 'Flujo de efectivo', patrimonio: 'Cambios en el patrimonio', notas: 'Notas', certificacion: 'Certificación o dictamen', otro: 'Otro documento' };
+  const CIFRAS = [['ingresos', 'Ingresos'], ['costos', 'Costos y gastos'], ['utilidad', 'Utilidad (o pérdida) neta'], ['activos', 'Activos totales'], ['pasivos', 'Pasivos totales'], ['patrimonio', 'Patrimonio']];
+  const eeff = () => leer(K_EEFF, {}) || {};
+  const claveT = (e, y, q) => e + ':' + y + ':' + q;
+  const limiteT = (y, q) => (y + TRIM[q - 1][3]) + TRIM[q - 1][2];
+  const esDueno = () => !!(window.esDuenoActual && window.esDuenoActual());
+  function estadoT(e, y, q) {
+    const r = eeff()[claveT(e, y, q)] || {}, tipos = new Set((r.archivos || []).map(a => a.tipo));
+    const completo = tipos.has('resultados') && tipos.has('balance');
+    if (r.revisado) return { k: 'rev', txt: '✓ Revisado', cls: 'p-ok' };
+    if (completo) return { k: 'ent', txt: 'Entregado · falta revisar', cls: 'pres' };
+    const lim = limiteT(y, q), d = diasHasta(lim), finTrim = y + '-' + String(q * 3).padStart(2, '0') + '-28';
+    if (d < 0) return { k: 'atr', txt: (tipos.size ? 'Incompleto · ' : '') + 'Atrasado ' + (-d) + ' día' + (d === -1 ? '' : 's'), cls: 'p-bad' };
+    if (hoy() < finTrim) return { k: 'fut', txt: 'Trimestre en curso', cls: 'p-gris' };
+    return { k: 'pend', txt: (tipos.size ? 'Incompleto' : 'Pendiente') + ' · entrega en ' + d + ' día' + (d === 1 ? '' : 's'), cls: 'p-warn' };
+  }
+  const COL_EST = { 'p-ok': 'background:rgba(79,157,79,0.12);color:#3f8a3f', pres: 'background:rgba(70,120,190,0.12);color:#3b6aa8', 'p-bad': 'background:rgba(192,57,43,0.12);color:#c0392b', 'p-warn': 'background:rgba(212,168,90,0.18);color:#a8741c', 'p-gris': 'background:rgba(0,0,0,0.06);color:#8a867c' };
+  function renderEstados() {
+    // Número en la pestaña: trimestres atrasados de la empresa
+    let atr = 0; [anio - 1, anio].forEach(y => [1, 2, 3, 4].forEach(q => { if (estadoT(emp, y, q).k === 'atr' && diasHasta(limiteT(y, q)) > -200) atr++; }));
+    document.getElementById('nEeff').textContent = atr || '';
+    if (tab !== 'estados') return;
+    document.getElementById('eeffTit').textContent = '📊 Estados financieros ' + anio + ' · ' + EMPRESA[emp];
+    const E = eeff(), dueno = esDueno();
+    document.getElementById('trimGrid').innerHTML = [1, 2, 3, 4].map(q => {
+      const r = E[claveT(emp, anio, q)] || {}, est = estadoT(emp, anio, q), arch = r.archivos || [], tipos = new Set(arch.map(a => a.tipo));
+      const faltan = ['resultados', 'balance'].filter(t => !tipos.has(t)).map(t => DOC_LBL[t]);
+      return `<div class="trim">
+        <div><div class="trim-tit">${TRIM[q - 1][0]}</div><div class="trim-sub">${TRIM[q - 1][1]} ${anio} · entrega hasta el ${fechaTxt(limiteT(anio, q))}</div></div>
+        <span class="est" style="${COL_EST[est.cls]};width:fit-content">${est.txt}</span>
+        ${arch.map(a => `<div class="trim-doc"><span>📄</span><span class="td-n"><span class="td-t">${esc(DOC_LBL[a.tipo] || 'Documento')}</span>${esc(a.nombre)}</span>
+          <button class="btn-mini" title="Abrir" onclick="abrirEeff('${q}','${a.id}')">👁</button>${PUEDE ? `<button class="btn-mini" title="Borrar" onclick="borrarEeff('${q}','${a.id}')">🗑</button>` : ''}</div>`).join('')}
+        ${faltan.length && est.k !== 'fut' ? `<div class="trim-falta">Falta: ${faltan.join(' y ')}</div>` : ''}
+        ${r.revisado ? `<div class="trim-sub">Revisó ${esc(r.revisado.por)} · ${fechaHora(r.revisado.fecha)}</div>` : ''}
+        ${r.nota ? `<div class="trim-sub">💬 ${esc(r.nota)}</div>` : ''}
+        <div class="trim-acc">
+          ${PUEDE ? `<button class="btn-primary" onclick="abrirSubirEeff(${q})">⬆ Subir</button><button class="btn-sec" onclick="abrirCifras(${q})">📈 Cifras</button>` : ''}
+          ${dueno && (r.revisado || (tipos.has('resultados') && tipos.has('balance'))) ? `<button class="btn-sec" onclick="revisarEeff(${q})">${r.revisado ? '↺ Quitar revisado' : '✓ Marcar revisado'}</button>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+    // Tabla de cifras
+    const cols = [1, 2, 3, 4].map(q => (E[claveT(emp, anio, q)] || {}).cifras || {});
+    const hay = cols.some(c => Object.keys(c).length);
+    document.getElementById('cifrasTbl').innerHTML = hay
+      ? `<thead><tr><th>Cifra</th>${[1, 2, 3, 4].map(q => `<th class="num">T${q} ${anio}</th>`).join('')}</tr></thead><tbody>` +
+        CIFRAS.map(([k, n]) => `<tr><td>${n}</td>${cols.map(c => `<td class="num" style="${k === 'utilidad' && Number(c[k]) < 0 ? 'color:#c0392b;font-weight:700' : ''}">${c[k] === undefined || c[k] === '' ? '—' : (Number(c[k]) < 0 ? '−' + money(-c[k]) : money(c[k]))}</td>`).join('')}</tr>`).join('') +
+        `<tr><td class="t-peq">¿Activos = pasivos + patrimonio?</td>${cols.map(c => { if (c.activos === undefined || c.pasivos === undefined || c.patrimonio === undefined) return '<td class="num">—</td>'; const ok = Math.abs(Number(c.activos) - Number(c.pasivos) - Number(c.patrimonio)) < 1000; return `<td class="num" style="color:${ok ? '#3f8a3f' : '#c0392b'};font-weight:700">${ok ? '✓ Cuadra' : '✕ No cuadra'}</td>`; }).join('')}</tr></tbody>`
+      : '<tbody><tr><td class="empty">Todavía no hay cifras para ' + anio + '.</td></tr></tbody>';
+  }
+  let trimActual = 1;
+  function abrirSubirEeff(q) {
+    if (!PUEDE) return;
+    if (!(window.Nube && Nube.archivos && Nube.sesion && Nube.sesion())) { aviso('Sin conexión con la nube: no se pueden subir archivos ahora.'); return; }
+    trimActual = q;
+    const tipos = new Set(((eeff()[claveT(emp, anio, q)] || {}).archivos || []).map(a => a.tipo));
+    document.getElementById('eTipo').value = !tipos.has('resultados') ? 'resultados' : !tipos.has('balance') ? 'balance' : 'notas';
+    document.getElementById('eArchivo').value = '';
+    document.getElementById('eeffModalTit').innerHTML = 'Subir documento · <span>' + TRIM[q - 1][0] + ' ' + anio + '</span>';
+    document.getElementById('ovEeff').classList.add('open');
+  }
+  function subirEeff() {
+    const f = document.getElementById('eArchivo').files[0], tipo = document.getElementById('eTipo').value, q = trimActual, e = emp, y = anio;
+    if (!f) { aviso('Escoja el archivo.'); return; }
+    if (f.size > 10 * 1024 * 1024) { aviso('El archivo pesa más de 10 MB.'); return; }
+    const id = nuevoId('ef'), ruta = Nube.archivos.ruta('con', e, y + '-T' + q, id + '-' + f.name);
+    const b = document.getElementById('btnSubirEeff'); b.disabled = true; b.textContent = 'Subiendo…';
+    Nube.archivos.subir(ruta, f).then(() => {
+      const E = eeff(), k = claveT(e, y, q), r = E[k] || (E[k] = {});
+      r.archivos = (r.archivos || []).concat([{ id, tipo, nombre: f.name, ruta, fecha: new Date().toISOString(), por: quien() }]);
+      delete r.revisado;   // si llega algo nuevo, hay que volver a revisar
+      escribir(K_EEFF, E); cerrar('ovEeff'); render();
+      if (window.Animo) Animo.clic();
+      const t = new Set(r.archivos.map(a => a.tipo));
+      aviso(t.has('resultados') && t.has('balance') ? '✅ Documento subido. El trimestre quedó entregado.' : 'Documento subido.');
+    }, err => {
+      aviso(/403|row-level|Unauthorized|permission/i.test(String(err && err.message || err)) ? 'La nube no dejó subir el archivo: falta activar los archivos de Contabilidad en Supabase (avísele al administrador).' : 'No se pudo subir el archivo. Revise la conexión e intente de nuevo.');
+    }).finally(() => { b.disabled = false; b.textContent = '⬆ Subir'; });
+  }
+  function archivoEeff(q, id) { const r = eeff()[claveT(emp, anio, Number(q))] || {}; return (r.archivos || []).find(a => a.id === id); }
+  function abrirEeff(q, id) {
+    const a = archivoEeff(q, id); if (!a) return;
+    if (!(window.Nube && Nube.archivos)) { aviso('Sin conexión con la nube.'); return; }
+    Nube.archivos.abrir(a.ruta, a.nombre).catch(() => aviso('No se pudo abrir el archivo.'));
+  }
+  function borrarEeff(q, id) {
+    if (!PUEDE) return;
+    const E = eeff(), r = E[claveT(emp, anio, Number(q))] || {}, a = (r.archivos || []).find(x => x.id === id); if (!a) return;
+    if (!confirm('¿Borrar “' + a.nombre + '”?')) return;
+    if (window.Nube && Nube.archivos) Nube.archivos.borrar(a.ruta).catch(() => {});
+    r.archivos = r.archivos.filter(x => x.id !== id); delete r.revisado;
+    escribir(K_EEFF, E); render();
+  }
+  function revisarEeff(q) {
+    if (!esDueno()) return;
+    const E = eeff(), k = claveT(emp, anio, q), r = E[k] || (E[k] = {});
+    if (r.revisado) delete r.revisado; else r.revisado = { por: quien(), fecha: new Date().toISOString() };
+    escribir(K_EEFF, E); render();
+    if (r.revisado && window.Animo && Animo.celebrar) Animo.celebrar({ emoji: '📊', titulo: '¡Trimestre revisado!', sub: TRIM[q - 1][0] + ' ' + anio + ' · ' + EMPRESA[emp] });
+  }
+  function abrirCifras(q) {
+    if (!PUEDE) return;
+    trimActual = q;
+    const r = eeff()[claveT(emp, anio, q)] || {}, c = r.cifras || {};
+    document.getElementById('cifrasTit').innerHTML = 'Cifras · <span>' + TRIM[q - 1][0] + ' ' + anio + '</span>';
+    document.getElementById('cifrasForm').innerHTML = CIFRAS.map(([k, n]) => `<div class="form-group"><label for="c_${k}">${n}</label><input type="number" step="1" id="c_${k}" value="${c[k] === undefined ? '' : c[k]}" placeholder="$" /></div>`).join('');
+    document.getElementById('cNota').value = r.nota || '';
+    document.getElementById('ovCifras').classList.add('open');
+  }
+  function guardarCifras() {
+    const E = eeff(), k = claveT(emp, anio, trimActual), r = E[k] || (E[k] = {}), c = {};
+    CIFRAS.forEach(([x]) => { const v = document.getElementById('c_' + x).value; if (v !== '') c[x] = Number(v); });
+    r.cifras = c; r.nota = document.getElementById('cNota').value.trim();
+    escribir(K_EEFF, E); cerrar('ovCifras'); render(); aviso('Cifras guardadas');
+  }
+
   function render() {
     document.querySelectorAll('#empTabs .fac-tab').forEach(b => b.classList.toggle('active', b.dataset.emp === emp));
     document.querySelectorAll('#secTabs .fac-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     document.querySelectorAll('[data-tab-nav]').forEach(a => a.classList.toggle('active', a.dataset.tabNav === tab));
-    ['bandeja', 'alertas', 'cierre', 'impuestos'].forEach(t => document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).style.display = t === tab ? '' : 'none');
-    document.getElementById('kpis').style.display = tab === 'impuestos' ? 'none' : '';
+    ['bandeja', 'alertas', 'cierre', 'impuestos', 'estados'].forEach(t => document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).style.display = t === tab ? '' : 'none');
+    document.getElementById('kpis').style.display = (tab === 'impuestos' || tab === 'estados') ? 'none' : '';
+    document.getElementById('mesSelect').style.visibility = tab === 'estados' ? 'hidden' : '';
     pintarSelectores(); renderVencimientos(); renderKPIs(); renderAlertas();
     if (tab === 'bandeja') renderBandeja();
     if (tab === 'cierre') renderCierre();
     if (tab === 'impuestos') { renderImpuestos(); renderAlarmas(); renderCalendario(); }
+    renderEstados();
   }
   function cerrar(id) { document.getElementById(id).classList.remove('open'); }
   function cerrarOverlay(e, id) { if (e.target === document.getElementById(id)) cerrar(id); }
