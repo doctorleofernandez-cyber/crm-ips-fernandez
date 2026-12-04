@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <script src="nube.js?v=7"></script>
   <script src="descargas.js?v=4"></script>
-  <script src="caja-menor.js?v=1"></script>
+  <script src="caja-menor.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Facturación · Laboratorio Fernández</title>
   <script src="tema.js?v=4"></script>
@@ -174,6 +174,11 @@
     .modal-close:hover { color: #8a7444; }
     .modal-title { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; margin-bottom: 22px; color: #2b2a26; }
     .modal-title span { color: #8a7444; }
+    .caja-sel { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+    .caja-sel button { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid rgba(0,0,0,0.1); background: #fff; cursor: pointer; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; color: #2b2a26; }
+    .caja-sel button small { font-size: 11px; font-weight: 400; color: #8a867c; }
+    .caja-sel button.on { border-color: var(--dorado); background: rgba(180,154,98,0.1); box-shadow: 0 0 0 3px rgba(180,154,98,0.15); }
+    @media (max-width: 760px) { .caja-sel { grid-template-columns: 1fr; } }
     .form-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 14px; }
     .form-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
     .form-group.full { grid-column: span 2; }
@@ -306,6 +311,13 @@
     <div class="modal" style="max-width:640px">
       <button class="modal-close" onclick="cerrar('ovFact')">✕</button>
       <div class="modal-title" id="tituloFact">Nueva <span>factura</span></div>
+      <div id="fCajaWrap">
+        <div class="form-group" style="margin-bottom:8px"><label>¿Esta factura es de caja mayor o de caja menor?</label></div>
+        <div class="caja-sel">
+          <button type="button" class="on libre" id="btnCajaMayor" onclick="elegirCajaLab('mayor')">🏦 Caja mayor<small>Factura de venta a un cliente o doctor</small></button>
+          <button type="button" class="libre" id="btnCajaMenor" onclick="elegirCajaLab('menor')">💵 Caja menor<small>Gasto pequeño pagado en efectivo, con su recibo</small></button>
+        </div>
+      </div>
       <form id="factForm" onsubmit="guardarFactura(event)">
         <input type="hidden" id="fId" />
         <div class="form-grid">
@@ -619,6 +631,8 @@
     document.getElementById('factForm').reset();
     document.getElementById('fId').value = '';
     document.getElementById('tituloFact').innerHTML = 'Nueva <span>factura</span>';
+    document.getElementById('fCajaWrap').style.display = '';
+    document.getElementById('btnCajaMayor').classList.add('on'); document.getElementById('btnCajaMenor').classList.remove('on');
     document.getElementById('fNumero').value = siguienteNumero();
     document.getElementById('fFecha').value = isoHoy();
     document.getElementById('fVence').value = masDias(isoHoy(), 30);
@@ -632,6 +646,12 @@
     document.getElementById('ovFact').classList.add('open');
   }
   function facturarCliente(cliente) { abrirModalFactura(cliente); }
+  /* Caja menor: cierra la factura y abre el registro del gasto en la caja menor del laboratorio */
+  function elegirCajaLab(tipo) {
+    if (tipo !== 'menor') return;
+    document.getElementById('btnCajaMenor').classList.add('on'); document.getElementById('btnCajaMayor').classList.remove('on');
+    setTimeout(() => { cerrar('ovFact'); verSeccion('caja'); CajaMenor.abrirGasto(); }, 180);
+  }
   /* Muestra los trabajos sin facturar del cliente escrito, para agregarlos con un toque */
   function trabajosDelCliente() {
     const c = document.getElementById('fCliente').value.trim().toLowerCase();
@@ -691,6 +711,7 @@
     abrirModalFactura();
     document.getElementById('fId').value = id;
     document.getElementById('tituloFact').innerHTML = 'Editar <span>factura</span>';
+    document.getElementById('fCajaWrap').style.display = 'none';
     [['fNumero', 'numero'], ['fFecha', 'fecha'], ['fCliente', 'cliente'], ['fEmail', 'email'], ['fDoc', 'doc'], ['fVence', 'vence'], ['fDesc', 'descuento'], ['fIva', 'iva'], ['fNotas', 'notas']].forEach(([el, k]) => document.getElementById(el).value = f[k] == null ? '' : f[k]);
     itemsEdit = (f.items || []).map(i => Object.assign({}, i));
     ordenesSel = itemsEdit.filter(i => i.ordenId).map(i => i.ordenId);

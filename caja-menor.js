@@ -257,6 +257,7 @@
     render: render,
     saldo: function () { var c = leer(); return { fondo: Number(c.fondo) || 0, disponible: (Number(c.fondo) || 0) - gastado(c) }; },
     agregarGasto: agregarGasto,
+    abrirGasto: function () { abrirGasto(); },
     CATEGORIAS: CATS
   };
 })();
