@@ -15,6 +15,7 @@ const TRAT = [
 
 function base() {
   const e = T.estadoInicial();
+  e.datos.periodo = T.PERIODO_ANIO;   // los escenarios se calcularon en Excel con el periodo del año
   e.inicio.unidades = 2; e.inicio.odontologos = 3;
   e.datos.horas_mes = 192; e.datos.dias_semana = 6;
   [38500000, 41200000, 45800000, 43100000, 47900000, 44600000, 39800000, 46300000, 48700000, 50200000, 52400000].forEach((v, i) => { e.datos.ventas2026[i] = v; });

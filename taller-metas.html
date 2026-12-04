@@ -332,7 +332,7 @@
 
   <script src="sidebar.js?v=39"></script>
   <script src="animo.js?v=17"></script>
-  <script src="taller-calculos.js?v=2"></script>
+  <script src="taller-calculos.js?v=3"></script>
   <script>
   /* ════════ RECOPILACIÓN DE DATOS PARA METAS (Taller de Metas) ════════
      Pantalla del taller: arma las 8 hojas, lee lo que escribe el usuario,
@@ -518,7 +518,7 @@
           fila('Total del periodo', out('dCV'), '', 'fuerte') +
           fila('Ventas del mismo periodo', out('dVP'), '') +
           fila('% de costos variables calculado', out('dPctCalc'), '') +
-          fila('% de datáfono (si estás empezando)', inp('datos.pct_datafono', 'pct', { aria: '% de datáfono' }), '') +
+          fila('% de datáfono (si estás empezando)', inp('datos.pct_datafono', 'pct', { aria: '% de datáfono' }), 'Sobre todas tus ventas. 2% alcanza si la mayoría te paga en efectivo o transferencia; súbelo si casi todo será con tarjeta.') +
           fila('% de costos variables que se usa', out('dPctUsa', 'clave'), 'Si estás empezando: materiales y laboratorio según las categorías del bloque E, más el datáfono.', 'fuerte')) +
         panel('E. Tus 10 tratamientos estrella (sesión 2 · si estás empezando, llénalo en la sesión 1)',
           '<div class="tm-scroll"><table class="tm-tabla"><thead><tr><th>Tratamiento</th><th>Precio promedio</th><th>Cantidad al mes</th><th>Horas de silla</th><th>Categoría (solo si estás empezando)</th><th>% materiales y lab.</th></tr></thead><tbody>' + filasE + '</tbody></table></div>' +
@@ -630,11 +630,12 @@
           'Los tratamientos (3) muestran si tu equipo cumple su cantidad fija.',
           'El ticket promedio (4) es ventas ÷ tratamientos vendidos.',
           'La ocupación (5) muestra si queda espacio en tu agenda.',
-          'Los indicadores 1, 2 y 3 se pintan verde desde el umbral verde, amarillo desde el umbral amarillo y rojo por debajo. Umbrales editables: son una convención del taller, no un estándar.'
+          'Los indicadores 1, 2 y 3 se pintan verde desde el umbral verde, amarillo desde el umbral amarillo y rojo por debajo. Umbrales editables: son una convención del taller, no un estándar.',
+          'Ocupación: verde hasta tu tope de uso (hoja Tratamientos), rojo si lo pasa.'
         ], true) +
         panel('Umbrales',
           '<div class="tm-umbrales"><div class="tm-lbl">Verde desde</div><div>' + inp('tablero.verde', 'pct', { aria: 'Verde desde' }) + '</div><div class="tm-nota">Umbrales editables: son una convención del taller, no un estándar.</div>' +
-          '<div class="tm-lbl">Amarillo desde</div><div>' + inp('tablero.amarillo', 'pct', { aria: 'Amarillo desde' }) + '</div><div class="tm-nota"></div></div>') +
+          '<div class="tm-lbl">Amarillo desde</div><div>' + inp('tablero.amarillo', 'pct', { aria: 'Amarillo desde' }) + '</div><div class="tm-nota">Ocupación: verde hasta tu tope de uso (hoja Tratamientos), rojo si lo pasa.</div></div>') +
         '<section class="tm-panel"><div class="tm-scroll"><table class="tm-tabla"><thead><tr>' + th + '</tr></thead><tbody>' + filas + '</tbody></table></div>' +
           '<p class="tm-nota-pie">El cumplimiento del mes (1) va a quedar bajo en los meses flojos y alto en los fuertes; el que manda es el acumulado (2). Los tratamientos (3) muestran si tu equipo cumple su cantidad fija. El ticket promedio (4) es ventas ÷ tratamientos vendidos. La ocupación (5) muestra si queda espacio en tu agenda.</p>' +
           '<div class="tm-ind"><div><b>1. Cumplimiento del mes</b>Ventas del mes ÷ meta del mes. Bajo en meses flojos y alto en los fuertes.</div><div><b>2. Cumplimiento acumulado</b>Ventas acumuladas ÷ meta acumulada. Es el que manda.</div><div><b>3. Cumplimiento de tratamientos</b>Tratamientos vendidos ÷ meta de tratamientos: si tu equipo cumple su cantidad fija.</div><div><b>4. Ticket promedio</b>Ventas ÷ tratamientos vendidos.</div><div><b>5. Ocupación</b>Horas con paciente ÷ horas abiertas: si queda espacio en tu agenda.</div></div></section>' +
@@ -808,7 +809,7 @@
       r.tablero.filas.forEach(function (f, i) {
         poner_('bB' + i, M(f.metaMes)); poner_('bD' + i, P(f.cumplMes), f.semCumplMes); poner_('bE' + i, M(f.ventasAcum)); poner_('bF' + i, M(f.metaAcum));
         poner_('bG' + i, P(f.cumplAcum), f.semCumplAcum); poner_('bH' + i, N0(f.tratVendidos)); poner_('bI' + i, N0(f.metaTrat)); poner_('bJ' + i, P(f.cumplTrat), f.semCumplTrat);
-        poner_('bK' + i, M(f.ticket)); poner_('bL' + i, N1(f.horasAbiertas)); poner_('bN' + i, P(f.ocupacion));
+        poner_('bK' + i, M(f.ticket)); poner_('bL' + i, N1(f.horasAbiertas)); poner_('bN' + i, P(f.ocupacion), f.semOcupacion);
       });
       // ' + A26 + ' vs ' + A27 + '
       r.comparativo.filas.forEach(function (f, i) {

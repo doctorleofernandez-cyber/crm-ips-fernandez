@@ -16,21 +16,23 @@ const cerca = (a, b, msg) => {
   if (typeof b === 'number') { assert.equal(typeof a, 'number', (msg || '') + ` (esperaba número ${b}, salió ${JSON.stringify(a)})`); assert.ok(Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b)), `${msg || ''}: ${a} ≠ ${b}`); }
   else assert.equal(a, b, msg);
 };
-const nuevo = () => T.estadoInicial();
+/* Base de las pruebas: estado inicial con el periodo del año (los casos se escribieron así).
+   Los valores iniciales reales de la plantilla se comprueban aparte con T.estadoInicial(). */
+const nuevo = () => { const e = T.estadoInicial(); e.datos.periodo = T.PERIODO_ANIO; return e; };
 function conVentas(e, lista) { lista.forEach((v, i) => { e.datos.ventas2026[i] = v; }); return e; }
 const ONCE = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110].map(x => x * 1e6);   // ene..nov
 
 /* ════════ 1. Estado inicial, guardado y formatos ════════ */
 describe('Estado inicial y normalización', () => {
   test('valores iniciales del libro', () => {
-    const e = nuevo();
+    const e = T.estadoInicial();
     assert.equal(e.version, 1);
     assert.equal(e.inicio.modo, 'Sí (tengo histórico)');
     assert.equal(e.inicio.unidades, 1); assert.equal(e.inicio.odontologos, 1);
     assert.equal(e.meta.utilidad, 0.2); assert.equal(e.tratamientos.tope, 0.85);
-    assert.equal(e.datos.pct_datafono, 0.05);
+    assert.equal(e.datos.pct_datafono, 0.02);
     assert.equal(e.tablero.verde, 1); assert.equal(e.tablero.amarillo, 0.9);
-    assert.equal(e.datos.periodo, 'Año (ene–nov 2026)');
+    assert.equal(e.datos.periodo, 'Último trimestre (sep–nov 2026)');
     assert.equal(e.datos.tratamientos.length, 10); assert.equal(e.vendidos.length, 10); assert.equal(e.vendidos[0].length, 12);
   });
   test('normalizar completa campos que faltan y respeta un vacío escrito', () => {
@@ -366,6 +368,16 @@ describe('Tablero', () => {
     assert.equal(f[2].tratVendidos, null); assert.equal(f[2].ticket, null);     // total 0 = vacío
     cerca(f[0].horasAbiertas, 200); cerca(f[0].ocupacion, 0.75); assert.equal(f[1].ocupacion, null);
   });
+  test('semáforo de ocupación: verde hasta el tope de uso, rojo si lo pasa', () => {
+    const e = tab();                                   // 200 h abiertas, tope 85%
+    e.tablero.horas[0] = 160; e.tablero.horas[1] = 170; e.tablero.horas[2] = 180;   // 80%, 85%, 90%
+    let f = T.calcular(e).tablero.filas;
+    assert.equal(f[0].semOcupacion, 'verde'); assert.equal(f[1].semOcupacion, 'verde'); assert.equal(f[2].semOcupacion, 'rojo');
+    assert.equal(f[3].semOcupacion, null);             // sin horas con paciente: sin color
+    e.tratamientos.tope = null;                        // sin tope definido: sin color
+    f = T.calcular(e).tablero.filas;
+    assert.equal(f[0].semOcupacion, null); assert.equal(f[2].semOcupacion, null);
+  });
   test('umbrales editables', () => {
     const e = tab(); e.tablero.verde = 0.9; e.tablero.amarillo = 0.5;
     const f = T.calcular(e).tablero.filas;
@@ -465,7 +477,7 @@ describe('Año modificable (año meta Y, año base Y−1)', () => {
   });
   test('estado inicial de otro año: su periodo y su año', () => {
     const e = T.estadoInicial(2030);
-    assert.equal(e.anio, 2030); assert.equal(e.datos.periodo, 'Año (ene–nov 2029)');
+    assert.equal(e.anio, 2030); assert.equal(e.datos.periodo, 'Último trimestre (sep–nov 2029)');
     assert.equal(T.estadoInicial().anio, 2027);
   });
   test('datos guardados de 2027 sin campo "anio" siguen funcionando igual', () => {
