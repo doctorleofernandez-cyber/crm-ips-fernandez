@@ -620,6 +620,7 @@
   const empFija = ['ips', 'lab'].includes(qs.get('emp'));
   if (empFija) {
     document.getElementById('empTabs').style.display = 'none';
+    { const ls = document.querySelector('.logo-sub'); if (ls) ls.textContent = emp === 'ips' ? 'Clínica Fernández' : 'Laboratorio Fernández'; }
     document.querySelector('.page-title').innerHTML = 'Contabilidad <span>' + (emp === 'ips' ? 'Clínica Fernández' : 'Laboratorio Fernández') + '</span>';
     document.getElementById(emp === 'ips' ? 'nitLab' : 'nitIps').closest('.nit-card').style.display = 'none';
     document.querySelector('.page-sub').textContent = emp === 'ips'
