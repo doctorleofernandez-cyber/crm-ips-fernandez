@@ -256,6 +256,13 @@
         else cb(r.status === 0 ? 'red' : ((r.datos && (r.datos.error_code || r.datos.msg || r.datos.error_description || r.datos.error)) || 'error'));
       });
     },
+    /* Comprueba la clave de quien está dentro (para acciones delicadas). No cambia la sesión. */
+    verificarClave: function (clave, cb) {
+      var s = sesion(); if (!s || !s.email) { cb('sin-sesion'); return; }
+      pedir('POST', URL_SB + '/auth/v1/token?grant_type=password', { email: s.email, password: clave }, { sinSesion: true }, false, function (r) {
+        cb(r.ok && r.datos && r.datos.access_token ? null : (r.status === 0 ? 'red' : 'clave'));
+      });
+    },
     /* Crea la cuenta de acceso (correo + clave). No cambia quién está dentro. */
     crearAcceso: function (email, clave, cb) {
       pedir('POST', URL_SB + '/auth/v1/signup', { email: email, password: clave }, { sinSesion: true }, false, function (r) {

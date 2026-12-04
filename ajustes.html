@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8" />
-  <script src="nube.js?v=5"></script>
+  <script src="nube.js?v=6"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Ajustes | IPS Fernández O&M</title>
   <script src="tema.js?v=4"></script>
@@ -1304,6 +1304,19 @@
             <span style="color:#a0522d">Antes de borrar se descarga sola una copia de seguridad. Solo el administrador principal ve este botón.</span>
           </p>
           <button class="btn-danger" id="btnBlanco" onclick="empezarEnBlanco()">🧹 &nbsp;Empezar en blanco (conservar Metas y Recopilación)</button>
+          <p style="font-size:11.5px;color:#8a8578;margin-top:8px">🔒 Pide su clave de entrada al sistema antes de continuar.</p>
+        </div>
+        <div id="ovClaveBlanco" style="display:none;position:fixed;inset:0;background:rgba(20,18,14,0.55);z-index:9000;align-items:center;justify-content:center;padding:20px">
+          <div style="background:#fffdf8;border-radius:14px;max-width:400px;width:100%;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,0.3)">
+            <div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:600;margin-bottom:6px">🔒 Confirme con su clave</div>
+            <p style="font-size:12.5px;color:#6b675e;line-height:1.5;margin-bottom:14px">Escriba la clave con la que entra al sistema. Es una protección para que nadie pueda borrar los datos con su sesión abierta.</p>
+            <input type="password" id="claveBlanco" class="libre" autocomplete="current-password" placeholder="Su clave" style="width:100%;padding:11px 12px;border:1px solid rgba(0,0,0,0.15);border-radius:9px;font-size:14px;box-sizing:border-box" onkeydown="if(event.key==='Enter')confirmarClaveBlanco()" />
+            <div id="claveBlancoMsg" style="font-size:12px;color:#c0392b;min-height:18px;margin-top:6px"></div>
+            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px">
+              <button type="button" class="libre" onclick="cerrarClaveBlanco()" style="padding:10px 18px;border-radius:8px;border:1px solid rgba(0,0,0,0.12);background:#fff;cursor:pointer;font-weight:600;color:#6b675e">Cancelar</button>
+              <button type="button" class="libre" id="btnClaveBlanco" onclick="confirmarClaveBlanco()" style="padding:10px 18px;border-radius:8px;border:none;background:#c0392b;color:#fff;cursor:pointer;font-weight:600">Continuar</button>
+            </div>
+          </div>
         </div>
 
         <div class="config-card" data-esp="fac">
@@ -2273,8 +2286,29 @@
     const BLANCO_OBJETOS = ['lab_metas', 'mkt_metas', 'lab_mkt_metas', 'con_auditoria', 'con_cierres'];
     const BLANCO_BORRAR = ['con_impuestos', 'con_nits'];
     const TXT_BLANCO = '🧹 Empezar en blanco (conservar Metas y Recopilación)';
+    /* Primero la clave de entrada (la revisa Supabase); después la confirmación BORRAR */
     function empezarEnBlanco() {
       if (!(window.esDuenoActual && window.esDuenoActual())) { showToast('Solo el administrador principal puede hacer esto'); return; }
+      if (!(window.Nube && Nube.verificarClave)) { showToast('Sin conexión con la nube: no se puede continuar'); return; }
+      document.getElementById('claveBlanco').value = ''; document.getElementById('claveBlancoMsg').textContent = '';
+      document.getElementById('ovClaveBlanco').style.display = 'flex';
+      setTimeout(() => document.getElementById('claveBlanco').focus(), 50);
+    }
+    function cerrarClaveBlanco() { document.getElementById('ovClaveBlanco').style.display = 'none'; document.getElementById('claveBlanco').value = ''; }
+    let intentosBlanco = 0;
+    function confirmarClaveBlanco() {
+      const clave = document.getElementById('claveBlanco').value, msg = document.getElementById('claveBlancoMsg'), b = document.getElementById('btnClaveBlanco');
+      if (!clave) { msg.textContent = 'Escriba su clave.'; return; }
+      if (intentosBlanco >= 5) { msg.textContent = 'Demasiados intentos. Recargue la página e intente de nuevo.'; return; }
+      b.disabled = true; b.textContent = 'Revisando…';
+      Nube.verificarClave(clave, err => {
+        b.disabled = false; b.textContent = 'Continuar';
+        if (err === 'red') { msg.textContent = 'Sin internet. Intente de nuevo cuando haya conexión.'; return; }
+        if (err) { intentosBlanco++; msg.textContent = 'La clave no es correcta.'; document.getElementById('claveBlanco').select(); return; }
+        intentosBlanco = 0; cerrarClaveBlanco(); confirmarBorrarBlanco();
+      });
+    }
+    function confirmarBorrarBlanco() {
       const r = prompt('⚠️ Se borran los datos del Laboratorio, Facturación, Contabilidad, Marketing y Gestión Humana.\nMetas y Recopilación NO se tocan. Primero se descarga una copia de seguridad.\n\nPara confirmar, escriba la palabra:  BORRAR');
       if (r === null) return;
       if (r.trim().toUpperCase() !== 'BORRAR') { showToast('Cancelado: debe escribir BORRAR'); return; }
