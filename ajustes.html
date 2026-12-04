@@ -1439,6 +1439,14 @@
         <label>Permisos — qué puede ver y usar</label>
         <div id="uPermisos" class="perm-list"></div>
       </div>
+      <div class="form-group" id="uCajaWrap">
+        <label>💵 Caja menor — puede entregar dinero (gerente o administrador)</label>
+        <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:13px">
+          <label style="display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-weight:500;color:#2b2a26"><input type="checkbox" id="uCajaIps" /> Clínica Fernández</label>
+          <label style="display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-weight:500;color:#2b2a26"><input type="checkbox" id="uCajaLab" /> Laboratorio Fernández</label>
+        </div>
+        <div style="font-size:11px;color:#8a867c;margin-top:6px">Solo quien tenga esta casilla (y el Dr. Leo) registra el dinero que se entrega a la caja menor y cierra los períodos. Los demás solo registran gastos. Solo el Dr. Leo puede cambiarla.</div>
+      </div>
       <div class="umodal-actions">
         <button type="button" class="umodal-btn" onclick="cerrarUsuario()">Cancelar</button>
         <button type="button" class="umodal-btn save" onclick="guardarUsuario()">Guardar</button>
@@ -1648,8 +1656,8 @@
     // ── INVITAR USUARIO ──
     /* ════════ USUARIOS DEL SISTEMA (CRUD con roles) ════════ */
     const ROLES_INFO = {
-      admin:         { label: 'Administrador IPS', badge: 'admin', color: '201,168,76' },
-      admin_lab:     { label: 'Administrador del laboratorio', badge: 'admin', color: '201,168,76' },
+      admin:         { label: 'Administrador / gerente de la clínica', badge: 'admin', color: '201,168,76' },
+      admin_lab:     { label: 'Administrador / gerente del laboratorio', badge: 'admin', color: '201,168,76' },
       admin_mkt:     { label: 'Encargado de marketing', badge: 'marketing', color: '230,126,34' },
       admin_fac:     { label: 'Encargado de facturación', badge: 'admin', color: '201,168,76' },
       auxiliar_fac:  { label: 'Auxiliar de facturación', badge: 'auxiliar', color: '76,143,202' },
@@ -1701,12 +1709,12 @@
     };
     const MODULOS = MODULOS_POR_ESP[ESP];
     const ROLES_POR_ESP = {
-      ips: [['admin', 'Administrador IPS — edita toda la IPS'], ['asistente', 'Asistente — metas y bonos del equipo'], ['recepcionista', 'Recepcionista — metas y bonos del equipo']],
+      ips: [['admin', 'Administrador / gerente de la clínica — edita toda la clínica y entrega la caja menor'], ['asistente', 'Asistente — metas y bonos del equipo'], ['recepcionista', 'Recepcionista — metas y bonos del equipo']],
       fac: [['admin_fac', 'Encargado de facturación — edita todo y sus ajustes'], ['auxiliar_fac', 'Auxiliar de facturación — registra facturas y pagos'], ['asistente_adm_fac', 'Asistente administrativa y de facturación — registra facturas y pagos'], ['consulta_fac', 'Consulta (contador) — solo ve la información']],
       con: [['admin_con', 'Contador / encargado de contabilidad — audita, cierra meses y edita sus ajustes'], ['auxiliar_con', 'Auxiliar contable — revisa facturas e impuestos'], ['consulta_con', 'Consulta contable — solo ve la información']],
       mkt: [['admin_mkt', 'Encargado de marketing — edita todo y sus ajustes'], ['auxiliar_mkt', 'Auxiliar de marketing — edita la parrilla de contenido'], ['consulta_mkt', 'Consulta — solo ve la información']],
       gh: [['admin_gh', 'Administrador de Gestión Humana — edita todo y sus ajustes'], ['auxiliar_gh', 'Auxiliar de Gestión Humana — edita empleados, permisos y cursos'], ['consulta_gh', 'Consulta — solo ve la información']],
-      lab: [['admin_lab', 'Administrador del laboratorio — edita todo el laboratorio'], ['odontologo', 'Odontólogo — ve el laboratorio'], ['disenador', 'Diseñador digital — trabajos del laboratorio'], ['tecnico', 'Técnico dental — trabajos del laboratorio'], ['ceramista', 'Ceramista dental — trabajos del laboratorio']],
+      lab: [['admin_lab', 'Administrador / gerente del laboratorio — edita todo el laboratorio y entrega la caja menor'], ['odontologo', 'Odontólogo — ve el laboratorio'], ['disenador', 'Diseñador digital — trabajos del laboratorio'], ['tecnico', 'Técnico dental — trabajos del laboratorio'], ['ceramista', 'Ceramista dental — trabajos del laboratorio']],
     };
     const ROL_INICIAL = { ips: 'recepcionista', lab: 'tecnico', gh: 'auxiliar_gh', mkt: 'auxiliar_mkt', fac: 'auxiliar_fac', con: 'auxiliar_con' };
     const espacioDeRolA = (rol) => ['lab', 'gh', 'mkt', 'fac', 'con'].find(e => ROLES_POR_ESP[e].some(r => r[0] === rol)) || 'ips';
@@ -1905,6 +1913,10 @@
       document.getElementById('uRol').disabled = !!(x && x.owner);   // el admin principal no cambia de rol
       const niveles = x ? nivelesDeUsuario(x) : nivelesDeRol(ROL_INICIAL[ESP]);
       renderPermisosToggles('uPermisos', niveles, !!(x && x.owner));   // el admin principal tiene acceso total fijo
+      const ec = (x && x.entregaCaja) || [], dueno = !!(window.esDuenoActual && window.esDuenoActual());
+      document.getElementById('uCajaIps').checked = ec.includes('ips'); document.getElementById('uCajaLab').checked = ec.includes('lab');
+      document.getElementById('uCajaIps').disabled = document.getElementById('uCajaLab').disabled = !dueno;
+      document.getElementById('uCajaWrap').style.display = (x && x.owner) ? 'none' : '';   // el dueño ya puede siempre
       document.getElementById('umodalOverlay').classList.add('open');
       setTimeout(() => document.getElementById('uNombre').focus(), 60);
     }
@@ -1923,6 +1935,8 @@
       const clave = document.getElementById('uClave').value;
       if (clave && clave.length < 6) { showToast('La clave debe tener mínimo 6 caracteres'); return; }
       const u = cargarUsuarios();
+      const entregaCaja = ['ips', 'lab'].filter(e => document.getElementById(e === 'ips' ? 'uCajaIps' : 'uCajaLab').checked);
+      const puedeCaja = !!(window.esDuenoActual && window.esDuenoActual());   // solo el dueño cambia quién entrega dinero
       if (usuarioEditando) {
         const i = u.findIndex(y => y.id === usuarioEditando);
         if (i !== -1) {
@@ -1930,10 +1944,11 @@
           if (u[i].owner) { /* el dueño mantiene acceso total a los dos espacios */ }
           else { u[i].rol = rol; u[i].niveles = Object.assign({}, u[i].niveles, niveles); u[i].permisos = Object.assign({}, u[i].permisos, permisos); }
           if (clave) u[i].claveHash = window.hashClave(u[i].id, clave);
+          if (puedeCaja && !u[i].owner) u[i].entregaCaja = entregaCaja;
         }
       } else {
         const id = 'u_' + Date.now() + Math.random().toString(36).slice(2, 6);
-        u.push(Object.assign({ id, nombre, email, rol, niveles, permisos, espacio: ESP }, clave ? { claveHash: window.hashClave(id, clave) } : {}));
+        u.push(Object.assign({ id, nombre, email, rol, niveles, permisos, espacio: ESP }, clave ? { claveHash: window.hashClave(id, clave) } : {}, puedeCaja && entregaCaja.length ? { entregaCaja } : {}));
       }
       guardarUsuarios(u);
       renderUsuarios();

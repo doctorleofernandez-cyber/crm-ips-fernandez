@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <script src="nube.js?v=7"></script>
   <script src="descargas.js?v=4"></script>
-  <script src="caja-menor.js?v=3"></script>
+  <script src="caja-menor.js?v=4"></script>
   <script src="fac-ventas.js?v=1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Facturación | Empresas Fernández</title>
@@ -1192,7 +1192,7 @@
       const info = document.getElementById('fCajaInfo');
       if (c === 'menor') {
         const saldo = CajaMenor.disponible();
-        info.innerHTML = 'Disponible en caja menor: <b style="color:' + (saldo <= 0 ? '#c0392b' : '#3f8a3f') + '">' + money(saldo) + '</b>' + (saldo <= 0 ? ' · el administrador principal registra el dinero que entrega en 💵 Caja menor → ＋ Entregar dinero' : '');
+        info.innerHTML = 'Disponible en caja menor: <b style="color:' + (saldo <= 0 ? '#c0392b' : '#3f8a3f') + '">' + money(saldo) + '</b>' + (saldo <= 0 ? ' · el gerente o administrador registra el dinero que entrega en 💵 Caja menor → ＋ Entregar dinero' : '');
       } else info.textContent = '';
     }
     function guardarComoCajaMenor() {

@@ -1,7 +1,7 @@
 /* ════════ CAJA MENOR (la misma para la clínica y el laboratorio) ════════
    Uso:  CajaMenor.montar({ contenedor, clave: 'fac_caja_ips' | 'fac_caja_lab', carpeta: 'caja-ips' | 'caja-lab', empresa: 'la clínica' })
    Cómo funciona (como en la vida real):
-     • El administrador principal ENTREGA dinero a la caja (cada semana, cada mes o cuando se acaba).
+     • El gerente o administrador (o el dueño) ENTREGA dinero a la caja (cada semana, cada mes o cuando se acaba).
      • El empleado registra cada GASTO con su recibo.
      • Disponible = lo entregado − lo gastado. Al CERRAR EL PERÍODO (cuadre) lo que sobró pasa al siguiente.
    Dato (en la nube por nube.js; módulo Facturación, lo ve también Contabilidad):
@@ -9,7 +9,7 @@
        entregas: [{ id, fecha, valor, recibe, nota, por, creado, arrastre? }],
        gastos:   [{ id, fecha, numero, beneficiario, doc, concepto, categoria, valor, soporte:{ruta,nombre}, por, creado }],
        periodos: [{ id, desde, hasta, entregas, gastos, entregado, gastado, sobrante, por, fecha }] }
-   Entregar dinero, la configuración y el cierre: solo el administrador principal.
+   Entregar dinero, la configuración y el cierre: el dueño o el gerente/administrador de la empresa (esGerente).
    Registrar gastos: quien puede editar Facturación. Soportes en la nube: fac/<carpeta>/... */
 (function () {
   var CATS = ['Papelería y oficina', 'Aseo y cafetería', 'Transporte y mensajería', 'Insumos menores', 'Mantenimiento y reparaciones', 'Atención a pacientes', 'Otros'];
@@ -25,6 +25,18 @@
   function aviso(m) { if (typeof avisoFlotante === 'function') avisoFlotante(m); else alert(m); }
   function puedeEditar() { return typeof window.puedeEditar === 'function' ? window.puedeEditar('fac') : true; }
   function esDueno() { return !!(window.esDuenoActual && window.esDuenoActual()); }
+  /* ¿Puede entregar dinero, configurar y cerrar períodos? El dueño, el administrador/gerente de esa empresa
+     (rol 'admin' en la clínica, 'admin_lab' en el laboratorio) o quien tenga la casilla de caja menor en Ajustes → Usuarios. */
+  function esGerente() {
+    if (esDueno()) return true;
+    var u = typeof usuarioActual === 'function' ? usuarioActual() : null; if (!u) return false;
+    var emp = /_lab$/.test(cfg.clave) ? 'lab' : 'ips', rolAdm = emp === 'lab' ? 'admin_lab' : 'admin', mail = String(u.email || '').toLowerCase(), lista = [];
+    try { lista = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]'); } catch (e) {}
+    return lista.some(function (x) {
+      if (!(x.id === u.id || (mail && String(x.email || '').toLowerCase() === mail))) return false;
+      return x.owner || x.rol === rolAdm || (Array.isArray(x.entregaCaja) && x.entregaCaja.indexOf(emp) !== -1);
+    });
+  }
   function nube() { return !!(window.Nube && Nube.archivos && Nube.sesion && Nube.sesion()); }
   function $(id) { return document.getElementById('cm_' + id); }
   function nuevoId(p) { return p + Date.now() + Math.random().toString(36).slice(2, 6); }
@@ -140,14 +152,14 @@
           '<div class="cm-f full"><label for="cm_modo">¿Cada cuánto entrega el dinero?</label><select id="cm_modo">' + modos + '</select></div>' +
           '<div class="cm-f full"><label for="cm_minimo">Avisar cuando quede menos de ($)</label><input type="number" id="cm_minimo" min="0" step="1000" placeholder="Ej: 30000 (en 0 no avisa)" /></div>' +
         '</div>' +
-        '<p class="cm-nota">🔒 Solo el administrador principal entrega dinero, cambia esto y cierra los períodos.</p>' +
+        '<p class="cm-nota">🔒 Solo el gerente o administrador de la empresa (y el Dr. Leo) entrega dinero, cambia esto y cierra los períodos. Se asigna en Ajustes → Usuarios.</p>' +
         '<div class="cm-pie"><button class="cm-btn libre" data-cerrar>Cancelar</button><button class="cm-btn prin libre" id="cm_guardarConfig">Guardar</button></div>' +
       '</div></div>';
   }
 
   function render() {
     if (!raiz) return;
-    var c = leer(), k = cuentas(c), dueno = esDueno(), edita = puedeEditar();
+    var c = leer(), k = cuentas(c), dueno = esGerente(), edita = puedeEditar();
     var pct = k.entregado ? Math.max(0, Math.min(100, k.disponible / k.entregado * 100)) : 0;
     var ult = c.entregas.slice().sort(function (a, b) { return (b.fecha || '').localeCompare(a.fecha || ''); })[0];
     $('entregado').textContent = pesos(k.entregado);
@@ -160,9 +172,9 @@
     var b = $('barra'); b.style.width = pct + '%'; b.style.background = k.disponible <= 0 ? '#c0392b' : (bajo || pct <= 15) ? '#d4a85a' : '#4f9d4f';
     $('resp').textContent = (c.responsable ? 'Responsable: ' + c.responsable + ' · ' : '') + 'Entregas: ' + (MODOS[c.modo] || MODOS.semanal).toLowerCase();
     var av = '';
-    if (!c.entregas.length) av = '<div class="cm-aviso">' + (dueno ? 'Para empezar, toque <b>＋ Entregar dinero</b> y anote cuánto le dio al empleado para la caja menor.' : 'El administrador principal todavía no ha entregado dinero a esta caja menor.') + '</div>';
-    else if (k.disponible < 0) av = '<div class="cm-aviso rojo">⚠️ Se gastó ' + pesos(-k.disponible) + ' más de lo entregado. ' + (dueno ? 'Revise los gastos o registre una nueva entrega.' : 'Avísele al administrador principal.') + '</div>';
-    else if (k.disponible === 0 || bajo) av = '<div class="cm-aviso' + (k.disponible === 0 ? ' rojo' : '') + '">🔔 ' + (k.disponible === 0 ? 'Se acabó el dinero de la caja menor.' : 'Queda poco en la caja menor (' + pesos(k.disponible) + ').') + ' ' + (dueno ? 'Toque <b>＋ Entregar dinero</b> cuando le dé más.' : 'Avísele al administrador principal.') + '</div>';
+    if (!c.entregas.length) av = '<div class="cm-aviso">' + (dueno ? 'Para empezar, toque <b>＋ Entregar dinero</b> y anote cuánto le dio al empleado para la caja menor.' : 'El gerente o administrador todavía no ha entregado dinero a esta caja menor.') + '</div>';
+    else if (k.disponible < 0) av = '<div class="cm-aviso rojo">⚠️ Se gastó ' + pesos(-k.disponible) + ' más de lo entregado. ' + (dueno ? 'Revise los gastos o registre una nueva entrega.' : 'Avísele al gerente o administrador.') + '</div>';
+    else if (k.disponible === 0 || bajo) av = '<div class="cm-aviso' + (k.disponible === 0 ? ' rojo' : '') + '">🔔 ' + (k.disponible === 0 ? 'Se acabó el dinero de la caja menor.' : 'Queda poco en la caja menor (' + pesos(k.disponible) + ').') + ' ' + (dueno ? 'Toque <b>＋ Entregar dinero</b> cuando le dé más.' : 'Avísele al gerente o administrador.') + '</div>';
     else if (ult && ((c.modo === 'semanal' && dias(ult.fecha) >= 7) || (c.modo === 'mensual' && dias(ult.fecha) >= 30))) av = '<div class="cm-aviso">📅 Ya pasó ' + (c.modo === 'semanal' ? 'una semana' : 'un mes') + ' desde la última entrega (' + fecha(ult.fecha) + ').</div>';
     $('aviso').innerHTML = av;
     $('btnEntrega').style.display = dueno ? '' : 'none';
@@ -198,9 +210,9 @@
 
   function abrir(id) { $(id).classList.add('open'); }
 
-  /* ── Entregas de dinero (solo el administrador principal) ── */
+  /* ── Entregas de dinero (solo el gerente o administrador) ── */
   function abrirEntrega(id) {
-    if (!esDueno()) { aviso('🔒 Solo el administrador principal registra las entregas de dinero'); return; }
+    if (!esGerente()) { aviso('🔒 Solo el gerente o administrador registra las entregas de dinero'); return; }
     var c = leer(), x = id ? c.entregas.filter(function (e) { return e.id === id; })[0] : null;
     $('eId').value = x ? x.id : '';
     $('titEntrega').innerHTML = (x ? 'Editar entrega de' : 'Entregar dinero a la') + ' <span>caja menor</span>';
@@ -211,7 +223,7 @@
     abrir('ovEntrega'); setTimeout(function () { $('eValor').focus(); }, 60);
   }
   function guardarEntrega() {
-    if (!esDueno()) return;
+    if (!esGerente()) return;
     var v = Number($('eValor').value);
     if (!$('eFecha').value) { aviso('Escriba la fecha'); return; }
     if (!(v > 0)) { aviso('Escriba el valor entregado'); return; }
@@ -224,7 +236,7 @@
     try { if (!id && window.Animo && Animo.clic) Animo.clic(); } catch (e) {}
   }
   function borrarEntrega(id) {
-    if (!esDueno()) return;
+    if (!esGerente()) return;
     var c = leer(), x = c.entregas.filter(function (e) { return e.id === id; })[0]; if (!x) return;
     if (!confirm('¿Borrar la entrega de ' + pesos(x.valor) + ' del ' + fecha(x.fecha) + '?')) return;
     c.entregas = c.entregas.filter(function (e) { return e.id !== id; }); guardar(c); render();
@@ -232,11 +244,11 @@
 
   /* ── Configuración ── */
   function abrirConfig() {
-    if (!esDueno()) return;
+    if (!esGerente()) return;
     var c = leer(); $('respIn').value = c.responsable || ''; $('modo').value = c.modo || 'semanal'; $('minimo').value = c.minimo || ''; abrir('ovConfig');
   }
   function guardarConfig() {
-    if (!esDueno()) return;
+    if (!esGerente()) return;
     var c = leer(); c.responsable = $('respIn').value.trim(); c.modo = $('modo').value; c.minimo = Number($('minimo').value) || 0;
     guardar(c); $('ovConfig').classList.remove('open'); render(); aviso('Caja menor actualizada');
   }
@@ -299,7 +311,7 @@
 
   /* ── Cierre del período (cuadre): lo que sobró pasa al período siguiente ── */
   function cerrarPeriodo() {
-    if (!esDueno()) { aviso('🔒 Solo el administrador principal cierra los períodos'); return; }
+    if (!esGerente()) { aviso('🔒 Solo el gerente o administrador cierra los períodos'); return; }
     var c = leer(), k = cuentas(c);
     if (!c.gastos.length && !c.entregas.length) { aviso('No hay movimientos en este período'); return; }
     var sinSop = c.gastos.filter(function (g) { return !g.soporte; }).length;
