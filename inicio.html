@@ -74,18 +74,65 @@
       .header img { width: 78px; }
       .header h1 { font-size: 22px; }
     }
-    /* ── Fondo animado: seda dorada, luz y destellos (lienzo #fondoVivo) ── */
+    /* ════════ FONDOS DEL MENÚ PRINCIPAL (se escoge con 🎨 Fondo) ════════ */
     body::before { display: none; }
-    #fondoVivo { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-    .modulo { background: rgba(255,255,255,0.72); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); border-color: rgba(214,195,154,0.45); box-shadow: 0 6px 26px rgba(120,95,40,0.08); }
-    .modulo:hover { background: rgba(255,255,255,0.88); box-shadow: 0 14px 36px rgba(120,95,40,0.16); }
-    .empresa-tit { border-bottom-color: rgba(180,154,98,0.3); }
-    html[data-theme="oscuro"] .modulo { background: rgba(30,28,24,0.62) !important; border-color: rgba(214,181,108,0.22) !important; }
-    html[data-theme="oscuro"] .modulo:hover { background: rgba(40,37,31,0.8) !important; }
+    #fondoCapa { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: #faf9f6; }
+    #fondoCapa .blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .85; will-change: transform; }
+    .modulo { -webkit-backdrop-filter: blur(12px) saturate(1.15); backdrop-filter: blur(12px) saturate(1.15); }
+
+    /* 1) Mármol y oro */
+    body.f-marmol #fondoCapa { background: #f8f4ec url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1800' height='1100' viewBox='0 0 1800 1100' preserveAspectRatio='xMidYMid slice'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0018 0.0045' numOctaves='5' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.5 0 0 0 0 0.42 0 0 0 0.55 -0.18'/%3E%3C/filter%3E%3Cfilter id='v' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.0022 0.0065' numOctaves='5' seed='4'/%3E%3CfeColorMatrix type='luminanceToAlpha'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 0.9 0.05 0 0 0 0 0 0 0 0 0 0 0 0 0'/%3E%3C/feComponentTransfer%3E%3CfeComposite in='SourceGraphic' operator='in'/%3E%3C/filter%3E%3Crect width='1800' height='1100' filter='url(%23n)' opacity='.55'/%3E%3Crect width='1800' height='1100' fill='%23c4a259' filter='url(%23v)' opacity='.75'/%3E%3C/svg%3E") center / cover no-repeat; }
+    body.f-marmol #fondoCapa::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 30%, rgba(255,255,255,0.55), rgba(255,255,255,0) 60%), radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(120,95,50,0.12) 100%); }
+    body.f-marmol .modulo { background: rgba(255,255,255,0.8); border-color: rgba(196,162,89,0.35); box-shadow: 0 8px 28px rgba(110,85,40,0.12); }
+
+    /* 2) Aurora champán */
+    body.f-aurora #fondoCapa { background: linear-gradient(160deg, #fdfaf3 0%, #f6efe1 100%); }
+    body.f-aurora .modulo { background: rgba(255,255,255,0.62); border-color: rgba(255,255,255,0.75); box-shadow: 0 10px 34px rgba(150,115,50,0.12); }
+    @keyframes flotarA { 0% { transform: translate(0,0) scale(1); } 50% { transform: translate(8vw, 6vh) scale(1.15); } 100% { transform: translate(-4vw, 10vh) scale(.95); } }
+    @keyframes flotarB { 0% { transform: translate(0,0) scale(1); } 50% { transform: translate(-10vw, -4vh) scale(1.2); } 100% { transform: translate(5vw, -8vh) scale(1); } }
+
+    /* 3) Noche art déco */
+    body.f-deco #fondoCapa { background:
+        radial-gradient(ellipse at 50% -10%, rgba(214,181,108,0.28), rgba(214,181,108,0) 55%),
+        radial-gradient(ellipse at 50% 120%, rgba(214,181,108,0.14), rgba(214,181,108,0) 50%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60' viewBox='0 0 120 60'%3E%3Cg fill='none' stroke='%23d6b56c' stroke-width='1' opacity='.16'%3E%3Cpath d='M0 60a60 60 0 0 1 120 0M10 60a50 50 0 0 1 100 0M20 60a40 40 0 0 1 80 0M30 60a30 30 0 0 1 60 0M40 60a20 20 0 0 1 40 0'/%3E%3Cpath d='M-60 30a60 60 0 0 1 120 0M60 30a60 60 0 0 1 120 0' opacity='.6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 120px 60px,
+        #12100c; }
+    body.f-deco { color: #efe6d2; }
+    body.f-deco .header h1 { color: #f6eedc; }
+    body.f-deco .saludo { color: #d6b56c; }
+    body.f-deco .frase-dia, body.f-deco .salir a { color: #a89d86; }
+    body.f-deco .empresa-tit { color: #d6b56c; border-bottom-color: rgba(214,181,108,0.25); }
+    body.f-deco .modulo { background: rgba(24,21,16,0.72); border-color: rgba(214,181,108,0.28); box-shadow: 0 10px 30px rgba(0,0,0,0.45); }
+    body.f-deco .modulo:hover { border-color: rgba(214,181,108,0.6); box-shadow: 0 14px 38px rgba(0,0,0,0.55), 0 0 0 1px rgba(214,181,108,0.25); }
+    body.f-deco .modulo-nombre { color: #f3ead8; }
+    body.f-deco .modulo-sub { color: #d6b56c; }
+    body.f-deco .modulo-desc { color: #b3a890; }
+
+    /* En modo oscuro, mármol y aurora se oscurecen */
+    html[data-theme="oscuro"] body.f-marmol #fondoCapa, html[data-theme="oscuro"] body.f-aurora #fondoCapa { filter: brightness(.22) sepia(.4); }
+    html[data-theme="oscuro"] .modulo { background: rgba(30,28,24,0.66) !important; border-color: rgba(214,181,108,0.22) !important; }
+
+    /* Selector de fondo */
+    .fondo-btn { position: fixed; right: 18px; bottom: 18px; z-index: 50; font-family: 'Inter', sans-serif; font-size: 12.5px; font-weight: 600; padding: 9px 14px; border-radius: 20px; border: 1px solid rgba(180,154,98,0.4); background: rgba(255,255,255,0.85); color: #6b5a2e; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,0.1); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+    .fondo-pop { position: fixed; right: 18px; bottom: 62px; z-index: 51; background: #fffdf8; border: 1px solid rgba(180,154,98,0.35); border-radius: 14px; padding: 10px; box-shadow: 0 16px 40px rgba(0,0,0,0.18); display: none; width: 250px; text-align: left; }
+    .fondo-pop.open { display: block; }
+    .fondo-pop .fp-t { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #8a867c; padding: 4px 6px 8px; }
+    .fondo-op { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px; border: none; background: none; border-radius: 9px; cursor: pointer; font-family: 'Inter', sans-serif; font-size: 13px; color: #2b2a26; text-align: left; }
+    .fondo-op:hover { background: rgba(180,154,98,0.1); }
+    .fondo-op.on { background: rgba(180,154,98,0.16); font-weight: 600; }
+    .fondo-op i { width: 38px; height: 26px; border-radius: 6px; flex-shrink: 0; border: 1px solid rgba(0,0,0,0.1); }
   </style>
 </head>
 <body>
-  <canvas id="fondoVivo" aria-hidden="true"></canvas>
+  <div id="fondoCapa" aria-hidden="true"></div>
+  <button type="button" class="fondo-btn libre" onclick="document.getElementById('fondoPop').classList.toggle('open')">🎨 Fondo</button>
+  <div class="fondo-pop" id="fondoPop">
+    <div class="fp-t">Fondo del menú principal</div>
+    <button type="button" class="fondo-op libre" data-f="marmol" onclick="ponerFondo('marmol')"><i style="background:linear-gradient(135deg,#f8f4ec 40%,#c4a259 45%,#f8f4ec 50%)"></i>Mármol y oro</button>
+    <button type="button" class="fondo-op libre" data-f="aurora" onclick="ponerFondo('aurora')"><i style="background:radial-gradient(circle at 30% 40%,#f1dcae,#fdfaf3 70%)"></i>Aurora champán</button>
+    <button type="button" class="fondo-op libre" data-f="deco" onclick="ponerFondo('deco')"><i style="background:#12100c;box-shadow:inset 0 -8px 12px rgba(214,181,108,.35)"></i>Noche art déco</button>
+    <button type="button" class="fondo-op libre" data-f="liso" onclick="ponerFondo('liso')"><i style="background:#faf9f6"></i>Liso (sin fondo)</button>
+  </div>
   <div class="wrap">
     <div class="header">
       <img src="assets/logo.png" alt="Sistema de Gestión Empresas Fernández" onerror="this.style.display='none'" />
@@ -171,76 +218,28 @@
   </div>
 
   <script>
-  /* ════════ FONDO VIVO ════════
-     Ondas de seda dorada que se mueven despacio, halos de luz cálida y destellos que flotan.
-     Liviano: se dibuja a ~30 cuadros por segundo, se pausa si la pestaña no está a la vista
-     y queda quieto si el aparato pide "reducir movimiento". */
-  (function () {
-    var cv = document.getElementById('fondoVivo'), cx = cv.getContext('2d');
-    var W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), t0 = performance.now(), ultimo = 0, chispas = [];
-    var quieto = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var oscuro = function () { return document.documentElement.getAttribute('data-theme') === 'oscuro'; };
-    function medir() {
-      W = window.innerWidth; H = window.innerHeight;
-      cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var n = Math.round(Math.min(70, W * H / 22000));
-      chispas = Array.from({ length: n }, function () { return { x: Math.random() * W, y: Math.random() * H, r: 0.6 + Math.random() * 2.2, v: 0.08 + Math.random() * 0.25, f: Math.random() * 6.28, d: (Math.random() - 0.5) * 0.15 }; });
+  /* ════════ FONDO DEL MENÚ PRINCIPAL ════════
+     Tres propuestas para escoger (se recuerda en este aparato: 'fondo_inicio'). */
+  function ponerFondo(f) {
+    if (!/^(marmol|aurora|deco|liso)$/.test(f)) f = 'marmol';
+    document.body.classList.remove('f-marmol', 'f-aurora', 'f-deco', 'f-liso');
+    document.body.classList.add('f-' + f);
+    const capa = document.getElementById('fondoCapa');
+    capa.innerHTML = '';
+    if (f === 'aurora') {
+      const quieto = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      [['#f1dcae', '-8vw', '-10vh', '55vw', 'flotarA', 34], ['#ead2a0', '55vw', '45vh', '50vw', 'flotarB', 41], ['#fff3d6', '30vw', '-15vh', '45vw', 'flotarB', 29], ['#e6cfa8', '-10vw', '55vh', '45vw', 'flotarA', 47], ['#f7e6c4', '70vw', '-5vh', '35vw', 'flotarA', 38]]
+        .forEach(([c, x, y, w, an, d]) => {
+          const b = document.createElement('div'); b.className = 'blob';
+          b.style.cssText = `background:${c};left:${x};top:${y};width:${w};height:${w};` + (quieto ? '' : `animation:${an} ${d}s ease-in-out infinite alternate`);
+          capa.appendChild(b);
+        });
     }
-    function halo(x, y, r, c) {
-      var g = cx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, c); g.addColorStop(1, c.replace(/[\d.]+\)$/, '0)'));   // se desvanece en su mismo color (sin gris)
-      cx.fillStyle = g; cx.fillRect(0, 0, W, H);
-    }
-    function dibujar(ahora) {
-      var t = quieto ? 8 : (ahora - t0) / 1000, os = oscuro();
-      // Base
-      var b = cx.createLinearGradient(0, 0, W, H);
-      if (os) { b.addColorStop(0, '#16140f'); b.addColorStop(0.5, '#1d1a14'); b.addColorStop(1, '#120f0b'); }
-      else { b.addColorStop(0, '#fdfbf6'); b.addColorStop(0.55, '#f7f1e4'); b.addColorStop(1, '#f1e7d2'); }
-      cx.fillStyle = b; cx.fillRect(0, 0, W, H);
-      // Halos de luz que se desplazan
-      halo(W * (0.22 + 0.08 * Math.sin(t * 0.11)), H * (0.25 + 0.06 * Math.cos(t * 0.09)), Math.max(W, H) * 0.55, os ? 'rgba(214,181,108,0.16)' : 'rgba(232,206,150,0.42)');
-      halo(W * (0.82 + 0.06 * Math.cos(t * 0.08)), H * (0.78 + 0.07 * Math.sin(t * 0.1)), Math.max(W, H) * 0.5, os ? 'rgba(180,140,70,0.14)' : 'rgba(214,180,120,0.32)');
-      halo(W * (0.6 + 0.1 * Math.sin(t * 0.06)), H * 0.1, Math.max(W, H) * 0.35, os ? 'rgba(255,230,180,0.05)' : 'rgba(255,253,246,0.75)');
-      // Ondas de seda dorada
-      cx.save(); cx.globalCompositeOperation = os ? 'lighter' : 'source-over';
-      for (var k = 0; k < 7; k++) {
-        var base = H * (0.58 + k * 0.035), amp = H * (0.07 + k * 0.012), fase = t * (0.18 + k * 0.025) + k * 0.9;
-        var g = cx.createLinearGradient(0, 0, W, 0);
-        var a = (os ? 0.22 : 0.5) * (1 - k / 9);
-        g.addColorStop(0, 'rgba(180,154,98,0)'); g.addColorStop(0.3, 'rgba(201,168,96,' + a + ')');
-        g.addColorStop(0.6, 'rgba(232,205,145,' + (a * 1.2) + ')'); g.addColorStop(1, 'rgba(180,154,98,0)');
-        cx.strokeStyle = g; cx.lineWidth = k === 0 ? 2.2 : 1.1; cx.beginPath();
-        for (var x = -20; x <= W + 20; x += 14) {
-          var y = base + Math.sin(x / W * 5.2 + fase) * amp + Math.sin(x / W * 11 - fase * 1.3) * amp * 0.25;
-          if (x === -20) cx.moveTo(x, y); else cx.lineTo(x, y);
-        }
-        cx.stroke();
-      }
-      // Velo de seda (relleno suave bajo la onda principal)
-      var vel = cx.createLinearGradient(0, H * 0.5, 0, H);
-      vel.addColorStop(0, 'rgba(214,190,140,0)'); vel.addColorStop(1, os ? 'rgba(214,181,108,0.06)' : 'rgba(214,190,140,0.18)');
-      cx.fillStyle = vel; cx.beginPath(); cx.moveTo(0, H);
-      for (var x2 = 0; x2 <= W; x2 += 16) cx.lineTo(x2, H * 0.6 + Math.sin(x2 / W * 5.2 + t * 0.18) * H * 0.07);
-      cx.lineTo(W, H); cx.closePath(); cx.fill();
-      // Destellos dorados que suben despacio
-      chispas.forEach(function (c) {
-        if (!quieto) { c.y -= c.v; c.x += c.d + Math.sin(t * 0.5 + c.f) * 0.12; if (c.y < -10) { c.y = H + 10; c.x = Math.random() * W; } }
-        var brillo = 0.35 + 0.65 * Math.abs(Math.sin(t * 0.9 + c.f));
-        var gg = cx.createRadialGradient(c.x, c.y, 0, c.x, c.y, c.r * 4);
-        gg.addColorStop(0, 'rgba(255,236,190,' + (0.9 * brillo) + ')'); gg.addColorStop(0.35, 'rgba(214,181,108,' + (0.45 * brillo) + ')'); gg.addColorStop(1, 'rgba(214,181,108,0)');
-        cx.fillStyle = gg; cx.beginPath(); cx.arc(c.x, c.y, c.r * 4, 0, 6.283); cx.fill();
-      });
-      cx.restore();
-    }
-    function ciclo(ahora) {
-      if (!document.hidden && ahora - ultimo > 33) { dibujar(ahora); ultimo = ahora; }
-      if (!quieto) requestAnimationFrame(ciclo);
-    }
-    medir(); dibujar(performance.now());
-    window.addEventListener('resize', function () { medir(); dibujar(performance.now()); });
-    new MutationObserver(function () { dibujar(performance.now()); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    if (!quieto) requestAnimationFrame(ciclo);
-  })();
+    document.querySelectorAll('.fondo-op').forEach(b => b.classList.toggle('on', b.dataset.f === f));
+    try { localStorage.setItem('fondo_inicio', f); } catch (e) {}
+  }
+  ponerFondo(localStorage.getItem('fondo_inicio') || 'marmol');
+  document.addEventListener('click', e => { const p = document.getElementById('fondoPop'); if (p.classList.contains('open') && !p.contains(e.target) && !e.target.classList.contains('fondo-btn')) p.classList.remove('open'); });
   </script>
   <script src="sidebar.js?v=42"></script>
   <script src="animo.js?v=17"></script>
