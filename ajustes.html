@@ -1304,12 +1304,12 @@
             <span style="color:#a0522d">Antes de borrar se descarga sola una copia de seguridad. Solo el administrador principal ve este botón.</span>
           </p>
           <button class="btn-danger" id="btnBlanco" onclick="empezarEnBlanco()">🧹 &nbsp;Empezar en blanco (conservar Metas y Recopilación)</button>
-          <p style="font-size:11.5px;color:#8a8578;margin-top:8px">🔒 Pide su clave de entrada al sistema antes de continuar.</p>
+          <p style="font-size:11.5px;color:#8a8578;margin-top:8px">🔒 Protegido con su clave de entrada al sistema y la palabra BORRAR.</p>
         </div>
         <div id="ovClaveBlanco" style="display:none;position:fixed;inset:0;background:rgba(20,18,14,0.55);z-index:9000;align-items:center;justify-content:center;padding:20px">
           <div style="background:#fffdf8;border-radius:14px;max-width:400px;width:100%;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,0.3)">
             <div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:600;margin-bottom:6px">🔒 Confirme con su clave</div>
-            <p style="font-size:12.5px;color:#6b675e;line-height:1.5;margin-bottom:14px">Escriba la clave con la que entra al sistema. Es una protección para que nadie pueda borrar los datos con su sesión abierta.</p>
+            <p style="font-size:12.5px;color:#6b675e;line-height:1.5;margin-bottom:14px">Esta sección tiene funciones delicadas (copias, limpiar y empezar en blanco). Escriba la clave con la que entra al sistema: así nadie puede usarlas con su sesión abierta.</p>
             <input type="password" id="claveBlanco" class="libre" autocomplete="current-password" placeholder="Su clave" style="width:100%;padding:11px 12px;border:1px solid rgba(0,0,0,0.15);border-radius:9px;font-size:14px;box-sizing:border-box" onkeydown="if(event.key==='Enter')confirmarClaveBlanco()" />
             <div id="claveBlancoMsg" style="font-size:12px;color:#c0392b;min-height:18px;margin-top:6px"></div>
             <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px">
@@ -1543,7 +1543,15 @@
     // Núcleo: activa una sección por su id. Sirve tanto para las pestañas
     // de PC como para el selector desplegable de celular, y los mantiene
     // sincronizados entre sí.
+    /* "Copia y datos de prueba" tiene funciones delicadas (limpiar, empezar en blanco):
+       para entrar se pide la clave de entrada al sistema (la revisa Supabase). */
+    let datosAbierto = false;
     function activateSection(id) {
+      if (id === 'datos' && !datosAbierto) {
+        if (!document.querySelector('.section.active')) activateSection('apariencia');
+        pedirClave(() => { datosAbierto = true; activateSection('datos'); });
+        return;
+      }
       document.querySelectorAll('.s-tab').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
       const tab = document.querySelector(`.s-tab[onclick*="'${id}'"]`);
@@ -2280,21 +2288,31 @@
     /* ── EMPEZAR EN BLANCO: todo menos Metas y Recopilación (solo el dueño) ──
        Las listas quedan vacías (no se borran las claves) para que los módulos no vuelvan
        a llenarse solos con datos de ejemplo. */
-    if (window.esDuenoActual && window.esDuenoActual()) document.getElementById('cardBlanco').style.display = '';
+    // sidebar.js (que sabe quién es el dueño) carga después de este código: revisar al terminar de cargar
+    function mostrarCardBlanco() { if (window.esDuenoActual && window.esDuenoActual()) document.getElementById('cardBlanco').style.display = ''; }
+    if (document.readyState === 'complete') mostrarCardBlanco(); else window.addEventListener('load', mostrarCardBlanco);
     const BLANCO_LISTAS = ['lab_ordenes', 'lab_inventario', 'lab_movimientos', 'lab_equipos', 'lab_mantenimientos', 'lab_facturas', 'facturas_ips',
       'mkt_contenido', 'lab_mkt_contenido', 'mkt_cursos', 'gh_empleados', 'gh_ausencias', 'gh_permisos', 'gh_novedades', 'gh_capacitaciones', 'gh_documentos'];
     const BLANCO_OBJETOS = ['lab_metas', 'mkt_metas', 'lab_mkt_metas', 'con_auditoria', 'con_cierres'];
     const BLANCO_BORRAR = ['con_impuestos', 'con_nits'];
     const TXT_BLANCO = '🧹 Empezar en blanco (conservar Metas y Recopilación)';
-    /* Primero la clave de entrada (la revisa Supabase); después la confirmación BORRAR */
+    /* La clave ya se pidió al entrar a esta sección; aquí falta la confirmación BORRAR */
     function empezarEnBlanco() {
       if (!(window.esDuenoActual && window.esDuenoActual())) { showToast('Solo el administrador principal puede hacer esto'); return; }
-      if (!(window.Nube && Nube.verificarClave)) { showToast('Sin conexión con la nube: no se puede continuar'); return; }
+      if (!datosAbierto) { pedirClave(() => { datosAbierto = true; confirmarBorrarBlanco(); }); return; }
+      confirmarBorrarBlanco();
+    }
+    var alConfirmarClave = null;   // var: se puede usar desde el arranque (si la página abre en #datos)
+    function pedirClave(cb) {
+      if (!(window.Nube && Nube.verificarClave && Nube.sesion && Nube.sesion())) { showToast('Sin conexión con la nube: no se puede entrar a esta sección'); return; }
+      const ov = document.getElementById('ovClaveBlanco');
+      if (ov.parentNode !== document.body) document.body.appendChild(ov);   // fuera de la sección (que puede estar oculta)
+      alConfirmarClave = cb;
       document.getElementById('claveBlanco').value = ''; document.getElementById('claveBlancoMsg').textContent = '';
-      document.getElementById('ovClaveBlanco').style.display = 'flex';
+      ov.style.display = 'flex';
       setTimeout(() => document.getElementById('claveBlanco').focus(), 50);
     }
-    function cerrarClaveBlanco() { document.getElementById('ovClaveBlanco').style.display = 'none'; document.getElementById('claveBlanco').value = ''; }
+    function cerrarClaveBlanco() { document.getElementById('ovClaveBlanco').style.display = 'none'; document.getElementById('claveBlanco').value = ''; alConfirmarClave = null; }
     let intentosBlanco = 0;
     function confirmarClaveBlanco() {
       const clave = document.getElementById('claveBlanco').value, msg = document.getElementById('claveBlancoMsg'), b = document.getElementById('btnClaveBlanco');
@@ -2305,7 +2323,7 @@
         b.disabled = false; b.textContent = 'Continuar';
         if (err === 'red') { msg.textContent = 'Sin internet. Intente de nuevo cuando haya conexión.'; return; }
         if (err) { intentosBlanco++; msg.textContent = 'La clave no es correcta.'; document.getElementById('claveBlanco').select(); return; }
-        intentosBlanco = 0; cerrarClaveBlanco(); confirmarBorrarBlanco();
+        intentosBlanco = 0; const cb = alConfirmarClave; cerrarClaveBlanco(); if (cb) cb();
       });
     }
     function confirmarBorrarBlanco() {
