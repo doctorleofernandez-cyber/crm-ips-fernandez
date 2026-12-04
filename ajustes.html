@@ -3,10 +3,10 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8" />
-  <script src="nube.js?v=2"></script>
+  <script src="nube.js?v=3"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Ajustes | IPS Fernández O&M</title>
-  <script src="tema.js?v=3"></script>
+  <script src="tema.js?v=4"></script>
   <link rel="stylesheet" href="light-theme.css?v=3" />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
   <style>
@@ -748,7 +748,7 @@
 
       <div class="s-section">Sistema</div>
       <button class="s-tab" onclick="setTab(this,'apariencia')">
-        <span class="s-tab-icon">🎨</span> Apariencia
+        <span class="s-tab-icon">🎨</span> Apariencia y sonido
       </button>
       <button class="s-tab" onclick="setTab(this,'usuarios')">
         <span class="s-tab-icon">👥</span> Usuarios
@@ -788,7 +788,7 @@
           <div class="msel-group" data-esp="gh">Gestión Humana</div>
           <button type="button" class="msel-opt" data-esp="gh" data-id="acceso" onclick="pickMsel('acceso')">🔑 Clave de acceso</button>
           <div class="msel-group">Sistema</div>
-          <button type="button" class="msel-opt" data-id="apariencia" onclick="pickMsel('apariencia')">🎨 Apariencia</button>
+          <button type="button" class="msel-opt" data-id="apariencia" onclick="pickMsel('apariencia')">🎨 Apariencia y sonido</button>
           <button type="button" class="msel-opt" data-id="usuarios" onclick="pickMsel('usuarios')">👥 Usuarios</button>
           <button type="button" class="msel-opt" data-sin-gh data-id="integraciones" onclick="pickMsel('integraciones')">🔌 Integraciones</button>
           <button type="button" class="msel-opt" data-id="notificaciones" onclick="pickMsel('notificaciones')">🔔 Notificaciones</button>
@@ -1013,7 +1013,7 @@
       <!-- ── APARIENCIA ── -->
       <div class="section" id="sec-apariencia">
         <div class="section-header">
-          <h2>Apariencia <span>🎨</span></h2>
+          <h2>Apariencia <span>y sonido</span></h2>
           <p>Personaliza el aspecto visual del sistema según tu preferencia.</p>
         </div>
 
@@ -1088,7 +1088,18 @@
               </select>
             </div>
           </div>
-          <p class="tema-desc">Se guarda solo y es personal: cada usuario escoge su modo de color y su tamaño de letra. También puede cambiarlos desde el botón «🎨 Apariencia» al pie del menú.</p>
+          <p class="tema-desc">Se guarda solo y es personal: cada usuario escoge su modo de color y su tamaño de letra.</p>
+        </div>
+
+        <div class="config-card">
+          <div class="config-card-title">🔊 Sonidos</div>
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+            <div style="flex:1;min-width:200px">
+              <div style="font-size:13px;font-weight:600">Sonidos del sistema</div>
+              <p class="tema-desc" style="margin-top:4px">Toques suaves al usar los botones y celebración al cumplir una meta. Solo cambia en este aparato.</p>
+            </div>
+            <button type="button" id="btnSonido" class="btn-sec libre" onclick="alternarSonido()" style="min-width:190px"></button>
+          </div>
         </div>
       </div>
 
@@ -2190,6 +2201,19 @@
     }
     document.getElementById('fontSizeSelect').value = window.Apariencia ? Apariencia.leer().letra : 'normal';
 
+    // ── SONIDOS (antes era un botón al pie del menú) ──
+    function pintarSonido() {
+      const b = document.getElementById('btnSonido'); if (!b) return;
+      const on = !window.Animo || Animo.activo();
+      b.textContent = on ? '🔊 Sonidos activados' : '🔇 Sonidos apagados';
+    }
+    function alternarSonido() {
+      if (window.Animo) Animo.alternar();
+      pintarSonido();
+      showToast(window.Animo && Animo.activo() ? 'Sonidos activados' : 'Sonidos apagados');
+    }
+    if (document.readyState === 'complete') pintarSonido(); else window.addEventListener('load', pintarSonido);
+
     // ── COPIA DE SEGURIDAD ──
     function mostrarUltimaCopia() {
       const f = localStorage.getItem('nube_ultima_copia'), el = document.getElementById('copiaUltima');
@@ -2254,6 +2278,6 @@
   </script>
   <script src="sidebar.js?v=39"></script>
   <script>cargarCorreos();</script>
-  <script src="animo.js?v=16"></script>
+  <script src="animo.js?v=17"></script>
 </body>
 </html>
