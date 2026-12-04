@@ -130,6 +130,7 @@
   function aplicar(filas) {
     var conocidas = leerJSON(LS, 'nube_conocidas', {}), enNube = {}, cambio = false;
     filas.forEach(function (f) {
+      if (!compartida(f.clave)) return;                         // datos de cada aparato: la nube no los pisa
       enNube[f.clave] = 1;
       if (f.clave in pendientes) return;                       // cambio local aún sin subir: manda el local
       if (getOrig.call(LS, f.clave) !== f.valor) { setOrig.call(LS, f.clave, f.valor); cambio = true; }
