@@ -1308,8 +1308,8 @@
         </div>
         <div id="ovClaveBlanco" style="display:none;position:fixed;inset:0;background:rgba(20,18,14,0.55);z-index:9000;align-items:center;justify-content:center;padding:20px">
           <div style="background:#fffdf8;border-radius:14px;max-width:400px;width:100%;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,0.3)">
-            <div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:600;margin-bottom:6px">🔒 Confirme con su clave</div>
-            <p style="font-size:12.5px;color:#6b675e;line-height:1.5;margin-bottom:14px">Esta sección tiene funciones delicadas (copias, limpiar y empezar en blanco). Escriba la clave con la que entra al sistema: así nadie puede usarlas con su sesión abierta.</p>
+            <div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:600;margin-bottom:6px">🔒 Clave del administrador principal</div>
+            <p style="font-size:12.5px;color:#6b675e;line-height:1.5;margin-bottom:14px">Esta sección tiene funciones delicadas (copias, limpiar y empezar en blanco). Solo el administrador principal puede entrar: escriba la clave con la que entra al sistema. Así nadie puede usarlas con su sesión abierta.</p>
             <input type="password" id="claveBlanco" class="libre" autocomplete="current-password" placeholder="Su clave" style="width:100%;padding:11px 12px;border:1px solid rgba(0,0,0,0.15);border-radius:9px;font-size:14px;box-sizing:border-box" onkeydown="if(event.key==='Enter')confirmarClaveBlanco()" />
             <div id="claveBlancoMsg" style="font-size:12px;color:#c0392b;min-height:18px;margin-top:6px"></div>
             <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px">
@@ -1547,6 +1547,11 @@
        para entrar se pide la clave de entrada al sistema (la revisa Supabase). */
     let datosAbierto = false;
     function activateSection(id) {
+      if (id === 'datos' && window.esDuenoActual && !window.esDuenoActual()) {
+        if (!document.querySelector('.section.active')) activateSection('apariencia');
+        showToast('Esta sección es solo para el administrador principal');
+        return;
+      }
       if (id === 'datos' && !datosAbierto) {
         if (!document.querySelector('.section.active')) activateSection('apariencia');
         pedirClave(() => { datosAbierto = true; activateSection('datos'); });
@@ -2289,7 +2294,13 @@
        Las listas quedan vacías (no se borran las claves) para que los módulos no vuelvan
        a llenarse solos con datos de ejemplo. */
     // sidebar.js (que sabe quién es el dueño) carga después de este código: revisar al terminar de cargar
-    function mostrarCardBlanco() { if (window.esDuenoActual && window.esDuenoActual()) document.getElementById('cardBlanco').style.display = ''; }
+    function mostrarCardBlanco() {
+      const dueno = window.esDuenoActual && window.esDuenoActual();
+      if (dueno) document.getElementById('cardBlanco').style.display = '';
+      // "Copia y datos de prueba" es solo del administrador principal: a los demás ni se les muestra
+      document.querySelectorAll('.s-tab[onclick*="\'datos\'"], .msel-opt[data-id="datos"]').forEach(b => { b.style.display = dueno ? '' : 'none'; });
+      if (!dueno && document.getElementById('sec-datos').classList.contains('active')) activateSection('apariencia');
+    }
     if (document.readyState === 'complete') mostrarCardBlanco(); else window.addEventListener('load', mostrarCardBlanco);
     const BLANCO_LISTAS = ['lab_ordenes', 'lab_inventario', 'lab_movimientos', 'lab_equipos', 'lab_mantenimientos', 'lab_facturas', 'facturas_ips',
       'mkt_contenido', 'lab_mkt_contenido', 'mkt_cursos', 'gh_empleados', 'gh_ausencias', 'gh_permisos', 'gh_novedades', 'gh_capacitaciones', 'gh_documentos'];
