@@ -557,10 +557,11 @@
   <script>
   /* Contabilidad es un módulo aparte para las dos empresas: menú propio */
   (function () {
-    const t = new URLSearchParams(location.search).get('tab') || '';
-    const item = (tab, ic, nom) => `<a href="contabilidad.html${tab ? '?tab=' + tab : ''}" class="nav-item${t === tab ? ' active' : ''}" data-tab-nav="${tab || 'bandeja'}"><span class="nav-icon">${ic}</span> ${nom}</a>`;
+    const q = new URLSearchParams(location.search), t = q.get('tab') || '', e = ['ips', 'lab'].includes(q.get('emp')) ? q.get('emp') : '';
+    const enlace = tab => { const p = new URLSearchParams(); if (e) p.set('emp', e); if (tab) p.set('tab', tab); return 'contabilidad.html' + (p.toString() ? '?' + p : ''); };
+    const item = (tab, ic, nom) => `<a href="${enlace(tab)}" class="nav-item${t === tab ? ' active' : ''}" data-tab-nav="${tab || 'bandeja'}"><span class="nav-icon">${ic}</span> ${nom}</a>`;
     document.querySelector('.sidebar .nav').innerHTML =
-      '<a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a><div class="nav-divider"></div><div class="nav-section">Contabilidad</div>' +
+      '<a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a><div class="nav-divider"></div><div class="nav-section">' + (e === 'ips' ? 'Contabilidad · Clínica' : e === 'lab' ? 'Contabilidad · Laboratorio' : 'Contabilidad') + '</div>' +
       item('', '📥', 'Auditoría de facturas') + item('alertas', '⚠️', 'Alertas') + item('cierre', '🔒', 'Cierre de mes') + item('impuestos', '📅', 'Impuestos') +
       '<div class="nav-divider"></div><a href="ajustes.html?esp=con" class="nav-item"><span class="nav-icon">⚙</span> Ajustes</a>';
   })();
@@ -614,6 +615,18 @@
   /* ── Estado de la pantalla ── */
   const qs = new URLSearchParams(location.search);
   let emp = qs.get('emp') === 'lab' ? 'lab' : 'ips';
+  /* Desde el menú principal cada empresa tiene su propia tarjeta (?emp=ips / ?emp=lab):
+     entonces la pantalla queda fija en esa empresa, sin las pestañas para cambiar. */
+  const empFija = ['ips', 'lab'].includes(qs.get('emp'));
+  if (empFija) {
+    document.getElementById('empTabs').style.display = 'none';
+    document.querySelector('.page-title').innerHTML = 'Contabilidad <span>' + (emp === 'ips' ? 'Clínica Fernández' : 'Laboratorio Fernández') + '</span>';
+    document.getElementById(emp === 'ips' ? 'nitLab' : 'nitIps').closest('.nit-card').style.display = 'none';
+    document.querySelector('.page-sub').textContent = emp === 'ips'
+      ? 'IPS Fernández O&M · facturas de proveedores, cierre de mes e impuestos'
+      : 'Leo Fernández NU SAS · facturas de venta, cierre de mes e impuestos';
+    document.title = 'Contabilidad ' + (emp === 'ips' ? 'Clínica' : 'Laboratorio') + ' | Fernández';
+  }
   let tab = ['alertas', 'cierre', 'impuestos'].includes(qs.get('tab')) ? qs.get('tab') : 'bandeja';
   let anio = new Date().getFullYear(), mes = new Date().getMonth();   // mes = -1 → todo el año
   { const y = new Date().getFullYear(), ip = document.getElementById('iPeriodo'); if (ip) ip.placeholder = 'Ej: Bimestre 1 ' + y + ' · Año gravable ' + (y - 1); }
@@ -934,7 +947,7 @@
     return { cls: 'p-gris', txt: fechaTxt(o.fecha), dias: d };
   }
   function renderVencimientos() {
-    const lista = obligaciones().map(o => Object.assign({ v: estadoVenc(o) }, o)).filter(o => o.v.vencida || (o.v.pronto && o.estado !== 'pagada'))
+    const lista = obligaciones().map(o => Object.assign({ v: estadoVenc(o) }, o)).filter(o => (!empFija || o.empresa === emp) && (o.v.vencida || (o.v.pronto && o.estado !== 'pagada')))
       .sort((a, b) => a.fecha < b.fecha ? -1 : 1);
     document.getElementById('nImp').textContent = lista.length || '';
     const cont = document.getElementById('vencStrip');
@@ -984,6 +997,7 @@
     document.getElementById('iId').value = '';
     document.getElementById('impModalTit').innerHTML = 'Nueva <span>obligación</span>';
     document.getElementById('iEmpresa').value = emp;
+    document.getElementById('iEmpresa').disabled = empFija;   // en la contabilidad de una empresa, sus impuestos son de esa empresa
     document.getElementById('iAnio').value = anio;
     document.getElementById('iEntidad').value = 'DIAN';
     document.getElementById('ovImp').classList.add('open');
