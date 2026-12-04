@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8" />
-  <script src="nube.js?v=4"></script>
+  <script src="nube.js?v=5"></script>
   <script src="descargas.js?v=3"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Gestión humana</title>
@@ -682,7 +682,7 @@
       (GH_CLAVE_ACTIVA ? '<a href="#" class="nav-item" onclick="cerrarGH();return false"><span class="nav-icon">🔒</span> Cerrar Gestión humana</a>' : '');
   })();
   </script>
-  <script src="sidebar.js?v=39"></script>
+  <script src="sidebar.js?v=40"></script>
   <script src="animo.js?v=17"></script>
   <script>
   const E_KEY = 'gh_empleados', A_KEY = 'gh_ausencias';
@@ -703,6 +703,22 @@
 
   let empleados = [], ausencias = [], permisos = [], novedades = [], capacitaciones = [], catalogo = {};
   const P_KEY = 'gh_permisos', N_KEY = 'gh_novedades', C_KEY = 'gh_capacitaciones', K_KEY = 'gh_cursos';
+  const D_KEY = 'gh_documentos';   // datos de los archivos de las carpetas (el archivo está en la nube)
+  let documentos = [];
+  /* Cursos registrados desde Marketing (congresos y cursos): Marketing los escribe en
+     'mkt_cursos' y aquí se muestran junto a los demás, sin poder cambiarlos. */
+  function cursosMkt() { try { return (JSON.parse(localStorage.getItem('mkt_cursos')) || []).filter(c => c && c.empId); } catch (e) { return []; } }
+  function todasCaps() {
+    const mk = cursosMkt(), llaves = new Set(mk.map(c => c.origen + '|' + c.empId));
+    return capacitaciones.filter(c => !(c.deMarketing && llaves.has(c.origen + '|' + c.empId)))
+      .concat(mk.map(c => ({ id: 'm:' + c.id, empId: c.empId, curso: c.curso || '', fecha: c.fecha, horas: c.horas, entidad: c.entidad, vence: '', cert: !!c.cert, deMarketing: true, desdeMkt: true, archivo: c.archivo || null })));
+  }
+  /* Documentos entregados: los marcados aquí, más el diploma de un curso de Marketing (Títulos y certificados) */
+  function docsDe(e) {
+    const d = Object.assign({}, e.docs || {});
+    if (!d.titulos && cursosMkt().some(c => c.empId === e.id && c.archivo)) d.titulos = true;
+    return d;
+  }
   /* Cursos sugeridos por espacio (editables en el catálogo). meses = vigencia; 0 = no vence. */
   const CURSOS_BASE = {
     ips: [['Inducción y reinducción SG-SST', true, 12], ['Bioseguridad', true, 12], ['Gestión de residuos hospitalarios', true, 12], ['Soporte vital básico (RCP)', true, 24], ['Atención humanizada al paciente', false, 0], ['Protección de datos personales', false, 0]],
@@ -744,12 +760,14 @@
     try { novedades = JSON.parse(localStorage.getItem(N_KEY)) || []; } catch (e) { novedades = []; }
     try { capacitaciones = JSON.parse(localStorage.getItem(C_KEY)) || []; } catch (e) { capacitaciones = []; }
     try { catalogo = JSON.parse(localStorage.getItem(K_KEY)) || {}; } catch (e) { catalogo = {}; }
+    try { documentos = JSON.parse(localStorage.getItem(D_KEY)) || []; } catch (e) { documentos = []; }
     if (!Array.isArray(catalogo[ESP])) catalogo[ESP] = CURSOS_BASE[ESP].map(c => ({ id: nuevoId('k'), nombre: c[0], obligatorio: c[1], meses: c[2] }));
   }
   function guardar() {
     localStorage.setItem(E_KEY, JSON.stringify(empleados)); localStorage.setItem(A_KEY, JSON.stringify(ausencias));
     localStorage.setItem(P_KEY, JSON.stringify(permisos)); localStorage.setItem(N_KEY, JSON.stringify(novedades));
     localStorage.setItem(C_KEY, JSON.stringify(capacitaciones)); localStorage.setItem(K_KEY, JSON.stringify(catalogo));
+    localStorage.setItem(D_KEY, JSON.stringify(documentos));
   }
   const deMios = (lista) => { const ids = misEmpleados().map(e => e.id); return lista.filter(x => ids.includes(x.empId)); };
   const nombreEmp = (id) => { const e = empleados.find(x => x.id === id); return e ? e.nombre : '—'; };
@@ -772,7 +790,7 @@
     const tomados = (Number(e.vacPrev) || 0) + ausencias.filter(a => a.empId === e.id && a.tipo === 'vacaciones').reduce((s, a) => s + (Number(a.dias) || 0), 0);
     return { causados, tomados, saldo: Math.round((causados - tomados) * 10) / 10 };
   }
-  const docsPct = (e) => { const d = e.docs || {}; const n = DOCUMENTOS.filter(x => d[x[0]]).length; return { n, total: DOCUMENTOS.length }; };
+  const docsPct = (e) => { const d = docsDe(e); const n = DOCUMENTOS.filter(x => d[x[0]]).length; return { n, total: DOCUMENTOS.length }; };
 
   /* ── Alertas ── */
   function alertas() {
@@ -788,7 +806,7 @@
         if (d <= 30) lista.push({ ic: '🩺', nivel: d < 0 ? 'rojo' : 'ambar', txt: `Examen médico ocupacional de <b>${esc(e.nombre)}</b>${d < 0 ? ' vencido' : ' programado'} (${fechaTxt(e.examenProx)})`, cuando: d < 0 ? 'venció hace ' + (-d) + ' días' : (d === 0 ? 'es hoy' : 'en ' + d + ' días'), orden: d });
       }
       const dp = docsPct(e);
-      if (dp.n < dp.total) lista.push({ ic: '📁', nivel: 'ambar', txt: `A <b>${esc(e.nombre)}</b> le faltan ${dp.total - dp.n} documento(s) en la carpeta: ${DOCUMENTOS.filter(x => !(e.docs || {})[x[0]]).map(x => x[1].toLowerCase()).join(', ')}`, cuando: dp.n + '/' + dp.total, orden: 200 });
+      if (dp.n < dp.total) lista.push({ ic: '📁', nivel: 'ambar', txt: `A <b>${esc(e.nombre)}</b> le faltan ${dp.total - dp.n} documento(s) en la carpeta: ${DOCUMENTOS.filter(x => !docsDe(e)[x[0]]).map(x => x[1].toLowerCase()).join(', ')}`, cuando: dp.n + '/' + dp.total, orden: 200 });
       estadoCursos(e).forEach(c => {
         if (c.est === 'falta') lista.push({ ic: '🎓', nivel: 'ambar', txt: `<b>${esc(e.nombre)}</b> no tiene el curso obligatorio <b>${esc(c.curso.nombre)}</b>`, cuando: 'falta', orden: 120 });
         else if (c.est === 'vencido') lista.push({ ic: '🎓', nivel: 'rojo', txt: `Curso <b>${esc(c.curso.nombre)}</b> de <b>${esc(e.nombre)}</b> venció el ${fechaTxt(c.vence)}`, cuando: 'vencido', orden: -1 });
@@ -804,7 +822,7 @@
 
   /* ── Cursos: estado de los obligatorios por empleado ── */
   function ultimaCap(empId, nombre) {
-    return capacitaciones.filter(c => c.empId === empId && c.curso.toLowerCase() === nombre.toLowerCase()).sort((a, b) => (a.fecha < b.fecha ? 1 : -1))[0];
+    return todasCaps().filter(c => c.empId === empId && (c.curso || '').toLowerCase() === nombre.toLowerCase()).sort((a, b) => (a.fecha < b.fecha ? 1 : -1))[0];
   }
   function estadoCursos(e) {
     const hoy = isoHoy();
@@ -939,10 +957,10 @@
         act.map(e => { const st = estadoCursos(e), ok = st.filter(x => x.est === 'ok' || x.est === 'pronto').length;
           return `<tr><td style="font-weight:600">${esc(e.nombre)}</td>${st.map(x => `<td title="${esc(x.curso.nombre)}${x.vence ? ' · vence ' + fechaTxt(x.vence) : ''}" style="cursor:pointer" onclick="abrirModalCapacitacion('${e.id}','${esc(x.curso.nombre).replace(/'/g, '')}')">${ic[x.est]}</td>`).join('')}<td><b class="${ok === st.length ? 'verde' : 'ambar'}">${ok}/${st.length}</b></td></tr>`; }).join('') + '</tbody>';
     }
-    const l = deMios(capacitaciones).sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
+    const l = deMios(todasCaps()).sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
     document.getElementById('capBody').innerHTML = l.length ? l.map(c => { const k = (catalogo[ESP] || []).find(x => x.nombre.toLowerCase() === c.curso.toLowerCase()), vence = c.vence || (k ? sumarMeses(c.fecha, k.meses) : '');
-      return `<tr><td>${fechaTxt(c.fecha)}</td><td style="font-weight:600">${esc(nombreEmp(c.empId))}</td><td>${esc(c.curso)}${c.deMarketing ? ' <span class="stock-min" title="Registrado desde Marketing (Congresos y cursos)">· 🎓 desde Marketing</span>' : ''}</td><td class="num">${c.horas || '—'}</td><td>${esc(c.entidad) || '—'}</td><td>${c.archivoId ? `<a href="#" onclick="verArchivoCurso('${esc(c.archivoId)}');return false">📜 Ver diploma</a>` : (c.cert ? '📜 Sí' : '—')}</td><td>${vence ? fechaTxt(vence) : 'No vence'}</td>
-        <td class="num"><button class="btn-mini" title="Eliminar" onclick="eliminarCapacitacion('${c.id}')">🗑</button></td></tr>`; }).join('')
+      return `<tr><td>${fechaTxt(c.fecha)}</td><td style="font-weight:600">${esc(nombreEmp(c.empId))}</td><td>${esc(c.curso)}${c.deMarketing ? ' <span class="stock-min" title="Registrado desde Marketing (Congresos y cursos)">· 🎓 desde Marketing</span>' : ''}</td><td class="num">${c.horas || '—'}</td><td>${esc(c.entidad) || '—'}</td><td>${c.archivo && c.archivo.ruta ? `<a href="#" onclick="verRuta('${esc(c.archivo.ruta)}','${esc(c.archivo.nombre || 'diploma').replace(/'/g, '')}');return false">📜 Ver diploma</a>` : c.archivoId ? `<a href="#" onclick="verArchivoCurso('${esc(c.archivoId)}');return false">📜 Ver diploma</a>` : (c.cert ? '📜 Sí' : '—')}</td><td>${vence ? fechaTxt(vence) : 'No vence'}</td>
+        <td class="num">${c.desdeMkt ? '<span class="stock-min" title="Se cambia en Marketing → Congresos y cursos">🔗</span>' : `<button class="btn-mini" title="Eliminar" onclick="eliminarCapacitacion('${c.id}')">🗑</button>`}</td></tr>`; }).join('')
       : '<tr><td colspan="8" class="empty">Todavía no hay capacitaciones registradas.</td></tr>';
   }
 
@@ -1096,7 +1114,9 @@
     if (!confirm('¿Eliminar a ' + e.nombre + ' y sus ausencias? Si solo se retiró, mejor edítelo y márquelo como "Retirado" para conservar su historial.')) return;
     empleados = empleados.filter(x => x.id !== id); ausencias = ausencias.filter(a => a.empId !== id);
     permisos = permisos.filter(a => a.empId !== id); novedades = novedades.filter(a => a.empId !== id); capacitaciones = capacitaciones.filter(a => a.empId !== id);
-    archivosDe(id).then(l => tx('readwrite').then(st => l.forEach(a => st.delete(a.id)))).catch(() => {});
+    documentos.filter(d => d.empId === id).forEach(d => { if (d.ruta && window.Nube && Nube.archivos) Nube.archivos.borrar(d.ruta).catch(() => {}); });
+    documentos = documentos.filter(d => d.empId !== id);
+    idbDe(id).then(l => tx('readwrite').then(st => l.forEach(a => st.delete(a.id)))).catch(() => {});
     guardar(); render();
   }
 
@@ -1136,8 +1156,10 @@
   function eliminarAusencia(id) { if (!confirm('¿Eliminar este registro?')) return; ausencias = ausencias.filter(a => a.id !== id); guardar(); render(); }
 
   /* ════════ CARPETA DEL EMPLEADO ════════
-     Los archivos (PDF, fotos, Word) se guardan en este dispositivo con IndexedDB,
-     que admite archivos grandes (localStorage no). Base 'gh_archivos'. */
+     Los archivos (PDF, fotos, Word) se guardan en la NUBE (carpeta privada 'archivos',
+     ruta gh/<empleado>/...) y sus datos en 'gh_documentos'. Solo los ve quien tiene
+     Gestión Humana. Si no hay internet, el archivo queda en este aparato (IndexedDB,
+     base 'gh_archivos') y se pasa a la nube solo cuando vuelva la conexión. */
   const MAX_MB = 10;
   let dbArch = null;
   function abrirDB() {
@@ -1151,8 +1173,50 @@
   }
   function tx(modo) { return abrirDB().then(db => db.transaction('archivos', modo).objectStore('archivos')); }
   const pedir = (req) => new Promise((ok, mal) => { req.onsuccess = () => ok(req.result); req.onerror = () => mal(req.error); });
-  const archivosDe = (empId) => tx('readonly').then(st => pedir(st.index('empId').getAll(empId)));
-  const tam = (b) => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+  const idbDe = (empId) => tx('readonly').then(st => pedir(st.index('empId').getAll(empId))).catch(() => []);
+  const hayNube = () => !!(window.Nube && Nube.archivos && Nube.sesion && Nube.sesion());
+  /* Todos los archivos de un empleado: los de la nube, los diplomas de Marketing y los que quedaron en este aparato */
+  function archivosDe(empId) {
+    const nube = documentos.filter(d => d.empId === empId);
+    const mkt = cursosMkt().filter(c => c.empId === empId && c.archivo && c.archivo.ruta)
+      .map(c => ({ id: 'm:' + c.id, empId, docKey: 'titulos', nombre: c.archivo.nombre, fecha: c.archivo.fecha || c.fecha, tamano: 0, ruta: c.archivo.ruta, deMarketing: true, curso: c.curso }));
+    return idbDe(empId).then(loc => nube.concat(mkt, loc.map(a => ({ id: a.id, empId: a.empId, docKey: a.docKey, nombre: a.nombre, fecha: a.fecha, tamano: a.tamano, local: true, deMarketing: !!a.origen }))));
+  }
+  const tam = (b) => !b ? '' : b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+  /* Guarda un archivo: en la nube; sin conexión, en este aparato. Devuelve 'nube' o 'aparato'. */
+  function guardarArchivo(empId, docKey, nombre, blob) {
+    const id = nuevoId('f'), meta = { id, empId, docKey, nombre, tipo: blob.type || '', tamano: blob.size, fecha: isoHoy() };
+    const local = () => tx('readwrite').then(st => pedir(st.put(Object.assign({ blob }, meta)))).then(() => 'aparato');
+    if (!hayNube()) return local();
+    const ruta = Nube.archivos.ruta('gh', empId, id + '-' + nombre);
+    return Nube.archivos.subir(ruta, blob).then(() => { documentos.push(Object.assign({ ruta }, meta)); guardar(); return 'nube'; }, local);
+  }
+  /* Pasa a la nube los archivos que quedaron solo en este aparato */
+  let pasando = false;
+  function pasarANube() {
+    if (pasando || !hayNube() || soloVer()) return;
+    pasando = true;
+    tx('readonly').then(st => pedir(st.getAll())).then(todos => {
+      const propios = (todos || []).filter(a => !a.origen && a.blob);   // los diplomas viejos los pasa Marketing
+      return Promise.all(propios.map(a => {
+        const ruta = Nube.archivos.ruta('gh', a.empId, a.id + '-' + a.nombre);
+        return Nube.archivos.subir(ruta, a.blob).then(() => {
+          documentos.push({ id: a.id, empId: a.empId, docKey: a.docKey, nombre: a.nombre, tipo: a.tipo || '', tamano: a.tamano, fecha: a.fecha, ruta });
+          return a.id;
+        }, () => null);
+      }));
+    }).then(listos => {
+      const ok = (listos || []).filter(Boolean);
+      if (!ok.length) return;
+      guardar();
+      return tx('readwrite').then(st => ok.forEach(id => st.delete(id))).then(() => { if (carEmp) pintarCarpeta(); });
+    }).catch(() => {}).then(() => { pasando = false; });
+  }
+  window.addEventListener('online', () => setTimeout(pasarANube, 1000));
+  function verRuta(ruta, nombre) {
+    if (!hayNube()) { avisoFlotante('Para abrir el archivo se necesita conexión a internet.'); return; }
+    Nube.archivos.abrir(ruta, nombre).catch(() => avisoFlotante('No se pudo abrir el archivo. Revise la conexión a internet.'));
+  }
 
   let carEmp = null, carDocKey = null;
   function abrirCarpeta(id) {
@@ -1177,9 +1241,9 @@
       document.getElementById('carDocs').innerHTML =
         `<div style="font-size:12.5px;color:#6b675e;margin-bottom:8px">Documentos completos: <b class="${dp.n === dp.total ? 'verde' : 'ambar'}">${dp.n}/${dp.total}</b> · Suba el archivo (PDF, foto o Word, hasta ${MAX_MB} MB) y queda marcado como entregado.</div>` +
         slots.map(([k, lbl]) => {
-          const fs = arch.filter(a => a.docKey === k), ok = k !== 'otro' && (e.docs || {})[k];
+          const fs = arch.filter(a => a.docKey === k), ok = k !== 'otro' && docsDe(e)[k];
           return `<div class="doc-slot"><span class="estado">${k === 'otro' ? '📎' : (ok ? '✅' : '⬜')}</span>
-            <span class="nom"><b>${lbl}</b>${fs.map(a => `<span class="arch">📄 <a href="#" onclick="verArchivo('${a.id}');return false">${esc(a.nombre)}</a> · ${tam(a.tamano)} · ${fechaTxt(a.fecha)}${rw ? ` <a href="#" title="Eliminar archivo" onclick="borrarArchivo('${a.id}');return false" style="color:#c0392b;margin-left:4px">✕</a>` : ''}</span>`).join('') || (ok ? '<span class="arch">Entregado (sin archivo digital)</span>' : '')}</span>
+            <span class="nom"><b>${lbl}</b>${fs.map(a => `<span class="arch">📄 <a href="#" onclick="verArchivo('${esc(a.id)}');return false">${esc(a.nombre)}</a>${a.tamano ? ' · ' + tam(a.tamano) : ''} · ${fechaTxt(a.fecha)}${a.deMarketing ? ' · <span title="Diploma subido desde Marketing (Congresos y cursos)">🎓 desde Marketing</span>' : ''}${a.local ? ' · <span title="Todavía no está en la nube; se pasa sola cuando haya internet">📱 solo en este aparato</span>' : ''}${rw && !a.deMarketing ? ` <a href="#" title="Eliminar archivo" onclick="borrarArchivo('${a.id}');return false" style="color:#c0392b;margin-left:4px">✕</a>` : ''}</span>`).join('') || (ok ? '<span class="arch">Entregado (sin archivo digital)</span>' : '')}</span>
             ${rw && k !== 'otro' ? `<button class="btn-mini" title="${ok ? 'Marcar como pendiente' : 'Marcar como entregado'}" onclick="marcarDoc('${k}')">${ok ? '↩︎' : '✔'}</button>` : ''}
             ${rw ? `<button class="btn-mini" onclick="elegirArchivo('${k}')">⬆️ Subir</button>` : ''}</div>`;
         }).join('');
@@ -1191,16 +1255,25 @@
   function subirArchivo(input) {
     const f = input.files && input.files[0]; if (!f) return;
     if (f.size > MAX_MB * 1048576) { avisoFlotante('El archivo pesa ' + tam(f.size) + '. El máximo es ' + MAX_MB + ' MB.'); return; }
-    const reg = { id: nuevoId('f'), empId: carEmp.id, docKey: carDocKey, nombre: f.name, tipo: f.type, tamano: f.size, fecha: isoHoy(), blob: f };
-    tx('readwrite').then(st => pedir(st.put(reg))).then(() => {
-      if (carDocKey !== 'otro') { carEmp.docs = carEmp.docs || {}; carEmp.docs[carDocKey] = true; guardar(); render(); }
+    const emp = carEmp, k = carDocKey;
+    avisoFlotante('⏳ Subiendo ' + f.name + '…');
+    guardarArchivo(emp.id, k, f.name, f).then(donde => {
+      if (k !== 'otro') { emp.docs = emp.docs || {}; emp.docs[k] = true; guardar(); render(); }
       pintarCarpeta();
-      const dp = docsPct(carEmp);
-      if (dp.n === dp.total) Animo.celebrar({ emoji: '📁', titulo: '¡Carpeta completa!', sub: carEmp.nombre + ' tiene todos sus documentos', premio: Animo.frase(), grande: true });
+      if (donde === 'aparato') avisoFlotante('Sin conexión: el archivo quedó en este aparato y se pasará a la nube cuando vuelva internet.');
+      const dp = docsPct(emp);
+      if (dp.n === dp.total) Animo.celebrar({ emoji: '📁', titulo: '¡Carpeta completa!', sub: emp.nombre + ' tiene todos sus documentos', premio: Animo.frase(), grande: true });
       else Animo.celebrar({ emoji: '📄', titulo: '¡Documento guardado!', sub: f.name });
-    }).catch(() => avisoFlotante('No se pudo guardar el archivo en este dispositivo (¿espacio lleno o navegación privada?).'));
+    }).catch(() => avisoFlotante('No se pudo guardar el archivo. Revise la conexión a internet e intente de nuevo.'));
   }
   function verArchivo(id) {
+    const d = documentos.find(x => x.id === id);
+    if (d && d.ruta) { verRuta(d.ruta, d.nombre); return; }
+    if (String(id).indexOf('m:') === 0) {
+      const c = cursosMkt().find(x => 'm:' + x.id === id);
+      if (c && c.archivo) verRuta(c.archivo.ruta, c.archivo.nombre);
+      return;
+    }
     tx('readonly').then(st => pedir(st.get(id))).then(a => {
       if (!a) return;
       const url = URL.createObjectURL(a.blob), w = window.open(url, '_blank');
@@ -1208,13 +1281,19 @@
       setTimeout(() => URL.revokeObjectURL(url), 60000);
     });
   }
-  // Diploma subido desde Marketing: está en el aparato donde se subió
+  // Diploma viejo de Marketing que quedó en el aparato donde se subió
   function verArchivoCurso(id) {
-    tx('readonly').then(st => pedir(st.get(id))).then(a => { if (!a) { avisoFlotante('Este diploma está guardado en el aparato donde se subió. Ábralo desde ese aparato.'); return; } verArchivo(id); })
+    tx('readonly').then(st => pedir(st.get(id))).then(a => { if (!a) { avisoFlotante('Este diploma quedó en el aparato donde se subió. Al abrir Marketing en ese aparato pasa a la nube.'); return; } verArchivo(id); })
       .catch(() => avisoFlotante('No se pudo abrir el diploma en este aparato.'));
   }
   function borrarArchivo(id) {
     if (!confirm('¿Eliminar este archivo de la carpeta?')) return;
+    const d = documentos.find(x => x.id === id);
+    if (d) {
+      if (d.ruta && hayNube()) Nube.archivos.borrar(d.ruta).catch(() => {});
+      documentos = documentos.filter(x => x.id !== id); guardar(); pintarCarpeta(); Animo.sonido.borrar();
+      return;
+    }
     tx('readwrite').then(st => pedir(st.delete(id))).then(() => { pintarCarpeta(); Animo.sonido.borrar(); });
   }
   function datosHv(e) {
@@ -1237,7 +1316,7 @@
     ausencias.filter(a => a.empId === e.id).forEach(a => h.push({ f: a.desde, t: (TIPOS_AUS[a.tipo] || TIPOS_AUS.otro).lbl + ' · ' + a.dias + ' días' + (a.notas ? ' · ' + a.notas : '') }));
     permisos.filter(p => p.empId === e.id).forEach(p => h.push({ f: p.fecha, t: '🙋 Permiso ' + p.estado + ' · ' + p.motivo + ' (' + p.cant + ' ' + p.unidad + ')' }));
     novedades.filter(n => n.empId === e.id).forEach(n => h.push({ f: n.fecha, t: (TIPOS_NOV[n.tipo] || TIPOS_NOV.otro).lbl + (n.cant ? ' · ' + n.cant + ' h' : '') + (n.valor ? ' · ' + money(n.valor) : '') + (n.det ? ' · ' + n.det : '') }));
-    capacitaciones.filter(c => c.empId === e.id).forEach(c => h.push({ f: c.fecha, t: '🎓 ' + c.curso + (c.horas ? ' · ' + c.horas + ' h' : '') + (c.entidad ? ' · ' + c.entidad : '') }));
+    todasCaps().filter(c => c.empId === e.id).forEach(c => h.push({ f: c.fecha, t: '🎓 ' + c.curso + (c.horas ? ' · ' + c.horas + ' h' : '') + (c.entidad ? ' · ' + c.entidad : '') }));
     if (e.estado === 'retirado' && e.retiro) h.push({ f: e.retiro, t: '⚪ Retiro' });
     return h.sort((a, b) => (a.f < b.f ? 1 : -1));
   }
@@ -1247,7 +1326,7 @@
   }
   function imprimirHojaVida() {
     const e = carEmp; if (!e) return;
-    const docs = DOCUMENTOS.map(([k, l]) => `<li>${(e.docs || {})[k] ? '☑' : '☐'} ${l}</li>`).join('');
+    const docs = DOCUMENTOS.map(([k, l]) => `<li>${docsDe(e)[k] ? '☑' : '☐'} ${l}</li>`).join('');
     const hist = historial(e).map(x => `<tr><td>${fechaTxt(x.f)}</td><td>${esc(x.t)}</td></tr>`).join('');
     const w = window.open('', '_blank'); if (!w) { avisoFlotante('Permita las ventanas emergentes para imprimir.'); return; }
     w.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Hoja de vida — ${esc(e.nombre)}</title>
@@ -1327,7 +1406,7 @@
     d.cursos.slice(0, 2).forEach((c, i) => capacitaciones.push({ id: nuevoId('c'), empId: e.id, curso: (catalogo[ESP] || [])[i + 1] ? catalogo[ESP][i + 1].nombre : c, fecha: hace(6 + i), horas: [20, 16][i], entidad: 'Entidad de formación', vence: '', cert: true }));
     ausencias.push({ id: nuevoId('a'), empId: e.id, tipo: 'vacaciones', desde: hace(4), hasta: hace(4).slice(0, 8) + '15', dias: 5, notas: 'Vacaciones de mitad de año' });
     guardar(); render();
-    hojaDeVidaPNG(d).then(blob => tx('readwrite').then(st => pedir(st.put({ id: nuevoId('f'), empId: e.id, docKey: 'hv', nombre: 'Hoja de vida - ' + d.nombre + ' (ejemplo).png', tipo: 'image/png', tamano: blob.size, fecha: isoHoy(), blob }))))
+    hojaDeVidaPNG(d).then(blob => guardarArchivo(e.id, 'hv', 'Hoja de vida - ' + d.nombre + ' (ejemplo).png', blob))
       .catch(() => {}).then(() => {
         verTab('hojas'); abrirCarpeta(e.id);
         Animo.celebrar({ emoji: '📁', titulo: '¡Ejemplo listo!', sub: 'Toque el archivo de la hoja de vida para verla', grande: true });
@@ -1383,7 +1462,7 @@
     }, {
       nombre: 'Cursos y capacitaciones',
       columnas: ['Fecha', 'Empleado', 'Curso', 'Horas', 'Entidad', 'Certificado', 'Vence'],
-      filas: deEstos(capacitaciones).sort(porFecha).map(c => { const k = (catalogo[ESP] || []).find(x => x.nombre.toLowerCase() === (c.curso || '').toLowerCase()), vence = c.vence || (k ? sumarMeses(c.fecha, k.meses) : '');
+      filas: deEstos(todasCaps()).sort(porFecha).map(c => { const k = (catalogo[ESP] || []).find(x => x.nombre.toLowerCase() === (c.curso || '').toLowerCase()), vence = c.vence || (k ? sumarMeses(c.fecha, k.meses) : '');
         return [c.fecha, nombreEmp(c.empId), c.curso || '', Number(c.horas) || '', c.entidad || '', c.cert ? 'Sí' : 'No', vence || 'No vence']; }),
     });
     // Documentos de la carpeta: solo si están entregados y el nombre y la fecha del archivo
@@ -1392,7 +1471,7 @@
       emps.forEach((e, i) => {
         const arch = (todos && todos[i]) || [];
         DOCUMENTOS.concat([['otro', 'Otros documentos']]).forEach(([k, lbl]) => {
-          const fs = arch.filter(a => a.docKey === k), ok = k !== 'otro' && (e.docs || {})[k];
+          const fs = arch.filter(a => a.docKey === k), ok = k !== 'otro' && docsDe(e)[k];
           if (fs.length) fs.forEach(a => filas.push([e.nombre, lbl, 'Sí', a.nombre || '', a.fecha || '']));
           else if (k !== 'otro') filas.push([e.nombre, lbl, ok ? 'Sí' : 'No', ok ? '(sin archivo digital)' : '', '']);
         });
@@ -1409,6 +1488,7 @@
   if (ghAbierto()) document.getElementById('candado').style.display = 'none'; else prepararCandado();
   cargar();
   render();
+  setTimeout(pasarANube, 2000);   // archivos que quedaron solo en este aparato → a la nube
   // Desde Ajustes → Datos de prueba: "Poner ejemplo"
   if (new URLSearchParams(location.search).get('ejemplo') === '1') setTimeout(cargarEjemploHV, 300);
   // Saludo del día: cumpleaños o aniversario de hoy

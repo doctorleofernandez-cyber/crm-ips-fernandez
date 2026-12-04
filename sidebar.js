@@ -118,6 +118,63 @@ Object.keys(NIVELES_ROL).forEach(function (r) { PERMISOS[r] = Object.keys(NIVELE
     if (cambio) localStorage.setItem('usuarios_sistema', JSON.stringify(users));
   } catch (e) {}
 })();
+/* ════════ ACCESO EN LA NUBE (lo que de verdad protege los datos) ════════
+   Con los permisos de cada usuario se calcula qué módulos de la nube puede VER y
+   cuáles puede CAMBIAR. Solo el dueño lo envía a la nube (tabla permitidos); las
+   reglas de la base (supabase/separar-datos.sql) hacen que se cumpla. */
+var ESPACIO_MODULO = { metas: 'ips', ajustes_ips: 'ips', laboratorio: 'lab', ajustes_lab: 'lab', talento: 'gh', ajustes_gh: 'gh',
+  mkt: 'mkt', ajustes_mkt: 'mkt', fac: 'fac', ajustes_fac: 'fac', con: 'con', ajustes_con: 'con' };
+var ADMIN_DE = { admin: 'ips', admin_lab: 'lab', admin_gh: 'gh', admin_mkt: 'mkt', admin_fac: 'fac', admin_con: 'con' };
+function nivelDeUsuario(u, k) {
+  if (u.owner) return 'editar';
+  var nr = NIVELES_ROL[u.rol] || {};
+  if (!(u.permisos ? u.permisos[k] : nr[k])) return '';
+  if (ADMIN_DE[u.rol] && ADMIN_DE[u.rol] === ESPACIO_MODULO[k]) return 'editar';
+  return (u.niveles && u.niveles[k]) || nr[k] || 'ver';
+}
+window.accesoDeUsuario = function (u) {
+  var leer = [], editar = [];
+  function poner(l, x) { if (l.indexOf(x) === -1) l.push(x); }
+  TODOS_MODULOS.forEach(function (k) {
+    var n = nivelDeUsuario(u, k), esp = ESPACIO_MODULO[k];
+    if (!n || !esp) return;
+    if (n === 'editar') { poner(editar, esp); if (k.indexOf('ajustes_') === 0) poner(editar, 'ajustes'); }
+    else poner(leer, esp);
+  });
+  leer = leer.filter(function (x) { return editar.indexOf(x) === -1; });
+  return { leer: leer.sort(), editar: editar.sort() };
+};
+/* El dueño mantiene al día el acceso de cada usuario en la nube (solo si algo cambió). */
+window.sincronizarAccesos = function (forzar) {
+  if (!window.Nube || !Nube.permitir || !window.esDuenoActual || !window.esDuenoActual()) return;
+  var s = Nube.sesion && Nube.sesion(); if (!s || !s.access_token) return;
+  var users; try { users = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]'); } catch (e) { return; }
+  if (!Array.isArray(users)) return;
+  var lista = users.filter(function (u) { return !u.owner && u.email && /@/.test(u.email); })
+    .map(function (u) { return { email: u.email.toLowerCase().trim(), nombre: u.nombre || '', acceso: window.accesoDeUsuario(u) }; });
+  // Un correo con varios usuarios (raro): se suman sus accesos
+  var porCorreo = {};
+  lista.forEach(function (x) {
+    var y = porCorreo[x.email];
+    if (!y) { porCorreo[x.email] = x; return; }
+    y.acceso.editar = y.acceso.editar.concat(x.acceso.editar.filter(function (m) { return y.acceso.editar.indexOf(m) === -1; })).sort();
+    y.acceso.leer = y.acceso.leer.concat(x.acceso.leer.filter(function (m) { return y.acceso.leer.indexOf(m) === -1; }))
+      .filter(function (m) { return y.acceso.editar.indexOf(m) === -1; }).sort();
+  });
+  var correos = Object.keys(porCorreo).sort();
+  var firma = JSON.stringify(correos.map(function (c) { return [c, porCorreo[c].acceso]; }));
+  if (!forzar && localStorage.getItem('nube_acceso_firma') === firma) return;
+  var faltan = correos.length, fallo = false;
+  if (!faltan) { localStorage.setItem('nube_acceso_firma', firma); return; }
+  correos.forEach(function (c) {
+    Nube.permitir(c, porCorreo[c].nombre, function (err, info) {
+      if (err || (info && info.sinAcceso)) fallo = true;   // sin las reglas nuevas en la base: se reintenta después
+      if (--faltan === 0 && !fallo) localStorage.setItem('nube_acceso_firma', firma);
+    }, porCorreo[c].acceso);
+  });
+};
+window.addEventListener('load', function () { setTimeout(function () { window.sincronizarAccesos(false); }, 2500); });
+
 /* Lista de módulos permitidos para el usuario que inició sesión.
    Usa los permisos individuales del usuario; si no, cae al rol. */
 function permisosActuales() {

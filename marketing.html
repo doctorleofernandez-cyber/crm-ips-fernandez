@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8" />
-  <script src="nube.js?v=4"></script>
+  <script src="nube.js?v=5"></script>
   <script src="descargas.js?v=3"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Marketing | IPS Fernández O&M</title>
@@ -393,7 +393,7 @@
     if (ESP === 'lab') document.getElementById('labProy').style.display = '';
   })();
   </script>
-  <script src="sidebar.js?v=39"></script>
+  <script src="sidebar.js?v=40"></script>
   <script src="animo.js?v=17"></script>
   <script>
   /* ════════ MÓDULO DE MARKETING ════════
@@ -732,10 +732,20 @@
   const esEventoP = (p) => !!p && (p.canal === 'eventos' || p.tipo === 'evento');
   const escM = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const DIP_MAX_MB = 10;
+  const MC_KEY = 'mkt_cursos';   // cursos de congresos y cursos que ve Gestión Humana (de Marketing)
   let dip = { asis: new Set(), diplomas: {}, pend: {}, quien: null };
+  /* Personal de Gestión Humana: la nube entrega solo nombres (sin salarios ni datos personales) */
+  let personalNube = null;
+  function cargarPersonal() {
+    if (!window.Nube || !Nube.rpc) return;
+    Nube.rpc('personal_basico', {}, (err, d) => {
+      if (!err && Array.isArray(d)) { personalNube = d; if (document.getElementById('ovPieza').classList.contains('open')) pintarDiplomas(); }
+    });
+  }
   function empleadosGH() {
-    try { return (JSON.parse(localStorage.getItem('gh_empleados')) || []).filter(e => (e.espacio || 'ips') === ESP && e.estado !== 'retirado').sort((a, b) => (a.nombre || '').localeCompare(b.nombre || '')); }
-    catch (e) { return []; }
+    let l = personalNube && personalNube.length ? personalNube : null;
+    if (!l) { try { l = JSON.parse(localStorage.getItem('gh_empleados')) || []; } catch (e) { l = []; } }
+    return l.filter(e => e && (e.espacio || 'ips') === ESP && e.estado !== 'retirado').sort((a, b) => (a.nombre || '').localeCompare(b.nombre || ''));
   }
   function prepararDiplomas(p) {
     dip = { asis: new Set((p && p.asistentes) || []), diplomas: Object.assign({}, (p && p.diplomas) || {}), pend: {}, quien: null };
@@ -751,13 +761,13 @@
     document.getElementById('dipLista').innerHTML = emps.length ? emps.map(e => {
       const nuevo = dip.pend[e.id], d = dip.diplomas[e.id];
       const arch = nuevo ? `📜 ${escM(nuevo.name)} <span style="color:#8a867c">(se guarda al dar Guardar)</span>`
-        : (d ? `📜 <a href="#" onclick="verDiploma('${d.id}');return false">${escM(d.nombre)}</a>` : '');
-      return `<div class="dip-fila"><label><input type="checkbox" ${dip.asis.has(e.id) ? 'checked' : ''} onchange="marcarAsistente('${e.id}', this.checked)" /> ${escM(e.nombre)}</label>
-        <span class="dip-arch">${arch}</span><button type="button" onclick="pedirDiploma('${e.id}')">⬆️ ${d || nuevo ? 'Cambiar' : 'Diploma'}</button></div>`;
+        : (d ? `📜 <a href="#" onclick="verDiploma('${escM(e.id)}');return false">${escM(d.nombre)}</a>` : '');
+      return `<div class="dip-fila"><label><input type="checkbox" ${dip.asis.has(e.id) ? 'checked' : ''} onchange="marcarAsistente('${escM(e.id)}', this.checked)" /> ${escM(e.nombre)}</label>
+        <span class="dip-arch">${arch}</span><button type="button" onclick="pedirDiploma('${escM(e.id)}')">⬆️ ${d || nuevo ? 'Cambiar' : 'Diploma'}</button></div>`;
     }).join('') : '<div style="font-size:12.5px;color:#8a867c;padding:6px 0">No hay personal activo de ' + (ESP === 'lab' ? 'el laboratorio' : 'la clínica') + ' en Gestión Humana. Agréguelo allá para poder marcar asistentes.</div>';
     document.getElementById('dipNota').textContent = document.getElementById('pEstado').value === 'publicado'
       ? '✔ Al guardar, el curso queda registrado en Gestión Humana para cada asistente.'
-      : 'ℹ️ El curso se registra en Gestión Humana cuando el estado sea "Publicado" (ya se hizo). Los diplomas sí se guardan en la carpeta al dar Guardar.';
+      : 'ℹ️ El curso se registra en Gestión Humana cuando el estado sea "Publicado" (ya se hizo). Los diplomas sí se guardan al dar Guardar.';
   }
   function marcarAsistente(empId, si) { if (si) dip.asis.add(empId); else dip.asis.delete(empId); }
   function pedirDiploma(empId) { dip.quien = empId; const i = document.getElementById('dipArchivo'); i.value = ''; i.click(); }
@@ -766,7 +776,7 @@
     if (f.size > DIP_MAX_MB * 1048576) { alert('El archivo pesa más de ' + DIP_MAX_MB + ' MB. Suba una versión más liviana.'); return; }
     dip.pend[dip.quien] = f; dip.asis.add(dip.quien); pintarDiplomas();
   }
-  /* Base de archivos de Gestión Humana (la misma que usa la carpeta del empleado) */
+  /* Diplomas viejos guardados solo en este aparato (antes de los archivos en la nube) */
   function dbGH() {
     return new Promise((ok, mal) => {
       const r = indexedDB.open('gh_archivos', 1);
@@ -776,48 +786,66 @@
   }
   function almacenGH(modo) { return dbGH().then(db => db.transaction('archivos', modo).objectStore('archivos')); }
   const pedirIDB = (req) => new Promise((ok, mal) => { req.onsuccess = () => ok(req.result); req.onerror = () => mal(req.error); });
-  function verDiploma(id) {
-    almacenGH('readonly').then(st => pedirIDB(st.get(id))).then(a => {
-      if (!a) { alert('Este diploma está guardado en el aparato donde se subió. Ábralo desde ese aparato, o súbalo de nuevo aquí.'); return; }
+  const hayNubeArchivos = () => !!(window.Nube && Nube.archivos && Nube.sesion && Nube.sesion());
+  function verDiploma(empId) {
+    const d = dip.diplomas[empId]; if (!d) return;
+    if (d.ruta) { Nube.archivos.abrir(d.ruta, d.nombre).catch(() => alert('No se pudo abrir el diploma. Revise la conexión a internet.')); return; }
+    almacenGH('readonly').then(st => pedirIDB(st.get(d.id))).then(a => {
+      if (!a) { alert('Este diploma quedó guardado en el aparato donde se subió. Ábralo desde ese aparato para pasarlo a la nube.'); return; }
       const url = URL.createObjectURL(a.blob), w = window.open(url, '_blank');
       if (!w) { const l = document.createElement('a'); l.href = url; l.download = a.nombre; document.body.appendChild(l); l.click(); l.remove(); }
       setTimeout(() => URL.revokeObjectURL(url), 60000);
     }).catch(() => alert('No se pudo abrir el diploma en este aparato.'));
   }
-  /* Guarda los diplomas nuevos en la carpeta del empleado */
+  /* Sube los diplomas nuevos a la nube (carpeta mkt/diplomas). Gestión Humana los ve en
+     Cursos y capacitaciones y en la carpeta del empleado. */
   function guardarDiplomasPendientes(pieza) {
-    const hoy = new Date(), fh = hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0');
     const ids = Object.keys(dip.pend); if (!ids.length) return Promise.resolve(0);
-    return almacenGH('readwrite').then(st => Promise.all(ids.map(empId => {
+    if (!hayNubeArchivos()) return Promise.reject(new Error('sin-nube'));
+    return Promise.all(ids.map(empId => {
       const f = dip.pend[empId], viejo = (pieza.diplomas || {})[empId];
-      const reg = { id: 'f' + Date.now() + Math.random().toString(36).slice(2, 6), empId, docKey: 'titulos', nombre: f.name, tipo: f.type, tamano: f.size, fecha: fh, blob: f, origen: pieza.id, curso: pieza.titulo };
-      return pedirIDB(st.put(reg)).then(() => { if (viejo && viejo.id) return pedirIDB(st.delete(viejo.id)).catch(() => {}); }).then(() => {
-        pieza.diplomas = pieza.diplomas || {}; pieza.diplomas[empId] = { id: reg.id, nombre: f.name };
+      const ruta = Nube.archivos.ruta('mkt', 'diplomas', pieza.id, empId + '-' + Date.now() + '-' + f.name);
+      return Nube.archivos.subir(ruta, f).then(() => {
+        if (viejo && viejo.ruta) Nube.archivos.borrar(viejo.ruta).catch(() => {});
+        pieza.diplomas = pieza.diplomas || {};
+        pieza.diplomas[empId] = { nombre: f.name, ruta, fecha: new Date().toISOString().slice(0, 10) };
       });
-    }))).then(() => {
-      // La carpeta del empleado queda con "Títulos y certificados" entregado
-      try {
-        const emps = JSON.parse(localStorage.getItem('gh_empleados')) || [];
-        ids.forEach(id => { const e = emps.find(x => x.id === id); if (e) { e.docs = e.docs || {}; e.docs.titulos = true; } });
-        localStorage.setItem('gh_empleados', JSON.stringify(emps));
-      } catch (e) {}
-      return ids.length;
+    })).then(() => ids.length);
+  }
+  /* Pasa a la nube los diplomas que habían quedado solo en este aparato */
+  function pasarDiplomasViejos() {
+    if (!hayNubeArchivos() || typeof puedeEditar === 'function' && !puedeEditar('mkt')) return;
+    const viejos = [];
+    contenido.forEach(p => Object.keys(p.diplomas || {}).forEach(empId => { const d = p.diplomas[empId]; if (d && d.id && !d.ruta) viejos.push([p, empId, d]); }));
+    if (!viejos.length) return;
+    almacenGH('readonly').then(st => Promise.all(viejos.map(([p, empId, d]) => pedirIDB(st.get(d.id)).then(a => a && Nube.archivos.subir(Nube.archivos.ruta('mkt', 'diplomas', p.id, empId + '-' + d.id + '-' + a.nombre), a.blob)
+      .then(() => { p.diplomas[empId] = { nombre: a.nombre, ruta: Nube.archivos.ruta('mkt', 'diplomas', p.id, empId + '-' + d.id + '-' + a.nombre), fecha: a.fecha }; return d.id; }))
+      .catch(() => null))))
+      .then(listos => {
+        const ok = listos.filter(Boolean); if (!ok.length) return;
+        guardar(); reconstruirCursos(); render();
+        almacenGH('readwrite').then(st => ok.forEach(id => st.delete(id))).catch(() => {});
+      }).catch(() => {});
+  }
+  /* Cursos para Gestión Humana: uno por asistente de cada congreso o curso ya hecho ("Publicado").
+     Marketing escribe solo su propia lista (mkt_cursos); Gestión Humana la lee. */
+  function cursosDePieza(p) {
+    if (!esEventoP(p) || p.estado !== 'publicado') return [];
+    return (p.asistentes || []).map(empId => {
+      const d = (p.diplomas || {})[empId];
+      return { id: p.id + ':' + empId, origen: p.id, espacio: ESP, empId, curso: p.titulo, fecha: p.fecha, horas: Number(p.horas) || 0,
+               entidad: p.entidad || '', cert: !!d, archivo: d && d.ruta ? { ruta: d.ruta, nombre: d.nombre, fecha: d.fecha || '' } : null };
     });
   }
-  /* Deja los cursos de Gestión Humana al día con la publicación */
+  function reconstruirCursos() {
+    let l; try { l = JSON.parse(localStorage.getItem(MC_KEY)) || []; } catch (e) { l = []; }
+    const otros = l.filter(c => c.espacio !== ESP), nuevos = otros.concat(...contenido.map(cursosDePieza));
+    if (JSON.stringify(nuevos) !== JSON.stringify(l)) localStorage.setItem(MC_KEY, JSON.stringify(nuevos));
+  }
   function enlazarConGH(pieza, quitar) {
-    let caps; try { caps = JSON.parse(localStorage.getItem('gh_capacitaciones')) || []; } catch (e) { caps = []; }
-    const asis = (!quitar && esEventoP(pieza) && pieza.estado === 'publicado') ? (pieza.asistentes || []) : [];
-    const antes = JSON.stringify(caps);
-    caps = caps.filter(c => c.origen !== pieza.id || asis.includes(c.empId));
-    asis.forEach(empId => {
-      const d = (pieza.diplomas || {})[empId];
-      const datos = { curso: pieza.titulo, fecha: pieza.fecha, horas: Number(pieza.horas) || 0, entidad: pieza.entidad || '', cert: !!d, archivoId: d ? d.id : '', origen: pieza.id, deMarketing: true };
-      const c = caps.find(x => x.origen === pieza.id && x.empId === empId);
-      if (c) Object.assign(c, datos); else caps.push(Object.assign({ id: 'c' + Date.now() + Math.random().toString(36).slice(2, 5), empId, vence: '' }, datos));
-    });
-    if (JSON.stringify(caps) !== antes) localStorage.setItem('gh_capacitaciones', JSON.stringify(caps));
-    return asis.length;
+    if (quitar) contenido = contenido.filter(x => x.id !== pieza.id);
+    reconstruirCursos();
+    return cursosDePieza(pieza).length;
   }
   function htmlDiplomas(p) {
     const n = (p.asistentes || []).length, d = Object.keys(p.diplomas || {}).filter(k => (p.asistentes || []).includes(k)).length;
@@ -995,7 +1023,7 @@
     const piezaGuardada = pieza;
     guardar(); cerrar('ovPieza'); render();
     guardarDiplomasPendientes(piezaGuardada)
-      .catch(() => { alert('No se pudieron guardar los diplomas en este aparato (¿espacio lleno o navegación privada?). El resto quedó guardado.'); return 0; })
+      .catch(() => { alert('No se pudieron subir los diplomas a la nube (revise internet e intente de nuevo). El resto quedó guardado.'); return 0; })
       .then(() => { guardar(); enlazarConGH(piezaGuardada); render(); });
     if (!id && datos.estado !== 'publicado') Animo.celebrar({ emoji: '🗓️', titulo: '¡Publicación planeada!', sub: datos.titulo });
     else animarPieza(pieza, antes);
@@ -1093,6 +1121,9 @@
   /* ── Arranque ── */
   cargar();
   render();
+  cargarPersonal();
+  if (typeof puedeEditar !== 'function' || puedeEditar('mkt')) reconstruirCursos();
+  setTimeout(pasarDiplomasViejos, 1500);
   </script>
 </body>
 </html>

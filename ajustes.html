@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8" />
-  <script src="nube.js?v=4"></script>
+  <script src="nube.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Ajustes | IPS Fernández O&M</title>
   <script src="tema.js?v=4"></script>
@@ -1742,7 +1742,15 @@
       if (cambio) guardarUsuarios(u);
       return u;
     }
-    function guardarUsuarios(u) { localStorage.setItem('usuarios_sistema', JSON.stringify(u)); }
+    function guardarUsuarios(u) {
+      localStorage.setItem('usuarios_sistema', JSON.stringify(u));
+      // El acceso de cada usuario en la nube se actualiza solo (solo el dueño puede)
+      if (window.sincronizarAccesos) setTimeout(() => window.sincronizarAccesos(false), 600);
+    }
+    function accesoNubeDe(email) {
+      const x = cargarUsuarios().find(y => (y.email || '').toLowerCase().trim() === email);
+      return x && window.accesoDeUsuario ? window.accesoDeUsuario(x) : undefined;
+    }
 
     /* Un selector por módulo: Sin acceso / Solo ver / Puede editar */
     function renderPermisosToggles(contId, niveles, disabled) {
@@ -1902,6 +1910,7 @@
       if (!email) { showToast('Usuario guardado'); return; }
       if (!puedoAutorizar()) { showToast('Usuario guardado. Solo el Dr. Leo puede autorizar su entrada.'); return; }
       Nube.permitir(email, nombre, function (err) {
+        if (!err) localStorage.removeItem('nube_acceso_firma');
         if (err) { showToast('Usuario guardado, pero no se pudo autorizar su correo (revise internet e intente de nuevo).'); return; }
         if (!clave) { showToast('✅ Autorizado. Que entre con su correo y toque «¿Primera vez? Crear mi clave».'); return; }
         Nube.crearAcceso(email, clave, function (err2, datos) {
@@ -1911,7 +1920,7 @@
           if (datos && !datos.access_token) showToast('✅ Listo. Le llegó un correo para confirmar; después entra con su correo y esta clave.');
           else showToast('✅ Listo. Ya puede entrar con su correo y esta clave.');
         });
-      });
+      }, accesoNubeDe(email));
     }
     function marcarNube(email) {
       const u = cargarUsuarios(); let cambio = false;
@@ -1921,6 +1930,7 @@
     /* Autoriza en silencio a los usuarios que ya estaban creados antes de esta conexión */
     function autorizarExistentes() {
       if (!puedoAutorizar()) return;
+      if (window.sincronizarAccesos) { window.sincronizarAccesos(true); return; }
       cargarUsuarios().forEach(x => { if (!x.owner && x.email && /@/.test(x.email)) Nube.permitir(x.email, x.nombre); });
     }
     function eliminarUsuario(id) {
@@ -1985,7 +1995,8 @@
         return;
       }
       if (ESP === 'gh') {
-        ['gh_empleados', 'gh_ausencias', 'gh_permisos', 'gh_novedades', 'gh_capacitaciones', 'gh_cursos'].forEach(k => localStorage.removeItem(k));
+        try { (JSON.parse(localStorage.getItem('gh_documentos') || '[]') || []).forEach(d => { if (d.ruta && window.Nube && Nube.archivos) Nube.archivos.borrar(d.ruta).catch(() => {}); }); } catch (e) {}
+        ['gh_empleados', 'gh_ausencias', 'gh_permisos', 'gh_novedades', 'gh_capacitaciones', 'gh_cursos', 'gh_documentos'].forEach(k => localStorage.removeItem(k));
         try { indexedDB.deleteDatabase('gh_archivos'); } catch (e) {}
         showToast('Gestión Humana: datos limpios (empleados, documentos e historial)');
         setTimeout(() => { window.location.reload(); }, 1200);
@@ -2034,7 +2045,8 @@
       if (!ej.length) { showToast('No hay empleados de ejemplo'); return; }
       if (!confirm('¿Quitar ' + ej.length + ' empleado(s) de ejemplo con sus documentos e historial?')) return;
       localStorage.setItem('gh_empleados', JSON.stringify(emp.filter(e => !e.ejemplo)));
-      ['gh_ausencias', 'gh_permisos', 'gh_novedades', 'gh_capacitaciones'].forEach(k => { try { localStorage.setItem(k, JSON.stringify((JSON.parse(localStorage.getItem(k) || '[]') || []).filter(x => !ej.includes(x.empId)))); } catch (e) {} });
+      try { (JSON.parse(localStorage.getItem('gh_documentos') || '[]') || []).forEach(d => { if (ej.includes(d.empId) && d.ruta && window.Nube && Nube.archivos) Nube.archivos.borrar(d.ruta).catch(() => {}); }); } catch (e) {}
+      ['gh_ausencias', 'gh_permisos', 'gh_novedades', 'gh_capacitaciones', 'gh_documentos'].forEach(k => { try { localStorage.setItem(k, JSON.stringify((JSON.parse(localStorage.getItem(k) || '[]') || []).filter(x => !ej.includes(x.empId)))); } catch (e) {} });
       try { const r = indexedDB.open('gh_archivos', 1); r.onsuccess = () => { try { const st = r.result.transaction('archivos', 'readwrite').objectStore('archivos'); st.openCursor().onsuccess = (ev) => { const c = ev.target.result; if (c) { if (ej.includes(c.value.empId)) c.delete(); c.continue(); } }; } catch (e) {} }; } catch (e) {}
       showToast('Ejemplos de Gestión Humana quitados');
     }
@@ -2276,7 +2288,7 @@
       setTimeout(() => t.classList.remove('show'), 2800);
     }
   </script>
-  <script src="sidebar.js?v=39"></script>
+  <script src="sidebar.js?v=40"></script>
   <script>cargarCorreos();</script>
   <script src="animo.js?v=17"></script>
 </body>

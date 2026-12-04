@@ -96,7 +96,7 @@
       subiendo = false;
       if (fallo) {
         // Devolver a la cola para reintentar
-        claves.forEach(function (k) { if (!(k in pendientes)) pendientes[k] = lote[k]; });
+        claves.forEach(function (k) { if (!(k in pendientes) && !negadasEnSesion[k]) pendientes[k] = lote[k]; });
         escribirJSON(LS, 'nube_pendientes', pendientes);
         if (fallo === 401) renovar(false, function (ok) { if (ok) subir_(); });
         else setTimeout(subir_, 20000);
@@ -110,8 +110,33 @@
       alFinal && alFinal(!fallo);
     };
     if (!faltan) { subiendo = false; return; }
-    if (filas.length) pedir('POST', TABLA + '?on_conflict=clave', filas, { prefer: 'resolution=merge-duplicates,return=minimal' }, false, terminado);
+    if (filas.length) subirFilas(filas, terminado);
     borrar.forEach(function (k) { pedir('DELETE', TABLA + '?clave=eq.' + encodeURIComponent(k), null, { prefer: 'return=minimal' }, false, terminado); });
+  }
+
+  /* Sube un grupo de datos. Si la nube rechaza alguno porque esta persona no tiene
+     permiso en ese módulo (403), se reintenta uno por uno y los no permitidos se
+     descartan (no se reintentan) y se vuelve a traer de la nube la versión buena. */
+  var POST_DATOS = TABLA + '?on_conflict=clave', PREFER_DATOS = { prefer: 'resolution=merge-duplicates,return=minimal' };
+  var negadasEnSesion = {};
+  function descartar(claves) {
+    if (!claves.length) return;
+    claves.forEach(function (k) { negadasEnSesion[k] = 1; delete pendientes[k]; });
+    escribirJSON(LS, 'nube_pendientes', pendientes);
+    setTimeout(function () { traer(false); }, 300);
+  }
+  function subirFilas(filas, cb) {
+    pedir('POST', POST_DATOS, filas, PREFER_DATOS, false, function (r) {
+      if (r.status !== 403) { cb(r); return; }
+      if (filas.length === 1) { descartar([filas[0].clave]); cb({ ok: true, status: 200 }); return; }
+      var faltan = filas.length, malos = [], otro = null;
+      filas.forEach(function (f) {
+        pedir('POST', POST_DATOS, [f], PREFER_DATOS, false, function (r2) {
+          if (r2.status === 403) malos.push(f.clave); else if (!r2.ok) otro = r2;
+          if (--faltan === 0) { descartar(malos); cb(otro || { ok: true, status: 200 }); }
+        });
+      });
+    });
   }
 
   /* Interceptar lo que guardan las páginas */
@@ -194,6 +219,24 @@
   window.addEventListener('pagehide', function () { subir_(); });
   window.addEventListener('online', function () { subir_(); });
 
+  /* Petición de archivos (con renovación de la sesión si venció) */
+  function pedirArchivo(metodo, ruta, blob, reintento) {
+    var s = sesion(); if (!s || !s.access_token) return Promise.reject(new Error('sin-sesion'));
+    var enc = String(ruta).split('/').map(encodeURIComponent).join('/');
+    var url = URL_SB + '/storage/v1/object/' + (metodo === 'GET' ? 'authenticated/' : '') + 'archivos/' + enc;
+    var h = { apikey: CLAVE_PUBLICA, Authorization: 'Bearer ' + s.access_token };
+    if (blob) { h['Content-Type'] = blob.type || 'application/octet-stream'; h['x-upsert'] = 'true'; }
+    return fetch(url, { method: metodo, headers: h, body: blob || undefined }).then(function (r) {
+      if (r.ok) return r;
+      if ((r.status === 401 || r.status === 400) && !reintento) {
+        return new Promise(function (ok, mal) {
+          renovar(false, function (bien) { if (bien) pedirArchivo(metodo, ruta, blob, true).then(ok, mal); else mal(new Error('sesion')); });
+        });
+      }
+      var e = new Error('archivo-' + r.status); e.status = r.status; throw e;
+    });
+  }
+
   /* ── Funciones para la entrada y Ajustes ── */
   window.Nube = {
     sesion: sesion,
@@ -231,9 +274,45 @@
     tengoPermiso: function (cb) {
       pedir('POST', URL_SB + '/rest/v1/rpc/es_permitido', {}, null, false, function (r) { cb(r.ok ? r.datos === true : null); });
     },
-    permitir: function (email, nombre, cb) {
-      pedir('POST', URL_SB + '/rest/v1/permitidos?on_conflict=email', [{ email: String(email).toLowerCase().trim(), nombre: nombre || '' }],
-        { prefer: 'resolution=merge-duplicates,return=minimal' }, false, function (r) { cb && cb(r.ok ? null : (r.status || 'red')); });
+    /* Autoriza un correo. acceso = { leer: [...], editar: [...] } con los módulos que el
+       dueño le asignó (ips, lab, fac, con, mkt, gh y 'ajustes'). Si la base todavía no
+       tiene esas columnas (antes de correr separar-datos.sql), autoriza sin ellas. */
+    permitir: function (email, nombre, cb, acceso) {
+      var fila = { email: String(email).toLowerCase().trim(), nombre: nombre || '' };
+      if (acceso) { fila.leer = acceso.leer || []; fila.editar = acceso.editar || []; }
+      var url = URL_SB + '/rest/v1/permitidos?on_conflict=email', pref = { prefer: 'resolution=merge-duplicates,return=minimal' };
+      pedir('POST', url, [fila], pref, false, function (r) {
+        if (!r.ok && acceso && r.status === 400 && /leer|editar|column/i.test(JSON.stringify(r.datos || ''))) {
+          pedir('POST', url, [{ email: fila.email, nombre: fila.nombre }], pref, false, function (r2) { cb && cb(r2.ok ? null : (r2.status || 'red'), { sinAcceso: true }); });
+          return;
+        }
+        cb && cb(r.ok ? null : (r.status || 'red'));
+      });
+    },
+    /* Llama una función de la base (por ejemplo 'personal_basico') */
+    rpc: function (nombre, args, cb) {
+      pedir('POST', URL_SB + '/rest/v1/rpc/' + nombre, args || {}, null, false, function (r) { cb(r.ok ? null : (r.status || 'red'), r.datos); });
+    },
+    /* Archivos en la nube (carpeta privada 'archivos'). Las reglas de quién puede ver o
+       subir cada archivo están en la base (separar-datos.sql). */
+    archivos: {
+      ruta: function () {
+        return Array.prototype.map.call(arguments, function (p) {
+          return String(p).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'archivo';
+        }).join('/');
+      },
+      subir: function (ruta, blob) { return pedirArchivo('POST', ruta, blob); },
+      bajar: function (ruta) { return pedirArchivo('GET', ruta).then(function (r) { return r.blob(); }); },
+      borrar: function (ruta) { return pedirArchivo('DELETE', ruta); },
+      abrir: function (ruta, nombre) {
+        var w = window.open('', '_blank');
+        return this.bajar(ruta).then(function (b) {
+          var url = URL.createObjectURL(b);
+          if (w) w.location.href = url;
+          else { var l = document.createElement('a'); l.href = url; l.download = nombre || 'archivo'; document.body.appendChild(l); l.click(); l.remove(); }
+          setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
+        }, function (e) { if (w) w.close(); throw e; });
+      }
     },
     quitarPermiso: function (email, cb) {
       pedir('DELETE', URL_SB + '/rest/v1/permitidos?email=eq.' + encodeURIComponent(String(email).toLowerCase().trim()), null, { prefer: 'return=minimal' }, false, function (r) { cb && cb(r.ok ? null : (r.status || 'red')); });
