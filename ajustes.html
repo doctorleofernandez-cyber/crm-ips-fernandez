@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8" />
-  <script src="nube.js?v=6"></script>
+  <script src="nube.js?v=7"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Ajustes | IPS Fernández O&M</title>
   <script src="tema.js?v=4"></script>
@@ -1969,7 +1969,7 @@
     function copiarInvitacion(id) {
       const x = cargarUsuarios().find(y => y.id === id); if (!x) return;
       const primerNombre = (x.nombre || '').split(' ')[0] || '';
-      const texto = 'Hola ' + primerNombre + ', ya tienes acceso al Sistema de Gestión Clínica Fernández.\n\n' +
+      const texto = 'Hola ' + primerNombre + ', ya tienes acceso al Sistema de Gestión Empresas Fernández.\n\n' +
         '1. Entra a: ' + ENLACE_SISTEMA + '\n' +
         '2. Escribe tu correo: ' + x.email + '\n' +
         '3. Toca «¿Primera vez? Crear mi clave» y escoge tu propia clave (mínimo 6 caracteres).\n\n' +

@@ -245,7 +245,7 @@
     copia: function () {
       var datos = {};
       for (var i = 0; i < LS.length; i++) { var k = LS.key(i); if (compartida(k)) datos[k] = getOrig.call(LS, k); }
-      return { sistema: 'Sistema de Gestión Clínica Fernández', tipo: 'copia-de-seguridad', version: 1,
+      return { sistema: 'Sistema de Gestión Empresas Fernández', tipo: 'copia-de-seguridad', version: 1,
                fecha: new Date().toISOString(), por: (sesion() || {}).email || '', datos: datos };
     },
     traer: function (cb) { traer(false, cb); },
