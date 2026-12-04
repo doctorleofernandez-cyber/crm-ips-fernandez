@@ -539,6 +539,11 @@
     .caja-cat span { font-size: 11.5px; background: rgba(180,154,98,0.1); color: #6b5a2e; padding: 5px 10px; border-radius: 14px; }
     .caja-hist { margin-top: 18px; }
     .caja-hist h4 { font-family: 'Playfair Display', serif; font-size: 16px; margin-bottom: 8px; color: #2b2a26; }
+    .caja-sel { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .caja-sel button { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; padding: 11px 14px; border-radius: 10px; border: 1.5px solid rgba(0,0,0,0.1); background: #fff; cursor: pointer; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; color: #2b2a26; }
+    .caja-sel button small { font-size: 11px; font-weight: 400; color: #8a867c; }
+    .caja-sel button.on { border-color: var(--dorado); background: rgba(180,154,98,0.1); box-shadow: 0 0 0 3px rgba(180,154,98,0.15); }
+    @media (max-width: 760px) { .caja-sel { grid-template-columns: 1fr; } }
     .btn-cancel {
       padding: 10px 20px;
       border-radius: 8px;
@@ -937,9 +942,18 @@
   <div class="overlay" id="overlay" onclick="cerrarOverlay(event)">
     <div class="modal">
       <button class="modal-close" onclick="cerrarModal()">✕</button>
-      <div class="modal-title">Nueva <span>Factura</span></div>
+      <div class="modal-title" id="facModalTit">Nueva <span>Factura</span></div>
 
       <form id="facturaForm" onsubmit="guardarFactura(event)">
+        <!-- ¿De qué caja se paga? -->
+        <div id="fCajaWrap" style="margin-bottom:16px">
+          <label style="font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#8a7444;display:block;margin-bottom:6px">¿De qué caja se paga?</label>
+          <div class="caja-sel">
+            <button type="button" class="libre" data-caja="mayor" onclick="elegirCaja('mayor')">🏦 Caja mayor<small>Factura de proveedor (cuenta del banco)</small></button>
+            <button type="button" class="libre" data-caja="menor" onclick="elegirCaja('menor')">💵 Caja menor<small>Gasto pequeño pagado en efectivo</small></button>
+          </div>
+          <div id="fCajaInfo" style="font-size:11.5px;color:#8a867c;margin-top:6px"></div>
+        </div>
         <div class="form-grid">
           <div class="form-group">
             <label>N° Factura</label>
@@ -969,11 +983,19 @@
             <label>Valor (COP)</label>
             <input type="number" id="fValor" placeholder="0" min="0" required />
           </div>
-          <div class="form-group">
+          <div class="form-group solo-mayor">
             <label>Vencimiento</label>
             <input type="date" id="fVencimiento" />
           </div>
-          <div class="form-group full">
+          <div class="form-group solo-menor" style="display:none">
+            <label for="fCat">Categoría</label>
+            <select id="fCat"><option>Papelería y oficina</option><option>Aseo y cafetería</option><option>Transporte y mensajería</option><option>Insumos menores</option><option>Mantenimiento y reparaciones</option><option>Atención a pacientes</option><option>Otros</option></select>
+          </div>
+          <div class="form-group full solo-menor" style="display:none">
+            <label for="fSop">Soporte (foto o PDF del recibo · opcional)</label>
+            <input type="file" id="fSop" accept="image/*,.pdf" />
+          </div>
+          <div class="form-group full solo-mayor">
             <label>Estado</label>
             <select id="fEstado">
               <option value="pendiente">Pendiente</option>
@@ -984,7 +1006,7 @@
         </div>
         <div class="modal-footer">
           <button type="button" class="btn-cancel" onclick="cerrarModal()">Cancelar</button>
-          <button type="submit" class="btn-guardar">Guardar Factura</button>
+          <button type="submit" class="btn-guardar" id="fGuardarBtn">Guardar Factura</button>
         </div>
       </form>
     </div>
@@ -1146,7 +1168,9 @@
       editandoId = null;
       document.getElementById('facturaForm').reset();
       inicializarFecha();
-      document.querySelector('.modal-title').innerHTML = 'Nueva <span>Factura</span>';
+      document.getElementById('facModalTit').innerHTML = 'Nueva <span>Factura</span>';
+      document.getElementById('fCajaWrap').style.display = '';
+      elegirCaja('mayor');
       document.getElementById('overlay').classList.add('open');
     }
 
@@ -1159,8 +1183,39 @@
     }
 
     // ── GUARDAR ──
+    /* Caja mayor = factura normal de proveedor · Caja menor = gasto en efectivo que resta del fondo */
+    let cajaElegida = 'mayor';
+    function elegirCaja(c) {
+      cajaElegida = c;
+      document.querySelectorAll('.caja-sel button').forEach(b => b.classList.toggle('on', b.dataset.caja === c));
+      document.querySelectorAll('#facturaForm .solo-mayor').forEach(el => el.style.display = c === 'mayor' ? '' : 'none');
+      document.querySelectorAll('#facturaForm .solo-menor').forEach(el => el.style.display = c === 'menor' ? '' : 'none');
+      document.getElementById('fGuardarBtn').textContent = c === 'menor' ? 'Guardar en caja menor' : 'Guardar Factura';
+      const num = document.getElementById('fNumero');
+      if (c === 'menor' && !editandoId && num.value && !num.dataset.auto) { num.dataset.auto = num.value; num.value = ''; }   // el consecutivo de facturas no se gasta en caja menor
+      if (c === 'mayor' && num.dataset.auto) { if (!num.value) num.value = num.dataset.auto; delete num.dataset.auto; }
+      num.required = c === 'mayor';
+      document.getElementById('fNumero').placeholder = c === 'menor' ? 'N° de recibo (opcional)' : 'FAC-0001';
+      document.getElementById('facModalTit').innerHTML = c === 'menor' ? 'Nuevo gasto de <span>caja menor</span>' : (editandoId ? 'Editar' : 'Nueva') + ' <span>Factura</span>';
+      const info = document.getElementById('fCajaInfo');
+      if (c === 'menor') {
+        const k = leerCaja(), saldo = (Number(k.fondo) || 0) - k.gastos.reduce((a, g) => a + (Number(g.valor) || 0), 0);
+        info.innerHTML = k.fondo ? 'Disponible en caja menor: <b style="color:' + (saldo <= 0 ? '#c0392b' : '#3f8a3f') + '">' + pesos(saldo) + '</b> de ' + pesos(k.fondo) : '⚠️ Todavía no se ha definido el fondo de caja menor (pestaña 💵 Caja menor → ⚙ Fondo y responsable).';
+      } else info.textContent = '';
+    }
+    function guardarComoCajaMenor() {
+      // Pasa los datos al registro de caja menor (mismo guardado, con soporte en la nube)
+      const set = (id, v) => document.getElementById(id).value = v;
+      set('cjId', ''); set('cjFecha', document.getElementById('fFecha').value); set('cjNum', document.getElementById('fNumero').value.trim());
+      set('cjBen', document.getElementById('fProveedor').value.trim()); set('cjDoc', document.getElementById('fDocumento').value.trim());
+      set('cjCon', document.getElementById('fConcepto').value.trim()); set('cjCat', document.getElementById('fCat').value); set('cjValor', document.getElementById('fValor').value);
+      const sop = document.getElementById('cjSop'); sop.value = ''; const f = document.getElementById('fSop').files; if (f && f.length) sop.files = f;
+      cerrarModal(); guardarGastoCaja(); mostrarTab('caja');
+    }
+
     function guardarFactura(e) {
       e.preventDefault();
+      if (cajaElegida === 'menor' && !editandoId) { guardarComoCajaMenor(); return; }
       const proveedor = document.getElementById('fProveedor').value.trim();
       const factura = {
         id:          editandoId || Date.now().toString(),
@@ -1223,7 +1278,8 @@
       document.getElementById('fConcepto').value  = f.concepto;
       document.getElementById('fValor').value     = f.valor;
       document.getElementById('fEstado').value    = f.estado;
-      document.querySelector('.modal-title').innerHTML = 'Editar <span>Factura</span>';
+      document.getElementById('facModalTit').innerHTML = 'Editar <span>Factura</span>';
+      elegirCaja('mayor'); document.getElementById('fCajaWrap').style.display = 'none';   // una factura ya guardada es de caja mayor
       document.getElementById('overlay').classList.add('open');
     }
 
