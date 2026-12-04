@@ -64,6 +64,7 @@
     .aviso-imp:hover { filter: brightness(0.97); }
 
     .salir { margin-top: 30px; }
+    .salir a { background: rgba(255,253,248,0.75); padding: 6px 14px; border-radius: 16px; }
     .salir a { font-size: 12.5px; color: var(--gris); text-decoration: none; transition: color 0.2s; }
     .salir a:hover { color: var(--dorado); }
 
@@ -77,39 +78,24 @@
     /* ════════ FONDOS DEL MENÚ PRINCIPAL (se escoge con 🎨 Fondo) ════════ */
     body::before { display: none; }
     #fondoCapa { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: #faf9f6; }
-    #fondoCapa .blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .85; will-change: transform; }
     .modulo { -webkit-backdrop-filter: blur(12px) saturate(1.15); backdrop-filter: blur(12px) saturate(1.15); }
 
-    /* 1) Mármol y oro */
-    body.f-marmol #fondoCapa { background: #f8f4ec url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1800' height='1100' viewBox='0 0 1800 1100' preserveAspectRatio='xMidYMid slice'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0018 0.0045' numOctaves='5' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.5 0 0 0 0 0.42 0 0 0 0.55 -0.18'/%3E%3C/filter%3E%3Cfilter id='v' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.0022 0.0065' numOctaves='5' seed='4'/%3E%3CfeColorMatrix type='luminanceToAlpha'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 0.9 0.05 0 0 0 0 0 0 0 0 0 0 0 0 0'/%3E%3C/feComponentTransfer%3E%3CfeComposite in='SourceGraphic' operator='in'/%3E%3C/filter%3E%3Crect width='1800' height='1100' filter='url(%23n)' opacity='.55'/%3E%3Crect width='1800' height='1100' fill='%23c4a259' filter='url(%23v)' opacity='.75'/%3E%3C/svg%3E") center / cover no-repeat; }
-    body.f-marmol #fondoCapa::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 30%, rgba(255,255,255,0.55), rgba(255,255,255,0) 60%), radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(120,95,50,0.12) 100%); }
-    body.f-marmol .modulo { background: rgba(255,255,255,0.8); border-color: rgba(196,162,89,0.35); box-shadow: 0 8px 28px rgba(110,85,40,0.12); }
+    /* Fotos de fondo (assets/fondos, Unsplash License) con un velo para que todo se lea bien */
+    body.f-seda #fondoCapa, body.f-oro #fondoCapa, body.f-marmol #fondoCapa { background-position: center; background-size: cover; background-repeat: no-repeat; }
+    body.f-seda #fondoCapa { background-image: url('assets/fondos/seda-champan.jpg'); }
+    body.f-oro #fondoCapa { background-image: url('assets/fondos/oro-liquido.jpg'); }
+    body.f-marmol #fondoCapa { background-image: url('assets/fondos/marmol-crema.jpg'); }
+    body.f-seda #fondoCapa::after, body.f-oro #fondoCapa::after, body.f-marmol #fondoCapa::after { content: ''; position: absolute; inset: 0; }
+    body.f-seda #fondoCapa::after { background: radial-gradient(ellipse 60% 45% at 50% 26%, rgba(255,251,242,0.85) 0%, rgba(255,251,242,0.4) 60%, rgba(255,251,242,0) 100%), linear-gradient(180deg, rgba(253,249,240,0.25), rgba(253,249,240,0.45)); }
+    body.f-oro #fondoCapa::after { background: radial-gradient(ellipse at 50% 28%, rgba(255,251,242,0.82) 0%, rgba(255,251,242,0.45) 45%, rgba(255,251,242,0.2) 100%); }
+    body.f-marmol #fondoCapa::after { background: radial-gradient(ellipse at 50% 30%, rgba(255,255,255,0.6), rgba(255,255,255,0.2) 70%); }
+    body.f-seda .modulo, body.f-oro .modulo, body.f-marmol .modulo { background: rgba(255,253,248,0.8); border-color: rgba(255,255,255,0.8); box-shadow: 0 10px 34px rgba(90,65,25,0.18); }
+    body.f-seda .modulo:hover, body.f-oro .modulo:hover, body.f-marmol .modulo:hover { background: rgba(255,253,248,0.94); }
+    body.f-seda .empresa-tit, body.f-oro .empresa-tit, body.f-marmol .empresa-tit { color: #6b5428; text-shadow: 0 1px 8px rgba(255,250,235,0.9); }
+    body.f-seda .header h1, body.f-oro .header h1, body.f-marmol .header h1 { text-shadow: 0 2px 14px rgba(255,250,235,0.95); }
 
-    /* 2) Aurora champán */
-    body.f-aurora #fondoCapa { background: linear-gradient(160deg, #fdfaf3 0%, #f6efe1 100%); }
-    body.f-aurora .modulo { background: rgba(255,255,255,0.62); border-color: rgba(255,255,255,0.75); box-shadow: 0 10px 34px rgba(150,115,50,0.12); }
-    @keyframes flotarA { 0% { transform: translate(0,0) scale(1); } 50% { transform: translate(8vw, 6vh) scale(1.15); } 100% { transform: translate(-4vw, 10vh) scale(.95); } }
-    @keyframes flotarB { 0% { transform: translate(0,0) scale(1); } 50% { transform: translate(-10vw, -4vh) scale(1.2); } 100% { transform: translate(5vw, -8vh) scale(1); } }
-
-    /* 3) Noche art déco */
-    body.f-deco #fondoCapa { background:
-        radial-gradient(ellipse at 50% -10%, rgba(214,181,108,0.28), rgba(214,181,108,0) 55%),
-        radial-gradient(ellipse at 50% 120%, rgba(214,181,108,0.14), rgba(214,181,108,0) 50%),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60' viewBox='0 0 120 60'%3E%3Cg fill='none' stroke='%23d6b56c' stroke-width='1' opacity='.16'%3E%3Cpath d='M0 60a60 60 0 0 1 120 0M10 60a50 50 0 0 1 100 0M20 60a40 40 0 0 1 80 0M30 60a30 30 0 0 1 60 0M40 60a20 20 0 0 1 40 0'/%3E%3Cpath d='M-60 30a60 60 0 0 1 120 0M60 30a60 60 0 0 1 120 0' opacity='.6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 120px 60px,
-        #12100c; }
-    body.f-deco { color: #efe6d2; }
-    body.f-deco .header h1 { color: #f6eedc; }
-    body.f-deco .saludo { color: #d6b56c; }
-    body.f-deco .frase-dia, body.f-deco .salir a { color: #a89d86; }
-    body.f-deco .empresa-tit { color: #d6b56c; border-bottom-color: rgba(214,181,108,0.25); }
-    body.f-deco .modulo { background: rgba(24,21,16,0.72); border-color: rgba(214,181,108,0.28); box-shadow: 0 10px 30px rgba(0,0,0,0.45); }
-    body.f-deco .modulo:hover { border-color: rgba(214,181,108,0.6); box-shadow: 0 14px 38px rgba(0,0,0,0.55), 0 0 0 1px rgba(214,181,108,0.25); }
-    body.f-deco .modulo-nombre { color: #f3ead8; }
-    body.f-deco .modulo-sub { color: #d6b56c; }
-    body.f-deco .modulo-desc { color: #b3a890; }
-
-    /* En modo oscuro, mármol y aurora se oscurecen */
-    html[data-theme="oscuro"] body.f-marmol #fondoCapa, html[data-theme="oscuro"] body.f-aurora #fondoCapa { filter: brightness(.22) sepia(.4); }
+    /* En modo oscuro las fotos se oscurecen */
+    html[data-theme="oscuro"] body.f-seda #fondoCapa, html[data-theme="oscuro"] body.f-oro #fondoCapa, html[data-theme="oscuro"] body.f-marmol #fondoCapa { filter: brightness(.3) sepia(.3); }
     html[data-theme="oscuro"] .modulo { background: rgba(30,28,24,0.66) !important; border-color: rgba(214,181,108,0.22) !important; }
 
     /* Selector de fondo */
@@ -128,9 +114,9 @@
   <button type="button" class="fondo-btn libre" onclick="document.getElementById('fondoPop').classList.toggle('open')">🎨 Fondo</button>
   <div class="fondo-pop" id="fondoPop">
     <div class="fp-t">Fondo del menú principal</div>
-    <button type="button" class="fondo-op libre" data-f="marmol" onclick="ponerFondo('marmol')"><i style="background:linear-gradient(135deg,#f8f4ec 40%,#c4a259 45%,#f8f4ec 50%)"></i>Mármol y oro</button>
-    <button type="button" class="fondo-op libre" data-f="aurora" onclick="ponerFondo('aurora')"><i style="background:radial-gradient(circle at 30% 40%,#f1dcae,#fdfaf3 70%)"></i>Aurora champán</button>
-    <button type="button" class="fondo-op libre" data-f="deco" onclick="ponerFondo('deco')"><i style="background:#12100c;box-shadow:inset 0 -8px 12px rgba(214,181,108,.35)"></i>Noche art déco</button>
+    <button type="button" class="fondo-op libre" data-f="seda" onclick="ponerFondo('seda')"><i style="background:url(assets/fondos/seda-champan.jpg) center/cover"></i>Seda champán</button>
+    <button type="button" class="fondo-op libre" data-f="oro" onclick="ponerFondo('oro')"><i style="background:url(assets/fondos/oro-liquido.jpg) center/cover"></i>Oro líquido</button>
+    <button type="button" class="fondo-op libre" data-f="marmol" onclick="ponerFondo('marmol')"><i style="background:url(assets/fondos/marmol-crema.jpg) center/cover"></i>Mármol crema y oro</button>
     <button type="button" class="fondo-op libre" data-f="liso" onclick="ponerFondo('liso')"><i style="background:#faf9f6"></i>Liso (sin fondo)</button>
   </div>
   <div class="wrap">
@@ -221,24 +207,13 @@
   /* ════════ FONDO DEL MENÚ PRINCIPAL ════════
      Tres propuestas para escoger (se recuerda en este aparato: 'fondo_inicio'). */
   function ponerFondo(f) {
-    if (!/^(marmol|aurora|deco|liso)$/.test(f)) f = 'marmol';
-    document.body.classList.remove('f-marmol', 'f-aurora', 'f-deco', 'f-liso');
+    if (!/^(seda|oro|marmol|liso)$/.test(f)) f = 'seda';
+    document.body.classList.remove('f-seda', 'f-oro', 'f-marmol', 'f-liso');
     document.body.classList.add('f-' + f);
-    const capa = document.getElementById('fondoCapa');
-    capa.innerHTML = '';
-    if (f === 'aurora') {
-      const quieto = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      [['#f1dcae', '-8vw', '-10vh', '55vw', 'flotarA', 34], ['#ead2a0', '55vw', '45vh', '50vw', 'flotarB', 41], ['#fff3d6', '30vw', '-15vh', '45vw', 'flotarB', 29], ['#e6cfa8', '-10vw', '55vh', '45vw', 'flotarA', 47], ['#f7e6c4', '70vw', '-5vh', '35vw', 'flotarA', 38]]
-        .forEach(([c, x, y, w, an, d]) => {
-          const b = document.createElement('div'); b.className = 'blob';
-          b.style.cssText = `background:${c};left:${x};top:${y};width:${w};height:${w};` + (quieto ? '' : `animation:${an} ${d}s ease-in-out infinite alternate`);
-          capa.appendChild(b);
-        });
-    }
     document.querySelectorAll('.fondo-op').forEach(b => b.classList.toggle('on', b.dataset.f === f));
     try { localStorage.setItem('fondo_inicio', f); } catch (e) {}
   }
-  ponerFondo(localStorage.getItem('fondo_inicio') || 'marmol');
+  ponerFondo(localStorage.getItem('fondo_inicio') || 'seda');
   document.addEventListener('click', e => { const p = document.getElementById('fondoPop'); if (p.classList.contains('open') && !p.contains(e.target) && !e.target.classList.contains('fondo-btn')) p.classList.remove('open'); });
   </script>
   <script src="sidebar.js?v=42"></script>
