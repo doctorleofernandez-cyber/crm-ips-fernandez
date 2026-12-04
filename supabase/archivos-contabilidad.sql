@@ -4,7 +4,7 @@
 --
 -- Qué hace:
 --  1) Quien tiene Contabilidad puede subir y ver los estados financieros (carpeta con/...).
---  2) La caja menor (dato fac_caja_ips) queda en el módulo de Facturación: solo la ven
+--  2) La caja menor (datos fac_caja_ips y fac_caja_lab) queda en el módulo de Facturación: solo la ven
 --     Facturación y Contabilidad. Sus soportes van a la carpeta fac/...
 
 create or replace function public.modulo_de(c text) returns text
@@ -28,6 +28,7 @@ language sql immutable as $$
     when 'lab_facturas'  then array['con', 'mkt']
     when 'facturas_ips'  then array['con']
     when 'fac_caja_ips'  then array['con']
+    when 'fac_caja_lab'  then array['con']
     when 'con_auditoria' then array['fac']
     when 'con_cierres'   then array['fac']
     when 'lab_ordenes'   then array['fac', 'mkt']

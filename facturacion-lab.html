@@ -5,6 +5,7 @@
   <meta charset="UTF-8" />
   <script src="nube.js?v=7"></script>
   <script src="descargas.js?v=4"></script>
+  <script src="caja-menor.js?v=1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Facturación · Laboratorio Fernández</title>
   <script src="tema.js?v=4"></script>
@@ -252,10 +253,13 @@
         <button class="btn-descargar" onclick="descargarExcel()" title="Descargar en Excel, Word o Google Drive lo que está viendo">↓ Descargar</button>
         <button class="btn-sec" onclick="abrirModalEmpresa()">🏢 Empresa</button>
         <button class="btn-sec" onclick="abrirModalTarifas()">💲 Tarifas</button>
+        <button class="btn-sec" onclick="verSeccion('caja')">💵 Caja menor</button>
         <button class="btn-primary" onclick="abrirModalFactura()">＋ Nueva factura</button>
       </div>
+      <div class="topbar-actions" id="accCaja" style="display:none"><button class="btn-sec" onclick="verSeccion('fac')">← Volver a facturación</button></div>
     </div>
 
+    <div id="seccionFac">
     <!-- KPIs -->
     <div class="stats-grid">
       <div class="stat-card"><div class="stat-label">Facturado <span id="lblPer">este mes</span></div><div class="stat-value" id="kFact">$0</div></div>
@@ -293,6 +297,8 @@
         </table>
       </div>
     </div>
+    </div>
+    <div id="seccionCaja" style="display:none"></div>
   </main>
 
   <!-- Modal factura -->
@@ -815,6 +821,20 @@
   /* ── Arranque ── */
   cargar();
   render();
+  /* ── Caja menor del laboratorio (caja-menor.js) ── */
+  CajaMenor.montar({ contenedor: document.getElementById('seccionCaja'), clave: 'fac_caja_lab', carpeta: 'caja-lab', empresa: 'el laboratorio' });
+  function verSeccion(cual) {
+    const caja = cual === 'caja';
+    document.getElementById('seccionFac').style.display = caja ? 'none' : '';
+    document.getElementById('seccionCaja').style.display = caja ? '' : 'none';
+    document.querySelector('.topbar-actions:not(#accCaja)').style.display = caja ? 'none' : '';
+    document.getElementById('accCaja').style.display = caja ? '' : 'none';
+    document.querySelector('.page-title').innerHTML = caja ? 'Caja menor <span>del laboratorio</span>' : 'Facturación <span>del laboratorio</span>';
+    document.querySelector('.page-sub').textContent = caja ? 'Gastos pequeños del día a día pagados en efectivo, con su soporte' : 'Cobro de los trabajos del laboratorio a clientes y doctores';
+    if (caja) CajaMenor.render();
+    history.replaceState(null, '', caja ? '#caja' : location.pathname + location.search);
+  }
+  if (location.hash === '#caja') verSeccion('caja');
   </script>
 </body>
 </html>

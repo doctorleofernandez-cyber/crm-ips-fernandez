@@ -871,8 +871,8 @@
       <div id="cajaAviso"></div>
       <div class="caja-bar">
         <div class="search-wrap" style="flex:1;min-width:200px"><span style="color:#444;font-size:13px">🔍</span><input type="text" id="cajaBuscar" class="libre" placeholder="Buscar por beneficiario, concepto o N° de recibo…" oninput="renderCaja()" /></div>
-        <button class="btn-caja" onclick="abrirFondoCaja()">⚙ Fondo y responsable</button>
-        <button class="btn-caja" onclick="abrirReembolso()">🔄 Cerrar período y reembolsar</button>
+        <button class="btn-caja solo-dueno-caja" onclick="abrirFondoCaja()">⚙ Fondo y responsable</button>
+        <button class="btn-caja solo-dueno-caja" onclick="abrirReembolso()">🔄 Cerrar período y reembolsar</button>
         <button class="btn-caja prin" onclick="abrirGastoCaja()">＋ Registrar gasto</button>
       </div>
       <div class="table-wrap">
@@ -1370,6 +1370,7 @@
                           periodos: [{ id, desde, hasta, gastos:[...], total, por, fecha }] }
        Los gastos del período abierto restan del fondo; al reembolsar se cierran y la caja vuelve a quedar llena. */
     const K_CAJA = 'fac_caja_ips';
+    window.addEventListener('load', () => { try { renderCaja(); } catch (e) {} });
     const PUEDE_CAJA = typeof window.puedeEditar === 'function' ? window.puedeEditar('fac') : true;
     const leerCaja = () => { try { const c = JSON.parse(localStorage.getItem(K_CAJA) || 'null'); return Object.assign({ fondo: 0, responsable: '', alerta: 20, gastos: [], periodos: [] }, c || {}); } catch (e) { return { fondo: 0, responsable: '', alerta: 20, gastos: [], periodos: [] }; } };
     const guardarCaja = (c) => localStorage.setItem(K_CAJA, JSON.stringify(c));
@@ -1377,7 +1378,9 @@
     const escC = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const fechaC = (f) => { if (!f) return '—'; const d = new Date(f + 'T00:00:00'); return isNaN(d) ? '—' : d.toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' }); };
     const quienC = () => { try { const u = typeof usuarioActual === 'function' ? usuarioActual() : null; if (u && u.nombre) return u.nombre; } catch (e) {} return 'Usuario'; };
+    function esDuenoCaja() { return !!(window.esDuenoActual && window.esDuenoActual()); }
     function renderCaja() {
+      document.querySelectorAll('.solo-dueno-caja').forEach(b => b.style.display = esDuenoCaja() ? '' : 'none');
       const c = leerCaja(), gastado = c.gastos.reduce((a, g) => a + (Number(g.valor) || 0), 0), saldo = (Number(c.fondo) || 0) - gastado;
       const pct = c.fondo ? Math.max(0, Math.min(100, saldo / c.fondo * 100)) : 0;
       document.getElementById('ckFondo').textContent = pesos(c.fondo);
@@ -1410,12 +1413,13 @@
         : '<tr><td colspan="5" style="text-align:center;color:#96928a;padding:18px">Todavía no se ha cerrado ningún período.</td></tr>';
     }
     function abrirFondoCaja() {
-      if (!PUEDE_CAJA) return;
+      if (!esDuenoCaja()) { avisoFlotante('🔒 Solo el administrador principal define el fondo de la caja menor'); return; }
       const c = leerCaja();
       document.getElementById('cfMonto').value = c.fondo || ''; document.getElementById('cfResp').value = c.responsable || ''; document.getElementById('cfAlerta').value = String(c.alerta || 20);
       document.getElementById('ovFondo').classList.add('open');
     }
     function guardarFondoCaja() {
+      if (!esDuenoCaja()) return;
       const c = leerCaja(); c.fondo = Number(document.getElementById('cfMonto').value) || 0; c.responsable = document.getElementById('cfResp').value.trim(); c.alerta = Number(document.getElementById('cfAlerta').value) || 20;
       guardarCaja(c); document.getElementById('ovFondo').classList.remove('open'); renderCaja(); avisoFlotante('Fondo de caja menor guardado');
     }
@@ -1470,7 +1474,7 @@
       Nube.archivos.abrir(g.soporte.ruta, g.soporte.nombre).catch(() => avisoFlotante('No se pudo abrir el soporte'));
     }
     function abrirReembolso() {
-      if (!PUEDE_CAJA) return;
+      if (!esDuenoCaja()) { avisoFlotante('🔒 Solo el administrador principal hace los reembolsos'); return; }
       const c = leerCaja(); if (!c.gastos.length) { avisoFlotante('No hay gastos en este período para reembolsar'); return; }
       const total = c.gastos.reduce((a, g) => a + (Number(g.valor) || 0), 0), sinSop = c.gastos.filter(g => !g.soporte).length;
       if (!confirm('Cerrar el período de caja menor:\n\n• ' + c.gastos.length + ' gastos por ' + pesos(total) + '\n' + (sinSop ? '• ⚠️ ' + sinSop + ' sin soporte\n' : '') + '\nSe reembolsan ' + pesos(total) + ' para que la caja vuelva a quedar en ' + pesos(c.fondo) + '. ¿Continuar?')) return;
