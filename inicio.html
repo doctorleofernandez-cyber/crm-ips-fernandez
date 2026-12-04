@@ -33,8 +33,14 @@
     .saludo { margin-top: 16px; font-size: 15px; color: #8a7444; }
     .frase-dia { margin-top: 6px; font-size: 13px; color: #8a867c; font-style: italic; }
 
-    .modulos { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
-    .modulos .modulo { flex: 0 1 212px; padding: 30px 18px; }
+    /* Dos filas: una por empresa */
+    .modulos { display: flex; flex-direction: column; gap: 10px; }
+    .empresa-tit { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; color: #8a7444; text-align: left; margin: 14px 4px 2px; padding-bottom: 6px; border-bottom: 1px solid #ebe8e1; }
+    .empresa-tit:first-child { margin-top: 0; }
+    .fila { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+    .modulos .modulo { flex: 1 1 200px; max-width: 230px; padding: 22px 14px; gap: 6px; }
+    .modulos .modulo .modulo-icon { font-size: 38px; }
+    .modulos .modulo .modulo-desc { font-size: 12px; }
     .modulos .modulo .modulo-nombre { font-size: 18px; white-space: nowrap; }
     .modulos .modulo .modulo-sub { white-space: nowrap; font-size: 10px; letter-spacing: .6px; }
     @media (max-width: 680px) { .modulos .modulo .modulo-nombre { font-size: 21px; } }
@@ -63,7 +69,7 @@
 
     @media (max-width: 680px) {
       .modulos { gap: 14px; }
-      .modulos .modulo { flex-basis: 100%; }
+      .modulos .modulo { flex-basis: 100%; max-width: none; }
       .modulo { padding: 28px 20px; }
       .header img { width: 78px; }
       .header h1 { font-size: 22px; }
@@ -82,48 +88,72 @@
     <a class="aviso-imp" id="avisoImp" href="modulo.html?p=contabilidad.html%3Ftab%3Dimpuestos" style="display:none"></a>
 
     <div class="modulos">
-      <a class="modulo" id="moduloIPS" href="modulo.html?p=metas.html">
-        <div class="modulo-icon">🏥</div>
-        <div class="modulo-nombre">Clínica Dental</div>
-        <div class="modulo-sub">IPS Fernández O&amp;M</div>
-        <div class="modulo-desc">Metas, retos y bonos del equipo.</div>
-      </a>
-      <a class="modulo" id="moduloLab" href="modulo.html?p=laboratorio.html">
-        <div class="modulo-icon">🦷</div>
-        <div class="modulo-nombre">Laboratorio Fernández</div>
-        <div class="modulo-sub">Leo Fernández NU SAS</div>
-        <div class="modulo-desc">Trabajos, inventario y equipos.</div>
-      </a>
-      <a class="modulo" id="moduloFAC" href="modulo.html?p=facturacion.html">
-        <div class="modulo-icon">🧾</div>
-        <div class="modulo-nombre">Facturación</div>
-        <div class="modulo-sub">Clínica y laboratorio</div>
-        <div class="modulo-desc">Facturas de la clínica con sus reportes y facturación del laboratorio.</div>
-      </a>
-      <a class="modulo" id="moduloCON" href="modulo.html?p=contabilidad.html%3Femp%3Dips">
-        <div class="modulo-icon">📒</div>
-        <div class="modulo-nombre" style="white-space:normal">Contabilidad Clínica</div>
-        <div class="modulo-sub">IPS Fernández O&amp;M</div>
-        <div class="modulo-desc">Facturas de proveedores, cierre de mes e impuestos de la clínica.</div>
-      </a>
-      <a class="modulo" id="moduloCONLab" href="modulo.html?p=contabilidad.html%3Femp%3Dlab">
-        <div class="modulo-icon">📗</div>
-        <div class="modulo-nombre" style="white-space:normal">Contabilidad Laboratorio</div>
-        <div class="modulo-sub">Leo Fernández NU SAS</div>
-        <div class="modulo-desc">Facturas de venta, cierre de mes e impuestos del laboratorio.</div>
-      </a>
-      <a class="modulo" id="moduloMKT" href="modulo.html?p=marketing.html">
-        <div class="modulo-icon">📣</div>
-        <div class="modulo-nombre">Marketing</div>
-        <div class="modulo-sub">Clínica y laboratorio</div>
-        <div class="modulo-desc">Contenido por canal, metas comerciales y proyecciones de las dos empresas.</div>
-      </a>
-      <a class="modulo" id="moduloGH" href="modulo.html?p=gestion-humana.html">
-        <div class="modulo-icon">🧑‍💼</div>
-        <div class="modulo-nombre">Gestión Humana</div>
-        <div class="modulo-sub">Clínica y laboratorio</div>
-        <div class="modulo-desc">Personal de las dos empresas: hojas de vida, contratos, permisos, novedades y cursos.</div>
-      </a>
+      <div class="empresa-tit">🏥 Clínica Fernández</div>
+      <div class="fila">
+        <a class="modulo" id="moduloIPS" href="modulo.html?p=metas.html">
+          <div class="modulo-icon">🎯</div>
+          <div class="modulo-nombre">Metas</div>
+          <div class="modulo-sub">IPS Fernández O&amp;M</div>
+          <div class="modulo-desc">Recopilación de datos, metas, retos y bonos del equipo.</div>
+        </a>
+        <a class="modulo" id="moduloFAC" href="modulo.html?p=facturacion.html%3Fesp%3Dips">
+          <div class="modulo-icon">🧾</div>
+          <div class="modulo-nombre">Facturación</div>
+          <div class="modulo-sub">IPS Fernández O&amp;M</div>
+          <div class="modulo-desc">Facturas de la clínica y sus reportes.</div>
+        </a>
+        <a class="modulo" id="moduloCON" href="modulo.html?p=contabilidad.html%3Femp%3Dips">
+          <div class="modulo-icon">📒</div>
+          <div class="modulo-nombre">Contabilidad</div>
+          <div class="modulo-sub">IPS Fernández O&amp;M</div>
+          <div class="modulo-desc">Facturas de proveedores, cierre de mes e impuestos.</div>
+        </a>
+        <a class="modulo" id="moduloMKT" href="modulo.html?p=marketing.html%3Fesp%3Dips">
+          <div class="modulo-icon">📣</div>
+          <div class="modulo-nombre">Marketing</div>
+          <div class="modulo-sub">IPS Fernández O&amp;M</div>
+          <div class="modulo-desc">Contenido por canal y metas de publicación.</div>
+        </a>
+        <a class="modulo" id="moduloGH" href="modulo.html?p=gestion-humana.html%3Fesp%3Dips">
+          <div class="modulo-icon">🧑‍💼</div>
+          <div class="modulo-nombre">Gestión Humana</div>
+          <div class="modulo-sub">IPS Fernández O&amp;M</div>
+          <div class="modulo-desc">Personal, contratos, permisos, novedades y cursos.</div>
+        </a>
+      </div>
+      <div class="empresa-tit">🦷 Laboratorio Fernández</div>
+      <div class="fila">
+        <a class="modulo" id="moduloLab" href="modulo.html?p=laboratorio.html">
+          <div class="modulo-icon">🦷</div>
+          <div class="modulo-nombre">Laboratorio</div>
+          <div class="modulo-sub">Leo Fernández NU SAS</div>
+          <div class="modulo-desc">Trabajos, inventario y equipos.</div>
+        </a>
+        <a class="modulo" id="moduloFACLab" href="modulo.html?p=facturacion-lab.html%3Fesp%3Dlab">
+          <div class="modulo-icon">🧾</div>
+          <div class="modulo-nombre">Facturación</div>
+          <div class="modulo-sub">Leo Fernández NU SAS</div>
+          <div class="modulo-desc">Facturas de venta del laboratorio.</div>
+        </a>
+        <a class="modulo" id="moduloCONLab" href="modulo.html?p=contabilidad.html%3Femp%3Dlab">
+          <div class="modulo-icon">📗</div>
+          <div class="modulo-nombre">Contabilidad</div>
+          <div class="modulo-sub">Leo Fernández NU SAS</div>
+          <div class="modulo-desc">Facturas de venta, cierre de mes e impuestos.</div>
+        </a>
+        <a class="modulo" id="moduloMKTLab" href="modulo.html?p=marketing.html%3Fesp%3Dlab">
+          <div class="modulo-icon">📣</div>
+          <div class="modulo-nombre">Marketing</div>
+          <div class="modulo-sub">Leo Fernández NU SAS</div>
+          <div class="modulo-desc">Contenido, metas comerciales y proyecciones.</div>
+        </a>
+        <a class="modulo" id="moduloGHLab" href="modulo.html?p=gestion-humana.html%3Fesp%3Dlab">
+          <div class="modulo-icon">🧑‍💼</div>
+          <div class="modulo-nombre">Gestión Humana</div>
+          <div class="modulo-sub">Leo Fernández NU SAS</div>
+          <div class="modulo-desc">Personal, contratos, permisos, novedades y cursos.</div>
+        </a>
+      </div>
     </div>
 
     <div class="salir">

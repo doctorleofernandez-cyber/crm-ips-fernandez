@@ -381,14 +381,15 @@
   (function () {
     document.title = 'Marketing · ' + (ESP === 'lab' ? 'Laboratorio Fernández' : 'Clínica Dental');
     const lt = document.querySelector('.logo-text'); lt.innerHTML = 'Marketing'; lt.style.whiteSpace = 'nowrap';
-    const ls = document.querySelector('.logo-sub'); ls.textContent = 'Clínica y laboratorio'; ls.style.whiteSpace = 'nowrap'; ls.style.letterSpacing = '0.8px';
+    const fija = ['ips', 'lab'].includes(new URLSearchParams(location.search).get('esp'));   // entró por la tarjeta de una empresa
+    const ls = document.querySelector('.logo-sub'); ls.textContent = fija ? (ESP === 'lab' ? 'Laboratorio Fernández' : 'Clínica Fernández') : 'Clínica y laboratorio'; ls.style.whiteSpace = 'nowrap'; ls.style.letterSpacing = '0.8px';
     document.querySelector('.user-name').textContent = 'Marketing';
     document.querySelector('.page-title').innerHTML = 'Marketing · <span>' + (ESP === 'lab' ? 'Laboratorio Fernández' : 'Clínica Dental') + '</span>';
     document.querySelector('.page-sub').textContent = ESP === 'lab' ? 'Leo Fernández NU SAS · contenido para odontólogos y clínicas, metas comerciales y proyecciones' : 'IPS Fernández O&M · parrilla de contenido y cumplimiento por canal';
     document.querySelector('.sidebar .nav').innerHTML =
       '<a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a><div class="nav-divider"></div><div class="nav-section">Empresas</div>' +
-      `<a href="marketing.html" class="nav-item${ESP === 'ips' ? ' active' : ''}"><span class="nav-icon">🏥</span> <span style="display:flex;flex-direction:column;line-height:1.25">Clínica Dental<span style="font-size:10px;color:#8a867c;letter-spacing:.3px">IPS Fernández O&amp;M</span></span></a>` +
-      `<a href="marketing.html?esp=lab" class="nav-item${ESP === 'lab' ? ' active' : ''}"><span class="nav-icon">🦷</span> <span style="display:flex;flex-direction:column;line-height:1.25">Laboratorio Fernández<span style="font-size:10px;color:#8a867c;letter-spacing:.3px">Leo Fernández NU SAS</span></span></a>` +
+      (fija && ESP !== 'ips' ? '' : `<a href="marketing.html${fija ? '?esp=ips' : ''}" class="nav-item${ESP === 'ips' ? ' active' : ''}"><span class="nav-icon">🏥</span> <span style="display:flex;flex-direction:column;line-height:1.25">Clínica Dental<span style="font-size:10px;color:#8a867c;letter-spacing:.3px">IPS Fernández O&amp;M</span></span></a>`) +
+      (fija && ESP !== 'lab' ? '' : `<a href="marketing.html?esp=lab" class="nav-item${ESP === 'lab' ? ' active' : ''}"><span class="nav-icon">🦷</span> <span style="display:flex;flex-direction:column;line-height:1.25">Laboratorio Fernández<span style="font-size:10px;color:#8a867c;letter-spacing:.3px">Leo Fernández NU SAS</span></span></a>`) +
       '<div class="nav-divider"></div><a href="ajustes.html?esp=mkt" class="nav-item"><span class="nav-icon">⚙</span> Ajustes</a>';
     if (ESP === 'lab') document.getElementById('labProy').style.display = '';
   })();
