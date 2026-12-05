@@ -22,7 +22,7 @@
   var enLogin = /^(index\.html)?$/.test(pagina);
 
   /* Datos propios de cada aparato: no se comparten */
-  var LOCALES = /^(crm_sesion|crm_usuario|crm_rol|sb_sesion|nube_.*|tema_ips|letra_ips|sonido_sistema|sidebarPinned|fontsize_ips|densidad_ips|amb_modulo|metas_sonido|gh_abierto|ambiente|ambiente_pos:.*)$/;
+  var LOCALES = /^(crm_sesion|crm_usuario|crm_rol|sb_sesion|nube_.*|tema_ips|letra_ips|sonido_sistema|sidebarPinned|sec_.*|fondo_inicio|fontsize_ips|densidad_ips|amb_modulo|metas_sonido|gh_abierto|ambiente|ambiente_pos:.*)$/;
   function compartida(k) { return typeof k === 'string' && !LOCALES.test(k); }
 
   function leerJSON(store, k, def) { try { var v = JSON.parse(getOrig.call(store, k)); return v == null ? def : v; } catch (e) { return def; } }
@@ -165,7 +165,7 @@
       var k = LS.key(i);
       if (!compartida(k) || enNube[k] || k in pendientes) continue;
       if (conocidas[k]) { removeOrig.call(LS, k); cambio = true; }  // otro aparato lo borró
-      else marcarSinDemora(k);                                    // dato nuevo de este aparato: subirlo
+      else if (!negadasEnSesion[k]) marcarSinDemora(k);           // dato nuevo de este aparato: subirlo (si la nube no lo rechazó ya)
     }
     escribirJSON(LS, 'nube_conocidas', enNube);
     return cambio;
@@ -238,6 +238,9 @@
   }
 
   /* ── Funciones para la entrada y Ajustes ── */
+  /* ¿Se pueden crear datos de ejemplo? Solo si la nube ya respondió alguna vez en este aparato.
+     Si no, un aparato nuevo sin internet crearía ejemplos que luego pisarían los datos reales. */
+  window.puedeSembrar = function () { return !sesion() || !!getOrig.call(LS, 'nube_ultima'); };
   window.Nube = {
     sesion: sesion,
     salir: salir,

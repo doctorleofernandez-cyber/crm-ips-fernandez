@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8" />
-  <script src="nube.js?v=7"></script>
+  <script src="nube.js?v=8"></script>
   <script src="descargas.js?v=4"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Contabilidad | IPS Fernández O&M</title>
@@ -769,24 +769,30 @@
     return { sub, desc, iva, total: Math.round(base + iva) };
   }
   const pagadoLab = (f) => (f.pagos || []).reduce((a, p) => a + (Number(p.valor) || 0), 0);
-  function facturasDe(e) {
-    if (e === 'ips') {
+  /* Cada empresa tiene facturas de proveedores (compras) y facturas de venta; Contabilidad revisa las dos.
+     Clínica: facturas_ips + fac_ventas_ips · Laboratorio: fac_proveedores_lab + lab_facturas */
+  const TERCERO = { prov: 'Proveedor', venta: 'Cliente' };
+  function facturasDe(e) { return proveedoresDe(e).concat(ventasDe(e)); }
+  function proveedoresDe(e) {
+    {
       const P = { pagado: ['Pagada', 'p-ok'], pendiente: ['Pendiente', 'p-warn'], vencido: ['Vencida', 'p-bad'] };
-      return leer('facturas_ips', []).filter(Boolean).map(f => {
+      return leer(e === 'ips' ? 'facturas_ips' : 'fac_proveedores_lab', []).filter(Boolean).map(f => {
         const valor = Number(f.valor) || 0, pagada = f.estado === 'pagado';
         const vencida = !pagada && (f.estado === 'vencido' || (f.vencimiento && f.vencimiento < hoy()));
         const p = P[f.estado] || ['—', 'p-gris'];
-        return { emp: 'ips', key: 'ips:' + f.id, id: f.id, numero: f.numero || '', tercero: f.proveedor || f.paciente || '', doc: f.documento || '',
+        return { emp: e, tipo: 'prov', key: e + ':' + f.id, id: f.id, numero: f.numero || '', tercero: f.proveedor || f.paciente || '', doc: f.documento || '',
           fecha: f.fecha || '', vence: f.vencimiento || '', concepto: f.concepto || '', valor, pagado: pagada ? valor : 0, saldo: pagada ? 0 : valor,
           pago: vencida && f.estado !== 'vencido' ? 'Vencida' : p[0], pagoCls: vencida ? 'p-bad' : p[1], vencida, anulada: false, raw: f };
       });
     }
+  }
+  function ventasDe(e) {
     const P = { pendiente: ['Pendiente', 'p-warn'], parcial: ['Abonada', 'p-info'], pagada: ['Pagada', 'p-ok'], vencida: ['Vencida', 'p-bad'], anulada: ['Anulada', 'p-gris'] };
-    return leer('lab_facturas', []).filter(Boolean).map(f => {
+    return leer(e === 'ips' ? 'fac_ventas_ips' : 'lab_facturas', []).filter(Boolean).map(f => {
       const t = totLab(f), pag = pagadoLab(f), anulada = f.estado === 'anulada';
       const saldo = anulada ? 0 : Math.max(0, t.total - pag);
       const est = anulada ? 'anulada' : saldo <= 0 ? 'pagada' : (f.vence && f.vence < hoy()) ? 'vencida' : pag > 0 ? 'parcial' : 'pendiente';
-      return { emp: 'lab', key: 'lab:' + f.id, id: f.id, numero: f.numero || '', tercero: f.cliente || '', doc: f.doc || '',
+      return { emp: e, tipo: 'venta', key: e + ':' + f.id, id: f.id, numero: f.numero || '', tercero: f.cliente || '', doc: f.doc || '',
         fecha: f.fecha || '', vence: f.vence || '', concepto: (f.items || []).map(i => i.desc).filter(Boolean).join(' · '),
         valor: t.total, sub: t.sub, desc: t.desc, iva: t.iva, pagado: pag, saldo, pago: P[est][0], pagoCls: P[est][1], vencida: est === 'vencida', anulada, raw: f };
     });
@@ -806,33 +812,33 @@
   /* ── Alertas automáticas ── */
   function alertasDe(e) {
     const todas = facturasDe(e).filter(f => !f.anulada), out = [];
-    const quien = e === 'ips' ? 'proveedor' : 'cliente';
+    const quienDe = (f) => TERCERO[f.tipo].toLowerCase();
     const add = (f, tipo, nivel, titulo, texto) => out.push({ f, tipo, nivel, titulo, texto });
     // Facturas repetidas: mismo número y mismo proveedor/cliente
     const grupos = {};
-    todas.forEach(f => { if (!f.numero) return; const k = norm(f.numero) + '|' + norm(f.tercero); (grupos[k] = grupos[k] || []).push(f); });
-    Object.values(grupos).forEach(g => { if (g.length > 1) g.forEach(f => add(f, 'duplicada', 'alta', 'Factura repetida', `El número ${f.numero} de ${f.tercero || 'este ' + quien} aparece ${g.length} veces.`)); });
+    todas.forEach(f => { if (!f.numero) return; const k = f.tipo + '|' + norm(f.numero) + '|' + norm(f.tercero); (grupos[k] = grupos[k] || []).push(f); });
+    Object.values(grupos).forEach(g => { if (g.length > 1) g.forEach(f => add(f, 'duplicada', 'alta', 'Factura repetida', `El número ${f.numero} de ${f.tercero || 'este ' + quienDe(f)} aparece ${g.length} veces.`)); });
     // Promedio por proveedor/cliente
     const porTercero = {};
-    todas.forEach(f => { const k = norm(f.tercero); if (k && f.valor > 0) (porTercero[k] = porTercero[k] || []).push(f); });
+    todas.forEach(f => { const k = f.tipo + '|' + norm(f.tercero); if (k && f.tercero && f.valor > 0) (porTercero[k] = porTercero[k] || []).push(f); });
     todas.forEach(f => {
       if (f.vencida && f.saldo > 0) add(f, 'vencida', 'alta', 'Vencida sin pagar', `Venció el ${fechaTxt(f.vence)} y tiene un saldo de ${money(f.saldo)}.`);
       const falta = [];
       if (!f.numero) falta.push('número');
-      if (!f.tercero) falta.push(quien);
+      if (!f.tercero) falta.push(quienDe(f));
       if (!f.doc) falta.push('NIT o documento');
       if (!f.fecha) falta.push('fecha');
       if (!f.vence) falta.push('fecha de vencimiento');
       if (!(f.valor > 0)) falta.push('valor');
-      if (e === 'ips' && !f.concepto) falta.push('concepto');
+      if (f.tipo === 'prov' && !f.concepto) falta.push('concepto');
       if (falta.length) add(f, 'incompleta', 'media', 'Datos incompletos', 'Falta: ' + falta.join(', ') + '.');
       if (f.vence && f.fecha && f.vence < f.fecha) add(f, 'fechas', 'media', 'Fechas que no cuadran', 'El vencimiento es anterior a la fecha de la factura.');
-      const otras = (porTercero[norm(f.tercero)] || []).filter(x => x !== f);
+      const otras = (porTercero[f.tipo + '|' + norm(f.tercero)] || []).filter(x => x !== f);
       if (otras.length >= 2 && f.valor > 0) {
         const prom = otras.reduce((a, x) => a + x.valor, 0) / otras.length;
-        if (f.valor > 2 * prom) add(f, 'alta', 'media', 'Valor muy por encima de lo habitual', `${money(f.valor)} es más del doble del promedio de este ${quien} (${money(prom)}).`);
+        if (f.valor > 2 * prom) add(f, 'alta', 'media', 'Valor muy por encima de lo habitual', `${money(f.valor)} es más del doble del promedio de este ${quienDe(f)} (${money(prom)}).`);
       }
-      if (e === 'lab') {
+      if (f.tipo === 'venta') {
         const r = f.raw, probs = [], d = Number(r.descuento) || 0, iv = Number(r.iva) || 0;
         if ((r.items || []).some(i => Number(i.cant) < 0 || Number(i.precio) < 0)) probs.push('hay líneas con cantidades o precios negativos');
         if (d < 0 || d > 100) probs.push('el descuento no está entre 0 % y 100 %');
@@ -887,7 +893,8 @@
     document.getElementById('kObs').textContent = n('observada');
     document.getElementById('kRech').textContent = n('rechazada');
     document.getElementById('kTotal').textContent = money(lista.reduce((a, f) => a + f.valor, 0));
-    document.getElementById('kTotalCnt').textContent = lista.length + ' factura' + (lista.length !== 1 ? 's' : '') + ' · ' + etiquetaPeriodo();
+    const suma = (t) => money(lista.filter(f => f.tipo === t).reduce((a, f) => a + f.valor, 0));
+    document.getElementById('kTotalCnt').textContent = lista.length + ' factura' + (lista.length !== 1 ? 's' : '') + ' · ventas ' + suma('venta') + ' · proveedores ' + suma('prov');
   }
 
   /* ── Bandeja ── */
@@ -901,16 +908,16 @@
   function renderBandeja() {
     const A = auditorias(), C = cierres(), lista = bandejaLista();
     const nAl = {}; alertasDe(emp).forEach(a => nAl[a.f.key] = (nAl[a.f.key] || 0) + 1);
-    document.getElementById('bandejaTit').textContent = (emp === 'ips' ? 'Facturas de proveedores de la clínica' : 'Facturas de venta del laboratorio') + ' — ' + etiquetaPeriodo();
-    document.getElementById('thTercero').textContent = emp === 'ips' ? 'Proveedor' : 'Cliente';
+    document.getElementById('bandejaTit').textContent = (emp === 'ips' ? 'Facturas de la clínica' : 'Facturas del laboratorio') + ' (proveedores y ventas) — ' + etiquetaPeriodo();
+    document.getElementById('thTercero').textContent = 'Proveedor / cliente';
     const tb = document.getElementById('bandejaBody');
     if (!lista.length) { tb.innerHTML = `<tr><td colspan="7" class="empty">No hay facturas ${filtroAud || document.getElementById('buscar').value ? 'con ese filtro' : 'registradas en Facturación'} para ${etiquetaPeriodo().toLowerCase()}.</td></tr>`; return; }
     tb.innerHTML = lista.map(f => {
       const ea = estadoAud(f, A), a = A[f.key], al = nAl[f.key] || 0;
       return `<tr class="clic" onclick="verFactura('${f.key}')">
         <td class="td-titulo"><span class="t-fuerte">${esc(f.numero) || '<i>sin número</i>'}</span>${mesCerrado(f, C) ? ' <span class="est p-gris" title="Mes cerrado">🔒</span>' : ''}${al ? ` <span class="alerta-n" title="Alertas">⚠️ ${al}</span>` : ''}
-          <div class="t-peq">${esc(f.concepto).slice(0, 80) || '—'}</div></td>
-        <td data-label="${emp === 'ips' ? 'Proveedor' : 'Cliente'}"><div><div class="t-fuerte">${esc(f.tercero) || '—'}</div><div class="t-peq">${esc(f.doc) || 'sin NIT/documento'}</div></div></td>
+          <div class="t-peq"><b>${f.tipo === 'venta' ? '💰 Venta' : '🧾 Proveedor'}</b> · ${esc(f.concepto).slice(0, 80) || '—'}</div></td>
+        <td data-label="${TERCERO[f.tipo]}"><div><div class="t-fuerte">${esc(f.tercero) || '—'}</div><div class="t-peq">${esc(f.doc) || 'sin NIT/documento'}</div></div></td>
         <td data-label="Fecha">${fechaTxt(f.fecha)}</td>
         <td data-label="Valor" class="num t-fuerte">${money(f.valor)}</td>
         <td data-label="Pago"><span class="est ${f.pagoCls}">${f.pago}</span></td>
@@ -932,9 +939,9 @@
       ? '<div class="m-aviso cerrado">🔒 El mes de esta factura está cerrado. Para cambiar la revisión, reabra el mes en «Cierre de mes».</div>'
       : (!PUEDE ? '<div class="m-aviso">👁 Solo puede ver la revisión. Pida al administrador permiso para modificarla.</div>' : '');
     const d = (lbl, v) => `<div><span>${lbl}</span>${v}</div>`;
-    let datos = d('Empresa', esc(EMPRESA[f.emp])) + d(f.emp === 'ips' ? 'Proveedor' : 'Cliente', esc(f.tercero) || '—') + d('NIT / documento', esc(f.doc) || '<b style="color:#c0392b">Falta</b>') +
+    let datos = d('Empresa', esc(EMPRESA[f.emp])) + d('Tipo', f.tipo === 'venta' ? '💰 Factura de venta' : '🧾 Factura de proveedor') + d(TERCERO[f.tipo], esc(f.tercero) || '—') + d('NIT / documento', esc(f.doc) || '<b style="color:#c0392b">Falta</b>') +
       d('Fecha', fechaTxt(f.fecha)) + d('Vencimiento', fechaTxt(f.vence)) + d('Estado de pago', `<span class="est ${f.pagoCls}">${f.pago}</span>`);
-    if (f.emp === 'lab') datos += d('Subtotal', money(f.sub)) + d('Descuento', (Number(f.raw.descuento) || 0) + ' % · ' + money(f.desc)) + d('IVA', (Number(f.raw.iva) || 0) + ' % · ' + money(f.iva)) + d('Total', '<b>' + money(f.valor) + '</b>') + d('Pagado', money(f.pagado)) + d('Saldo', money(f.saldo));
+    if (f.tipo === 'venta') datos += d('Subtotal', money(f.sub)) + d('Descuento', (Number(f.raw.descuento) || 0) + ' % · ' + money(f.desc)) + d('IVA', (Number(f.raw.iva) || 0) + ' % · ' + money(f.iva)) + d('Total', '<b>' + money(f.valor) + '</b>') + d('Pagado', money(f.pagado)) + d('Saldo', money(f.saldo));
     else datos += d('Valor', '<b>' + money(f.valor) + '</b>');
     datos += `<div style="grid-column:1/-1"><span>Concepto</span>${esc(f.concepto) || '—'}</div>`;
     document.getElementById('revDatos').innerHTML = datos;
@@ -999,8 +1006,10 @@
   function resumenMes(e, y, m) {
     const A = auditorias(), lista = facturasDe(e).filter(f => !f.anulada && f.fecha.slice(0, 7) === y + '-' + String(m + 1).padStart(2, '0'));
     const n = (s) => lista.filter(f => estadoAud(f, A) === s).length;
-    return { facturas: lista.length, facturado: lista.reduce((a, f) => a + f.valor, 0), pagado: lista.reduce((a, f) => a + Math.min(f.pagado, f.valor), 0),
-      pendiente: lista.reduce((a, f) => a + f.saldo, 0), aprobadas: n('aprobada'), observadas: n('observada'), rechazadas: n('rechazada'), sinRevisar: n('sin') };
+    const V = lista.filter(f => f.tipo === 'venta'), Pv = lista.filter(f => f.tipo === 'prov'), sum = (l, fn) => l.reduce((a, f) => a + fn(f), 0);
+    // facturado / pagado / pendiente = ventas (cobrado y por cobrar); compras* = proveedores
+    return { facturas: lista.length, facturado: sum(V, f => f.valor), pagado: sum(V, f => Math.min(f.pagado, f.valor)), pendiente: sum(V, f => f.saldo),
+      compras: sum(Pv, f => f.valor), comprasPagado: sum(Pv, f => Math.min(f.pagado, f.valor)), comprasPendiente: sum(Pv, f => f.saldo), aprobadas: n('aprobada'), observadas: n('observada'), rechazadas: n('rechazada'), sinRevisar: n('sin') };
   }
   function renderCierre() {
     const cuerpo = document.getElementById('cierreCuerpo');
@@ -1013,7 +1022,8 @@
       if (c && c.cerrado) estado = `<div class="cierre-estado cerrado"><span style="font-size:20px">🔒</span><div class="ce-txt"><b>Mes cerrado</b> por ${esc(c.por)} el ${fechaHora(c.fecha)}. En Facturación ya no se pueden editar ni borrar las facturas de ${MESES_LARGO[mes].toLowerCase()}.</div>${PUEDE ? '<button class="btn-sec" onclick="reabrirMes()">↺ Reabrir mes</button>' : ''}</div>`;
       else estado = `<div class="cierre-estado"><span style="font-size:20px">🔓</span><div class="ce-txt"><b>Mes abierto.</b> ${r.sinRevisar ? `Quedan <b>${r.sinRevisar}</b> factura${r.sinRevisar !== 1 ? 's' : ''} sin revisar.` : (r.facturas ? 'Todas las facturas están revisadas.' : 'No hay facturas en este mes.')}${c && (c.reaperturas || []).length ? ` <span class="t-peq">(reabierto ${c.reaperturas.length} ${c.reaperturas.length === 1 ? 'vez' : 'veces'})</span>` : ''}</div>${PUEDE ? '<button class="btn-primary" onclick="cerrarMes()">🔒 Cerrar mes</button>' : ''}</div>`;
       cuerpo.innerHTML = '<div class="cierre-grid">' +
-        dato('Facturado', money(r.facturado)) + dato(emp === 'ips' ? 'Pagado' : 'Cobrado', money(r.pagado)) + dato('Pendiente', money(r.pendiente)) + dato('Facturas', r.facturas) +
+        dato('Ventas facturadas', money(r.facturado)) + dato('Cobrado', money(r.pagado)) + dato('Por cobrar', money(r.pendiente)) + dato('Facturas', r.facturas) +
+        dato('Compras a proveedores', money(r.compras)) + dato('Pagado a proveedores', money(r.comprasPagado)) + dato('Por pagar', money(r.comprasPendiente)) +
         dato('Aprobadas', r.aprobadas) + dato('Con observaciones', r.observadas) + dato('Rechazadas', r.rechazadas) + dato('Sin revisar', r.sinRevisar) + '</div>' + estado;
     }
     const C = cierres(), filas = Object.keys(C).filter(k => k.startsWith(emp + ':')).sort().reverse();
@@ -1256,7 +1266,7 @@
     const hojaAud = {
       nombre: 'Auditoría ' + etiquetaPeriodo(),
       columnas: ['Factura', 'Empresa', 'Proveedor o cliente', 'NIT / documento', 'Fecha', 'Valor', 'Estado de pago', 'Estado de auditoría', 'Revisó', 'Fecha de revisión', 'Comentario'],
-      filas: facts.map(f => { const a = A[f.key] || {}; return [f.numero, EMPRESA[f.emp] + (f.emp === 'ips' ? ' (proveedores)' : ' (ventas)'), f.tercero, f.doc, f.fecha, f.valor, f.pago, AUD_TXT[a.estado || 'sin'], a.por || '', a.fecha ? String(a.fecha).slice(0, 10) : '', a.comentario || '']; }),
+      filas: facts.map(f => { const a = A[f.key] || {}; return [f.numero, EMPRESA[f.emp] + (f.tipo === 'prov' ? ' (proveedores)' : ' (ventas)'), f.tercero, f.doc, f.fecha, f.valor, f.pago, AUD_TXT[a.estado || 'sin'], a.por || '', a.fecha ? String(a.fecha).slice(0, 10) : '', a.comentario || '']; }),
       moneda: [5]
     };
     const als = ['ips', 'lab'].flatMap(e => alertasVisibles(e));

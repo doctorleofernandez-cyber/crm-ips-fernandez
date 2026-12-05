@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8" />
-  <script src="nube.js?v=7"></script>
+  <script src="nube.js?v=8"></script>
   <script src="descargas.js?v=4"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Laboratorio Fernández</title>
@@ -479,7 +479,9 @@
   function cargar() {
     try { ordenes = JSON.parse(localStorage.getItem(O_KEY)); } catch (e) { ordenes = null; }
     try { metasProc = JSON.parse(localStorage.getItem(M_KEY)); } catch (e) { metasProc = null; }
-    if (!Array.isArray(ordenes) || !metasProc) seedEjemplo();
+    // Ejemplo solo si faltan las dos cosas (nunca reemplaza trabajos reales) y la nube ya respondió
+    if (!Array.isArray(ordenes) && !metasProc && (!window.puedeSembrar || puedeSembrar())) seedEjemplo();
+    else { if (!Array.isArray(ordenes)) ordenes = []; if (!metasProc) metasProc = {}; }
   }
   function guardar() { localStorage.setItem(O_KEY, JSON.stringify(ordenes)); localStorage.setItem(M_KEY, JSON.stringify(metasProc)); }
 

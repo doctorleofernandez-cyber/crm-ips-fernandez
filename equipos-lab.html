@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8" />
-  <script src="nube.js?v=7"></script>
+  <script src="nube.js?v=8"></script>
   <script src="descargas.js?v=4"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Equipos | Laboratorio Fernández</title>
@@ -391,7 +391,7 @@
   function cargar() {
     try { equipos = JSON.parse(localStorage.getItem(E_KEY)); } catch (e) { equipos = null; }
     try { historial = JSON.parse(localStorage.getItem(H_KEY)) || []; } catch (e) { historial = []; }
-    if (!Array.isArray(equipos)) seedEjemplo();
+    if (!Array.isArray(equipos)) { if (!window.puedeSembrar || puedeSembrar()) seedEjemplo(); else equipos = []; }
   }
   function guardar() { localStorage.setItem(E_KEY, JSON.stringify(equipos)); localStorage.setItem(H_KEY, JSON.stringify(historial)); }
 

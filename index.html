@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8" />
-  <script src="nube.js?v=7"></script>
+  <script src="nube.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Sistema de Gestión Empresas Fernández</title>
   <meta name="apple-mobile-web-app-title" content="Gestión Fernández" />
@@ -343,10 +343,12 @@
                 var email = (Nube.sesion() || {}).email || '';
                 var users = []; try { users = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []; } catch (e) {}
                 var u = users.filter(function (x) { return (x.email || '').toLowerCase().trim() === email; })[0];
-                if (!u && (!users.length || email === 'doctorleofernandez@gmail.com')) u = users.filter(function (x) { return x.owner; })[0] || { id: 'u_owner', rol: 'admin' };
+                // Solo el correo del dueño entra como dueño (nunca por tener la lista vacía: puede ser que la nube no respondió)
+                if (!u && email === 'doctorleofernandez@gmail.com') u = users.filter(function (x) { return x.owner; })[0] || { id: 'u_owner', rol: 'admin' };
                 if (!u) {
                   Nube.salir(false); ocupado(false, textoBoton());
-                  error('Su correo tiene permiso, pero no aparece en <b>Ajustes → Usuarios</b>. Pídale al administrador que lo revise.');
+                  error(users.length ? 'Su correo tiene permiso, pero no aparece en <b>Ajustes → Usuarios</b>. Pídale al administrador que lo revise.'
+                                     : 'No se pudo traer la lista de usuarios. Revise su internet e intente de nuevo.');
                   return;
                 }
                 var store = $('mantenerSesion').checked ? localStorage : sessionStorage;

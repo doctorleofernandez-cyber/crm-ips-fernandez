@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8" />
-  <script src="nube.js?v=7"></script>
+  <script src="nube.js?v=8"></script>
   <script src="descargas.js?v=4"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Inventario | Laboratorio Fernández</title>
@@ -397,7 +397,7 @@
   function cargar() {
     try { materiales = JSON.parse(localStorage.getItem(I_KEY)); } catch (e) { materiales = null; }
     try { movimientos = JSON.parse(localStorage.getItem(V_KEY)) || []; } catch (e) { movimientos = []; }
-    if (!Array.isArray(materiales)) seedEjemplo();
+    if (!Array.isArray(materiales)) { if (!window.puedeSembrar || puedeSembrar()) seedEjemplo(); else materiales = []; }
   }
   function guardar() { localStorage.setItem(I_KEY, JSON.stringify(materiales)); localStorage.setItem(V_KEY, JSON.stringify(movimientos)); }
 

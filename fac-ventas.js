@@ -30,6 +30,9 @@
   function isoHoy() { return iso(window.FacHoy ? FacHoy() : new Date()); }
   function fechaTxt(f) { if (!f) return '—'; var d = new Date(f + 'T00:00:00'); return d.getDate() + ' ' + MESES[d.getMonth()].toLowerCase() + ' ' + d.getFullYear(); }
   function masDias(f, n) { var d = new Date(f + 'T00:00:00'); d.setDate(d.getDate() + n); return iso(d); }
+  /* Solo quien puede editar Facturación crea, cambia, cobra o borra (los de "solo ver" solo miran, buscan, imprimen y envían). */
+  function edita() { return !window.puedeEditar || window.puedeEditar('fac'); }
+  var AVISO_VER = '👁️ Usted tiene acceso de solo ver en Facturación.';
   function aviso(m) { if (typeof avisoFlotante === 'function') avisoFlotante(m); else alert(m); }
   function animo(fn, arg) { try { if (window.Animo && Animo[fn]) Animo[fn](arg); } catch (e) {} }
 
@@ -50,7 +53,7 @@
     try { facturas = JSON.parse(localStorage.getItem(C.clave)) || []; } catch (e) { facturas = []; }
     if (C.trabajos) {
       try { tarifas = JSON.parse(localStorage.getItem(T_KEY)); } catch (e) { tarifas = null; }
-      if (!tarifas) { tarifas = Object.assign({}, TARIFAS_BASE); localStorage.setItem(T_KEY, JSON.stringify(tarifas)); }
+      if (!tarifas) { tarifas = Object.assign({}, TARIFAS_BASE); if (!window.puedeSembrar || puedeSembrar()) localStorage.setItem(T_KEY, JSON.stringify(tarifas)); }
     }
   }
   function guardar() { localStorage.setItem(C.clave, JSON.stringify(facturas)); }
@@ -108,7 +111,7 @@
       (C.trabajos ? '<div class="v-panel"><div class="v-ph">🦷 Trabajos terminados sin facturar</div>' +
         '<div class="table-wrap"><div class="table-scroll"><table><thead><tr><th>Fecha</th><th>Cliente o doctor</th><th>Trabajo</th><th class="v-num">Unid.</th><th class="v-num">Valor</th><th></th></tr></thead><tbody id="v_sinFact"></tbody></table></div></div></div>' : '') +
       '<div class="toolbar">' +
-        '<div class="search-wrap"><span style="color:#444;font-size:13px">🔍</span><input type="text" id="v_buscar" placeholder="Buscar por número, ' + C.cliente.toLowerCase() + '…" /></div>' +
+        '<div class="search-wrap"><span style="color:#444;font-size:13px">🔍</span><input type="text" id="v_buscar" class="libre" placeholder="Buscar por número, ' + C.cliente.toLowerCase() + '…" /></div>' +
         '<div class="filter-chips" id="v_chips">' +
           '<button class="chip active libre" data-estado="">Todas</button>' +
           '<button class="chip pagado libre" data-estado="pagada">Pagadas</button>' +
@@ -200,6 +203,7 @@
     $('kCob').textContent = money(cobrado);
     $('kPend').textContent = money(porCobrar.reduce(function (a, f) { return a + saldo(f); }, 0)); $('kPendCnt').textContent = n(porCobrar) + ' (todas las fechas)';
     $('kVenc').textContent = money(venc.reduce(function (a, f) { return a + saldo(f); }, 0)); $('kVencCnt').textContent = n(venc);
+    raiz.querySelectorAll('[data-empresa],[data-tarifas]').forEach(function (x) { x.style.display = edita() ? '' : 'none'; });
     if (C.trabajos) renderSinFacturar();
     renderFacturas();
   }
@@ -210,7 +214,7 @@
       return '<tr><td data-label="Fecha">' + fechaTxt(o.fecha) + '</td><td data-label="Cliente" style="font-weight:600">' + (esc(o.cliente) || '<span style="color:#c0392b">Sin cliente</span>') + '</td>' +
         '<td data-label="Trabajo">' + esc(procLabel(o.proc)) + (o.ref ? '<div class="v-sm">' + esc(o.ref) + '</div>' : '') + '</td><td data-label="Unid." class="v-num">' + o.unidades + '</td>' +
         '<td data-label="Valor" class="v-num">' + (precioDe(o.proc) ? money(valorOrden(o)) : '<span class="v-sm">sin tarifa</span>') + '</td>' +
-        '<td class="v-num"><button class="v-mini libre" data-facturar="' + esc(o.cliente || '') + '">🧾 Facturar</button></td></tr>';
+        '<td class="v-num">' + (edita() ? '<button class="v-mini libre" data-facturar="' + esc(o.cliente || '') + '">🧾 Facturar</button>' : '') + '</td></tr>';
     }).join('') : '<tr><td colspan="6" style="text-align:center;color:#8a867c;padding:22px">🎉 No hay trabajos terminados pendientes de facturar.</td></tr>';
   }
   function visibles() {
@@ -236,11 +240,11 @@
         '<td data-label="Saldo" style="font-weight:700;color:' + (s > 0 ? '#a8741c' : '#3f8a3f') + '">' + money(s) + '</td>' +
         '<td data-label="Estado"><span class="badge ' + EST_CLS[e] + '"><span class="badge-dot"></span>' + EST_LBL[e] + '</span>' + (ch ? '<div>' + ch + '</div>' : '') + '</td>' +
         '<td data-label="Acciones" class="td-actions-cell"><div class="td-actions">' +
-          (s > 0 ? '<button class="btn-action libre" title="Registrar pago" data-pago="' + f.id + '">💰</button>' : '') +
+          (s > 0 && edita() ? '<button class="btn-action libre" title="Registrar pago" data-pago="' + f.id + '">💰</button>' : '') +
           '<button class="btn-action libre" title="Imprimir / PDF" data-imprimir="' + f.id + '">🖨️</button>' +
           '<button class="btn-action libre" title="Enviar por correo" data-correo="' + f.id + '">✉️</button>' +
-          '<button class="btn-action" title="Editar" data-editar="' + f.id + '">✎</button>' +
-          '<button class="btn-action danger" title="Eliminar" data-eliminar="' + f.id + '">✕</button>' +
+          (edita() ? '<button class="btn-action" title="Editar" data-editar="' + f.id + '">✎</button>' +
+          '<button class="btn-action danger" title="Eliminar" data-eliminar="' + f.id + '">✕</button>' : '') +
         '</div></td></tr>';
     }).join('');
   }
@@ -332,7 +336,7 @@
     pintarItems(); trabajosDelCliente();
   }
   function guardarFactura(e) {
-    e.preventDefault(); leerItems();
+    e.preventDefault(); if (!edita()) { aviso(AVISO_VER); return; } leerItems();
     var items = itemsEdit.filter(function (i) { return String(i.desc).trim() || i.precio; });
     if (!items.length) { aviso('Agregue al menos una línea a la factura.'); return; }
     var id = $('id').value;
@@ -367,11 +371,13 @@
     $('ovPago').classList.add('open');
   }
   function guardarPago(e) {
-    e.preventDefault();
-    var v = Number($('pValor').value) || 0;
+    e.preventDefault(); if (!edita()) { aviso(AVISO_VER); return; }
+    var v = Number($('pValor').value) || 0, fp = $('pFecha').value;
     if (v <= 0) { aviso('Escriba el valor recibido.'); return; }
+    if (conMesCerrado(fp)) { aviso('🔒 Ese mes está cerrado por Contabilidad. Registre el pago con otra fecha o pida que lo reabran.'); return; }
+    if (v > saldo(factPago)) { aviso('El valor (' + money(v) + ') es mayor que el saldo de la factura (' + money(saldo(factPago)) + ').'); return; }
     factPago.pagos = factPago.pagos || [];
-    factPago.pagos.push({ fecha: $('pFecha').value, valor: v, medio: $('pMedio').value });
+    factPago.pagos.push({ fecha: fp, valor: v, medio: $('pMedio').value });
     guardar(); $('ovPago').classList.remove('open'); render();
     if (saldo(factPago) <= 0) animo('celebrar', { emoji: '💰', titulo: '¡Factura pagada!', sub: factPago.numero + ' · ' + factPago.cliente, grande: true });
     else animo('celebrar', { emoji: '💵', titulo: '¡Abono registrado!', sub: money(v) + ' · queda un saldo de ' + money(saldo(factPago)) });
@@ -382,6 +388,7 @@
   function empresa() { var b = { nombre: C.nombre, nit: '', telefono: '', direccion: '', ciudad: '', correo: '', banco: '' }; try { return Object.assign(b, JSON.parse(localStorage.getItem(C.empresa)) || {}); } catch (e) { return b; } }
   function abrirEmpresa() { var c = empresa(); Object.keys(CAMPOS).forEach(function (k) { $(k).value = c[CAMPOS[k]] || ''; }); $('ovEmp').classList.add('open'); }
   function guardarEmpresa() {
+    if (!edita()) { aviso(AVISO_VER); return; }
     var c = {}; Object.keys(CAMPOS).forEach(function (k) { c[CAMPOS[k]] = $(k).value.trim(); });
     if (!c.nombre) c.nombre = C.nombre;
     localStorage.setItem(C.empresa, JSON.stringify(c)); $('ovEmp').classList.remove('open'); animo('clic'); aviso('🏢 Datos de la empresa guardados');
@@ -435,6 +442,7 @@
     $('ovTar').classList.add('open');
   }
   function guardarTarifas() {
+    if (!edita()) { aviso(AVISO_VER); return; }
     document.querySelectorAll('#v_tarCont input[data-id]').forEach(function (i) { tarifas[i.dataset.id] = Number(i.value) || 0; });
     localStorage.setItem(T_KEY, JSON.stringify(tarifas)); $('ovTar').classList.remove('open'); render(); animo('clic'); aviso('💲 Tarifas guardadas');
   }
@@ -466,6 +474,7 @@
       raiz.addEventListener('click', function (e) {
         var b = e.target.closest('[data-pago],[data-imprimir],[data-correo],[data-editar],[data-eliminar],[data-facturar],[data-empresa],[data-tarifas]'); if (!b) return;
         e.stopPropagation();
+        if (!edita() && !b.dataset.imprimir && !b.dataset.correo) { if (b.tagName !== 'TR') aviso(AVISO_VER); return; }
         if (b.dataset.empresa) { abrirEmpresa(); return; }
         if (b.dataset.tarifas) { abrirTarifas(); return; }
         if (b.dataset.pago) abrirPago(b.dataset.pago);
@@ -496,7 +505,7 @@
       render();
     },
     render: render,
-    nueva: function () { abrirFactura(); },
+    nueva: function () { if (!edita()) { aviso(AVISO_VER); return; } abrirFactura(); },
     empresa: abrirEmpresa,
     tarifas: abrirTarifas,
     hojas: hojas,

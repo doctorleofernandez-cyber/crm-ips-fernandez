@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8" />
-  <script src="nube.js?v=7"></script>
+  <script src="nube.js?v=8"></script>
   <script src="descargas.js?v=4"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Marketing | IPS Fernández O&M</title>
@@ -514,7 +514,9 @@
   function cargar() {
     try { contenido = JSON.parse(localStorage.getItem(C_KEY)); } catch (e) { contenido = null; }
     try { metasCanal = JSON.parse(localStorage.getItem(M_KEY)); } catch (e) { metasCanal = null; }
-    if (!Array.isArray(contenido) || !metasCanal) { seedEjemplo(); return; }
+    if (!Array.isArray(contenido) && !metasCanal && (!window.puedeSembrar || puedeSembrar())) { seedEjemplo(); return; }   // ejemplo solo si faltan las dos cosas
+    if (!Array.isArray(contenido)) contenido = [];
+    if (!metasCanal) metasCanal = {};
     // LinkedIn ya no es un canal del laboratorio: se quita su meta y la publicación de ejemplo
     if (ESP === 'lab' && ('linkedin' in metasCanal || contenido.some(p => p.canal === 'linkedin' && p.titulo === 'Artículo: ventajas del circonio multicapa'))) {
       delete metasCanal.linkedin;

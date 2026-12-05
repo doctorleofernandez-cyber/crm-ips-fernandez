@@ -1,6 +1,7 @@
 -- ════════ Sistema de Gestión Fernández — separar los datos por módulo y archivos en la nube ════════
 -- Pegar completo en Supabase → SQL Editor → Run. Se puede correr más de una vez.
 -- Requiere haber corrido antes supabase/esquema.sql.
+-- (Ya incluye las reglas de Facturación, Caja menor y Contabilidad: es igual a correr después archivos-contabilidad.sql.)
 --
 -- Qué hace:
 --  1) Cada persona solo ve y guarda los datos de los módulos que le asignó el dueño en
@@ -32,7 +33,7 @@ language sql immutable as $$
     when c like 'lab\_mkt\_%' or c like 'mkt\_%'          then 'mkt'
     when c like 'gh\_%'                                    then 'gh'
     when c like 'con\_%'                                   then 'con'
-    when c in ('facturas_ips', 'lab_facturas')             then 'fac'
+    when c in ('facturas_ips', 'lab_facturas') or c like 'fac\_%' then 'fac'
     when c like 'lab\_%'                                   then 'lab'
     when c like 'metas\_%' or c like 'taller\_%'           then 'ips'
     when c like 'apariencia\_%'                            then 'personal'
@@ -47,6 +48,11 @@ language sql immutable as $$
   select case c
     when 'lab_facturas'  then array['con', 'mkt']
     when 'facturas_ips'  then array['con']
+    when 'fac_caja_ips'  then array['con']
+    when 'fac_caja_lab'  then array['con']
+    when 'fac_proveedores_lab' then array['con']
+    when 'fac_ventas_ips' then array['con']
+    when 'fac_empresa_ips' then array['con']
     when 'con_auditoria' then array['fac']
     when 'con_cierres'   then array['fac']
     when 'lab_ordenes'   then array['fac', 'mkt']
@@ -133,6 +139,10 @@ language sql stable security definer set search_path = public as $$
                          else 'gh' = any(public.mis_modulos('leer')) end
     when 'mkt' then case when escribir then 'mkt' = any(public.mis_modulos('editar'))
                          else public.mis_modulos('leer') && array['mkt', 'gh'] end
+    when 'con' then case when escribir then 'con' = any(public.mis_modulos('editar'))
+                         else 'con' = any(public.mis_modulos('leer')) end
+    when 'fac' then case when escribir then 'fac' = any(public.mis_modulos('editar'))
+                         else public.mis_modulos('leer') && array['fac', 'con'] end
     else false end)
 $$;
 grant execute on function public.puede_archivo(text, boolean) to authenticated;

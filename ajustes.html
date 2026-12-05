@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8" />
-  <script src="nube.js?v=7"></script>
+  <script src="nube.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Ajustes | IPS Fernández O&M</title>
   <script src="tema.js?v=4"></script>
@@ -920,7 +920,7 @@
 
           <div id="usuariosLista"></div>
 
-          <button class="btn-invite" onclick="abrirUsuario(null)">+ Agregar nuevo usuario</button>
+          <button class="btn-invite" id="btnNuevoUsuario" onclick="abrirUsuario(null)">+ Agregar nuevo usuario</button>
         </div>
 
         <div class="config-card">
@@ -1848,6 +1848,7 @@
       document.getElementById('rmodalOverlay').classList.remove('open');
     }
     function guardarRol() {
+      if (!soyDueno()) { showToast('🔒 Solo el Dr. Leo puede crear, cambiar o eliminar usuarios y permisos'); return; }
       if (['admin', 'admin_lab', 'admin_gh', 'admin_mkt', 'admin_fac', 'admin_con'].includes(rolEditando)) { cerrarRol(); return; }
       const niveles = leerNiveles('rPermisos');
       // Guardar los niveles del rol
@@ -1924,7 +1925,10 @@
       if (e && e.target !== document.getElementById('umodalOverlay')) return;
       document.getElementById('umodalOverlay').classList.remove('open');
     }
+    /* En la nube, la lista de usuarios y los permisos solo los cambia el dueño: a los demás se les avisa en vez de dejarlos «guardar» algo que se deshace */
+    function soyDueno() { return !!(window.esDuenoActual && window.esDuenoActual()); }
     function guardarUsuario() {
+      if (!soyDueno()) { showToast('🔒 Solo el Dr. Leo puede crear, cambiar o eliminar usuarios y permisos'); return; }
       const nombre = document.getElementById('uNombre').value.trim();
       const email  = document.getElementById('uEmail').value.trim();
       const rol    = document.getElementById('uRol').value;
@@ -2011,6 +2015,7 @@
       cargarUsuarios().forEach(x => { if (!x.owner && x.email && /@/.test(x.email)) Nube.permitir(x.email, x.nombre); });
     }
     function eliminarUsuario(id) {
+      if (!soyDueno()) { showToast('🔒 Solo el Dr. Leo puede crear, cambiar o eliminar usuarios y permisos'); return; }
       const u = cargarUsuarios();
       const x = u.find(y => y.id === id);
       if (x && x.owner) { showToast('No se puede eliminar al administrador principal'); return; }
@@ -2023,7 +2028,8 @@
     }
 
     renderUsuarios();
-    window.addEventListener('load', () => { renderUsuarios(); setTimeout(autorizarExistentes, 1500); });   // al cargar ya se sabe quién es el dueño (botones de invitación)
+    window.addEventListener('load', () => { renderUsuarios(); setTimeout(autorizarExistentes, 1500);
+      if (!soyDueno()) { const b = document.getElementById('btnNuevoUsuario'); if (b) b.style.display = 'none'; } });   // al cargar ya se sabe quién es el dueño (botones de invitación)
 
     // ── LOGO PREVIEW ──
     function previewLogo(input) {
@@ -2059,7 +2065,7 @@
         return;
       }
       if (ESP === 'fac') {
-        ['facturas_ips', 'lab_facturas', 'lab_precios'].forEach(k => localStorage.removeItem(k));
+        ['facturas_ips', 'lab_facturas', 'lab_precios', 'fac_ventas_ips', 'fac_proveedores_lab', 'fac_caja_ips', 'fac_caja_lab'].forEach(k => localStorage.removeItem(k));
         try { const o = JSON.parse(localStorage.getItem('lab_ordenes') || '[]'); o.forEach(x => delete x.facturaId); localStorage.setItem('lab_ordenes', JSON.stringify(o)); } catch (e) {}
         showToast('Facturación: datos limpios (clínica y laboratorio)');
         setTimeout(() => { window.location.reload(); }, 1200);
@@ -2080,7 +2086,7 @@
         return;
       }
       const datosOperacionales = ESP === 'lab'
-        ? ['lab_ordenes', 'lab_metas', 'lab_procs', 'lab_tecnicos', 'lab_correos', 'lab_inventario', 'lab_movimientos', 'lab_equipos', 'lab_mantenimientos', 'lab_empresa']
+        ? ['lab_ordenes', 'lab_metas', 'lab_procs', 'lab_tecnicos', 'lab_correos', 'lab_inventario', 'lab_movimientos', 'lab_equipos', 'lab_mantenimientos']   // lab_empresa es de Facturación (sale en las facturas de venta)
         : ['pacientes_ips', 'citas_ips', 'tratamientos_ips',
            'difusiones_ips', 'bots_ips', 'plantillas_ips', 'tareas_ips',
            'etapas_pipeline_ips', 'vista_pipeline_ips', 'horarios_ips',
@@ -2225,7 +2231,7 @@
     // ── Limpiezas por módulo ──
     function limpiarFacturacion() {
       if (!confirm('¿Borrar todas las facturas del módulo de Facturación?\n\nNo afecta Metas ni Marketing.')) return;
-      localStorage.removeItem('facturas_ips');
+      ['facturas_ips', 'fac_ventas_ips', 'fac_proveedores_lab', 'fac_caja_ips', 'fac_caja_lab'].forEach(k => localStorage.removeItem(k));
       showToast('Facturación limpia');
     }
     // ── Laboratorio: el ejemplo se crea solo al abrir el módulo sin datos ──
@@ -2343,10 +2349,10 @@
       if (!dueno && document.getElementById('sec-datos').classList.contains('active')) activateSection('apariencia');
     }
     if (document.readyState === 'complete') mostrarCardBlanco(); else window.addEventListener('load', mostrarCardBlanco);
-    const BLANCO_LISTAS = ['lab_ordenes', 'lab_inventario', 'lab_movimientos', 'lab_equipos', 'lab_mantenimientos', 'lab_facturas', 'facturas_ips',
+    const BLANCO_LISTAS = ['lab_ordenes', 'lab_inventario', 'lab_movimientos', 'lab_equipos', 'lab_mantenimientos', 'lab_facturas', 'facturas_ips', 'fac_ventas_ips', 'fac_proveedores_lab',
       'mkt_contenido', 'lab_mkt_contenido', 'mkt_cursos', 'gh_empleados', 'gh_ausencias', 'gh_permisos', 'gh_novedades', 'gh_capacitaciones', 'gh_documentos'];
     const BLANCO_OBJETOS = ['lab_metas', 'mkt_metas', 'lab_mkt_metas', 'con_auditoria', 'con_cierres'];
-    const BLANCO_BORRAR = ['con_impuestos', 'con_nits'];
+    const BLANCO_BORRAR = ['con_impuestos', 'con_nits', 'fac_caja_ips', 'fac_caja_lab'];
     const TXT_BLANCO = '🧹 Empezar en blanco (conservar Metas y Recopilación)';
     /* La clave ya se pidió al entrar a esta sección; aquí falta la confirmación BORRAR */
     function empezarEnBlanco() {
@@ -2420,6 +2426,7 @@
         const rutas = [];
         try { (JSON.parse(localStorage.getItem('gh_documentos') || '[]') || []).forEach(x => x && x.ruta && rutas.push(x.ruta)); } catch (e) {}
         ['mkt_contenido', 'lab_mkt_contenido'].forEach(k => { try { (JSON.parse(localStorage.getItem(k) || '[]') || []).forEach(p => Object.values((p && p.diplomas) || {}).forEach(x => x && x.ruta && rutas.push(x.ruta))); } catch (e) {} });
+        ['fac_caja_ips', 'fac_caja_lab'].forEach(k => { try { ((JSON.parse(localStorage.getItem(k) || '{}') || {}).gastos || []).forEach(g => g && g.soporte && g.soporte.ruta && rutas.push(g.soporte.ruta)); } catch (e) {} });
         if (window.Nube && Nube.archivos) rutas.forEach(rt => Nube.archivos.borrar(rt).catch(() => {}));
         try { indexedDB.deleteDatabase('gh_archivos'); } catch (e) {}
         // 3) Datos (Metas y Recopilación no están en estas listas)

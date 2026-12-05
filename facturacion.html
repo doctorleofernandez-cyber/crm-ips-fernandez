@@ -3,10 +3,10 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8" />
-  <script src="nube.js?v=7"></script>
+  <script src="nube.js?v=8"></script>
   <script src="descargas.js?v=4"></script>
-  <script src="caja-menor.js?v=4"></script>
-  <script src="fac-ventas.js?v=1"></script>
+  <script src="caja-menor.js?v=5"></script>
+  <script src="fac-ventas.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Facturación | Empresas Fernández</title>
   <script src="tema.js?v=4"></script>
@@ -853,7 +853,7 @@
     <div id="tabReportes" style="display:none">
       <div class="rep-top">
         <span class="rep-top-txt" id="repTxt">Gráficas de los pagos a proveedores</span>
-        <select id="repAnio" class="rep-anio" onchange="renderReportes()" aria-label="Año del reporte"></select>
+        <select id="repAnio" class="rep-anio libre" onchange="renderReportes()" aria-label="Año del reporte"></select>
       </div>
       <div class="rep-row">
         <div class="rep-card">
@@ -1025,7 +1025,7 @@
       const v = new Date(hoyISO() + 'T00:00:00'); v.setDate(v.getDate() + 30);
       document.getElementById('fVencimiento').value = v.getFullYear() + '-' + String(v.getMonth() + 1).padStart(2, '0') + '-' + String(v.getDate()).padStart(2, '0');
       // Número sugerido
-      document.getElementById('fNumero').value = 'FAC-' + String(facturas.length + 1).padStart(4, '0');
+      document.getElementById('fNumero').value = 'FAC-' + String(facturas.reduce((m, x) => Math.max(m, parseInt(String(x.numero || '').replace(/\D/g, ''), 10) || 0), 0) + 1).padStart(4, '0');
     }
 
     // ── STATS ──
@@ -1054,7 +1054,7 @@
 
     // ── FILTRO ──
     function setFiltro(btn) {
-      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('#tabFacturas .chip').forEach(c => c.classList.remove('active'));
       btn.classList.add('active');
       filtroEstado = btn.dataset.estado;
       paginaActual = 1;
@@ -1279,6 +1279,7 @@
     function toggleRevisado(id) {
       const f = facturas.find(x => x.id === id);
       if (!f) return;
+      if (conMesCerrado(f.fecha)) { avisoFlotante('🔒 El mes está cerrado por Contabilidad. Pida que lo reabran para cambiar esta factura.'); return; }
       f.revisado = !f.revisado;
       localStorage.setItem(K_PROV, JSON.stringify(facturas));
       renderTabla();

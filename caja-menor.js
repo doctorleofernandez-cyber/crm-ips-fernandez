@@ -222,12 +222,20 @@
     $('eInfo').innerHTML = 'Hoy hay <b>' + pesos(cuentas(c).disponible) + '</b> disponibles en la caja. Lo que entregue se suma.';
     abrir('ovEntrega'); setTimeout(function () { $('eValor').focus(); }, 60);
   }
+  /* Respeta el cierre de mes de Contabilidad (mismo dato que Facturación: con_cierres 'ips:AAAA-MM' / 'lab:AAAA-MM') */
+  function mesCerrado(f) {
+    var emp = /_lab$/.test(cfg.clave) ? 'lab' : 'ips', c = {};
+    try { c = JSON.parse(localStorage.getItem('con_cierres')) || {}; } catch (e) {}
+    var x = c[emp + ':' + String(f || '').slice(0, 7)]; return !!(x && x.cerrado);
+  }
+  var AVISO_CERRADO = '🔒 Ese mes está cerrado por Contabilidad. Use otra fecha o pida que lo reabran.';
   function guardarEntrega() {
     if (!esGerente()) return;
     var v = Number($('eValor').value);
     if (!$('eFecha').value) { aviso('Escriba la fecha'); return; }
     if (!(v > 0)) { aviso('Escriba el valor entregado'); return; }
     var c = leer(), id = $('eId').value, x = id ? c.entregas.filter(function (e) { return e.id === id; })[0] : null;
+    if (mesCerrado($('eFecha').value) || (x && mesCerrado(x.fecha))) { aviso(AVISO_CERRADO); return; }
     if (!x) { x = { id: nuevoId('ce'), por: quien(), creado: new Date().toISOString() }; c.entregas.push(x); }
     Object.assign(x, { fecha: $('eFecha').value, valor: v, recibe: $('eRecibe').value.trim(), nota: $('eNota').value.trim() });
     if (x.recibe && !c.responsable) c.responsable = x.recibe;
@@ -238,6 +246,7 @@
   function borrarEntrega(id) {
     if (!esGerente()) return;
     var c = leer(), x = c.entregas.filter(function (e) { return e.id === id; })[0]; if (!x) return;
+    if (mesCerrado(x.fecha)) { aviso(AVISO_CERRADO); return; }
     if (!confirm('¿Borrar la entrega de ' + pesos(x.valor) + ' del ' + fecha(x.fecha) + '?')) return;
     c.entregas = c.entregas.filter(function (e) { return e.id !== id; }); guardar(c); render();
   }
@@ -267,7 +276,10 @@
   }
   /* Guarda un gasto (lo usan el formulario propio y el de "Nueva factura → Caja menor") */
   function agregarGasto(datos, archivo, id, alTerminar) {
+    if (!puedeEditar()) { aviso('👁️ Usted tiene acceso de solo ver en Facturación.'); return false; }
     if (!datos.fecha) { aviso('Escriba la fecha'); return false; }
+    var previo = id ? leer().gastos.filter(function (x) { return x.id === id; })[0] : null;
+    if (mesCerrado(datos.fecha) || (previo && mesCerrado(previo.fecha))) { aviso(AVISO_CERRADO); return false; }
     if (!datos.beneficiario && !datos.concepto) { aviso('Escriba a quién se pagó o el concepto'); return false; }
     if (!(Number(datos.valor) > 0)) { aviso('Escriba el valor del gasto'); return false; }
     if (archivo && archivo.size > 10 * 1024 * 1024) { aviso('El soporte pesa más de 10 MB'); return false; }
@@ -298,6 +310,7 @@
   function borrarGasto(id) {
     if (!puedeEditar()) return;
     var c = leer(), g = c.gastos.filter(function (x) { return x.id === id; })[0]; if (!g) return;
+    if (mesCerrado(g.fecha)) { aviso(AVISO_CERRADO); return; }
     if (!confirm('¿Borrar el gasto "' + (g.concepto || g.beneficiario) + '" por ' + pesos(g.valor) + '?')) return;
     if (g.soporte && g.soporte.ruta && window.Nube && Nube.archivos) Nube.archivos.borrar(g.soporte.ruta).catch(function () {});
     c.gastos = c.gastos.filter(function (x) { return x.id !== id; }); guardar(c); render();
