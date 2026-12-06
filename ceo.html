@@ -172,7 +172,7 @@ function estadoDir(d) { if (d.estado === 'cumplida') return ['e-resuelta', 'Cump
 function pendientesAprob() {
   const P = [];
   const add = (k, campo, fuente, link) => ((leer(k) || {})[campo] || []).forEach(x => { if (!x.vistoGerencia) P.push({ fuente, nombre: x.nombre || x.titulo || 'Documento', fecha: x.fecha || x.revisado || x.vigente, link }); });
-  add('audc_estandares', 'docs', '🩺 Estándares de la IPS', 'auditoria-clinica.html?m=ger#estandares');
+  add('audc_estandares', 'docs', '🏥 Estándares de gestión IPS O&amp;M', 'auditoria-clinica.html?m=ger#estandares');
   add('gh_habilitacion', 'normas', '🧑‍💼 Estándares de gestión · Clínica', 'gestion-humana.html#estandares');
   add('gh_estandares_lab', 'normas', '🧑‍💼 Estándares de gestión · Laboratorio', 'gestion-humana.html?esp=lab#estandares');
   add('gh_reglamento_ips', 'docs', '📘 Reglamento interno · Clínica', 'gestion-humana.html#reglamento');

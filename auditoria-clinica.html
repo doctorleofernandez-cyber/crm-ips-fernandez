@@ -119,7 +119,7 @@
       <div class="nav-section">IPS Fernández O&amp;M</div>
       <a href="auditoria-clinica.html" class="nav-item" id="navAud"><span class="nav-icon">🩺</span> Auditoría clínica</a>
       <a href="auditoria-clinica.html?m=ger" class="nav-item" id="navGer"><span class="nav-icon">🏥</span> Gerencia clínica</a>
-      <a href="#" class="nav-item" id="navEst" style="padding-left:30px" onclick="vista('estandares');window.scrollTo(0,0);return false"><span class="nav-icon">📑</span> Subir estándares de la IPS</a>
+      <a href="#" class="nav-item" id="navEst" style="padding-left:30px" onclick="vista('estandares');window.scrollTo(0,0);return false"><span class="nav-icon">📑</span> Subir estándares de gestión IPS O&amp;M</a>
       <div class="nav-divider"></div>
       <a href="ajustes.html" class="nav-item"><span class="nav-icon">⚙</span> Ajustes</a>
     </nav>
@@ -146,7 +146,7 @@
       <button class="tab" data-v="tablero" onclick="vista('tablero')">📊 Tablero</button>
       <button class="tab" data-v="profesionales" onclick="vista('profesionales')">👩‍⚕️ Profesionales</button>
       <button class="tab" data-v="auditorias" onclick="vista('auditorias')">📝 Auditorías</button>
-      <button class="tab" data-v="estandares" onclick="vista('estandares')">📑 Estándares de la IPS</button>
+      <button class="tab" data-v="estandares" onclick="vista('estandares')">📑 Estándares de gestión IPS O&amp;M</button>
       <button class="tab" data-v="planes" onclick="vista('planes')">✅ Planes de mejoramiento <span class="n" id="nVenc" style="display:none"></span></button>
     </div>
 
@@ -751,7 +751,7 @@ window.addEventListener('storage', e => { if (e.key && /^(audc_|gh_)/.test(e.key
 { const h = location.hash.slice(1); if (h && TABS_MOD.indexOf(h) !== -1) setTimeout(() => vista(h), 200); }
 </script>
 <script src="habilitacion-gh.js?v=5"></script>
-<script src="estandares-ips.js?v=3"></script>
+<script src="estandares-ips.js?v=4"></script>
 <script src="sidebar.js?v=49"></script>
 <script src="animo.js?v=17"></script>
 </body>
