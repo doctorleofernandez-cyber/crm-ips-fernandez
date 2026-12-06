@@ -100,7 +100,9 @@ Cómo trabajas:
   const contexto = `Datos actuales del módulo (los que este usuario tiene permiso de ver)${recortado ? " — son muchos; se muestran solo parte" : ""}:\n${datos || "(Todavía no hay datos guardados en este módulo.)"}`;
 
   // 4) Pregunta a Claude
-  const claude = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY") });
+  const llave = Deno.env.get("ANTHROPIC_API_KEY");
+  if (!llave) return responder({ error: "llave" }, 500);
+  const claude = new Anthropic({ apiKey: llave });
   try {
     const r = await claude.beta.messages.create({
       model: MODELO,
@@ -124,6 +126,8 @@ Cómo trabajas:
     console.error(e);
     if (e instanceof Anthropic.RateLimitError) return responder({ error: "ocupado" }, 429);
     if (e instanceof Anthropic.AuthenticationError) return responder({ error: "llave" }, 500);
-    return responder({ error: "claude" }, 502);
+    if (e instanceof Anthropic.APIError && /credit balance/i.test(e.message)) return responder({ error: "saldo" }, 402);
+    const detalle = e instanceof Anthropic.APIError ? `${e.status} ${e.message}`.slice(0, 300) : String(e).slice(0, 300);
+    return responder({ error: "claude", detalle }, 502);
   }
 });

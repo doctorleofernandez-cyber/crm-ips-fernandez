@@ -192,6 +192,7 @@
     sesion: 'Su sesión venció. Salga y vuelva a entrar al sistema, por favor.',
     ocupado: 'Estoy atendiendo muchas preguntas. Intente de nuevo en un minuto.',
     llave: 'Leo IA todavía no está conectado. Avísele al Dr. Leo.',
+    saldo: 'Leo IA se quedó sin saldo para responder. Avísele al Dr. Leo para recargarlo.',
     red: 'No hay conexión a internet. Revise la red e intente de nuevo.'
   };
 
