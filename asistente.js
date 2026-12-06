@@ -25,6 +25,17 @@
     lab: ['¿Qué trabajos están pendientes?', '¿Qué materiales están por agotarse?', '¿Qué equipos necesitan mantenimiento?']
   };
 
+  // Mientras se conecta la llave de Claude, Leo IA solo se le muestra al dueño (Dr. Leo)
+  var SOLO_DUENO = true;
+  function esDueno() {
+    try {
+      var uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario');
+      var us = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]');
+      for (var i = 0; i < us.length; i++) if (us[i].id === uid) return !!us[i].owner;
+      return !us.length;   // sistema sin usuarios: es el dueño
+    } catch (e) { return false; }
+  }
+
   var modulo = null, mensajes = [], ocupado = false;
   var conversaciones = {};   // una conversación por módulo
 
@@ -226,7 +237,7 @@
   function revisarModulo() {
     var marco = document.getElementById('marco'), pagina = '';
     try { pagina = marco.contentWindow.location.pathname.split('/').pop(); } catch (e) {}
-    var nuevo = PAGINAS[pagina] || null;
+    var nuevo = (SOLO_DUENO && !esDueno()) ? null : (PAGINAS[pagina] || null);
     if (nuevo === modulo) return;
     if (modulo) conversaciones[modulo] = mensajes;
     modulo = nuevo; mensajes = conversaciones[modulo] || [];
