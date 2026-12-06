@@ -246,7 +246,7 @@ const URL_SB = 'https://wqgzgauhwlneozeoiflt.supabase.co', CLAVE_PUBLICA = 'sb_p
 const PUEDE = typeof window.puedeEditar === 'function' ? window.puedeEditar('audclin') : true;
 if (!PUEDE) document.body.classList.add('solo-lectura');
 
-const ROLES = { odontologo: 'Odontólogo(a) general', especialista: 'Odontólogo(a) especialista', higienista: 'Higienista oral', auxiliar: 'Auxiliar en salud oral' };
+const ROLES = { odontologo: 'Odontólogo(a) general', especialista: 'Odontólogo(a) especialista', medico: 'Médico(a) general', medico_esp: 'Médico(a) especialista', higienista: 'Higienista oral', auxiliar: 'Auxiliar en salud oral', otro: 'Otro profesional' };
 const ESPECIALIDADES = { ortodoncia: 'Ortodoncia', endodoncia: 'Endodoncia', periodoncia: 'Periodoncia', rehabilitacion: 'Rehabilitación oral', cirugia: 'Cirugía oral y maxilofacial', odontopediatria: 'Odontopediatría', implantologia: 'Implantología oral', estetica: 'Odontología estética', patologia: 'Patología oral', radiologia: 'Radiología oral' };
 const PROFESIONALES_DE = ['odontologo', 'especialista', 'higienista'];   // quienes atienden y registran historia clínica
 
@@ -759,7 +759,7 @@ window.addEventListener('storage', e => { if (e.key && /^(audc_|gh_)/.test(e.key
 </script>
 <script src="habilitacion-gh.js?v=5"></script>
 <script src="estandares-ips.js?v=5"></script>
-<script src="sidebar.js?v=56"></script>
+<script src="sidebar.js?v=57"></script>
 <script src="animo.js?v=17"></script>
 </body>
 </html>

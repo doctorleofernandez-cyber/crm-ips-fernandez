@@ -183,6 +183,12 @@
           <div class="modulo-sub">IPS Fernández O&amp;M</div>
           <div class="modulo-desc">Lista de chequeo, calificación de profesionales de salud y planes de mejoramiento.</div>
         </a>
+        <a class="modulo" id="moduloProfIPS" href="modulo.html?p=profesionales.html%3Fesp%3Dips">
+          <div class="modulo-icon">👩‍⚕️</div>
+          <div class="modulo-nombre">Profesionales y especialistas</div>
+          <div class="modulo-sub">IPS Fernández O&amp;M</div>
+          <div class="modulo-desc">Cuentas de cobro con aportes a salud y pensión, directorio, producción y honorarios.</div>
+        </a>
         <a class="modulo" id="moduloSolIPS" href="modulo.html?p=solicitudes.html%3Fesp%3Dips">
           <div class="modulo-icon">🙋</div>
           <div class="modulo-nombre">Permisos e incapacidades</div>
@@ -228,6 +234,12 @@
           <div class="modulo-sub">Leo Fernández NU SAS</div>
           <div class="modulo-desc">Personal, contratos, permisos, novedades y cursos.</div>
         </a>
+        <a class="modulo" id="moduloProfLAB" href="modulo.html?p=profesionales.html%3Fesp%3Dlab">
+          <div class="modulo-icon">👩‍⚕️</div>
+          <div class="modulo-nombre">Profesionales y especialistas</div>
+          <div class="modulo-sub">Leo Fernández NU SAS</div>
+          <div class="modulo-desc">Cuentas de cobro con aportes a salud y pensión, directorio, producción y honorarios.</div>
+        </a>
         <a class="modulo" id="moduloSolLab" href="modulo.html?p=solicitudes.html%3Fesp%3Dlab">
           <div class="modulo-icon">🙋</div>
           <div class="modulo-nombre">Permisos e incapacidades</div>
@@ -255,7 +267,7 @@
   ponerFondo(localStorage.getItem('fondo_inicio') || 'seda');
   document.addEventListener('click', e => { const p = document.getElementById('fondoPop'); if (p.classList.contains('open') && !p.contains(e.target) && !e.target.classList.contains('fondo-btn')) p.classList.remove('open'); });
   </script>
-  <script src="sidebar.js?v=56"></script>
+  <script src="sidebar.js?v=57"></script>
   <script src="animo.js?v=17"></script>
   <script>
     // Exige sesión (si no hay, sidebar.js ya redirige; reforzamos por si acaso)

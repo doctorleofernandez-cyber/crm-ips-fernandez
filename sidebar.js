@@ -786,6 +786,11 @@ if ('serviceWorker' in navigator) {
     dz.href = 'directrices.html?esp=' + esp; dz.className = 'nav-item'; dz.setAttribute('data-directrices', '1');
     dz.innerHTML = '<span class="nav-icon">🎯</span> Directrices y observaciones <span data-dz-insignia style="display:none;margin-left:auto;color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;font-weight:700"></span>';
     nav.appendChild(dz);
+    // Profesionales y especialistas: cuentas de cobro con la planilla de aportes (todos), directorio y honorarios (dirección)
+    var pf = document.createElement('a');
+    pf.href = 'profesionales.html?esp=' + esp; pf.className = 'nav-item'; pf.setAttribute('data-profesionales', '1');
+    pf.innerHTML = '<span class="nav-icon">👩‍⚕️</span> Profesionales y cuentas de cobro';
+    nav.appendChild(pf);
     var pedir = function () { if (window.Directrices && Directrices.insignia) Directrices.insignia(); };
     if (window.Directrices) pedir();
     else { var sc = document.createElement('script'); sc.src = 'directrices.js?v=2'; sc.onload = pedir; document.head.appendChild(sc); }

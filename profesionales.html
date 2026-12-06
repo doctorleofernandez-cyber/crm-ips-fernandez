@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+  <meta charset="UTF-8" />
+  <script src="nube.js?v=9"></script>
+  <script src="descargas.js?v=4"></script>
+  <script src="tema.js?v=4"></script>
+  <link rel="stylesheet" href="light-theme.css?v=3" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Profesionales y especialistas | Sistema de Gestión Empresas Fernández</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <script>if (!(localStorage.getItem('crm_sesion') || sessionStorage.getItem('crm_sesion'))) (window.top || window).location.replace('index.html');</script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #faf9f6; font-family: 'Inter', sans-serif; color: #2b2a26; min-height: 100vh; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 26px 20px 120px; }
+    .volver { display: inline-block; font-size: 13px; color: #8a7444; text-decoration: none; margin-bottom: 14px; cursor: pointer; }
+    h1 { font-family: 'Playfair Display', serif; font-size: 28px; } h1 span { color: #b49a62; }
+    .sub { color: #8a867c; font-size: 13.5px; margin-top: 4px; line-height: 1.5; }
+    .barra { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 18px 0 14px; }
+    .seg { display: inline-flex; background: #fff; border: 1px solid rgba(180,154,98,.3); border-radius: 22px; padding: 4px; }
+    .seg button { border: 0; background: none; padding: 7px 14px; border-radius: 18px; font: 600 13px Inter, sans-serif; color: #6b5a2e; cursor: pointer; }
+    .seg button.on { background: linear-gradient(135deg,#d9b96f,#b49a62); color: #fff; }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; background: #fff; border: 1px solid rgba(180,154,98,.22); border-radius: 16px; padding: 6px; margin-bottom: 16px; }
+    .tab { border: 0; background: none; padding: 9px 14px; border-radius: 11px; font: 600 13.5px Inter, sans-serif; color: #6b5a2e; cursor: pointer; }
+    .tab.on { background: #f4eee0; color: #2b2a26; }
+    .card { background: #fff; border: 1px solid rgba(180,154,98,0.22); border-radius: 18px; padding: 18px 20px; box-shadow: 0 6px 22px rgba(90,65,25,0.06); margin-bottom: 16px; }
+    .card h3 { font-family: 'Playfair Display', serif; font-size: 19px; margin-bottom: 4px; }
+    .ph { color: #8a867c; font-size: 12.5px; margin-bottom: 12px; line-height: 1.5; }
+    .top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: flex-start; }
+    .btn { border: 0; border-radius: 11px; padding: 10px 16px; font: 700 13px Inter, sans-serif; cursor: pointer; background: linear-gradient(135deg,#d9b96f,#b49a62); color: #fff; }
+    .btn.sec { background: #fff; color: #6b5a2e; border: 1px solid rgba(180,154,98,.4); }
+    .btn.peq { padding: 6px 11px; font-size: 12px; }
+    .btn.rojo { background: #fff; color: #a5372b; border: 1px solid #e3b5ad; }
+    select, input, textarea { border: 1px solid rgba(180,154,98,.4); border-radius: 10px; padding: 9px 10px; font: 14px Inter, sans-serif; background: #fff; color: #2b2a26; }
+    .tw { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; color: #9a8a68; font-weight: 600; font-size: 12px; padding: 8px 10px; border-bottom: 1px solid rgba(180,154,98,.3); white-space: nowrap; }
+    td { padding: 9px 10px; border-bottom: 1px solid rgba(180,154,98,.13); vertical-align: middle; }
+    td.n, th.n { text-align: right; white-space: nowrap; }
+    td input { width: 130px; padding: 6px 8px; font-size: 13px; text-align: right; }
+    .chip { display: inline-block; font-size: 11.5px; font-weight: 700; border-radius: 9px; padding: 3px 9px; white-space: nowrap; }
+    .c-pendiente { background: #fff1d6; color: #9a6b0c; } .c-aprobada { background: #e4eefa; color: #2f5f96; } .c-pagada { background: #e3f3e1; color: #2f7a2a; } .c-rechazada { background: #f6e1de; color: #a5372b; }
+    .vacio { color: #8a867c; font-size: 13.5px; text-align: center; padding: 26px 10px; }
+    .aviso { background: #fff6e0; border: 1px solid #ecd59a; color: #7a5a14; border-radius: 12px; padding: 11px 14px; font-size: 13px; line-height: 1.5; margin-bottom: 14px; }
+    .barrita { height: 8px; background: #f0ebe0; border-radius: 6px; overflow: hidden; min-width: 90px; } .barrita i { display: block; height: 100%; border-radius: 6px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi { background: #fff; border: 1px solid rgba(180,154,98,.22); border-radius: 16px; padding: 14px 16px; }
+    .kpi .l { font-size: 11.5px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: #9a8a68; } .kpi .v { font-family: 'Playfair Display', serif; font-size: 25px; margin-top: 6px; } .kpi .s { font-size: 12px; color: #8a867c; margin-top: 2px; }
+    .ov { position: fixed; inset: 0; background: rgba(40,30,12,.45); z-index: 9000; display: none; align-items: center; justify-content: center; padding: 14px; }
+    .ov.ver { display: flex; }
+    .mod { background: #fdfcfa; border: 1px solid rgba(180,154,98,.35); border-radius: 16px; width: 100%; max-width: 600px; max-height: 92vh; overflow-y: auto; padding: 24px; position: relative; }
+    .mod h3 { font-family: 'Playfair Display', serif; font-size: 21px; margin-bottom: 12px; } .mod h3 span { color: #b49a62; }
+    .mod label { display: block; font-size: 12px; font-weight: 600; color: #6b5a2e; margin: 10px 0 4px; }
+    .mod input, .mod select, .mod textarea { width: 100%; }
+    .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .x { position: absolute; top: 12px; right: 14px; border: 0; background: none; font-size: 18px; cursor: pointer; color: #8a867c; }
+    .pie { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
+    .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); background: #2b2a26; color: #fff; padding: 11px 18px; border-radius: 22px; font-size: 13.5px; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 9999; max-width: 90vw; text-align: center; }
+    .toast.ver { opacity: 1; }
+    .fila-cc { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 12px 0; border-top: 1px solid rgba(180,154,98,.14); }
+    .fila-cc .i { flex: 1; min-width: 220px; } .fila-cc .i b { font-size: 14px; } .fila-cc .i div { font-size: 12px; color: #8a867c; margin-top: 2px; }
+    @media (max-width: 600px) { .g2 { grid-template-columns: 1fr; } h1 { font-size: 24px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="volver" onclick="volver()">← Volver</a>
+    <h1>👩‍⚕️ Profesionales <span>y especialistas</span></h1>
+    <div class="sub" id="sub"></div>
+    <div class="barra"><div class="seg" id="segEmp"></div><select id="selMes" onchange="MES=this.value;pintar()"></select></div>
+    <div class="tabs" id="tabs"></div>
+    <div id="vista"></div>
+  </div>
+  <div class="ov" id="ov"><div class="mod" id="mod"></div></div>
+  <div class="toast" id="toast"></div>
+<script>
+/* ════════ PROFESIONALES Y ESPECIALISTAS (cada empresa por separado) ════════
+   · Mis cuentas de cobro: cada profesional genera su cuenta de cobro del mes y sube la planilla de aportes
+     a salud, pensión y ARL (PILA). Tabla en la nube: cuentas_cobro (supabase/cuentas-cobro.sql).
+   · Cuentas recibidas: Contabilidad, Gestión Humana, el gerente, el CEO y el dueño las revisan, aprueban y marcan pagadas.
+   · Directorio: clínica → 'audc_profesionales' (la misma lista de Auditoría clínica); laboratorio → equipo del
+     laboratorio (usuarios + 'lab_tecnicos') con su ficha en 'lab_prof_fichas'.
+   · Producción y honorarios: clínica → se registra por mes; laboratorio → se calcula solo con los trabajos
+     terminados × precio. Forma de pago y producción en 'con_prof_ips' / 'con_prof_lab' (solo Contabilidad y dirección). */
+const URL_SB = 'https://wqgzgauhwlneozeoiflt.supabase.co', CLAVE_PUBLICA = 'sb_publishable_wUuqTGnHEIaE4y1ukLFmKQ_Ic-3uIpu';
+const $ = id => document.getElementById(id);
+const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const pesos = n => '$' + Math.round(Number(n) || 0).toLocaleString('es-CO');
+const num = v => Number(String(v == null ? '' : v).replace(/[^\d.-]/g, '')) || 0;
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const mesTxt = m => { const [y, mm] = m.split('-'); return MESES[+mm - 1] + ' de ' + y; };
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('ver'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('ver'), 3600); }
+function L(k, def) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; } catch (e) { return def; } }
+function guardarLocal(k, v) { localStorage.setItem(k, JSON.stringify(v)); if (window.Nube && Nube.subirYa) Nube.subirYa(); }
+function usuarios() { return (L('usuarios_sistema', []) || []).filter(u => u && u.activo !== false); }
+function yo() { const uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario'); return usuarios().find(x => x.id === uid) || {}; }
+function volver() { if (!document.referrer || !/\.html/.test(document.referrer)) (window.top || window).location.href = 'inicio.html'; else history.back(); }
+const U = yo();
+const DIRIGE = !!(U.owner || U.rol === 'ceo' || U.rol === 'gerente');
+const edita = m => typeof window.puedeEditar === 'function' ? window.puedeEditar(m) : DIRIGE;
+// Revisa y paga cuentas de cobro: dirección, Contabilidad o Gestión Humana (la nube lo vuelve a comprobar)
+const ADMIN_CC = () => DIRIGE || U.rol === 'admin_con' || U.rol === 'admin_gh' || edita('con') || edita('talento');
+const VE_DIR = () => DIRIGE || ADMIN_CC() || U.rol === 'admin' || U.rol === 'admin_lab' || edita('audclin') || edita('gerclin') || edita('laboratorio');
+const VE_PROD = () => DIRIGE || U.rol === 'admin_con' || edita('con');
+
+let EMP = new URLSearchParams(location.search).get('esp') === 'lab' ? 'lab' : (U.espacio === 'lab' ? 'lab' : 'ips');
+const hoy = new Date();
+let MES = hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0');
+let TAB = new URLSearchParams(location.search).get('t') || null;   // se decide al pintar (cuando ya cargaron los permisos)
+const EMPRESAS = { ips: { nombre: 'IPS Fernández Odontología y Medicina SAS', marca: 'IPS Fernández O&M', icono: '🏥' }, lab: { nombre: 'Leo Fernández NU SAS', marca: 'Laboratorio Fernández', icono: '🦷' } };
+function datosEmpresa(e) { const c = e === 'ips' ? L('config_clinica', {}) : L('lab_empresa', {}); return { nombre: (c && c.nombre) || EMPRESAS[e].nombre, nit: (c && c.nit) || (e === 'ips' ? '901936206' : ''), direccion: (c && c.direccion) || '' }; }
+
+/* ── Tipos de profesional (la clínica es de Odontología y Medicina) ── */
+const ROLES_IPS = { odontologo: 'Odontólogo(a) general', especialista: 'Odontólogo(a) especialista', medico: 'Médico(a) general', medico_esp: 'Médico(a) especialista', higienista: 'Higienista oral', auxiliar: 'Auxiliar en salud oral', otro: 'Otro profesional' };
+const ROLES_LAB = { odontologo: 'Odontólogo(a)', disenador: 'Diseñador(a) digital', tecnico: 'Técnico(a) dental', ceramista: 'Ceramista dental', otro: 'Otro' };
+const ESPECIALIDADES = ['Ortodoncia', 'Endodoncia', 'Periodoncia', 'Rehabilitación oral', 'Implantología', 'Cirugía oral y maxilofacial', 'Odontopediatría', 'Estética dental', 'Medicina estética', 'Dermatología', 'Medicina general', 'Otra'];
+const VINC = { prestacion: 'Prestación de servicios (cuenta de cobro)', nomina: 'Nómina (contrato laboral)' };
+const FORMAS = { porc: '% de lo recaudado', porcProd: '% de la producción', unidad: 'Valor por unidad', fijo: 'Valor fijo mensual' };
+
+/* ── Directorio ── */
+function directorio(e) {
+  if (e === 'ips') return (L('audc_profesionales', []) || []).filter(p => p && p.estado !== 'inactivo');
+  // Laboratorio: usuarios del laboratorio + personas agregadas en el panel del laboratorio
+  const ROL_TIPO = { odontologo: 'odontologo', disenador: 'disenador', tecnico: 'tecnico', ceramista: 'ceramista' };
+  const fichas = L('lab_prof_fichas', {}) || {};
+  const us = usuarios().filter(x => !x.owner && (x.rol === 'admin_lab' || ROL_TIPO[x.rol] || (x.espacio === 'lab' && x.permisos && x.permisos.laboratorio)))
+    .map(x => ({ id: x.id, nombre: x.nombre, correo: x.email, rol: ROL_TIPO[x.rol] || 'tecnico', sistema: true }));
+  const tec = (L('lab_tecnicos', []) || []).filter(t => t && t.activo !== false).map(t => ({ id: t.id, nombre: t.nombre, rol: t.tipo || 'tecnico' }));
+  return us.concat(tec).map(p => Object.assign(p, fichas[p.id] || {}, { id: p.id, nombre: p.nombre }));
+}
+const KPROF = () => EMP === 'ips' ? 'con_prof_ips' : 'con_prof_lab';
+function conProf() { const d = L(KPROF(), {}) || {}; d.pago = d.pago || {}; d.prod = d.prod || {}; return d; }
+
+/* ── Producción del laboratorio: trabajos listos del mes × precio, por cada papel ── */
+function prodLab(mes) {
+  const ord = L('lab_ordenes', []) || [], precios = L('lab_precios', {}) || {}, R = {};
+  const HECHO = o => o.estado === 'terminado' || o.estado === 'entregado';
+  const P = [['odontologoId', o => o.estado === 'entregado'], ['disenadorId', o => ['fabricacion', 'terminado', 'entregado'].includes(o.estado)], ['tecnicoId', HECHO], ['ceramistaId', HECHO]];
+  ord.filter(o => String(o.fecha || '').slice(0, 7) === mes).forEach(o => P.forEach(([c, listo]) => {
+    if (!o[c] || !listo(o)) return; const r = R[o[c]] || (R[o[c]] = { unidades: 0, valor: 0 });
+    r.unidades += Number(o.unidades) || 0; r.valor += (Number(o.unidades) || 0) * (Number(precios[o.proc]) || 0);
+  }));
+  return R;
+}
+function honorario(p, pago, pr) {
+  const v = Number(pago && pago.valor) || 0;
+  switch (pago && pago.forma) {
+    case 'porc': return (pr.recaudo || 0) * v / 100;
+    case 'porcProd': return (pr.produccion || 0) * v / 100;
+    case 'unidad': return (pr.unidades || 0) * v;
+    case 'fijo': return v;
+    default: return 0;
+  }
+}
+
+/* ── Conexión con la tabla cuentas_cobro ── */
+function api(metodo, ruta, cuerpo, prefer) {
+  return new Promise((ok, mal) => {
+    if (!window.Nube || !Nube.renovarSiHaceFalta) { mal(new Error('sesion')); return; }
+    Nube.renovarSiHaceFalta(() => {
+      const s = Nube.sesion(); if (!s || !s.access_token) { mal(new Error('sesion')); return; }
+      const h = { apikey: CLAVE_PUBLICA, Authorization: 'Bearer ' + s.access_token, 'Content-Type': 'application/json' };
+      if (prefer) h.Prefer = prefer;
+      fetch(URL_SB + '/rest/v1/' + ruta, { method: metodo, headers: h, body: cuerpo ? JSON.stringify(cuerpo) : undefined })
+        .then(r => r.ok ? (r.status === 204 ? null : r.json()) : r.text().then(t => { const e = new Error(t || r.status); e.status = r.status; throw e; })).then(ok, mal);
+    });
+  });
+}
+let CUENTAS = null, CARGANDO = false;
+function cargarCuentas() {
+  CARGANDO = true;
+  api('GET', 'cuentas_cobro?select=*&order=creado.desc').then(l => { CUENTAS = l || []; CARGANDO = false; pintar(); }, e => { CUENTAS = []; CARGANDO = false; if (/cuentas_cobro/.test(e.message) && /exist|PGRST20/.test(e.message)) toast('Este módulo todavía no está activado en la nube.'); pintar(); });
+}
+
+/* ── Valor en letras (pesos colombianos) ── */
+function letras(n) {
+  n = Math.floor(Math.abs(Number(n) || 0));
+  const U = ['', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince', 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve', 'veinte', 'veintiuno', 'veintidós', 'veintitrés', 'veinticuatro', 'veinticinco', 'veintiséis', 'veintisiete', 'veintiocho', 'veintinueve'];
+  const D = ['', '', '', 'treinta', 'cuarenta', 'cincuenta', 'sesenta', 'setenta', 'ochenta', 'noventa'];
+  const C = ['', 'ciento', 'doscientos', 'trescientos', 'cuatrocientos', 'quinientos', 'seiscientos', 'setecientos', 'ochocientos', 'novecientos'];
+  const menor1000 = x => { if (x === 0) return ''; if (x === 100) return 'cien'; let s = C[Math.floor(x / 100)], r = x % 100; if (r) s += (s ? ' ' : '') + (r < 30 ? U[r] : D[Math.floor(r / 10)] + (r % 10 ? ' y ' + U[r % 10] : '')); return s; };
+  if (n === 0) return 'cero';
+  const mill = Math.floor(n / 1e6), miles = Math.floor(n % 1e6 / 1000), resto = n % 1000;
+  let s = '';
+  if (mill) s += mill === 1 ? 'un millón' : menor1000(mill).replace(/veintiuno$/, 'veintiún').replace(/uno$/, 'un') + ' millones';
+  if (miles) s += (s ? ' ' : '') + (miles === 1 ? 'mil' : menor1000(miles).replace(/veintiuno$/, 'veintiún').replace(/uno$/, 'un') + ' mil');
+  if (resto) s += (s ? ' ' : '') + menor1000(resto);
+  return s + (mill && !miles && !resto ? ' de' : '');
+}
+
+/* ══════ PINTAR ══════ */
+function pintarCabecera() {
+  $('sub').textContent = 'Odontólogos, médicos, especialistas y demás profesionales de cada empresa: cuentas de cobro con la planilla de aportes a salud y pensión, directorio, producción y honorarios.';
+  $('segEmp').innerHTML = ['ips', 'lab'].map(e => `<button class="${EMP === e ? 'on' : ''}" onclick="EMP='${e}';pintar()">${EMPRESAS[e].icono} ${EMPRESAS[e].marca}</button>`).join('');
+  const ops = []; for (let i = -12; i <= 1; i++) { const d = new Date(hoy.getFullYear(), hoy.getMonth() + i, 1); ops.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')); }
+  $('selMes').innerHTML = ops.reverse().map(m => `<option value="${m}"${m === MES ? ' selected' : ''}>${mesTxt(m).replace(/^./, c => c.toUpperCase())}</option>`).join('');
+  const T = [['mias', '🧾 Mis cuentas de cobro']];
+  if (ADMIN_CC()) T.push(['recibidas', '📥 Cuentas recibidas']);
+  if (VE_DIR()) T.push(['dir', '👩‍⚕️ Directorio']);
+  if (VE_PROD()) T.push(['prod', '📊 Producción y honorarios']);
+  if (!TAB) TAB = ADMIN_CC() ? 'recibidas' : 'mias';
+  if (!T.some(t => t[0] === TAB)) TAB = T[0][0];
+  $('tabs').innerHTML = T.map(t => `<button class="tab ${TAB === t[0] ? 'on' : ''}" onclick="TAB='${t[0]}';pintar()">${t[1]}</button>`).join('');
+}
+function pintar() {
+  pintarCabecera();
+  if (TAB === 'mias') pintarMias(); else if (TAB === 'recibidas') pintarRecibidas(); else if (TAB === 'dir') pintarDir(); else pintarProd();
+}
+const chip = e => `<span class="chip c-${e}">${{ pendiente: '⏳ Por revisar', aprobada: '✔ Aprobada', pagada: '💵 Pagada', rechazada: '✖ Devuelta' }[e] || e}</span>`;
+function filaCuenta(c, admin) {
+  return `<div class="fila-cc"><div class="i"><b>${admin ? esc(c.nombre || c.email) + ' · ' : ''}${esc(mesTxt(c.periodo))} · ${pesos(c.valor)}</b>
+    <div>${esc(c.concepto)}${c.planilla ? ' · 📎 planilla de aportes adjunta' + (c.planilla_valor ? ' (' + pesos(c.planilla_valor) + ')' : '') : ' · <b style="color:#a5372b">sin planilla de aportes</b>'}</div>
+    ${c.respuesta ? `<div style="color:#6b5428">Respuesta: ${esc(c.respuesta)}</div>` : ''}</div>
+    ${chip(c.estado)}
+    <button class="btn sec peq" onclick="verDocumento('${c.id}')">📄 Cuenta de cobro</button>
+    ${c.planilla ? `<button class="btn sec peq" onclick="abrirArchivo('${c.id}','planilla')">📎 Planilla</button>` : ''}
+    ${c.cuenta_archivo ? `<button class="btn sec peq" onclick="abrirArchivo('${c.id}','cuenta')">✍️ Firmada</button>` : ''}
+    ${!admin && (c.estado === 'pendiente' || c.estado === 'rechazada') ? `<button class="btn sec peq" onclick="formCuenta('${c.id}')">✏️ Corregir</button>` : ''}
+    ${!admin && c.estado === 'pendiente' ? `<button class="btn rojo peq" onclick="borrarCuenta('${c.id}')">Eliminar</button>` : ''}
+    ${admin && c.estado === 'pendiente' ? `<button class="btn peq" onclick="decidir('${c.id}','aprobada')">✔ Aprobar</button><button class="btn rojo peq" onclick="decidir('${c.id}','rechazada')">Devolver</button>` : ''}
+    ${admin && c.estado === 'aprobada' ? `<button class="btn peq" onclick="decidir('${c.id}','pagada')">💵 Marcar pagada</button>` : ''}
+  </div>`;
+}
+function pintarMias() {
+  if (CUENTAS == null) { $('vista').innerHTML = '<div class="card"><div class="vacio">Cargando…</div></div>'; if (!CARGANDO) cargarCuentas(); return; }
+  const mias = CUENTAS.filter(c => String(c.email).toLowerCase() === String(U.email || '').toLowerCase() && c.empresa === EMP);
+  const delMes = mias.find(c => c.periodo === MES);
+  $('vista').innerHTML = `<div class="aviso">📌 Si usted trabaja por <b>prestación de servicios</b>, cada mes genere aquí su cuenta de cobro y adjunte la <b>planilla de aportes a salud, pensión y ARL (PILA)</b> pagada del mismo mes. Sin la planilla, la empresa no puede pagar la cuenta (la ley exige verificar los aportes: el ingreso base es el 40 % de lo que cobra).</div>
+    <div class="card"><div class="top"><div><h3>Mis cuentas de cobro · ${esc(EMPRESAS[EMP].marca)}</h3><div class="ph">${delMes ? 'Ya tiene una cuenta para ' + esc(mesTxt(MES)) + '.' : 'Todavía no ha generado la cuenta de ' + esc(mesTxt(MES)) + '.'}</div></div>
+    <button class="btn" onclick="formCuenta()">＋ Nueva cuenta de cobro</button></div>
+    ${mias.length ? mias.map(c => filaCuenta(c, false)).join('') : '<div class="vacio">Aún no tiene cuentas de cobro en esta empresa.</div>'}</div>`;
+}
+function pintarRecibidas() {
+  if (CUENTAS == null) { $('vista').innerHTML = '<div class="card"><div class="vacio">Cargando…</div></div>'; if (!CARGANDO) cargarCuentas(); return; }
+  const L2 = CUENTAS.filter(c => c.empresa === EMP && c.periodo === MES);
+  const tot = L2.reduce((s, c) => s + Number(c.valor || 0), 0), pag = L2.filter(c => c.estado === 'pagada').reduce((s, c) => s + Number(c.valor || 0), 0);
+  const sinPl = L2.filter(c => !c.planilla && c.estado !== 'rechazada').length, pend = L2.filter(c => c.estado === 'pendiente').length;
+  // Profesionales por prestación que no han pasado cuenta este mes
+  const dir = directorio(EMP).filter(p => p.vinculacion === 'prestacion');
+  const falta = dir.filter(p => !L2.some(c => (p.correo && String(c.email).toLowerCase() === String(p.correo).toLowerCase()) || c.nombre === p.nombre));
+  $('vista').innerHTML = `<div class="kpis">
+      <div class="kpi"><div class="l">Cuentas del mes</div><div class="v">${L2.length}</div><div class="s">${pend} por revisar</div></div>
+      <div class="kpi"><div class="l">Total cobrado</div><div class="v">${pesos(tot)}</div><div class="s">${pesos(pag)} ya pagado</div></div>
+      <div class="kpi"><div class="l">Sin planilla de aportes</div><div class="v" style="color:${sinPl ? '#a5372b' : '#2f7a2a'}">${sinPl}</div><div class="s">${sinPl ? 'no se deben pagar aún' : 'todas con aportes'}</div></div>
+      <div class="kpi"><div class="l">No han pasado cuenta</div><div class="v" style="color:${falta.length ? '#9a6b0c' : '#2f7a2a'}">${falta.length}</div><div class="s">${falta.length ? esc(falta.slice(0, 3).map(p => p.nombre).join(', ')) + (falta.length > 3 ? '…' : '') : 'de los que están por prestación'}</div></div>
+    </div>
+    <div class="card"><div class="top"><div><h3>Cuentas recibidas · ${esc(EMPRESAS[EMP].marca)} · ${esc(mesTxt(MES))}</h3><div class="ph">Revise la planilla de aportes antes de aprobar. Al aprobar queda lista para pagar; luego márquela pagada.</div></div>
+    <button class="btn sec" onclick="descargarCuentas()">↓ Descargar</button></div>
+    ${L2.length ? L2.map(c => filaCuenta(c, true)).join('') : '<div class="vacio">No hay cuentas de cobro para este mes.</div>'}</div>`;
+}
+function pintarDir() {
+  const D = directorio(EMP), ROLES = EMP === 'ips' ? ROLES_IPS : ROLES_LAB, puede = DIRIGE || (EMP === 'ips' ? edita('audclin') || edita('gerclin') || U.rol === 'admin' : edita('laboratorio') || U.rol === 'admin_lab');
+  $('vista').innerHTML = `<div class="card"><div class="top"><div><h3>Directorio · ${esc(EMPRESAS[EMP].marca)}</h3><div class="ph">${EMP === 'ips' ? 'Es la misma lista que usa Auditoría clínica y Habilitación: lo que se cambie aquí se ve allá.' : 'Equipo del laboratorio: usuarios del laboratorio y las personas agregadas en el panel del laboratorio.'}</div></div>
+    ${puede && EMP === 'ips' ? '<button class="btn" onclick="formProf()">＋ Agregar profesional</button>' : ''}</div>
+    ${D.length ? `<div class="tw"><table><thead><tr><th>Nombre</th><th>Perfil</th><th>Especialidad</th><th>Registro / ReTHUS</th><th>Vinculación</th><th>Contacto</th><th></th></tr></thead><tbody>
+      ${D.map(p => `<tr><td><b>${esc(p.nombre)}</b></td><td>${esc(ROLES[p.rol] || p.rol || '—')}</td><td>${esc(p.especialidad || '—')}</td><td>${esc(p.registro || '—')}</td><td>${p.vinculacion ? esc(p.vinculacion === 'prestacion' ? 'Prestación de servicios' : 'Nómina') : '—'}</td><td style="font-size:12px">${esc(p.correo || '')}${p.telefono ? '<br>' + esc(p.telefono) : ''}</td>
+      <td>${puede ? `<button class="btn sec peq" onclick="formProf('${p.id}')">Editar</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<div class="vacio">Todavía no hay profesionales registrados.</div>'}</div>`;
+}
+function pintarProd() {
+  const D = directorio(EMP), cp = conProf(), pm = cp.prod[MES] || {}, auto = EMP === 'lab' ? prodLab(MES) : {}, puede = DIRIGE || edita('con');
+  const filas = D.map(p => {
+    const pago = cp.pago[p.id] || {}, man = pm[p.id] || {}, a = auto[p.id] || {};
+    const pr = EMP === 'lab' ? { produccion: a.valor || 0, recaudo: man.recaudo != null ? man.recaudo : a.valor || 0, unidades: a.unidades || 0 } : { produccion: man.produccion || 0, recaudo: man.recaudo || 0, unidades: man.unidades || 0 };
+    const meta = Number(pago.meta != null ? pago.meta : p.metaMes) || 0, pct = meta ? Math.round(pr.produccion / meta * 100) : null;
+    return { p, pago, pr, meta, pct, hon: honorario(p, pago, pr) };
+  });
+  const tProd = filas.reduce((s, f) => s + f.pr.produccion, 0), tHon = filas.reduce((s, f) => s + f.hon, 0);
+  const inp = (id, campo, val) => puede ? `<input value="${val ? Math.round(val).toLocaleString('es-CO') : ''}" placeholder="0" onchange="setProd('${id}','${campo}',this.value)">` : pesos(val);
+  $('vista').innerHTML = `<div class="kpis">
+      <div class="kpi"><div class="l">Producción del mes</div><div class="v">${pesos(tProd)}</div><div class="s">${esc(mesTxt(MES))}</div></div>
+      <div class="kpi"><div class="l">Honorarios calculados</div><div class="v">${pesos(tHon)}</div><div class="s">${tProd ? Math.round(tHon / tProd * 100) + ' % de la producción' : '—'}</div></div>
+      <div class="kpi"><div class="l">Profesionales</div><div class="v">${D.length}</div><div class="s">${filas.filter(f => f.pct != null && f.pct >= 100).length} cumplieron su meta</div></div>
+    </div>
+    <div class="card"><div class="top"><div><h3>Producción, metas y honorarios · ${esc(mesTxt(MES))}</h3><div class="ph">${EMP === 'lab' ? 'La producción del laboratorio se calcula sola: trabajos listos del mes × precio de cada procedimiento.' : 'Escriba la producción y lo recaudado de cada profesional en el mes (sale de Dentalink).'} Los honorarios salen de la forma de pago de cada uno. Compárelos con su cuenta de cobro antes de aprobarla.</div></div>
+    <button class="btn sec" onclick="descargarProd()">↓ Descargar</button></div>
+    ${D.length ? `<div class="tw"><table><thead><tr><th>Profesional</th><th class="n">${EMP === 'lab' ? 'Unidades' : 'Producción'}</th><th class="n">${EMP === 'lab' ? 'Producción' : 'Recaudado'}</th><th class="n">Meta</th><th>Cumplimiento</th><th>Forma de pago</th><th class="n">Honorarios</th></tr></thead><tbody>
+      ${filas.map(f => `<tr><td><b>${esc(f.p.nombre)}</b><div style="font-size:11.5px;color:#8a867c">${esc((EMP === 'ips' ? ROLES_IPS : ROLES_LAB)[f.p.rol] || '')}</div></td>
+        <td class="n">${EMP === 'lab' ? f.pr.unidades : inp(f.p.id, 'produccion', f.pr.produccion)}</td>
+        <td class="n">${EMP === 'lab' ? pesos(f.pr.produccion) : inp(f.p.id, 'recaudo', f.pr.recaudo)}</td>
+        <td class="n">${puede ? `<input value="${f.meta ? f.meta.toLocaleString('es-CO') : ''}" placeholder="0" onchange="setPago('${f.p.id}','meta',this.value)">` : pesos(f.meta)}</td>
+        <td>${f.pct == null ? '<span style="color:#8a867c;font-size:12px">sin meta</span>' : `<div style="display:flex;gap:8px;align-items:center"><div class="barrita" style="flex:1"><i style="width:${Math.min(100, f.pct)}%;background:${f.pct >= 100 ? '#3f8a3f' : f.pct >= 70 ? '#b49a62' : '#c0392b'}"></i></div><b style="font-size:12px">${f.pct}%</b></div>`}</td>
+        <td>${puede ? `<select style="padding:6px;font-size:12.5px" onchange="setPago('${f.p.id}','forma',this.value)"><option value="">—</option>${Object.keys(FORMAS).map(k => `<option value="${k}"${f.pago.forma === k ? ' selected' : ''}>${FORMAS[k]}</option>`).join('')}</select> <input style="width:90px" value="${f.pago.valor ? Number(f.pago.valor).toLocaleString('es-CO') : ''}" placeholder="${/porc/.test(f.pago.forma || '') ? '%' : '$'}" onchange="setPago('${f.p.id}','valor',this.value)">` : esc(FORMAS[f.pago.forma] || '—') + (f.pago.valor ? ' · ' + (/porc/.test(f.pago.forma) ? f.pago.valor + '%' : pesos(f.pago.valor)) : '')}</td>
+        <td class="n"><b>${pesos(f.hon)}</b></td></tr>`).join('')}
+      <tr><td><b>Total</b></td><td></td><td class="n"><b>${pesos(EMP === 'lab' ? tProd : filas.reduce((s, f) => s + f.pr.recaudo, 0))}</b></td><td></td><td></td><td></td><td class="n"><b>${pesos(tHon)}</b></td></tr>
+      </tbody></table></div>` : '<div class="vacio">Primero registre los profesionales en el Directorio.</div>'}</div>`;
+}
+function setProd(id, campo, v) { const d = conProf(); d.prod[MES] = d.prod[MES] || {}; d.prod[MES][id] = d.prod[MES][id] || {}; d.prod[MES][id][campo] = num(v); guardarLocal(KPROF(), d); pintar(); }
+function setPago(id, campo, v) { const d = conProf(); d.pago[id] = d.pago[id] || {}; d.pago[id][campo] = campo === 'forma' ? v : num(v); guardarLocal(KPROF(), d); pintar(); }
+
+/* ── Directorio: agregar / editar ── */
+function abrirMod(h) { $('mod').innerHTML = '<button class="x" onclick="cerrarMod()">✕</button>' + h; $('ov').classList.add('ver'); }
+function cerrarMod() { $('ov').classList.remove('ver'); }
+$('ov').addEventListener('click', e => { if (e.target.id === 'ov') cerrarMod(); });
+function formProf(id) {
+  const p = directorio(EMP).find(x => x.id === id) || {}, ROLES = EMP === 'ips' ? ROLES_IPS : ROLES_LAB;
+  abrirMod(`<h3>${id ? 'Editar' : 'Agregar'} <span>profesional</span></h3>
+    <label>Nombre completo</label><input id="pNom" value="${esc(p.nombre || '')}" ${EMP === 'lab' ? 'disabled' : ''}>
+    <div class="g2"><div><label>Perfil</label><select id="pRol" ${EMP === 'lab' ? 'disabled' : ''}>${Object.keys(ROLES).map(k => `<option value="${k}"${p.rol === k ? ' selected' : ''}>${ROLES[k]}</option>`).join('')}</select></div>
+    <div><label>Especialidad</label><input id="pEsp" list="lEsp" value="${esc(p.especialidad || '')}" placeholder="Ej: Ortodoncia"><datalist id="lEsp">${ESPECIALIDADES.map(e => `<option>${e}</option>`).join('')}</datalist></div></div>
+    <div class="g2"><div><label>Registro profesional / ReTHUS</label><input id="pReg" value="${esc(p.registro || '')}"></div><div><label>Documento (cédula)</label><input id="pDoc" value="${esc(p.documento || '')}"></div></div>
+    <div class="g2"><div><label>Correo</label><input id="pCor" value="${esc(p.correo || '')}"></div><div><label>Teléfono</label><input id="pTel" value="${esc(p.telefono || '')}"></div></div>
+    <div class="g2"><div><label>Vinculación</label><select id="pVin"><option value="">—</option>${Object.keys(VINC).map(k => `<option value="${k}"${p.vinculacion === k ? ' selected' : ''}>${VINC[k]}</option>`).join('')}</select></div>
+    <div><label>Meta mensual de producción</label><input id="pMeta" value="${p.metaMes ? Number(p.metaMes).toLocaleString('es-CO') : ''}" placeholder="$"></div></div>
+    <div class="pie">${id && EMP === 'ips' ? '<button class="btn rojo" onclick="inactivarProf(\'' + id + '\')">Marcar inactivo</button>' : ''}<button class="btn sec" onclick="cerrarMod()">Cancelar</button><button class="btn" onclick="guardarProf('${id || ''}')">Guardar</button></div>`);
+}
+function guardarProf(id) {
+  const datos = { especialidad: $('pEsp').value.trim(), registro: $('pReg').value.trim(), documento: $('pDoc').value.trim(), correo: $('pCor').value.trim(), telefono: $('pTel').value.trim(), vinculacion: $('pVin').value, metaMes: num($('pMeta').value) };
+  if (EMP === 'ips') {
+    const nom = $('pNom').value.trim(); if (!nom) { toast('Escriba el nombre.'); return; }
+    const l = L('audc_profesionales', []) || [];
+    const i = l.findIndex(x => x.id === id);
+    const reg = Object.assign(i >= 0 ? l[i] : { id: 'p' + Date.now().toString(36), ghId: '', estado: 'activo' }, datos, { nombre: nom, rol: $('pRol').value });
+    if (i >= 0) l[i] = reg; else l.push(reg);
+    guardarLocal('audc_profesionales', l);
+  } else {
+    const f = L('lab_prof_fichas', {}) || {}; f[id] = Object.assign(f[id] || {}, datos); guardarLocal('lab_prof_fichas', f);
+  }
+  cerrarMod(); toast('Profesional guardado'); pintar();
+}
+function inactivarProf(id) { if (!confirm('¿Marcar inactivo? Deja de aparecer en las listas (su historial se conserva).')) return; const l = L('audc_profesionales', []) || []; const p = l.find(x => x.id === id); if (p) p.estado = 'inactivo'; guardarLocal('audc_profesionales', l); cerrarMod(); pintar(); }
+
+/* ── Cuenta de cobro: formulario ── */
+function miFicha() { const em = String(U.email || '').toLowerCase(); return directorio(EMP).find(p => String(p.correo || '').toLowerCase() === em || p.id === U.id) || {}; }
+function formCuenta(id) {
+  const c = (CUENTAS || []).find(x => x.id === id) || {}, f = miFicha(), ult = (CUENTAS || []).find(x => String(x.email).toLowerCase() === String(U.email || '').toLowerCase()) || {};
+  abrirMod(`<h3>${id ? 'Corregir' : 'Nueva'} <span>cuenta de cobro</span></h3>
+    <div class="ph" style="margin:0">Para ${esc(datosEmpresa(EMP).nombre)}${datosEmpresa(EMP).nit ? ' · NIT ' + esc(datosEmpresa(EMP).nit) : ''}</div>
+    <div class="g2"><div><label>Mes que cobra</label><select id="cPer">${$('selMes').innerHTML}</select></div><div><label>Valor a cobrar</label><input id="cVal" inputmode="numeric" value="${c.valor ? Number(c.valor).toLocaleString('es-CO') : ''}" placeholder="$"></div></div>
+    <label>Concepto</label><input id="cCon" value="${esc(c.concepto || ult.concepto || 'Honorarios por servicios profesionales de ' + ((EMP === 'ips' ? ROLES_IPS : ROLES_LAB)[f.rol] || 'salud').toLowerCase())}">
+    <div class="g2"><div><label>Nombre completo</label><input id="cNom" value="${esc(c.nombre || ult.nombre || U.nombre || '')}"></div><div><label>Cédula o NIT</label><input id="cDoc" value="${esc(c.documento || ult.documento || f.documento || '')}"></div></div>
+    <div class="g2"><div><label>Banco y tipo de cuenta</label><input id="cBan" value="${esc(c.banco || ult.banco || '')}" placeholder="Ej: Bancolombia ahorros"></div><div><label>Número de cuenta</label><input id="cCta" value="${esc(c.cuenta || ult.cuenta || '')}"></div></div>
+    <div class="g2"><div><label>Teléfono</label><input id="cTel" value="${esc(c.telefono || ult.telefono || f.telefono || '')}"></div><div><label>Ciudad</label><input id="cCiu" value="${esc(c.ciudad || ult.ciudad || 'Bogotá D.C.')}"></div></div>
+    <label>📎 Planilla de aportes a salud, pensión y ARL (PILA) del mes — PDF o foto</label><input type="file" id="cPla" accept="application/pdf,image/*">
+    ${c.planilla ? '<div class="ph" style="margin:4px 0 0">Ya tiene una planilla adjunta; suba otra solo si quiere reemplazarla.</div>' : ''}
+    <label>Valor pagado en la planilla (opcional)</label><input id="cPv" inputmode="numeric" value="${c.planilla_valor ? Number(c.planilla_valor).toLocaleString('es-CO') : ''}" placeholder="$">
+    <label>✍️ Cuenta de cobro firmada (opcional, si la firmó a mano)</label><input type="file" id="cFir" accept="application/pdf,image/*">
+    <div class="pie"><button class="btn sec" onclick="cerrarMod()">Cancelar</button><button class="btn" id="cOk" onclick="guardarCuenta('${id || ''}')">Guardar y generar</button></div>`);
+  $('cPer').value = c.periodo || MES;
+}
+async function guardarCuenta(id) {
+  const c = (CUENTAS || []).find(x => x.id === id) || {};
+  const d = { empresa: EMP, periodo: $('cPer').value, valor: num($('cVal').value), concepto: $('cCon').value.trim(), nombre: $('cNom').value.trim(), documento: $('cDoc').value.trim(), banco: $('cBan').value.trim(), cuenta: $('cCta').value.trim(), telefono: $('cTel').value.trim(), ciudad: $('cCiu').value.trim() || 'Bogotá D.C.', planilla_valor: num($('cPv').value) || null };
+  if (!d.valor) { toast('Escriba el valor a cobrar.'); return; }
+  if (!d.nombre || !d.documento) { toast('Escriba su nombre y su cédula o NIT.'); return; }
+  const fPla = $('cPla').files[0], fFir = $('cFir').files[0];
+  if (!fPla && !c.planilla && !confirm('No adjuntó la planilla de aportes a salud y pensión. Sin ella no se puede pagar la cuenta. ¿Guardar de todas formas y subirla después?')) return;
+  const b = $('cOk'); b.disabled = true; b.textContent = 'Guardando…';
+  try {
+    const carpeta = Nube.archivos.ruta('cobros', U.email || 'sin-correo');
+    const subir = async (f, pref) => { const ext = (f.name.split('.').pop() || 'pdf').toLowerCase().slice(0, 5); const r = carpeta + '/' + Nube.archivos.ruta(d.periodo + '-' + pref + '-' + Date.now() + '.' + ext); await Nube.archivos.subir(r, f); return r; };
+    if (fPla) { if (fPla.size > 10 * 1024 * 1024) throw new Error('grande'); d.planilla = await subir(fPla, 'planilla'); d.planilla_nombre = fPla.name; }
+    if (fFir) { if (fFir.size > 10 * 1024 * 1024) throw new Error('grande'); d.cuenta_archivo = await subir(fFir, 'firmada'); d.cuenta_nombre = fFir.name; }
+    if (id) { d.estado = 'pendiente'; d.respuesta = null; await api('PATCH', 'cuentas_cobro?id=eq.' + id, d); }
+    else { d.email = String(U.email || '').toLowerCase(); await api('POST', 'cuentas_cobro', d); }
+    cerrarMod(); toast('🧾 Cuenta de cobro guardada' + (d.planilla || c.planilla ? ' con la planilla de aportes' : '')); cargarCuentas();
+  } catch (e) {
+    b.disabled = false; b.textContent = 'Guardar y generar';
+    toast(e.message === 'grande' ? 'El archivo pesa más de 10 MB.' : e.message === 'sesion' ? 'Su sesión venció. Salga y vuelva a entrar.' : 'No se pudo guardar. Revise su internet e intente de nuevo.');
+  }
+}
+function borrarCuenta(id) { if (!confirm('¿Eliminar esta cuenta de cobro?')) return; const c = CUENTAS.find(x => x.id === id); api('DELETE', 'cuentas_cobro?id=eq.' + id).then(() => { [c && c.planilla, c && c.cuenta_archivo].filter(Boolean).forEach(r => Nube.archivos.borrar(r).catch(() => {})); toast('Eliminada'); cargarCuentas(); }, () => toast('No se pudo eliminar.')); }
+function abrirArchivo(id, cual) { const c = CUENTAS.find(x => x.id === id); if (!c) return; const r = cual === 'planilla' ? c.planilla : c.cuenta_archivo; toast('Abriendo…'); Nube.archivos.abrir(r, (cual === 'planilla' ? c.planilla_nombre : c.cuenta_nombre) || 'archivo').catch(() => toast('No se pudo abrir el archivo.')); }
+function decidir(id, estado) {
+  const c = CUENTAS.find(x => x.id === id); if (!c) return;
+  if (estado === 'aprobada' && !c.planilla && !confirm('Esta cuenta NO tiene la planilla de aportes a salud y pensión. ¿Aprobarla de todas formas?')) return;
+  let resp = null;
+  if (estado === 'rechazada') { resp = prompt('¿Por qué la devuelve? (lo verá el profesional)'); if (resp == null) return; }
+  const d = { estado, decidio: U.nombre || U.email || '', decidido: new Date().toISOString() };
+  if (resp != null) d.respuesta = resp; if (estado === 'pagada') d.pagado = new Date().toISOString();
+  api('PATCH', 'cuentas_cobro?id=eq.' + id, d).then(() => { toast({ aprobada: '✔ Aprobada', rechazada: 'Devuelta al profesional', pagada: '💵 Marcada pagada' }[estado]); cargarCuentas(); }, () => toast('No se pudo guardar.'));
+}
+
+/* ── Documento de la cuenta de cobro (para imprimir o guardar en PDF) ── */
+function verDocumento(id) {
+  const c = CUENTAS.find(x => x.id === id); if (!c) return;
+  const E = datosEmpresa(c.empresa), n = 'CC-' + c.periodo.replace('-', '') + '-' + c.id.slice(0, 4).toUpperCase();
+  const fecha = new Date(c.creado).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
+  const w = window.open('', '_blank'); if (!w) { toast('Permita las ventanas emergentes para ver la cuenta.'); return; }
+  w.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Cuenta de cobro ${n}</title><style>
+    body{font-family:Georgia,'Times New Roman',serif;color:#222;max-width:720px;margin:40px auto;padding:0 30px;line-height:1.6;font-size:15px}
+    h1{text-align:center;font-size:22px;letter-spacing:3px;margin:0 0 4px}.n{text-align:center;color:#8a7444;margin-bottom:28px}
+    .c{text-align:center;margin:26px 0}.c b{font-size:17px}.v{text-align:center;font-size:16px;margin:18px 0;padding:12px;border:1px solid #d9c79a;border-radius:8px;background:#fdf9ef}
+    .dec{font-size:13.5px;color:#444;margin-top:22px}.dec li{margin-bottom:6px}.f{margin-top:70px}.f div{border-top:1px solid #222;width:300px;padding-top:6px}
+    .bt{position:fixed;top:14px;right:14px;font:600 14px Arial;background:#b49a62;color:#fff;border:0;border-radius:8px;padding:10px 16px;cursor:pointer}@media print{.bt{display:none}}
+  </style></head><body><button class="bt" onclick="print()">Imprimir / guardar PDF</button>
+  <h1>CUENTA DE COBRO</h1><div class="n">No. ${n}</div>
+  <p>${esc(c.ciudad || 'Bogotá D.C.')}, ${esc(fecha)}</p>
+  <div class="c"><b>${esc(E.nombre).toUpperCase()}</b><br>${E.nit ? 'NIT ' + esc(E.nit) : ''}${E.direccion ? '<br>' + esc(E.direccion) : ''}</div>
+  <div class="c">DEBE A:</div>
+  <div class="c"><b>${esc(c.nombre).toUpperCase()}</b><br>C.C. / NIT ${esc(c.documento)}</div>
+  <div class="v">LA SUMA DE: <b>${esc(letras(c.valor).toUpperCase())} PESOS M/CTE</b><br><b>(${pesos(c.valor)})</b></div>
+  <p><b>Por concepto de:</b> ${esc(c.concepto)}, correspondiente al mes de ${esc(mesTxt(c.periodo))}.</p>
+  ${c.banco || c.cuenta ? `<p><b>Favor consignar en:</b> ${esc(c.banco)} · cuenta No. ${esc(c.cuenta)} a nombre de ${esc(c.nombre)}.</p>` : ''}
+  <ul class="dec">
+    <li>Declaro que no soy responsable del impuesto sobre las ventas (IVA) y que no estoy obligado(a) a expedir factura electrónica.</li>
+    <li>Manifiesto que realicé los aportes al Sistema de Seguridad Social Integral (salud, pensión y riesgos laborales) correspondientes a este periodo, conforme a la normativa vigente para trabajadores independientes, y adjunto la planilla de pago${c.planilla ? '' : ' (pendiente por adjuntar)'}.</li>
+    <li>Presto mis servicios de manera independiente, con autonomía técnica y administrativa, sin subordinación laboral.</li>
+  </ul>
+  <div class="f"><div>${esc(c.nombre)}<br>C.C. / NIT ${esc(c.documento)}${c.telefono ? '<br>Tel. ' + esc(c.telefono) : ''}</div></div>
+  </body></html>`);
+  w.document.close();
+}
+
+/* ── Descargas ── */
+function descargarCuentas() {
+  const L2 = (CUENTAS || []).filter(c => c.empresa === EMP && c.periodo === MES);
+  Descargas.excel('Cuentas de cobro ' + EMPRESAS[EMP].marca + ' ' + mesTxt(MES), [{ nombre: 'Cuentas', columnas: ['Profesional', 'Documento', 'Concepto', 'Valor', 'Planilla de aportes', 'Estado', 'Banco', 'Cuenta'], moneda: [3],
+    filas: L2.map(c => [c.nombre, c.documento, c.concepto, Number(c.valor), c.planilla ? 'Sí' : 'NO', c.estado, c.banco, c.cuenta]) }]);
+}
+function descargarProd() {
+  const D = directorio(EMP), cp = conProf(), pm = cp.prod[MES] || {}, auto = EMP === 'lab' ? prodLab(MES) : {};
+  Descargas.excel('Producción y honorarios ' + EMPRESAS[EMP].marca + ' ' + mesTxt(MES), [{ nombre: 'Honorarios', columnas: ['Profesional', 'Unidades', 'Producción', 'Recaudado', 'Meta', 'Forma de pago', 'Valor/porcentaje', 'Honorarios'], moneda: [2, 3, 4, 7],
+    filas: D.map(p => { const pago = cp.pago[p.id] || {}, man = pm[p.id] || {}, a = auto[p.id] || {}; const pr = EMP === 'lab' ? { produccion: a.valor || 0, recaudo: man.recaudo != null ? man.recaudo : a.valor || 0, unidades: a.unidades || 0 } : { produccion: man.produccion || 0, recaudo: man.recaudo || 0, unidades: man.unidades || 0 };
+      return [p.nombre, pr.unidades, pr.produccion, pr.recaudo, Number(pago.meta != null ? pago.meta : p.metaMes) || 0, FORMAS[pago.forma] || '', pago.valor || '', honorario(p, pago, pr)]; }) }]);
+}
+
+document.addEventListener('DOMContentLoaded', pintar);
+window.addEventListener('storage', e => { if (e.key && /^(audc_profesionales|lab_|con_prof_|usuarios_sistema)/.test(e.key)) pintar(); });
+</script>
+<script src="sidebar.js?v=57"></script>
+</body>
+</html>
