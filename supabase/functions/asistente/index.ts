@@ -7,6 +7,7 @@
 
 import Anthropic from "npm:@anthropic-ai/sdk";
 import { HERRAMIENTAS, preparar, type Propuesta } from "./acciones.ts";
+import { GUIA } from "./guia.ts";
 
 const URL_SB = Deno.env.get("SUPABASE_URL") ?? "https://wqgzgauhwlneozeoiflt.supabase.co";
 const CLAVE_PUBLICA = "sb_publishable_wUuqTGnHEIaE4y1ukLFmKQ_Ic-3uIpu";
@@ -220,6 +221,7 @@ Cómo trabajas:
         betas: ["server-side-fallback-2026-07-01"],
         fallbacks: "default",
         system: [
+          { type: "text", text: `Guía de uso del Sistema de Gestión Empresas Fernández (úsala para explicar paso a paso cómo hacer las cosas en la pantalla cuando no puedas hacerlas tú):\n<guia>\n${GUIA}\n</guia>`, cache_control: { type: "ephemeral" } },
           { type: "text", text: sistema + extra },
           { type: "text", text: contexto, cache_control: { type: "ephemeral" } },
         ],
