@@ -244,6 +244,12 @@
   window.Nube = {
     sesion: sesion,
     salir: salir,
+    /* Renueva la sesión si está por vencer (para Leo IA). cb(true|false|null) */
+    renovarSiHaceFalta: function (cb) {
+      var s = sesion(); if (!s) { cb(false); return; }
+      if ((Number(s.expires_at) || 0) - Date.now() / 1000 > 120) { cb(true); return; }
+      renovar(false, cb);
+    },
     /* Copia de seguridad: todos los datos compartidos del sistema (sin claves ni sesiones) */
     copia: function () {
       var datos = {};

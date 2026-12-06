@@ -1,0 +1,165 @@
+/* ════════ LEO IA — asistente con avatar en cada módulo ════════
+   Vive en el marco del módulo (modulo.html), así la conversación no se pierde al
+   cambiar de menú. Sabe en qué módulo está el usuario y le pregunta a la función
+   segura de Supabase (supabase/functions/asistente), que lee solo los datos que
+   esa persona puede ver y responde con Claude. Etapa 1: solo consultas. */
+(function () {
+  if (window.LeoIA) return;
+  var FUNCION = 'https://wqgzgauhwlneozeoiflt.supabase.co/functions/v1/asistente';
+  var CLAVE_PUBLICA = 'sb_publishable_wUuqTGnHEIaE4y1ukLFmKQ_Ic-3uIpu';
+
+  // Página del módulo → datos que consulta Leo IA (Gestión Humana y Ajustes quedan fuera)
+  var PAGINAS = {
+    'facturacion.html': 'fac', 'reportes-facturacion.html': 'fac', 'facturacion-lab.html': 'fac',
+    'contabilidad.html': 'con',
+    'metas.html': 'ips', 'taller-metas.html': 'ips',
+    'marketing.html': 'mkt',
+    'laboratorio.html': 'lab', 'inventario-lab.html': 'lab', 'equipos-lab.html': 'lab'
+  };
+  var NOMBRES = { fac: 'Facturación', con: 'Contabilidad', ips: 'Metas de la clínica', mkt: 'Marketing', lab: 'Laboratorio' };
+  var SUGERENCIAS = {
+    fac: ['¿Cuánto vendimos este mes?', '¿Qué proveedores tienen más gasto?', '¿Cómo va la caja menor?'],
+    con: ['¿Qué facturas tienen alertas?', '¿Qué meses están cerrados?', '¿Qué impuestos vienen pronto?'],
+    ips: ['¿Cómo vamos con la meta del mes?', '¿Cuánto falta para la meta?', '¿Qué retos están activos?'],
+    mkt: ['¿Qué piezas están pendientes esta semana?', '¿Cómo vamos con las metas por canal?', '¿Quién tiene más piezas asignadas?'],
+    lab: ['¿Qué trabajos están pendientes?', '¿Qué materiales están por agotarse?', '¿Qué equipos necesitan mantenimiento?']
+  };
+
+  var modulo = null, mensajes = [], ocupado = false;
+  var conversaciones = {};   // una conversación por módulo
+
+  /* ── Estilos (crema y dorado, como la marca) ── */
+  var css = document.createElement('style');
+  css.textContent = [
+    '#leoia-boton{position:fixed;right:18px;bottom:18px;z-index:2147483000;width:62px;height:62px;border-radius:50%;border:0;cursor:pointer;padding:0;',
+    'background:radial-gradient(circle at 30% 25%,#fffaf0,#f3e6c9 70%);box-shadow:0 8px 24px rgba(138,116,68,.35),inset 0 0 0 2px #d9bd7a;display:none;align-items:center;justify-content:center;transition:transform .2s}',
+    '#leoia-boton:hover{transform:scale(1.07)}',
+    '#leoia-boton img{width:26px;height:auto;margin-left:2px}',
+    '#leoia-boton .chispa{position:absolute;top:4px;right:6px;font-size:15px}',
+    '#leoia-boton .etiqueta{position:absolute;right:72px;white-space:nowrap;background:#fff;color:#8a7444;font:600 13px Inter,Arial,sans-serif;padding:7px 12px;border-radius:20px;box-shadow:0 4px 14px rgba(0,0,0,.12);opacity:0;pointer-events:none;transition:opacity .2s}',
+    '#leoia-boton:hover .etiqueta{opacity:1}',
+    '#leoia-panel{position:fixed;right:18px;bottom:92px;z-index:2147483000;width:380px;max-width:calc(100vw - 32px);height:560px;max-height:calc(100vh - 120px);',
+    'background:#fff;border-radius:22px;box-shadow:0 18px 50px rgba(60,48,20,.28);display:none;flex-direction:column;overflow:hidden;font:15px/1.5 Inter,Arial,sans-serif;color:#2b2a26}',
+    '#leoia-panel.abierto{display:flex}',
+    '#leoia-panel .cab{padding:14px 16px;display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#fbf6ec,#f1e4cc);border-bottom:1px solid #eadcbf}',
+    '#leoia-panel .cab .avatar{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fffaf0,#f3e6c9 70%);box-shadow:inset 0 0 0 2px #d9bd7a;display:flex;align-items:center;justify-content:center;flex:none}',
+    '#leoia-panel .cab .avatar img{width:18px}',
+    '#leoia-panel .cab .nombre{font:700 17px "Playfair Display",Georgia,serif}',
+    '#leoia-panel .cab .sub{font-size:12px;color:#8a7444}',
+    '#leoia-panel .cab button{margin-left:auto;background:none;border:0;font-size:22px;color:#8a867c;cursor:pointer;line-height:1}',
+    '#leoia-panel .msjs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:#fdfcfa}',
+    '#leoia-panel .m{max-width:86%;padding:10px 13px;border-radius:16px;white-space:pre-wrap;word-wrap:break-word}',
+    '#leoia-panel .m.yo{align-self:flex-end;background:linear-gradient(135deg,#d9b96f,#b49a62);color:#fff;border-bottom-right-radius:5px}',
+    '#leoia-panel .m.ia{align-self:flex-start;background:#fff;border:1px solid #eee5d3;border-bottom-left-radius:5px}',
+    '#leoia-panel .m.error{background:#fbeeee;border-color:#efcaca;color:#8a3b3b}',
+    '#leoia-panel .pensando{align-self:flex-start;color:#b49a62;font-size:13px}',
+    '#leoia-panel .sug{display:flex;flex-wrap:wrap;gap:6px}',
+    '#leoia-panel .sug button{border:1px solid #e3d2a8;background:#fbf6ec;color:#8a7444;border-radius:16px;padding:6px 11px;font:13px Inter,Arial,sans-serif;cursor:pointer}',
+    '#leoia-panel form{display:flex;gap:8px;padding:12px;border-top:1px solid #eee5d3;background:#fff}',
+    '#leoia-panel textarea{flex:1;resize:none;border:1px solid #e3d2a8;border-radius:14px;padding:9px 12px;font:15px Inter,Arial,sans-serif;max-height:110px;outline:none}',
+    '#leoia-panel textarea:focus{border-color:#b49a62}',
+    '#leoia-panel form button{border:0;border-radius:14px;padding:0 16px;background:linear-gradient(135deg,#d9b96f,#b49a62);color:#fff;font-weight:600;cursor:pointer}',
+    '#leoia-panel form button:disabled{opacity:.5;cursor:default}',
+    '#leoia-panel .pie{font-size:11px;color:#a5a094;text-align:center;padding:0 12px 10px;background:#fff}',
+    '@media (max-width:520px){#leoia-panel{right:8px;left:8px;width:auto;max-width:none;bottom:84px;height:calc(100vh - 110px)}#leoia-boton{right:12px;bottom:12px}}'
+  ].join('');
+  document.head.appendChild(css);
+
+  /* ── Botón y panel ── */
+  var boton = document.createElement('button');
+  boton.id = 'leoia-boton'; boton.type = 'button'; boton.setAttribute('aria-label', 'Abrir Leo IA');
+  boton.innerHTML = '<img src="assets/logo-correo.png" alt=""><span class="chispa">✨</span><span class="etiqueta">Pregúntele a Leo IA</span>';
+  var panel = document.createElement('div');
+  panel.id = 'leoia-panel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Leo IA');
+  panel.innerHTML =
+    '<div class="cab"><div class="avatar"><img src="assets/logo-correo.png" alt=""></div>' +
+    '<div><div class="nombre">Leo IA ✨</div><div class="sub" id="leoia-sub"></div></div>' +
+    '<button type="button" aria-label="Cerrar">×</button></div>' +
+    '<div class="msjs" id="leoia-msjs"></div>' +
+    '<form><textarea rows="1" placeholder="Escriba su pregunta…" aria-label="Pregunta"></textarea><button type="submit">Enviar</button></form>' +
+    '<div class="pie">Leo IA consulta los datos de este módulo. Puede equivocarse: verifique las cifras importantes.</div>';
+  document.body.appendChild(boton); document.body.appendChild(panel);
+
+  var caja = panel.querySelector('#leoia-msjs'), sub = panel.querySelector('#leoia-sub');
+  var form = panel.querySelector('form'), area = form.querySelector('textarea'), enviar = form.querySelector('button');
+
+  boton.onclick = function () { panel.classList.toggle('abierto'); if (panel.classList.contains('abierto')) { pintar(); area.focus(); } };
+  panel.querySelector('.cab button').onclick = function () { panel.classList.remove('abierto'); };
+  area.addEventListener('input', function () { area.style.height = 'auto'; area.style.height = Math.min(area.scrollHeight, 110) + 'px'; });
+  area.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit ? form.requestSubmit() : form.onsubmit(e); } });
+  form.onsubmit = function (e) { e.preventDefault(); preguntar(area.value); };
+
+  function burbuja(clase, texto) { var d = document.createElement('div'); d.className = clase; d.textContent = texto; caja.appendChild(d); return d; }
+
+  function pintar() {
+    caja.innerHTML = '';
+    var u = (window.Nube && Nube.sesion && Nube.sesion()) || {};
+    if (!mensajes.length) {
+      burbuja('m ia', '¡Hola! Soy Leo IA ✨\nPregúnteme lo que necesite sobre ' + (NOMBRES[modulo] || 'este módulo') + '. Reviso los datos y le respondo.');
+      var s = document.createElement('div'); s.className = 'sug';
+      (SUGERENCIAS[modulo] || []).forEach(function (t) {
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = function () { preguntar(t); }; s.appendChild(b);
+      });
+      caja.appendChild(s);
+    }
+    mensajes.forEach(function (m) { burbuja('m ' + (m.rol === 'usuario' ? 'yo' : 'ia') + (m.error ? ' error' : ''), m.texto); });
+    if (ocupado) burbuja('pensando', 'Leo IA está revisando los datos…');
+    caja.scrollTop = caja.scrollHeight;
+    enviar.disabled = ocupado;
+  }
+
+  var ERRORES = {
+    sesion: 'Su sesión venció. Salga y vuelva a entrar al sistema, por favor.',
+    ocupado: 'Estoy atendiendo muchas preguntas. Intente de nuevo en un minuto.',
+    llave: 'Leo IA todavía no está conectado. Avísele al Dr. Leo.',
+    red: 'No hay conexión a internet. Revise la red e intente de nuevo.'
+  };
+
+  function preguntar(texto) {
+    texto = (texto || '').trim();
+    if (!texto || ocupado || !modulo) return;
+    area.value = ''; area.style.height = 'auto';
+    mensajes.push({ rol: 'usuario', texto: texto });
+    ocupado = true; pintar();
+    var moduloPregunta = modulo, lista = mensajes;
+    Nube.renovarSiHaceFalta(function (ok) {
+      var s = Nube.sesion();
+      if (!ok || !s || !s.access_token) { terminar(lista, null, ok === null ? 'red' : 'sesion'); return; }
+      fetch(FUNCION, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: CLAVE_PUBLICA, Authorization: 'Bearer ' + s.access_token },
+        body: JSON.stringify({
+          modulo: moduloPregunta,
+          mensajes: lista.filter(function (m) { return !m.error; }).map(function (m) { return { rol: m.rol, texto: m.texto }; })
+        })
+      }).then(function (r) { return r.json().catch(function () { return {}; }); })
+        .then(function (d) { terminar(lista, d && d.texto, d && d.error); })
+        .catch(function () { terminar(lista, null, 'red'); });
+    });
+  }
+
+  function terminar(lista, texto, error) {
+    if (texto) lista.push({ rol: 'asistente', texto: texto });
+    else lista.push({ rol: 'asistente', texto: ERRORES[error] || 'No pude responder en este momento. Intente de nuevo.', error: true });
+    ocupado = false;
+    if (lista === mensajes) pintar();
+  }
+
+  /* ── ¿En qué módulo está el usuario? (página dentro del marco) ── */
+  function revisarModulo() {
+    var marco = document.getElementById('marco'), pagina = '';
+    try { pagina = marco.contentWindow.location.pathname.split('/').pop(); } catch (e) {}
+    var nuevo = PAGINAS[pagina] || null;
+    if (nuevo === modulo) return;
+    if (modulo) conversaciones[modulo] = mensajes;
+    modulo = nuevo; mensajes = conversaciones[modulo] || [];
+    boton.style.display = modulo ? 'flex' : 'none';
+    if (!modulo) panel.classList.remove('abierto');
+    sub.textContent = modulo ? 'Asistente de ' + NOMBRES[modulo] : '';
+    if (panel.classList.contains('abierto')) pintar();
+  }
+  var marco = document.getElementById('marco');
+  if (marco) { marco.addEventListener('load', revisarModulo); setInterval(revisarModulo, 1500); }
+
+  window.LeoIA = { abrir: function () { if (modulo) { panel.classList.add('abierto'); pintar(); } } };
+})();
