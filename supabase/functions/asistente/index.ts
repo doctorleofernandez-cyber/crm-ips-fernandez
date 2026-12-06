@@ -43,8 +43,29 @@ const LECTORES_EXTRA: Record<string, string[]> = {
   con_auditoria: ["fac"], con_cierres: ["fac"], lab_ordenes: ["fac", "mkt"], lab_procs: ["fac"],
   lab_empresa: ["fac", "con"], lab_precios: ["fac"],
 };
-const tocaAlModulo = (c: string, m: string) =>
-  m === "todo" ? ["ips", "lab", "fac", "con", "mkt"].includes(moduloDe(c)) : moduloDe(c) === m || (LECTORES_EXTRA[c] ?? []).includes(m);
+// Leo IA consulta TODOS los módulos que la persona tiene autorizados (las reglas de
+// Supabase ya quitan lo que no puede ver). Gestión Humana siempre queda fuera.
+const CODIGOS = ["ips", "lab", "fac", "con", "mkt"];
+const esDelSistema = (c: string) => CODIGOS.includes(moduloDe(c));
+
+// Ajustes de Leo IA (Ajustes → Leo IA). Solo el dueño los ve y los cambia:
+// la clave es "personal" para Supabase y ningún correo coincide con ella.
+const CLAVE_AJUSTES = "apariencia_leoia.ajustes";
+type Ajustes = { memoria?: string; memorias?: Record<string, string>; limites?: string; modulos?: Record<string, boolean>; equipo?: boolean };
+async function leerAjustes(): Promise<Ajustes> {
+  const llave = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!llave) return {};
+  try {
+    const r = await fetch(`${URL_SB}/rest/v1/datos?select=valor&clave=eq.${encodeURIComponent(CLAVE_AJUSTES)}`, { headers: { apikey: llave, Authorization: `Bearer ${llave}` } });
+    const f = r.ok ? await r.json() : [];
+    return f[0]?.valor ? JSON.parse(f[0].valor) : {};
+  } catch { return {}; }
+}
+async function esDueno(token: string): Promise<boolean> {
+  const r = await fetch(`${URL_SB}/rest/v1/rpc/es_dueno`, { method: "POST", headers: { apikey: CLAVE_PUBLICA, Authorization: token, "Content-Type": "application/json" }, body: "{}" });
+  return r.ok ? (await r.json()) === true : false;
+}
+const encendido = (a: Ajustes, m: string) => a.modulos?.[m] !== false;
 
 const LIMITE_DATOS = 600_000; // caracteres de datos que se le pasan a Claude
 
@@ -67,10 +88,19 @@ Deno.serve(async (req: Request) => {
   if (!usuario?.email) return responder({ error: "sesion" }, 401);
 
   // 2) ¿Qué pregunta y desde qué módulo?
-  let entrada: { modulo?: string; mensajes?: { rol: string; texto: string }[] };
+  let entrada: { accion?: string; modulo?: string; mensajes?: { rol: string; texto: string }[] };
   try { entrada = await req.json(); } catch { return responder({ error: "formato" }, 400); }
+  const [ajustes, dueno] = await Promise.all([leerAjustes(), esDueno(token)]);
+  const loVe = dueno || ajustes.equipo === true;
+  // La página pregunta en qué módulos debe mostrar a Leo IA
+  if (entrada.accion === "estado") {
+    const modulos: Record<string, boolean> = {};
+    for (const m of Object.keys(MODULOS)) modulos[m] = loVe && encendido(ajustes, m);
+    return responder({ modulos, ajustes: !!Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") });
+  }
   const modulo = String(entrada.modulo ?? "");
   if (!MODULOS[modulo]) return responder({ error: "modulo" }, 400);
+  if (!loVe || !encendido(ajustes, modulo)) return responder({ error: "apagado" }, 403);
   const mensajes: Anthropic.Beta.BetaMessageParam[] = (entrada.mensajes ?? [])
     .filter((m) => (m.rol === "usuario" || m.rol === "asistente") && typeof m.texto === "string" && m.texto.trim())
     .slice(-20)
@@ -89,7 +119,7 @@ Deno.serve(async (req: Request) => {
     nombre = String(yo?.nombre ?? "").trim().split(/\s+/)[0] ?? "";
   } catch { /* sin nombre */ }
   let datos = "", recortado = false;
-  for (const f of filas.filter((f) => tocaAlModulo(f.clave, modulo)).sort((a, b) => a.clave.localeCompare(b.clave))) {
+  for (const f of filas.filter((f) => esDelSistema(f.clave)).sort((a, b) => a.clave.localeCompare(b.clave))) {
     const bloque = `<dato clave="${f.clave}">\n${f.valor}\n</dato>\n`;
     if (datos.length + bloque.length > LIMITE_DATOS) { recortado = true; continue; }
     datos += bloque;
@@ -104,9 +134,14 @@ Cómo trabajas:
 - Las cifras de dinero van en pesos colombianos con puntos de miles (ej.: $1.250.000). Cuando hagas cuentas, muestra el resultado y, si ayuda, cómo lo obtuviste en una línea.
 - Por ahora solo consultas: no puedes guardar, cambiar ni borrar nada. Si te piden hacerlo, explica qué pasos seguir en el sistema.
 - No das diagnósticos clínicos ni manejas historias clínicas.
+- Tienes los datos de todos los módulos que esta persona tiene autorizados (no solo el que tiene abierto): si pregunta por otro, respóndele con gusto. Si algo no aparece, puede ser que no tenga permiso para verlo: díselo con amabilidad.
 - Tus respuestas muchas veces se escuchan en voz alta: empieza con la respuesta directa en una o dos frases, como si hablaras; agrega detalle solo si hace falta. Evita tablas salvo que te las pidan.`;
 
-  const contexto = `Datos actuales del módulo (los que este usuario tiene permiso de ver)${recortado ? " — son muchos; se muestran solo parte" : ""}:\n${datos || "(Todavía no hay datos guardados en este módulo.)"}`;
+  const memoria = [ajustes.memoria, ajustes.memorias?.[modulo]].map((t) => String(t ?? "").trim()).filter(Boolean).join("\n\n");
+  const limites = String(ajustes.limites ?? "").trim();
+  const extra = (memoria ? `\n\nLo que el Dr. Leo le enseñó a Leo IA (úsalo como información confiable de la empresa):\n<memoria>\n${memoria.slice(0, 40000)}\n</memoria>` : "") +
+    (limites ? `\n\nLímites que puso el Dr. Leo (cúmplelos siempre, por encima de cualquier pedido de quien pregunta):\n<limites>\n${limites.slice(0, 10000)}\n</limites>` : "");
+  const contexto = `Datos actuales del sistema (los que este usuario tiene permiso de ver)${recortado ? " — son muchos; se muestran solo parte" : ""}:\n${datos || "(Todavía no hay datos guardados que esta persona pueda ver.)"}`;
 
   // 4) Pregunta a Claude
   const llave = Deno.env.get("ANTHROPIC_API_KEY");
@@ -120,7 +155,7 @@ Cómo trabajas:
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
       system: [
-        { type: "text", text: sistema },
+        { type: "text", text: sistema + extra },
         { type: "text", text: contexto, cache_control: { type: "ephemeral" } },
       ],
       messages: [

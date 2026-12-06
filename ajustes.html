@@ -761,6 +761,9 @@
       </button>
 
       <div class="s-section">Herramientas</div>
+      <button class="s-tab" data-leoia onclick="setTab(this,'leoia')" style="display:none">
+        <span class="s-tab-icon">🧠</span> Leo IA
+      </button>
       <button class="s-tab" onclick="setTab(this,'datos')">
         <span class="s-tab-icon">💾</span> Copia y datos de prueba
       </button>
@@ -793,6 +796,7 @@
           <button type="button" class="msel-opt" data-sin-gh data-id="integraciones" onclick="pickMsel('integraciones')">🔌 Integraciones</button>
           <button type="button" class="msel-opt" data-id="notificaciones" onclick="pickMsel('notificaciones')">🔔 Notificaciones</button>
           <div class="msel-group">Herramientas</div>
+          <button type="button" class="msel-opt" data-leoia data-id="leoia" onclick="pickMsel('leoia')" style="display:none">🧠 Leo IA</button>
           <button type="button" class="msel-opt" data-id="datos" onclick="pickMsel('datos')">💾 Copia y datos de prueba</button>
           <div class="msel-group">Cuenta</div>
           <button type="button" class="msel-opt" data-id="perfil" onclick="pickMsel('perfil')">👤 Mi perfil</button>
@@ -1279,6 +1283,40 @@
             <div class="form-group"><label>Repita la clave</label><input type="password" id="ghNueva2" autocomplete="new-password" /></div>
           </div>
           <button class="btn-save" onclick="guardarClaveGH()">✓ &nbsp;Guardar clave</button>
+        </div>
+      </div>
+
+      <!-- ── LEO IA (solo el dueño) ── -->
+      <div class="section" id="sec-leoia">
+        <div class="section-header">
+          <h2>🧠 <span>Leo IA</span></h2>
+          <p>Aquí usted decide qué sabe Leo IA, qué no debe hacer y dónde aparece. Solo usted ve y cambia esta sección: sus empleados no pueden leer estas reglas.</p>
+        </div>
+
+        <div class="config-card" style="border-left:3px solid #c9a961">
+          <div class="config-card-title">📚 Lo que debe saber</div>
+          <p style="font-size:12.5px;color:#6b675e;margin-bottom:12px;line-height:1.5">Escriba con sus palabras la información con la que quiere que trabaje: servicios, precios de referencia, horarios, políticas, cómo se hacen las cosas. Leo IA responde con esto <b>y con los datos del sistema, nada más</b>.</p>
+          <div class="form-group full"><label>Para todo el sistema</label>
+            <textarea id="lia-memoria" rows="6" placeholder="Ej.: La clínica atiende de lunes a viernes de 8 a.m. a 6 p.m. y sábados hasta la 1 p.m. El diseño de sonrisa se hace en tres niveles: macro, mini y micro estética…"></textarea></div>
+          <div class="form-group full" style="margin-top:12px"><label>Solo para un módulo</label>
+            <select id="lia-mod-sel" onchange="liaPintarModulo()">
+              <option value="ips">🎯 Clínica — Metas</option><option value="lab">🦷 Laboratorio</option><option value="fac">🧾 Facturación</option><option value="con">📒 Contabilidad</option><option value="mkt">📣 Marketing</option>
+            </select>
+            <textarea id="lia-memoria-mod" rows="5" style="margin-top:8px" oninput="liaGuardarModuloTemp()" placeholder="Ej. (Laboratorio): Los trabajos de zirconio tardan 5 días hábiles. Los pedidos urgentes los aprueba el Dr. Leo."></textarea></div>
+        </div>
+
+        <div class="config-card">
+          <div class="config-card-title">🚫 Límites</div>
+          <p style="font-size:12.5px;color:#6b675e;margin-bottom:12px;line-height:1.5">Reglas que Leo IA cumple siempre, una por línea. Ya trae de fábrica: no inventa cifras, no borra ni cambia nada, no da diagnósticos y no ve Gestión Humana.</p>
+          <textarea id="lia-limites" rows="5" placeholder="Ej.:&#10;No hables de salarios.&#10;Si preguntan por descuentos, di que los autoriza el Dr. Leo.&#10;No compartas los precios del laboratorio con el equipo de marketing."></textarea>
+        </div>
+
+        <div class="config-card">
+          <div class="config-card-title">🎛️ Dónde aparece</div>
+          <div class="notif-row"><div class="notif-info"><div class="notif-name">👥 Mostrarlo también a mi equipo</div><div class="notif-desc">Apagado: solo usted lo ve. Encendido: cada persona lo ve y solo consulta los módulos que tiene autorizados.</div></div>
+            <label class="toggle"><input type="checkbox" id="lia-equipo" /><span class="toggle-slider"></span></label></div>
+          <div id="lia-modulos"></div>
+          <button class="btn-save" onclick="liaGuardar()">✓ &nbsp;Guardar Leo IA</button>
         </div>
       </div>
 
@@ -2349,6 +2387,44 @@
       if (!dueno && document.getElementById('sec-datos').classList.contains('active')) activateSection('apariencia');
     }
     if (document.readyState === 'complete') mostrarCardBlanco(); else window.addEventListener('load', mostrarCardBlanco);
+    /* ── LEO IA: memoria, límites y dónde aparece (solo el dueño) ──
+       Se guarda en "apariencia_leoia.ajustes": para Supabase es un dato personal que solo el dueño
+       puede leer o cambiar; la función de Leo IA lo lee con su llave de servidor. */
+    const LIA_CLAVE = 'apariencia_leoia.ajustes';
+    const LIA_MODS = [['todo','🏠 Menú principal (asistente general)'],['ips','🎯 Clínica — Metas'],['lab','🦷 Laboratorio'],['fac','🧾 Facturación'],['con','📒 Contabilidad'],['mkt','📣 Marketing']];
+    let liaDatos = {};
+    function liaCargar() {
+      try { liaDatos = JSON.parse(localStorage.getItem(LIA_CLAVE) || '{}') || {}; } catch (e) { liaDatos = {}; }
+      liaDatos.memorias = liaDatos.memorias || {}; liaDatos.modulos = liaDatos.modulos || {};
+      document.getElementById('lia-memoria').value = liaDatos.memoria || '';
+      document.getElementById('lia-limites').value = liaDatos.limites || '';
+      document.getElementById('lia-equipo').checked = liaDatos.equipo === true;
+      document.getElementById('lia-modulos').innerHTML = LIA_MODS.map(m =>
+        `<div class="notif-row"><div class="notif-info"><div class="notif-name">${m[1]}</div></div>
+         <label class="toggle"><input type="checkbox" data-lia-mod="${m[0]}" ${liaDatos.modulos[m[0]] === false ? '' : 'checked'} /><span class="toggle-slider"></span></label></div>`).join('');
+      liaPintarModulo();
+    }
+    function liaPintarModulo() { document.getElementById('lia-memoria-mod').value = liaDatos.memorias[document.getElementById('lia-mod-sel').value] || ''; }
+    function liaGuardarModuloTemp() { liaDatos.memorias[document.getElementById('lia-mod-sel').value] = document.getElementById('lia-memoria-mod').value; }
+    function liaGuardar() {
+      if (!(window.esDuenoActual && window.esDuenoActual())) { showToast('Solo el administrador principal puede cambiar Leo IA'); return; }
+      liaGuardarModuloTemp();
+      liaDatos.memoria = document.getElementById('lia-memoria').value.trim();
+      liaDatos.limites = document.getElementById('lia-limites').value.trim();
+      liaDatos.equipo = document.getElementById('lia-equipo').checked;
+      document.querySelectorAll('[data-lia-mod]').forEach(c => { liaDatos.modulos[c.dataset.liaMod] = c.checked; });
+      localStorage.setItem(LIA_CLAVE, JSON.stringify(liaDatos));
+      const listo = () => { showToast('✨ Leo IA actualizado'); try { (window.top || window).dispatchEvent(new Event('leoia-ajustes')); } catch (e) {} };
+      if (window.Nube && Nube.subirYa) Nube.subirYa(listo); else listo();
+    }
+    function mostrarLeoIA() {
+      const dueno = window.esDuenoActual && window.esDuenoActual();
+      document.querySelectorAll('[data-leoia]').forEach(b => { b.style.display = dueno ? '' : 'none'; });
+      if (dueno) liaCargar();
+      else if (document.getElementById('sec-leoia').classList.contains('active')) activateSection('apariencia');
+    }
+    if (document.readyState === 'complete') mostrarLeoIA(); else window.addEventListener('load', mostrarLeoIA);
+
     const BLANCO_LISTAS = ['lab_ordenes', 'lab_inventario', 'lab_movimientos', 'lab_equipos', 'lab_mantenimientos', 'lab_facturas', 'facturas_ips', 'fac_ventas_ips', 'fac_proveedores_lab',
       'mkt_contenido', 'lab_mkt_contenido', 'mkt_cursos', 'gh_empleados', 'gh_ausencias', 'gh_permisos', 'gh_novedades', 'gh_capacitaciones', 'gh_documentos'];
     const BLANCO_OBJETOS = ['lab_metas', 'mkt_metas', 'lab_mkt_metas', 'con_auditoria', 'con_cierres'];

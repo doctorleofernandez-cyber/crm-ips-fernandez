@@ -26,8 +26,20 @@
     lab: ['¿Qué trabajos están pendientes?', '¿Qué materiales están por agotarse?', '¿Qué equipos necesitan mantenimiento?']
   };
 
-  // Mientras se conecta la llave de Claude, Leo IA solo se le muestra al dueño (Dr. Leo)
-  var SOLO_DUENO = true;
+  // Dónde se muestra Leo IA lo decide el Dr. Leo en Ajustes → Leo IA (la función responde).
+  // Mientras llega la respuesta: el dueño sí lo ve, los demás no.
+  var ESTADO = null;
+  function pedirEstado() {
+    if (!window.Nube || !Nube.renovarSiHaceFalta) return;
+    Nube.renovarSiHaceFalta(function (ok) {
+      var s = Nube.sesion(); if (!ok || !s || !s.access_token) return;
+      fetch(FUNCION, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CLAVE_PUBLICA, Authorization: 'Bearer ' + s.access_token }, body: JSON.stringify({ accion: 'estado' }) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { if (d && d.modulos) { ESTADO = d.modulos; if (modulo) conversaciones[modulo] = mensajes; modulo = undefined; revisarModulo(); } })
+        .catch(function () {});
+    });
+  }
+  function permitido(m) { return !!m && (ESTADO ? ESTADO[m] === true : esDueno()); }
   function esDueno() {
     try {
       var uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario');
@@ -96,7 +108,7 @@
     ,'body.leoia-menu #leoia-boton{bottom:66px}body.leoia-menu #leoia-panel{bottom:128px;max-height:calc(100vh - 150px)}'
   ].join('');
   document.head.appendChild(css);
-  if (document.querySelector('.fondo-btn')) document.body.classList.add('leoia-menu');   // encima del botón «🎨 Fondo»
+   // encima del botón «🎨 Fondo»
 
   /* ── Botón y panel ── */
   var boton = document.createElement('button');
@@ -214,6 +226,7 @@
     sesion: 'Su sesión venció. Salga y vuelva a entrar al sistema, por favor.',
     ocupado: 'Estoy atendiendo muchas preguntas. Intente de nuevo en un minuto.',
     llave: 'Leo IA todavía no está conectado. Avísele al Dr. Leo.',
+    apagado: 'Leo IA está apagado aquí. El Dr. Leo lo puede encender en Ajustes.',
     saldo: 'Leo IA se quedó sin saldo para responder. Avísele al Dr. Leo para recargarlo.',
     red: 'No hay conexión a internet. Revise la red e intente de nuevo.'
   };
@@ -261,9 +274,11 @@
     var marco = document.getElementById('marco'), pagina = '';
     if (marco) { try { pagina = marco.contentWindow.location.pathname.split('/').pop(); } catch (e) {} }
     var enMenu = !marco;   // fuera del marco = menú principal (inicio.html)   // menú principal: todos los módulos
-    var nuevo = (SOLO_DUENO && !esDueno()) ? null : (enMenu ? 'todo' : (PAGINAS[pagina] || null));
+    var nuevo = enMenu ? 'todo' : (PAGINAS[pagina] || null);
+    if (!permitido(nuevo)) nuevo = null;
     if (nuevo === modulo) return;
     if (modulo) conversaciones[modulo] = mensajes;
+    if (modulo === undefined) modulo = null;
     modulo = nuevo; mensajes = conversaciones[modulo] || [];
     boton.style.display = modulo ? 'flex' : 'none';
     // Al entrar al sistema, Leo IA saluda una vez por su nombre
@@ -282,6 +297,8 @@
   var marco = document.getElementById('marco');
   if (marco) { marco.addEventListener('load', revisarModulo); setInterval(revisarModulo, 1500); }
   else revisarModulo();
+  pedirEstado();
+  window.addEventListener('leoia-ajustes', pedirEstado);
 
   window.LeoIA = { abrir: function () { if (modulo) { panel.classList.add('abierto'); pintar(); } } };
 })();
