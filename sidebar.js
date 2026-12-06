@@ -784,6 +784,13 @@ if ('serviceWorker' in navigator) {
     r.href = 'reglamento.html?esp=' + esp; r.className = 'nav-item'; r.setAttribute('data-reglamento', '1');
     r.innerHTML = '<span class="nav-icon">📘</span> Reglamento interno';
     nav.appendChild(r);
+    // Estándares de la clínica: los consulta todo el equipo de la clínica (solo lectura; los cambia Gerencia clínica)
+    if (esp === 'ips' && !/estandares\.html/.test(location.pathname)) {
+      var s2 = document.createElement('a');
+      s2.href = 'estandares.html'; s2.className = 'nav-item'; s2.setAttribute('data-estandares', '1');
+      s2.innerHTML = '<span class="nav-icon">📑</span> Estándares de la clínica';
+      nav.appendChild(s2);
+    }
   }
   if (document.readyState === 'complete') setTimeout(poner, 300); else window.addEventListener('load', function () { setTimeout(poner, 300); });
   // Algunas páginas vuelven a armar el menú: revisar un par de veces más
