@@ -263,3 +263,55 @@ Hoy hubo **31 cambios**, todos subidos y publicados. Dos logros grandes:
 4. **Avisar al equipo** del botón nuevo y de que la incapacidad física se sigue entregando.
 5. **Crear la cuenta de Azure** para la voz natural de Leo IA.
 6. **Borrar las cuentas de prueba** doctorleofernandez+…
+
+---
+
+## 🌙 Noche: CEO, directrices, profesionales y dominio propio (actualización)
+
+Todo lo de esta parte quedó **subido y publicado**.
+
+### Lo que se hizo
+1. **Panel del CEO**
+   - Panel interactivo con ventas, compras, **publicidad**, resultado, cartera, personal y alertas, para cada empresa o las dos juntas.
+   - Botón para enviar ya el **resumen semanal por correo**, que además llega solo cada lunes a las 7 a. m. al CEO y al Gerente general.
+   - Las empresas y el botón del resumen quedaron pegados a la fecha.
+2. **Marketing → Inversión por canal** en las dos empresas, con su factura. Se registra en Contabilidad y alimenta las metas y la Recopilación de datos de cada empresa por separado.
+3. **Metas y Recopilación de datos del laboratorio**, aparte de las de la clínica. Hay botones en el panel del laboratorio, una tarjeta en el Menú principal y enlaces en el menú.
+4. **Leo IA en el panel del CEO.** El CEO y el Gerente general lo ven siempre, aunque se apague para el equipo.
+5. **Estándares de la clínica:** todo el equipo los consulta; solo Gerencia clínica los modifica.
+6. **Directrices y observaciones** (menú «Directrices y observaciones», para todos)
+   - **Quién da directrices:** el dueño, el CEO, el Gerente general, el gerente en salud (administrador de la clínica / Gerencia clínica) y Gestión Humana.
+   - **Observaciones:** cualquier usuario puede hacérsele una a cualquier otro.
+   - **Temporizador:** fecha y hora límite con reloj de colores.
+   - **Correo** con copia a quien se escoja.
+   - **Alerta al entrar** mientras la persona tenga pendientes, con un número en el menú.
+   - **Respuesta:** la persona la marca en proceso o cumplida y cuenta qué hizo.
+   - **Eficiencia de respuesta por persona** para el CEO y el gerente: a tiempo, vencidas, tiempo de respuesta y tiempo de cumplimiento.
+7. **Módulo Profesionales y especialistas** (cada empresa por separado)
+   - **Cuentas de cobro:** cada profesional genera la suya.
+     - Se calcula con el **reporte de Dentalink**, obligatorio en la clínica.
+     - Se adjunta la **planilla de aportes a salud, pensión y ARL**.
+     - El documento sale listo para imprimir o guardar en PDF, con el valor en letras.
+   - **Cuentas recibidas:** usted, el CEO, el gerente, Contabilidad y Gestión Humana las revisan, comparan con lo calculado, aprueban, devuelven o marcan pagadas.
+   - **Directorio:** odontólogos, médicos generales y especialistas, higienistas, técnicos y ceramistas.
+   - **Producción, metas y honorarios:** en el laboratorio la producción se calcula sola.
+   - **Dónde aparece:** Menú principal, menú de todos, tarjetas de empresas del CEO y del gerente, y «Cómo va cada área» del CEO.
+   - **Reglamento interno:** acceso directo desde el módulo.
+8. **Arreglos varios**
+   - Los títulos largos del Menú principal ya no se salen del cuadro.
+   - La alarma de Contabilidad sale solo donde corresponde.
+   - Se corrigió el botón «Hable» de Leo IA.
+
+### ⏳ Pendiente para mañana: dominio propio **empresasfernandez.co**
+- El Dr. Leo lo **compra en Hostinger**, por unos US$35 al año de renovación (revisar años y renovación en el carrito).
+- Si llega un correo de verificación del .co, hay que confirmarlo.
+- **En Hostinger → DNS de empresasfernandez.co**
+  - Borrar el A «@» y el CNAME «www» que vienen por defecto.
+  - Crear 4 registros **A «@»** → 185.199.108.153, 185.199.109.153, 185.199.110.153 y 185.199.111.153.
+  - Crear el **CNAME «www»** → doctorleofernandez-cyber.github.io.
+- Cuando el Dr. diga **«listo»**, Claude comprueba el dominio, lo conecta con https, actualiza el inicio de sesión (Supabase) y los enlaces de los correos automáticos. La dirección actual sigue sirviendo mientras tanto.
+
+### Otros pendientes del Dr. Leo
+- Borrar las dos llaves temporales de Supabase que se usaron hoy.
+- Crear los usuarios reales: CEO, Gerente general y profesionales.
+- Revisar con el contador las declaraciones de la cuenta de cobro y las tarifas de retención.
