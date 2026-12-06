@@ -73,7 +73,10 @@ var NIVELES_ROL = {
   auxiliar_con:  { con:'editar' },
   consulta_con:  { con:'ver' }
 };
-var ESPACIO_ROL = { admin_lab:'lab', disenador:'lab', tecnico:'lab', ceramista:'lab', odontologo:'lab', admin_gh:'gh', auxiliar_gh:'gh', consulta_gh:'gh', admin_mkt:'mkt', auxiliar_mkt:'mkt', consulta_mkt:'mkt', admin_fac:'fac', auxiliar_fac:'fac', consulta_fac:'fac', asistente_adm_fac:'fac', admin_con:'con', auxiliar_con:'con', consulta_con:'con' };
+/* Gerente general: entra a todas las empresas y módulos para revisar, analizar, corregir e informar */
+NIVELES_ROL.gerente = {};
+TODOS_MODULOS.forEach(function (k) { NIVELES_ROL.gerente[k] = k.indexOf('ajustes_') === 0 ? 'ver' : 'editar'; });
+var ESPACIO_ROL = { gerente:'ambos', admin_lab:'lab', disenador:'lab', tecnico:'lab', ceramista:'lab', odontologo:'lab', admin_gh:'gh', auxiliar_gh:'gh', consulta_gh:'gh', admin_mkt:'mkt', auxiliar_mkt:'mkt', consulta_mkt:'mkt', admin_fac:'fac', auxiliar_fac:'fac', consulta_fac:'fac', asistente_adm_fac:'fac', admin_con:'con', auxiliar_con:'con', consulta_con:'con' };
 function espacioDeRol(rol) { return ESPACIO_ROL[rol] || 'ips'; }
 var NIVELES_DUENO = {};
 TODOS_MODULOS.forEach(function (k) { NIVELES_DUENO[k] = 'editar'; });
@@ -123,11 +126,12 @@ Object.keys(NIVELES_ROL).forEach(function (r) { PERMISOS[r] = Object.keys(NIVELE
    Con los permisos de cada usuario se calcula qué módulos de la nube puede VER y
    cuáles puede CAMBIAR. Solo el dueño lo envía a la nube (tabla permitidos); las
    reglas de la base (supabase/separar-datos.sql) hacen que se cumpla. */
-var ESPACIO_MODULO = { metas: 'ips', ajustes_ips: 'ips', laboratorio: 'lab', ajustes_lab: 'lab', talento: 'gh', ajustes_gh: 'gh',
+var ESPACIO_MODULO = { metas: 'ips', audclin: 'ips', ajustes_ips: 'ips', laboratorio: 'lab', ajustes_lab: 'lab', talento: 'gh', ajustes_gh: 'gh',
   mkt: 'mkt', ajustes_mkt: 'mkt', fac: 'fac', ajustes_fac: 'fac', con: 'con', ajustes_con: 'con' };
 var ADMIN_DE = { admin: 'ips', admin_lab: 'lab', admin_gh: 'gh', admin_mkt: 'mkt', admin_fac: 'fac', admin_con: 'con' };
 function nivelDeUsuario(u, k) {
   if (u.owner) return 'editar';
+  if (u.rol === 'gerente') return NIVELES_ROL.gerente[k] || '';
   var nr = NIVELES_ROL[u.rol] || {};
   if (!(u.permisos ? u.permisos[k] : nr[k])) return '';
   if (ADMIN_DE[u.rol] && ADMIN_DE[u.rol] === ESPACIO_MODULO[k]) return 'editar';
@@ -184,6 +188,7 @@ function permisosActuales() {
     try {
       var users = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]');
       for (var i = 0; i < users.length; i++) {
+        if (users[i].id === uid && users[i].rol === 'gerente') return TODOS_MODULOS.concat(['gerencia']);
         if (users[i].id === uid && users[i].permisos) {
           return Object.keys(users[i].permisos).filter(function (k) { return users[i].permisos[k]; });
         }
@@ -197,7 +202,7 @@ function permisosActuales() {
 var PAGINA_MODULO = {
   'facturacion.html':'fac', 'reportes-facturacion.html':'fac', 'facturacion-lab.html':'fac',
   'contabilidad.html':'con',
-  'metas.html':'metas', 'taller-metas.html':'metas', 'auditoria-clinica.html':'audclin',
+  'metas.html':'metas', 'taller-metas.html':'metas', 'auditoria-clinica.html':'audclin', 'gerencia.html':'gerencia',
   'marketing.html':'mkt',
   'laboratorio.html':'laboratorio', 'inventario-lab.html':'laboratorio', 'equipos-lab.html':'laboratorio',
   'ajustes.html':'ajustes_ips'
@@ -233,6 +238,7 @@ function nivelDe(modulo) {
   var u = usuarioActual();
   if (!u) return 'editar';                              // primer uso, sin usuarios: el dueño
   if (u.owner) return 'editar';                         // el dueño puede modificar todo
+  if (u.rol === 'gerente') return NIVELES_ROL.gerente[modulo] || (modulo === 'gerencia' ? 'editar' : '');
   // El administrador de cada espacio siempre puede modificar su espacio
   if (u.rol === 'admin' && MODULOS_ESPACIO.ips.indexOf(modulo) !== -1) return 'editar';
   if (u.rol === 'admin_lab' && MODULOS_ESPACIO.lab.indexOf(modulo) !== -1) return 'editar';
@@ -258,7 +264,10 @@ window.paginaDeEntrada = function () {
   for (var i = 0; i < orden.length; i++) if (puedeAcceder(orden[i][0])) return orden[i][1];
   return null;
 };
-if (!window.esDuenoActual()) {
+/* ¿Ve el menú principal y pasa de una empresa a otra? El dueño y el gerente general */
+window.esGerenteActual = function () { var u = usuarioActual(); return !!(u && u.rol === 'gerente'); };
+window.veMenuPrincipal = function () { return window.esDuenoActual() || window.esGerenteActual(); };
+if (!window.veMenuPrincipal()) {
   var cssMenu = document.createElement('style');
   cssMenu.textContent = '.nav-item[href="inicio.html"], .nav-item[href="inicio.html"] + .nav-divider { display: none !important; }';
   document.head.appendChild(cssMenu);
@@ -300,7 +309,7 @@ window.conCorreoModulo = function (url) {
 
 function puedeAcceder(modulo) {
   if (!modulo) return true;
-  var yo = usuarioActual(); if (yo && yo.owner) return true;   // el administrador principal entra a todo
+  var yo = usuarioActual(); if (yo && (yo.owner || yo.rol === 'gerente')) return true;   // el administrador principal y el gerente entran a todo
   return permisosActuales().indexOf(modulo) !== -1;
 }
 
@@ -728,4 +737,62 @@ if ('serviceWorker' in navigator) {
   if (document.readyState === 'complete') setTimeout(poner, 300); else window.addEventListener('load', function () { setTimeout(poner, 300); });
   // Algunas páginas vuelven a armar el menú: revisar un par de veces más
   setTimeout(poner, 1500); setTimeout(poner, 4000);
+})();
+
+
+/* ════════ OBSERVACIONES DE GERENCIA dentro de cada módulo ════════
+   'ger_observaciones' (las crea el Panel de gerencia). Aquí el equipo del módulo las ve,
+   responde qué hizo y las marca en proceso o resueltas. */
+(function () {
+  var pag = location.pathname.split('/').pop() || '';
+  if (pag === 'gerencia.html' || pag === 'inicio.html' || pag === 'index.html' || pag === '') return;
+  var MOD_PAG = { 'metas.html': 'ips', 'taller-metas.html': 'ips', 'auditoria-clinica.html': 'ips', 'laboratorio.html': 'lab', 'inventario-lab.html': 'lab', 'equipos-lab.html': 'lab',
+    'facturacion.html': 'fac', 'facturacion-lab.html': 'fac', 'reportes-facturacion.html': 'fac', 'contabilidad.html': 'con', 'marketing.html': 'mkt', 'gestion-humana.html': 'gh' };
+  var mod = MOD_PAG[pag]; if (!mod) return;
+  function leerObs() { try { var l = JSON.parse(localStorage.getItem('ger_observaciones') || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+  function abiertas() { return leerObs().filter(function (o) { return o && o.modulo === mod && o.estado !== 'resuelta'; }); }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function fecha(f) { return f ? new Date(f + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }) : '—'; }
+  function pintar() {
+    var l = abiertas(), b = document.getElementById('gerAviso');
+    if (!l.length) { if (b) b.remove(); return; }
+    if (!b) {
+      b = document.createElement('div'); b.id = 'gerAviso';
+      b.style.cssText = 'background:#fff6e0;border:1px solid #ecd59a;color:#7a5a14;border-radius:12px;padding:10px 14px;font:13px Inter,sans-serif;margin:0 0 14px;cursor:pointer;display:flex;gap:8px;align-items:center';
+      b.onclick = abrir;
+      var main = document.querySelector('.main') || document.body; main.insertBefore(b, main.firstChild);
+    }
+    var hoy = new Date().toISOString().slice(0, 10), venc = l.filter(function (o) { return o.limite && o.limite < hoy; }).length;
+    b.innerHTML = '📌 <span><b>Gerencia dejó ' + l.length + ' observación' + (l.length > 1 ? 'es' : '') + '</b> para este módulo' + (venc ? ' · <b style="color:#a5372b">' + venc + ' vencida' + (venc > 1 ? 's' : '') + '</b>' : '') + '. Toque para verlas y responder.</span>';
+  }
+  function abrir() {
+    var ov = document.getElementById('gerOv');
+    if (!ov) { ov = document.createElement('div'); ov.id = 'gerOv'; ov.style.cssText = 'position:fixed;inset:0;background:rgba(40,34,20,.35);z-index:4000;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:30px 14px'; ov.onclick = function (e) { if (e.target === ov) ov.remove(); }; document.body.appendChild(ov); }
+    var l = abiertas();
+    ov.innerHTML = '<div style="background:#fff;border-radius:18px;max-width:640px;width:100%;padding:22px 24px;font-family:Inter,sans-serif;color:#2b2a26;position:relative">' +
+      '<button onclick="document.getElementById(\'gerOv\').remove()" style="position:absolute;top:12px;right:14px;border:0;background:none;font-size:18px;cursor:pointer;color:#8a867c">✕</button>' +
+      '<div style="font-family:Playfair Display,serif;font-size:20px;margin-bottom:12px">📌 Observaciones de <span style="color:#b49a62">gerencia</span></div>' +
+      (l.length ? l.map(function (o) {
+        return '<div style="border:1px solid rgba(180,154,98,.25);border-radius:12px;padding:12px 14px;margin-bottom:10px">' +
+          '<div style="font-weight:700">' + (o.prioridad === 'alta' ? '🔴 ' : o.prioridad === 'media' ? '🟡 ' : '') + esc(o.titulo) + '</div>' +
+          (o.detalle ? '<div style="font-size:13px;color:#6b675e;margin-top:4px;white-space:pre-wrap">' + esc(o.detalle) + '</div>' : '') +
+          '<div style="font-size:11.5px;color:#8a867c;margin-top:6px">De ' + esc(o.por || 'Gerencia') + (o.responsable ? ' · responsable: ' + esc(o.responsable) : '') + ' · límite ' + fecha(o.limite) + ' · ' + (o.estado === 'proceso' ? 'en proceso' : 'abierta') + '</div>' +
+          '<textarea data-resp="' + o.id + '" placeholder="Qué se hizo para corregirlo" style="width:100%;margin-top:8px;border:1px solid rgba(180,154,98,.35);border-radius:9px;padding:8px 10px;font:13px Inter,sans-serif;min-height:56px">' + esc(o.respuesta || '') + '</textarea>' +
+          '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button onclick="gerResponder(\'' + o.id + '\',\'proceso\')" style="border:1px solid rgba(180,154,98,.4);background:#fff;color:#8a7444;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer">En proceso</button>' +
+          '<button onclick="gerResponder(\'' + o.id + '\',\'resuelta\')" style="border:0;background:linear-gradient(135deg,#d9b96f,#b49a62);color:#fff;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer">✓ Resuelta</button></div></div>';
+      }).join('') : '<div style="color:#8a867c">No hay observaciones abiertas.</div>') + '</div>';
+  }
+  window.gerResponder = function (id, estado) {
+    var L = leerObs(), o = L.filter(function (x) { return x.id === id; })[0]; if (!o) return;
+    var t = document.querySelector('[data-resp="' + id + '"]'), resp = t ? t.value.trim() : '';
+    if (estado === 'resuelta' && !resp) { alert('Escriba qué se hizo para corregirlo.'); if (t) t.focus(); return; }
+    var u = usuarioActual(), ahora = new Date().toISOString();
+    o.estado = estado; o.respuesta = resp; o.actualizado = ahora;
+    (o.historial = o.historial || []).push({ fecha: ahora, por: (u && u.nombre) || 'Equipo', estado: estado, respuesta: resp });
+    localStorage.setItem('ger_observaciones', JSON.stringify(L));
+    if (window.Nube && Nube.subirYa) Nube.subirYa();
+    abrir(); pintar();
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(pintar, 400); }); else setTimeout(pintar, 400);
+  window.addEventListener('storage', function (e) { if (e.key === 'ger_observaciones') pintar(); });
 })();

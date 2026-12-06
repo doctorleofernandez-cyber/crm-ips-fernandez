@@ -127,6 +127,14 @@
     <a class="aviso-imp" id="avisoImp" href="modulo.html?p=contabilidad.html%3Ftab%3Dimpuestos" style="display:none"></a>
 
     <div class="modulos">
+      <div class="fila" id="moduloGerencia" style="display:none;margin-bottom:6px">
+        <a class="modulo" href="modulo.html?p=gerencia.html" style="max-width:none;flex:1 1 100%">
+          <div class="modulo-icon">👔</div>
+          <div class="modulo-nombre">Panel de gerencia</div>
+          <div class="modulo-sub">Clínica y Laboratorio</div>
+          <div class="modulo-desc">Revisar, analizar, observar, corregir e informar en todas las empresas.</div>
+        </a>
+      </div>
       <div class="empresa-tit">🏥 Clínica Fernández</div>
       <div class="fila">
         <a class="modulo" id="moduloIPS" href="modulo.html?p=metas.html">
@@ -231,7 +239,7 @@
   ponerFondo(localStorage.getItem('fondo_inicio') || 'seda');
   document.addEventListener('click', e => { const p = document.getElementById('fondoPop'); if (p.classList.contains('open') && !p.contains(e.target) && !e.target.classList.contains('fondo-btn')) p.classList.remove('open'); });
   </script>
-  <script src="sidebar.js?v=44"></script>
+  <script src="sidebar.js?v=45"></script>
   <script src="animo.js?v=17"></script>
   <script>
     // Exige sesión (si no hay, sidebar.js ya redirige; reforzamos por si acaso)
@@ -240,7 +248,7 @@
       if (!sesion) { location.replace('index.html'); return; }
 
       // Solo el administrador principal usa el menú principal: los demás van directo a su módulo
-      if (window.esDuenoActual && !window.esDuenoActual()) {
+      if (window.esDuenoActual && !(window.veMenuPrincipal ? window.veMenuPrincipal() : window.esDuenoActual())) {
         var entrada = window.paginaDeEntrada && window.paginaDeEntrada();
         if (entrada) { location.replace('modulo.html?p=' + encodeURIComponent(entrada)); return; }
       }
@@ -253,7 +261,8 @@
         if (u) { const h = Number(new Date().toLocaleString('en-US', { timeZone: 'America/Bogota', hour: 'numeric', hour12: false })) % 24; document.getElementById('saludo').textContent = (h >= 5 && h < 12 ? 'Buenos días' : h < 19 && h >= 12 ? 'Buenas tardes' : 'Buenas noches') + ', ' + u.nombre + ' 👋'; }
 
         // Mostrar cada módulo solo si el usuario tiene permiso
-        if (u && u.permisos) {
+        if (u && (u.owner || u.rol === 'gerente')) document.getElementById('moduloGerencia').style.display = '';
+        if (u && u.permisos && u.rol !== 'gerente') {
           // La tarjeta de la IPS abre la primera sección que la persona puede ver
           var ips = [['metas', 'metas.html']].filter(function (x) { return u.permisos[x[0]]; });
           if (ips.length) document.getElementById('moduloIPS').href = 'modulo.html?p=' + ips[0][1];
@@ -299,6 +308,6 @@
     })();
   </script>
 <script src="voz-leo.js?v=1"></script>
-<script src="asistente.js?v=18"></script>
+<script src="asistente.js?v=19"></script>
 </body>
 </html>

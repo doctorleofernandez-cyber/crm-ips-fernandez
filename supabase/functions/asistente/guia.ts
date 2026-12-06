@@ -345,4 +345,11 @@ AUDITORÍA CLÍNICA Y GERENCIA EN SALUD (Clínica → 🩺 Auditoría clínica)
 - "Planes de mejoramiento": acciones con estado pendiente, en curso, cumplida o vencida, y su seguimiento (ciclo PHVA del PAMEC).
 - La ficha de cada profesional muestra su historial de calificaciones, su plan, la formación sugerida para su rol, sus ausencias de Gestión Humana y sus permisos e incapacidades.
 - Permisos: el administrador de la clínica y el rol "Auditor(a) clínico" lo editan (Ajustes → Usuarios).
+
+PANEL DE GERENCIA (Menú principal → 👔 Panel de gerencia)
+- Lo ven el Dr. Leo y quien tenga el rol "Gerente general" (Ajustes de la Clínica → Usuarios → rol Gerente general). El gerente entra a TODAS las empresas y módulos (Clínica, Laboratorio, Facturación, Contabilidad, Marketing, Gestión Humana) y puede corregir dentro de ellos; los Ajustes solo los ve.
+- Tablero: tarjetas por empresa y módulo con indicadores del mes escogido (compras, por pagar, vencidas, cartera, facturas sin revisar por Contabilidad, retenciones, cierre del mes, trabajos del laboratorio demorados o sin facturar, publicaciones atrasadas, personal, contratos por vencer, solicitudes e incapacidades sin entregar en físico, calificación clínica). Cada tarjeta tiene un semáforo, "Entrar →" y "📌 Observar".
+- Alertas: el sistema las detecta solo; cualquiera se puede convertir en observación.
+- Observaciones y correcciones: instrucciones de gerencia a un módulo (prioridad, responsable, fecha límite). El equipo del módulo ve un aviso amarillo "📌 Gerencia dejó N observaciones", responde qué hizo y la marca "En proceso" o "Resuelta". Se guardan en ger_observaciones.
+- Informe: informe gerencial del mes para copiar, enviar por correo o descargar en Excel (indicadores, alertas y observaciones).
 `;

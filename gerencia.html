@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+  <meta charset="UTF-8" />
+  <script src="nube.js?v=9"></script>
+  <script src="descargas.js?v=4"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gerencia | Sistema de Gestión Empresas Fernández</title>
+  <script src="tema.js?v=4"></script>
+  <link rel="stylesheet" href="light-theme.css?v=3" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root { --dorado: #b49a62; --blanco: #2b2a26; --gris: #6b675e; }
+    body { background: #faf9f6; font-family: 'Inter', sans-serif; color: #2b2a26; display: flex; min-height: 100vh; }
+    .sidebar { width: 220px; background: #f3efe6; border-right: 1px solid rgba(180,154,98,0.15); position: fixed; top: 0; bottom: 0; left: 0; display: flex; flex-direction: column; z-index: 10; }
+    .sidebar-logo { padding: 22px 18px; border-bottom: 1px solid rgba(180,154,98,0.12); display: flex; align-items: center; gap: 10px; }
+    .logo-icon { width: 40px; height: auto; flex-shrink: 0; }
+    .logo-text { font-family: 'Playfair Display', serif; font-size: 13px; font-weight: 700; line-height: 1.3; } .logo-text span { color: var(--dorado); }
+    .logo-sub { font-size: 9px; color: #8a867c; letter-spacing: 1.5px; text-transform: uppercase; margin-top: 1px; }
+    .nav { flex: 1; padding: 14px 10px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+    .nav-section { font-size: 9px; color: #8a867c; letter-spacing: 2px; text-transform: uppercase; padding: 8px 10px 3px; margin-top: 4px; }
+    .nav-item { display: flex; align-items: center; gap: 9px; padding: 9px 10px; border-radius: 7px; cursor: pointer; font-size: 12.5px; color: var(--gris); text-decoration: none; }
+    .nav-item:hover { background: rgba(180,154,98,0.06); } .nav-item.active { background: rgba(180,154,98,0.12); color: #8a7444; font-weight: 600; }
+    .nav-icon { font-size: 14px; width: 18px; text-align: center; flex-shrink: 0; }
+    .nav-divider { height: 1px; background: rgba(180,154,98,0.12); margin: 8px 10px; }
+    .sidebar-footer { padding: 14px 18px; border-top: 1px solid rgba(180,154,98,0.12); }
+    .user-info { display: flex; align-items: center; gap: 9px; }
+    .user-avatar { width: 32px; height: 32px; background: rgba(180,154,98,0.15); border: 1px solid rgba(180,154,98,0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #8a7444; font-weight: 700; }
+    .user-name { font-size: 12px; font-weight: 500; } .user-role { font-size: 10px; color: #8a867c; }
+    .logout-btn { width: 100%; margin-top: 10px; background: transparent; border: 1px solid rgba(180,154,98,0.3); color: #8a7444; border-radius: 8px; padding: 8px; font-size: 12px; cursor: pointer; }
+    .main { margin-left: 220px; flex: 1; padding: 30px 34px 120px; max-width: 1320px; }
+    .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
+    .page-title { font-family: 'Playfair Display', serif; font-size: 27px; } .page-title span { color: var(--dorado); }
+    .page-sub { color: #8a867c; font-size: 13px; margin-top: 4px; }
+    .btn { border: 0; border-radius: 10px; padding: 10px 16px; font: 700 13px Inter, sans-serif; cursor: pointer; background: linear-gradient(135deg,#d9b96f,#b49a62); color: #fff; box-shadow: 0 6px 16px rgba(180,154,98,0.28); text-decoration: none; display: inline-block; }
+    .btn.sec { background: #fff; color: #8a7444; border: 1px solid rgba(180,154,98,0.4); box-shadow: none; }
+    .btn.peq { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+    .btn.rojo { background: #f6e1de; color: #a5372b; box-shadow: none; }
+    .tabs { display: flex; gap: 6px; margin: 20px 0 16px; flex-wrap: wrap; background: #fff; border: 1px solid rgba(180,154,98,0.2); border-radius: 12px; padding: 5px; width: fit-content; }
+    .tab { border: 0; background: transparent; color: #6b675e; border-radius: 8px; padding: 9px 14px; font: 600 13px Inter, sans-serif; cursor: pointer; }
+    .tab.on { background: rgba(180,154,98,0.16); color: #6b5428; }
+    .tab .n { background: #c0392b; color: #fff; border-radius: 10px; padding: 0 6px; font-size: 10.5px; margin-left: 3px; }
+    .empresa { font-family: 'Playfair Display', serif; font-size: 17px; color: #6b5428; margin: 18px 0 10px; }
+    .tarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+    .tj { background: #fff; border: 1px solid rgba(180,154,98,0.2); border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+    .tj-cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .tj-tit { font-weight: 700; font-size: 14px; } .tj-ic { font-size: 20px; margin-right: 6px; }
+    .tj-fila { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; border-bottom: 1px dashed rgba(180,154,98,0.18); }
+    .tj-fila b { font-weight: 700; } .rojo-t { color: #a5372b; } .verde-t { color: #2f7a2a; } .ambar-t { color: #9a6b0c; }
+    .tj-pie { margin-top: auto; display: flex; gap: 6px; flex-wrap: wrap; padding-top: 6px; }
+    .estado-pt { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .ok { background: #5aa152; } .warn { background: #e0a93b; } .bad { background: #c0392b; }
+    .panel { background: #fff; border: 1px solid rgba(180,154,98,0.2); border-radius: 16px; padding: 18px 20px; margin-bottom: 16px; }
+    .panel h3 { font-size: 14.5px; color: #6b5428; margin-bottom: 4px; } .panel .ph { font-size: 12.5px; color: #8a867c; margin-bottom: 12px; line-height: 1.5; }
+    .alerta { display: flex; gap: 12px; align-items: flex-start; padding: 11px 4px; border-bottom: 1px solid rgba(180,154,98,0.12); font-size: 13.5px; }
+    .alerta .ic { font-size: 18px; } .alerta .txt { flex: 1; line-height: 1.45; } .alerta .t-peq { font-size: 11.5px; color: #8a867c; }
+    .alerta.bad .txt b:first-child { color: #a5372b; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: .8px; color: #9a8a68; padding: 9px 8px; border-bottom: 1px solid rgba(180,154,98,0.25); }
+    td { padding: 10px 8px; border-bottom: 1px solid rgba(180,154,98,0.12); vertical-align: top; }
+    tr.clic { cursor: pointer; } tr.clic:hover td { background: #fdfaf2; }
+    .t-peq { font-size: 11.5px; color: #8a867c; margin-top: 2px; }
+    .est { border-radius: 10px; padding: 2px 9px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .e-abierta { background: #fff1d6; color: #9a6b0c; } .e-proceso { background: #e3ecf8; color: #3a6aa8; } .e-resuelta { background: #e3f3e1; color: #2f7a2a; } .e-vencida { background: #f6e1de; color: #a5372b; }
+    .p-alta { color: #a5372b; font-weight: 700; } .p-media { color: #9a6b0c; font-weight: 600; } .p-baja { color: #6b675e; }
+    .vacio { color: #8a867c; font-size: 13px; text-align: center; padding: 22px; }
+    .filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    select, input, textarea { border: 1px solid rgba(180,154,98,0.35); border-radius: 9px; padding: 9px 11px; font: 13.5px Inter, sans-serif; background: #fffdf8; color: #2b2a26; }
+    textarea { width: 100%; resize: vertical; min-height: 70px; }
+    .overlay { position: fixed; inset: 0; background: rgba(40,34,20,0.35); display: none; align-items: flex-start; justify-content: center; z-index: 100; overflow-y: auto; padding: 30px 14px; }
+    .overlay.open { display: flex; }
+    .modal { background: #fff; border-radius: 18px; width: 100%; max-width: 640px; padding: 24px 26px; position: relative; box-shadow: 0 30px 70px rgba(60,45,20,0.25); }
+    .modal-close { position: absolute; top: 14px; right: 16px; border: 0; background: transparent; font-size: 18px; cursor: pointer; color: #8a867c; }
+    .modal-title { font-family: 'Playfair Display', serif; font-size: 21px; margin-bottom: 14px; } .modal-title span { color: var(--dorado); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px 12px; }
+    .grid label { display: block; font-size: 10.5px; letter-spacing: .8px; text-transform: uppercase; color: #9a8a68; font-weight: 700; margin-bottom: 4px; }
+    .grid input, .grid select { width: 100%; } .full { grid-column: 1 / -1; }
+    .footer { display: flex; gap: 8px; margin-top: 16px; align-items: center; }
+    .resumen { background: #fdfaf2; border: 1px solid rgba(180,154,98,0.25); border-radius: 12px; padding: 14px 16px; font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; }
+    .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); background: #2b2a26; color: #fff; padding: 11px 18px; border-radius: 22px; font-size: 13.5px; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 300; }
+    .toast.ver { opacity: 1; }
+    @media (max-width: 860px) { .sidebar { display: none; } .main { margin-left: 0; padding: 20px 14px 110px; } }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <img src="assets/logo.png" alt="Logo" class="logo-icon" />
+      <div><div class="logo-text">Gerencia <span>general</span></div><div class="logo-sub">Empresas Fernández</div></div>
+    </div>
+    <nav class="nav">
+      <a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a>
+      <div class="nav-divider"></div>
+      <a href="gerencia.html" class="nav-item active"><span class="nav-icon">👔</span> Panel de gerencia</a>
+      <div class="nav-section">Entrar a</div>
+      <a href="metas.html" class="nav-item"><span class="nav-icon">🎯</span> Clínica · Metas</a>
+      <a href="auditoria-clinica.html" class="nav-item"><span class="nav-icon">🩺</span> Auditoría clínica</a>
+      <a href="laboratorio.html" class="nav-item"><span class="nav-icon">🦷</span> Laboratorio</a>
+      <a href="facturacion.html" class="nav-item"><span class="nav-icon">🧾</span> Facturación</a>
+      <a href="contabilidad.html" class="nav-item"><span class="nav-icon">📒</span> Contabilidad</a>
+      <a href="marketing.html" class="nav-item"><span class="nav-icon">📣</span> Marketing</a>
+      <a href="gestion-humana.html" class="nav-item"><span class="nav-icon">🧑‍💼</span> Gestión Humana</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info"><div class="user-avatar">G</div><div><div class="user-name" id="quienSoy">Gerencia</div><div class="user-role">Gerente general</div></div></div>
+      <button class="logout-btn" onclick="cerrarSesion()">→ Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <div>
+        <div class="page-title">Panel de <span>gerencia</span></div>
+        <div class="page-sub">Revisar, analizar, observar, corregir e informar · Clínica y Laboratorio, con todos sus módulos</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <select id="mes" onchange="render()"></select>
+        <button class="btn sec" onclick="vista('informe')">📄 Informe gerencial</button>
+        <button class="btn" onclick="abrirObs()">＋ Observación</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab on" data-v="tablero" onclick="vista('tablero')">📊 Tablero</button>
+      <button class="tab" data-v="alertas" onclick="vista('alertas')">⚠️ Alertas <span class="n" id="nAl" style="display:none"></span></button>
+      <button class="tab" data-v="obs" onclick="vista('obs')">📌 Observaciones y correcciones <span class="n" id="nObs" style="display:none"></span></button>
+      <button class="tab" data-v="informe" onclick="vista('informe')">📄 Informe</button>
+    </div>
+
+    <section id="v-tablero"></section>
+    <section id="v-alertas" style="display:none"></section>
+    <section id="v-obs" style="display:none"></section>
+    <section id="v-informe" style="display:none"></section>
+  </main>
+
+  <div class="overlay" id="ovObs" onclick="if(event.target===this)cerrar('ovObs')"><div class="modal">
+    <button class="modal-close" onclick="cerrar('ovObs')">✕</button>
+    <div class="modal-title" id="obsTit">Nueva <span>observación</span></div>
+    <form onsubmit="guardarObs(event)">
+      <input type="hidden" id="oId">
+      <div class="grid">
+        <div><label>Para el módulo</label><select id="oMod"></select></div>
+        <div><label>Prioridad</label><select id="oPri"><option value="alta">🔴 Alta</option><option value="media" selected>🟡 Media</option><option value="baja">⚪ Baja</option></select></div>
+        <div class="full"><label>Qué encontró / qué se debe corregir</label><input id="oTit" required placeholder="Ej: Hay 3 facturas de proveedor vencidas sin pagar"></div>
+        <div class="full"><label>Detalle e instrucción</label><textarea id="oDet" placeholder="Explique qué revisar, cómo corregirlo y qué espera"></textarea></div>
+        <div><label>Responsable</label><input id="oResp" placeholder="Ej: Encargada de facturación"></div>
+        <div><label>Fecha límite</label><input type="date" id="oLim"></div>
+        <div><label>Estado</label><select id="oEst"><option value="abierta">Abierta</option><option value="proceso">En proceso</option><option value="resuelta">Resuelta</option></select></div>
+        <div class="full" id="grpResp"><label>Respuesta del módulo</label><textarea id="oRespuesta" placeholder="Qué se hizo para corregirlo"></textarea></div>
+      </div>
+      <div class="footer"><button type="button" class="btn rojo" id="oBorrar" onclick="borrarObs()">Eliminar</button><span style="flex:1"></span><button type="button" class="btn sec" onclick="cerrar('ovObs')">Cancelar</button><button class="btn">Guardar</button></div>
+    </form>
+  </div></div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+/* ════════ PANEL DE GERENCIA ════════
+   Lo usan el administrador principal y el rol "Gerente general" (entra a todas las empresas y módulos).
+   Lee los datos de cada módulo (solo lectura) y guarda lo suyo:
+     'ger_observaciones' = [ { id, modulo, prioridad, titulo, detalle, responsable, limite, estado, respuesta, por, creado, actualizado, historial: [] } ]
+   Las observaciones abiertas aparecen como aviso dentro de cada módulo (sidebar.js), donde el equipo responde y las marca resueltas. */
+const K_OBS = 'ger_observaciones';
+const URL_SB = 'https://wqgzgauhwlneozeoiflt.supabase.co', CLAVE_PUBLICA = 'sb_publishable_wUuqTGnHEIaE4y1ukLFmKQ_Ic-3uIpu';
+const MODS = { ips: ['🏥', 'Clínica (Metas y Auditoría clínica)', 'metas.html'], lab: ['🦷', 'Laboratorio', 'laboratorio.html'], fac: ['🧾', 'Facturación', 'facturacion.html'], con: ['📒', 'Contabilidad', 'contabilidad.html'], mkt: ['📣', 'Marketing', 'marketing.html'], gh: ['🧑‍💼', 'Gestión Humana', 'gestion-humana.html'] };
+const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+const EST = { abierta: 'Abierta', proceso: 'En proceso', resuelta: 'Resuelta', vencida: 'Vencida' };
+
+const $ = id => document.getElementById(id);
+const leer = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+const arr = k => { const v = leer(k, []); return Array.isArray(v) ? v.filter(Boolean) : []; };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const money = v => '$' + Math.round(Number(v) || 0).toLocaleString('es-CO');
+const hoy = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Bogota' });
+const fechaTxt = f => f ? new Date(String(f).slice(0, 10) + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+const dias = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000);
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('ver'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('ver'), 3200); }
+function cerrar(id) { $(id).classList.remove('open'); }
+function quien() { try { const uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario'); const u = (JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).find(x => x.id === uid); return u ? u.nombre : 'Gerencia'; } catch (e) { return 'Gerencia'; } }
+$('quienSoy').textContent = quien();
+
+// Mes de análisis
+(function () {
+  const h = hoy(), y = Number(h.slice(0, 4)), m = Number(h.slice(5, 7)) - 1, ops = [];
+  for (let i = 0; i < 18; i++) { const d = new Date(y, m - i, 1); ops.push([d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'), MESES[d.getMonth()] + ' ' + d.getFullYear()]); }
+  for (let i = 1; i <= 2; i++) { const d = new Date(y, m + i, 1); ops.unshift([d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'), MESES[d.getMonth()] + ' ' + d.getFullYear()]); }
+  $('mes').innerHTML = ops.map(o => `<option value="${o[0]}"${o[0] === h.slice(0, 7) ? ' selected' : ''}>${o[1]}</option>`).join('');
+})();
+const mesSel = () => $('mes').value;
+const etiquetaMes = () => $('mes').selectedOptions[0].textContent;
+
+/* ── Indicadores de cada módulo (solo lectura) ── */
+function proveedores(e) { return arr(e === 'ips' ? 'facturas_ips' : 'fac_proveedores_lab'); }
+function totVenta(f) { const sub = (f.items || []).reduce((s, it) => s + (Number(it.cant) || 0) * (Number(it.valor) || Number(it.precio) || 0), 0), d = sub * (Number(f.descuento) || 0) / 100, b = sub - d; return Math.round(b + b * (Number(f.iva) || 0) / 100); }
+function ventas(e) { return arr(e === 'ips' ? 'fac_ventas_ips' : 'lab_facturas').filter(f => f.estado !== 'anulada'); }
+function pagado(f) { return (f.pagos || []).reduce((s, p) => s + (Number(p.valor) || 0), 0); }
+function indicadores() {
+  const M = mesSel(), H = hoy(), I = {};
+  const AUD = leer('con_auditoria', {}) || {};
+  ['ips', 'lab'].forEach(e => {
+    const P = proveedores(e), V = ventas(e);
+    const venc = P.filter(f => f.estado !== 'pagado' && (f.estado === 'vencido' || (f.vencimiento && f.vencimiento < H)));
+    const pend = P.filter(f => f.estado !== 'pagado');
+    const delMes = P.filter(f => String(f.fecha).slice(0, 7) === M);
+    const ventasMes = V.filter(f => String(f.fecha).slice(0, 7) === M);
+    const cartera = V.reduce((s, f) => s + Math.max(0, totVenta(f) - pagado(f)), 0);
+    const carteraVenc = V.filter(f => f.vence && f.vence < H).reduce((s, f) => s + Math.max(0, totVenta(f) - pagado(f)), 0);
+    const todas = P.map(f => ({ key: e + ':' + f.id, f })).concat(V.map(f => ({ key: e + ':' + f.id, f })));
+    const sinRev = todas.filter(x => !AUD[x.key] || !AUD[x.key].estado).length;
+    const obsCon = todas.filter(x => AUD[x.key] && (AUD[x.key].estado === 'observada' || AUD[x.key].estado === 'rechazada')).length;
+    const ret = todas.filter(x => AUD[x.key] && AUD[x.key].ret && String(x.f.fecha).slice(0, 7) === M).reduce((s, x) => s + (AUD[x.key].ret.total || 0), 0);
+    I[e] = { compras: delMes.reduce((s, f) => s + (Number(f.valor) || 0), 0), nCompras: delMes.length, pend: pend.length, pendValor: pend.reduce((s, f) => s + (Number(f.valor) || 0), 0), venc, ventasMes: ventasMes.reduce((s, f) => s + totVenta(f), 0), nVentas: ventasMes.length, cartera, carteraVenc, sinRev, obsCon, ret };
+  });
+  // Clínica: ventas registradas en la Recopilación de datos para metas
+  const y = Number(M.slice(0, 4)), m = Number(M.slice(5, 7)), tm = leer('taller_metas_' + y, null);
+  I.metas = { ventas: tm && tm.tablero && Array.isArray(tm.tablero.ventas) ? Number(tm.tablero.ventas[m - 1]) || 0 : null, anio: tm && tm.tablero && Array.isArray(tm.tablero.ventas) ? tm.tablero.ventas.reduce((s, v) => s + (Number(v) || 0), 0) : null };
+  // Auditoría clínica
+  const AC = arr('audc_auditorias'), ACC = arr('audc_acciones');
+  const acMes = AC.filter(a => String(a.fecha).slice(0, 7) === M), acAnio = AC.filter(a => String(a.fecha).slice(0, 4) === M.slice(0, 4));
+  I.audc = { n: acMes.length, prom: acAnio.length ? acAnio.reduce((s, a) => s + a.puntaje, 0) / acAnio.length : null, abiertas: ACC.filter(a => a.estado !== 'cumplida').length, vencidas: ACC.filter(a => a.estado !== 'cumplida' && a.limite && a.limite < H).length, criticos: arr('audc_profesionales').filter(p => { const l = AC.filter(a => a.profId === p.id).sort((a, b) => a.fecha < b.fecha ? 1 : -1).slice(0, 6); return l.length && l.reduce((s, a) => s + a.puntaje, 0) / l.length < 70; }) };
+  // Laboratorio
+  const O = arr('lab_ordenes');
+  const enCurso = O.filter(o => ['recibido', 'diseno', 'fabricacion'].includes(o.estado));
+  I.prod = { recibidosMes: O.filter(o => String(o.fecha).slice(0, 7) === M).length, enCurso: enCurso.length, demorados: enCurso.filter(o => o.fecha && dias(o.fecha, H) > 10), sinFacturar: O.filter(o => (o.estado === 'terminado' || o.estado === 'entregado') && !o.facturaId), entregadosMes: O.filter(o => o.estado === 'entregado' && String(o.entregado || o.fecha).slice(0, 7) === M).length };
+  // Contabilidad
+  const IMP = arr('con_impuestos'), CIE = leer('con_cierres', {}) || {};
+  I.con = { impVencidos: IMP.filter(o => o.estado === 'pendiente' && o.fecha && o.fecha < H), impProximos: IMP.filter(o => o.estado !== 'pagada' && o.estado !== 'presentada' && o.fecha && o.fecha >= H && dias(H, o.fecha) <= 15), cierreIps: !!(CIE['ips:' + M] && CIE['ips:' + M].cerrado), cierreLab: !!(CIE['lab:' + M] && CIE['lab:' + M].cerrado) };
+  // Marketing
+  const mk = e => { const C = arr(e === 'ips' ? 'mkt_contenido' : 'lab_mkt_contenido').filter(c => String(c.fecha).slice(0, 7) === M); const pub = C.filter(c => c.estado === 'publicado'); return { plan: C.length, pub: pub.length, atrasadas: C.filter(c => c.estado !== 'publicado' && c.fecha < H).length, sinEnlace: pub.filter(c => !c.enlace).length }; };
+  I.mkt = { ips: mk('ips'), lab: mk('lab') };
+  // Gestión Humana
+  const E = arr('gh_empleados').filter(e => e.estado !== 'retirado');
+  I.gh = { activos: E.length, ips: E.filter(e => (e.espacio || 'ips') === 'ips').length, lab: E.filter(e => e.espacio === 'lab').length, contratos: E.filter(e => e.fin && e.fin >= H && dias(H, e.fin) <= 45), ausentesHoy: arr('gh_ausencias').filter(a => a.desde <= H && a.hasta >= H).length, permisosPend: arr('gh_permisos').filter(p => p.estado === 'pendiente').length, sinCorreo: E.filter(e => !e.correo).length };
+  // Observaciones de gerencia
+  const OB = obs();
+  I.obs = { abiertas: OB.filter(o => o.estado !== 'resuelta').length, vencidas: OB.filter(o => estadoObs(o) === 'vencida').length };
+  return I;
+}
+let solicitudesPend = null;
+function cargarSolicitudes() {
+  if (!window.Nube || !Nube.renovarSiHaceFalta) return;
+  Nube.renovarSiHaceFalta(() => {
+    const s = Nube.sesion(); if (!s || !s.access_token) return;
+    fetch(URL_SB + '/rest/v1/solicitudes?select=tipo,estado,fisica_entregada,empresa&or=(estado.eq.pendiente,and(tipo.eq.incapacidad,fisica_entregada.eq.false))', { headers: { apikey: CLAVE_PUBLICA, Authorization: 'Bearer ' + s.access_token } })
+      .then(r => r.ok ? r.json() : null).then(l => { if (!l) return; solicitudesPend = { pend: l.filter(x => x.estado === 'pendiente').length, fisica: l.filter(x => x.tipo === 'incapacidad' && !x.fisica_entregada).length }; render(); }).catch(() => {});
+  });
+}
+
+/* ── Alertas automáticas ── */
+function alertas(I) {
+  const A = [], add = (nivel, ic, mod, txt, sub) => A.push({ nivel, ic, mod, txt, sub });
+  ['ips', 'lab'].forEach(e => {
+    const n = e === 'ips' ? 'la clínica' : 'el laboratorio', x = I[e];
+    if (x.venc.length) add('bad', '🧾', 'fac', `<b>${x.venc.length} factura${x.venc.length > 1 ? 's' : ''} de proveedor vencida${x.venc.length > 1 ? 's' : ''}</b> en ${n} por ${money(x.venc.reduce((s, f) => s + (Number(f.valor) || 0), 0))}`, 'Riesgo de intereses y de perder crédito con proveedores.');
+    if (x.carteraVenc > 0) add('bad', '💰', 'fac', `<b>Cartera vencida de ${money(x.carteraVenc)}</b> en ${n}`, 'Facturas de venta con fecha de pago cumplida y saldo pendiente.');
+    if (x.sinRev) add('warn', '📒', 'con', `<b>${x.sinRev} factura${x.sinRev > 1 ? 's' : ''} de ${n} sin revisar</b> por Contabilidad`, 'La auditoría contable está atrasada.');
+    if (x.obsCon) add('warn', '◐', 'fac', `<b>${x.obsCon} factura${x.obsCon > 1 ? 's' : ''} devuelta${x.obsCon > 1 ? 's' : ''} por Contabilidad</b> en ${n}`, 'Facturación debe corregirlas.');
+  });
+  I.con.impVencidos.forEach(o => add('bad', '📅', 'con', `<b>Impuesto vencido sin presentar:</b> ${esc(o.impuesto)} · ${esc(o.periodo)} (${o.empresa === 'lab' ? 'Laboratorio' : 'Clínica'})`, 'Venció el ' + fechaTxt(o.fecha) + '. Riesgo de sanción.'));
+  I.con.impProximos.forEach(o => add('warn', '📅', 'con', `<b>Impuesto por vencer:</b> ${esc(o.impuesto)} · ${esc(o.periodo)}`, 'Vence el ' + fechaTxt(o.fecha) + '.'));
+  if (I.prod.demorados.length) add('warn', '🦷', 'lab', `<b>${I.prod.demorados.length} trabajo${I.prod.demorados.length > 1 ? 's' : ''} del laboratorio con más de 10 días</b> sin terminar`, 'Revise tiempos de entrega con el equipo.');
+  if (I.prod.sinFacturar.length) add('bad', '🦷', 'fac', `<b>${I.prod.sinFacturar.length} trabajo${I.prod.sinFacturar.length > 1 ? 's' : ''} terminado${I.prod.sinFacturar.length > 1 ? 's' : ''} sin facturar</b>`, 'Ingresos que no se están cobrando.');
+  if (I.audc.vencidas) add('bad', '🩺', 'ips', `<b>${I.audc.vencidas} acción${I.audc.vencidas > 1 ? 'es' : ''} de mejora vencida${I.audc.vencidas > 1 ? 's' : ''}</b> en Auditoría clínica`, 'Planes de mejoramiento sin cumplir a tiempo.');
+  I.audc.criticos.forEach(p => add('bad', '🩺', 'ips', `<b>${esc(p.nombre)}</b> tiene calificación crítica (menos de 70 %) en auditoría clínica`, 'Requiere plan de mejoramiento y seguimiento cercano.'));
+  ['ips', 'lab'].forEach(e => { const k = I.mkt[e]; if (k.atrasadas) add('warn', '📣', 'mkt', `<b>${k.atrasadas} publicación${k.atrasadas > 1 ? 'es' : ''} atrasada${k.atrasadas > 1 ? 's' : ''}</b> en Marketing de ${e === 'ips' ? 'la clínica' : 'el laboratorio'}`, 'Planeadas para fechas que ya pasaron.'); });
+  I.gh.contratos.forEach(e => add(dias(hoy(), e.fin) <= 30 ? 'bad' : 'warn', '📄', 'gh', `<b>Contrato de ${esc(e.nombre)}</b> vence el ${fechaTxt(e.fin)}`, 'Decidir renovación o preaviso (mínimo 30 días antes).'));
+  if (I.gh.permisosPend) add('warn', '🙋', 'gh', `<b>${I.gh.permisosPend} permiso${I.gh.permisosPend > 1 ? 's' : ''} pendiente${I.gh.permisosPend > 1 ? 's' : ''}</b> de aprobar en Gestión Humana`, '');
+  if (solicitudesPend && solicitudesPend.pend) add('warn', '🙋', 'gh', `<b>${solicitudesPend.pend} solicitud${solicitudesPend.pend > 1 ? 'es' : ''} del equipo</b> (permisos e incapacidades) esperando respuesta`, '');
+  if (solicitudesPend && solicitudesPend.fisica) add('warn', '🤒', 'gh', `<b>${solicitudesPend.fisica} incapacidad${solicitudesPend.fisica > 1 ? 'es' : ''} sin entregar en físico</b>`, 'La incapacidad original se debe entregar a Gestión Humana.');
+  if (I.obs.vencidas) add('bad', '📌', null, `<b>${I.obs.vencidas} observación${I.obs.vencidas > 1 ? 'es' : ''} de gerencia vencida${I.obs.vencidas > 1 ? 's' : ''}</b> sin resolver`, '');
+  return A.sort((a, b) => (a.nivel === 'bad' ? 0 : 1) - (b.nivel === 'bad' ? 0 : 1));
+}
+
+/* ── Vistas ── */
+let vistaActual = 'tablero';
+function vista(v) { vistaActual = v; document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.v === v)); ['tablero', 'alertas', 'obs', 'informe'].forEach(k => $('v-' + k).style.display = k === v ? '' : 'none'); render(); }
+function render() {
+  const I = indicadores(), AL = alertas(I);
+  $('nAl').textContent = AL.length; $('nAl').style.display = AL.length ? '' : 'none';
+  $('nObs').textContent = I.obs.abiertas; $('nObs').style.display = I.obs.abiertas ? '' : 'none';
+  if (vistaActual === 'tablero') pintarTablero(I, AL);
+  if (vistaActual === 'alertas') pintarAlertas(AL);
+  if (vistaActual === 'obs') pintarObs();
+  if (vistaActual === 'informe') pintarInforme(I, AL);
+}
+const fila = (l, v, cls) => `<div class="tj-fila"><span>${l}</span><b class="${cls || ''}">${v}</b></div>`;
+function estadoTj(mod, AL) { const l = AL.filter(a => a.mod === mod); return l.some(a => a.nivel === 'bad') ? 'bad' : l.length ? 'warn' : 'ok'; }
+function tarjeta(mod, ic, tit, filas, AL, href) {
+  const nObs = obs().filter(o => o.modulo === mod && o.estado !== 'resuelta').length;
+  return `<div class="tj"><div class="tj-cab"><div class="tj-tit"><span class="tj-ic">${ic}</span>${tit}</div><span class="estado-pt ${estadoTj(mod, AL)}" title="Semáforo según las alertas"></span></div>${filas}
+    <div class="tj-pie"><a class="btn peq" href="${href}">Entrar →</a><button class="btn sec peq" onclick="abrirObs(null,'${mod}')">📌 Observar${nObs ? ' (' + nObs + ')' : ''}</button></div></div>`;
+}
+function pintarTablero(I, AL) {
+  const malos = AL.filter(a => a.nivel === 'bad').length;
+  let h = `<div class="panel" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><div style="font-size:30px">${malos ? '🔴' : AL.length ? '🟡' : '🟢'}</div><div style="flex:1;min-width:240px"><b>${malos ? malos + ' alerta' + (malos > 1 ? 's' : '') + ' importante' + (malos > 1 ? 's' : '') : AL.length ? 'Sin alertas graves' : 'Todo en orden'}</b>${AL.length ? ' · ' + AL.length + ' en total' : ''} · ${I.obs.abiertas} observación${I.obs.abiertas !== 1 ? 'es' : ''} de gerencia abierta${I.obs.abiertas !== 1 ? 's' : ''}<div class="t-peq">Análisis de ${etiquetaMes()}. Toque "Entrar" para revisar y corregir dentro de cada módulo, u "Observar" para dejarle una instrucción al equipo.</div></div>${AL.length ? '<button class="btn sec peq" onclick="vista(\'alertas\')">Ver alertas</button>' : ''}</div>`;
+  h += '<div class="empresa">🏥 Clínica Fernández · IPS Fernández O&M</div><div class="tarjetas">';
+  h += tarjeta('ips', '🎯', 'Metas y ventas', fila('Ventas del mes (Recopilación)', I.metas.ventas == null ? '—' : money(I.metas.ventas)) + fila('Ventas del año', I.metas.anio == null ? '—' : money(I.metas.anio)) + fila('Auditorías clínicas del mes', I.audc.n) + fila('Calificación clínica promedio', I.audc.prom == null ? '—' : Math.round(I.audc.prom) + ' %', I.audc.prom == null ? '' : I.audc.prom >= 80 ? 'verde-t' : I.audc.prom >= 70 ? 'ambar-t' : 'rojo-t') + fila('Acciones de mejora abiertas', I.audc.abiertas + (I.audc.vencidas ? ' (' + I.audc.vencidas + ' vencidas)' : ''), I.audc.vencidas ? 'rojo-t' : ''), AL, 'auditoria-clinica.html');
+  h += tarjeta('fac', '🧾', 'Facturación de la clínica', fila('Compras del mes', money(I.ips.compras) + ' · ' + I.ips.nCompras) + fila('Por pagar a proveedores', money(I.ips.pendValor)) + fila('Vencidas', I.ips.venc.length, I.ips.venc.length ? 'rojo-t' : 'verde-t') + fila('Ventas facturadas del mes', money(I.ips.ventasMes)) + fila('Cartera por cobrar', money(I.ips.cartera) + (I.ips.carteraVenc ? ' · vencida ' + money(I.ips.carteraVenc) : ''), I.ips.carteraVenc ? 'rojo-t' : ''), AL, 'facturacion.html');
+  h += tarjeta('con', '📒', 'Contabilidad de la clínica', fila('Facturas sin revisar', I.ips.sinRev, I.ips.sinRev ? 'ambar-t' : 'verde-t') + fila('Devueltas a Facturación', I.ips.obsCon, I.ips.obsCon ? 'ambar-t' : '') + fila('Retenciones del mes', money(I.ips.ret)) + fila('Mes cerrado', I.con.cierreIps ? 'Sí 🔒' : 'No', I.con.cierreIps ? 'verde-t' : ''), AL, 'contabilidad.html');
+  h += tarjeta('mkt', '📣', 'Marketing de la clínica', fila('Planeado en el mes', I.mkt.ips.plan) + fila('Publicado', I.mkt.ips.pub + (I.mkt.ips.plan ? ' (' + Math.round(I.mkt.ips.pub / I.mkt.ips.plan * 100) + ' %)' : '')) + fila('Atrasadas', I.mkt.ips.atrasadas, I.mkt.ips.atrasadas ? 'rojo-t' : 'verde-t') + fila('Publicadas sin enlace', I.mkt.ips.sinEnlace), AL, 'marketing.html');
+  h += '</div><div class="empresa">🦷 Laboratorio Fernández · Leo Fernández NU SAS</div><div class="tarjetas">';
+  h += tarjeta('lab', '🦷', 'Producción', fila('Trabajos recibidos en el mes', I.prod.recibidosMes) + fila('En proceso', I.prod.enCurso) + fila('Con más de 10 días', I.prod.demorados.length, I.prod.demorados.length ? 'ambar-t' : 'verde-t') + fila('Terminados sin facturar', I.prod.sinFacturar.length, I.prod.sinFacturar.length ? 'rojo-t' : 'verde-t'), AL, 'laboratorio.html');
+  h += tarjeta('fac', '🧾', 'Facturación del laboratorio', fila('Ventas facturadas del mes', money(I.lab.ventasMes) + ' · ' + I.lab.nVentas) + fila('Cartera por cobrar', money(I.lab.cartera)) + fila('Cartera vencida', money(I.lab.carteraVenc), I.lab.carteraVenc ? 'rojo-t' : 'verde-t') + fila('Compras del mes', money(I.lab.compras)) + fila('Proveedores vencidos', I.lab.venc.length, I.lab.venc.length ? 'rojo-t' : ''), AL, 'facturacion.html?esp=lab');
+  h += tarjeta('con', '📒', 'Contabilidad del laboratorio', fila('Facturas sin revisar', I.lab.sinRev, I.lab.sinRev ? 'ambar-t' : 'verde-t') + fila('Devueltas a Facturación', I.lab.obsCon) + fila('Retenciones del mes', money(I.lab.ret)) + fila('Mes cerrado', I.con.cierreLab ? 'Sí 🔒' : 'No', I.con.cierreLab ? 'verde-t' : ''), AL, 'contabilidad.html?emp=lab');
+  h += tarjeta('mkt', '📣', 'Marketing del laboratorio', fila('Planeado en el mes', I.mkt.lab.plan) + fila('Publicado', I.mkt.lab.pub) + fila('Atrasadas', I.mkt.lab.atrasadas, I.mkt.lab.atrasadas ? 'rojo-t' : 'verde-t'), AL, 'marketing.html?esp=lab');
+  h += '</div><div class="empresa">🧑‍💼 Talento humano · Clínica y Laboratorio</div><div class="tarjetas">';
+  h += tarjeta('gh', '🧑‍💼', 'Gestión Humana', fila('Personal activo', I.gh.activos + ' (clínica ' + I.gh.ips + ' · laboratorio ' + I.gh.lab + ')') + fila('Ausentes hoy', I.gh.ausentesHoy) + fila('Contratos por vencer (45 días)', I.gh.contratos.length, I.gh.contratos.length ? 'ambar-t' : 'verde-t') + fila('Solicitudes por responder', solicitudesPend ? solicitudesPend.pend : '—', solicitudesPend && solicitudesPend.pend ? 'ambar-t' : '') + fila('Incapacidades sin entregar en físico', solicitudesPend ? solicitudesPend.fisica : '—', solicitudesPend && solicitudesPend.fisica ? 'rojo-t' : ''), AL, 'gestion-humana.html');
+  h += '</div>';
+  $('v-tablero').innerHTML = h;
+}
+function pintarAlertas(AL) {
+  $('v-alertas').innerHTML = `<div class="panel"><h3>Alertas de todas las empresas</h3><div class="ph">El sistema las detecta solo a partir de los datos de cada módulo. Convierta cualquiera en una observación para que el equipo la corrija.</div>
+    ${AL.length ? AL.map((a, i) => `<div class="alerta ${a.nivel}"><div class="ic">${a.ic}</div><div class="txt">${a.txt}${a.sub ? '<div class="t-peq">' + a.sub + '</div>' : ''}</div>
+      <div style="display:flex;gap:6px">${a.mod ? `<a class="btn sec peq" href="${MODS[a.mod][2]}">Entrar</a><button class="btn peq" onclick="alertaAObs(${i})">📌 Observar</button>` : ''}</div></div>`).join('') : '<div class="vacio">🟢 No hay alertas. Todo en orden.</div>'}</div>`;
+}
+function alertaAObs(i) {
+  const a = alertas(indicadores())[i]; if (!a) return;
+  abrirObs(null, a.mod, a.txt.replace(/<[^>]+>/g, ''), a.sub, a.nivel === 'bad' ? 'alta' : 'media');
+}
+
+/* ── Observaciones (observar y corregir) ── */
+const obs = () => arr(K_OBS);
+const estadoObs = o => o.estado !== 'resuelta' && o.limite && o.limite < hoy() ? 'vencida' : o.estado;
+function pintarObs() {
+  const fm = ($('fMod') || {}).value || '', fe = ($('fEst') || {}).value || 'abiertas';
+  const l = obs().filter(o => (!fm || o.modulo === fm) && (fe === 'todas' || (fe === 'abiertas' ? o.estado !== 'resuelta' : estadoObs(o) === fe))).sort((a, b) => ({ alta: 0, media: 1, baja: 2 }[a.prioridad] - { alta: 0, media: 1, baja: 2 }[b.prioridad]) || (a.limite || '9') < (b.limite || '9') ? -1 : 1);
+  $('v-obs').innerHTML = `<div class="panel"><div class="top"><div><h3>Observaciones y correcciones</h3><div class="ph">Instrucciones de gerencia a cada módulo. El equipo las ve como aviso dentro de su módulo, responde qué hizo y las marca resueltas.</div></div><button class="btn" onclick="abrirObs()">＋ Observación</button></div>
+    <div class="filtros"><select id="fMod" onchange="pintarObs()"><option value="">Todos los módulos</option>${Object.keys(MODS).map(k => `<option value="${k}"${k === fm ? ' selected' : ''}>${MODS[k][0]} ${MODS[k][1]}</option>`).join('')}</select>
+    <select id="fEst" onchange="pintarObs()">${[['abiertas', 'Abiertas'], ['vencida', 'Vencidas'], ['proceso', 'En proceso'], ['resuelta', 'Resueltas'], ['todas', 'Todas']].map(o => `<option value="${o[0]}"${o[0] === fe ? ' selected' : ''}>${o[1]}</option>`).join('')}</select></div>
+    ${l.length ? `<table><thead><tr><th>Módulo</th><th>Observación</th><th>Responsable</th><th>Límite</th><th>Estado</th></tr></thead><tbody>${l.map(o => { const e = estadoObs(o); return `<tr class="clic" onclick="abrirObs('${o.id}')"><td>${MODS[o.modulo] ? MODS[o.modulo][0] + ' ' + MODS[o.modulo][1] : '—'}</td><td><span class="p-${o.prioridad}">●</span> <b>${esc(o.titulo)}</b>${o.detalle ? '<div class="t-peq">' + esc(o.detalle).slice(0, 160) + '</div>' : ''}${o.respuesta ? '<div class="t-peq">💬 ' + esc(o.respuesta).slice(0, 160) + '</div>' : ''}</td><td>${esc(o.responsable) || '—'}</td><td>${fechaTxt(o.limite)}</td><td><span class="est e-${e}">${EST[e]}</span></td></tr>`; }).join('')}</tbody></table>` : '<div class="vacio">No hay observaciones con ese filtro.</div>'}</div>`;
+}
+function abrirObs(id, mod, titulo, detalle, prioridad) {
+  const o = obs().find(x => x.id === id) || { modulo: mod || 'fac', prioridad: prioridad || 'media', titulo: titulo || '', detalle: detalle || '', estado: 'abierta' };
+  $('obsTit').innerHTML = id ? 'Observación de <span>gerencia</span>' : 'Nueva <span>observación</span>';
+  $('oMod').innerHTML = Object.keys(MODS).map(k => `<option value="${k}">${MODS[k][0]} ${MODS[k][1]}</option>`).join('');
+  $('oId').value = id || ''; $('oMod').value = o.modulo; $('oPri').value = o.prioridad; $('oTit').value = o.titulo; $('oDet').value = o.detalle || '';
+  $('oResp').value = o.responsable || ''; $('oEst').value = o.estado; $('oRespuesta').value = o.respuesta || '';
+  if (!o.limite) { const d = new Date(); d.setDate(d.getDate() + 8); o.limite = d.toISOString().slice(0, 10); }
+  $('oLim').value = o.limite; $('oBorrar').style.display = id ? '' : 'none'; $('grpResp').style.display = id ? '' : 'none';
+  $('ovObs').classList.add('open');
+}
+function guardarObs(ev) {
+  ev.preventDefault();
+  const L = obs(), id = $('oId').value, ahora = new Date().toISOString();
+  const d = { modulo: $('oMod').value, prioridad: $('oPri').value, titulo: $('oTit').value.trim(), detalle: $('oDet').value.trim(), responsable: $('oResp').value.trim(), limite: $('oLim').value, estado: $('oEst').value, respuesta: $('oRespuesta').value.trim(), actualizado: ahora };
+  if (id) { const o = L.find(x => x.id === id); (o.historial = o.historial || []).push({ fecha: ahora, por: quien(), estado: d.estado }); Object.assign(o, d); }
+  else L.push(Object.assign({ id: 'g' + Date.now().toString(36), por: quien(), creado: ahora, historial: [{ fecha: ahora, por: quien(), estado: 'abierta' }] }, d));
+  localStorage.setItem(K_OBS, JSON.stringify(L)); if (window.Nube && Nube.subirYa) Nube.subirYa();
+  cerrar('ovObs'); toast(id ? 'Observación actualizada' : '📌 Observación enviada al módulo ' + MODS[d.modulo][1]); render();
+}
+function borrarObs() { if (!confirm('¿Eliminar esta observación?')) return; localStorage.setItem(K_OBS, JSON.stringify(obs().filter(x => x.id !== $('oId').value))); cerrar('ovObs'); render(); }
+
+/* ── Informe gerencial (informar) ── */
+function textoInforme(I, AL) {
+  const L = [], b = (t) => L.push(t);
+  b('INFORME GERENCIAL · ' + etiquetaMes().toUpperCase());
+  b('Sistema de Gestión Empresas Fernández · preparado por ' + quien() + ' el ' + fechaTxt(hoy()));
+  b('');
+  b('1. CLÍNICA (IPS Fernández O&M)');
+  b('• Ventas del mes registradas en la Recopilación de datos: ' + (I.metas.ventas == null ? 'sin dato' : money(I.metas.ventas)) + (I.metas.anio == null ? '' : ' · acumulado del año ' + money(I.metas.anio)));
+  b('• Compras a proveedores: ' + money(I.ips.compras) + ' (' + I.ips.nCompras + ' facturas) · por pagar ' + money(I.ips.pendValor) + ' · vencidas ' + I.ips.venc.length);
+  b('• Ventas facturadas: ' + money(I.ips.ventasMes) + ' · cartera ' + money(I.ips.cartera) + (I.ips.carteraVenc ? ' (vencida ' + money(I.ips.carteraVenc) + ')' : ''));
+  b('• Contabilidad: ' + I.ips.sinRev + ' facturas sin revisar · ' + I.ips.obsCon + ' devueltas · retenciones ' + money(I.ips.ret) + ' · mes ' + (I.con.cierreIps ? 'cerrado' : 'abierto'));
+  b('• Auditoría clínica: ' + I.audc.n + ' auditorías en el mes · promedio del año ' + (I.audc.prom == null ? 'sin dato' : Math.round(I.audc.prom) + ' %') + ' · ' + I.audc.abiertas + ' acciones de mejora abiertas (' + I.audc.vencidas + ' vencidas)');
+  b('• Marketing: ' + I.mkt.ips.pub + ' de ' + I.mkt.ips.plan + ' publicaciones planeadas · ' + I.mkt.ips.atrasadas + ' atrasadas');
+  b('');
+  b('2. LABORATORIO (Leo Fernández NU SAS)');
+  b('• Trabajos recibidos: ' + I.prod.recibidosMes + ' · en proceso ' + I.prod.enCurso + ' · con más de 10 días ' + I.prod.demorados.length + ' · terminados sin facturar ' + I.prod.sinFacturar.length);
+  b('• Ventas facturadas: ' + money(I.lab.ventasMes) + ' (' + I.lab.nVentas + ') · cartera ' + money(I.lab.cartera) + ' · vencida ' + money(I.lab.carteraVenc));
+  b('• Compras: ' + money(I.lab.compras) + ' · proveedores vencidos ' + I.lab.venc.length);
+  b('• Contabilidad: ' + I.lab.sinRev + ' facturas sin revisar · retenciones ' + money(I.lab.ret) + ' · mes ' + (I.con.cierreLab ? 'cerrado' : 'abierto'));
+  b('• Marketing: ' + I.mkt.lab.pub + ' de ' + I.mkt.lab.plan + ' publicaciones · ' + I.mkt.lab.atrasadas + ' atrasadas');
+  b('');
+  b('3. TALENTO HUMANO');
+  b('• Personal activo: ' + I.gh.activos + ' (clínica ' + I.gh.ips + ', laboratorio ' + I.gh.lab + ') · contratos por vencer en 45 días: ' + I.gh.contratos.length + (solicitudesPend ? ' · solicitudes por responder ' + solicitudesPend.pend + ' · incapacidades sin entregar en físico ' + solicitudesPend.fisica : ''));
+  b('');
+  b('4. ALERTAS (' + AL.length + ')');
+  if (!AL.length) b('• Sin alertas.'); AL.forEach(a => b('• ' + (a.nivel === 'bad' ? '[IMPORTANTE] ' : '') + a.txt.replace(/<[^>]+>/g, '')));
+  b('');
+  const OB = obs().filter(o => o.estado !== 'resuelta');
+  b('5. OBSERVACIONES DE GERENCIA ABIERTAS (' + OB.length + ')');
+  if (!OB.length) b('• Ninguna.'); OB.forEach(o => b('• [' + (MODS[o.modulo] || ['', o.modulo])[1] + '] ' + o.titulo + ' · responsable: ' + (o.responsable || '—') + ' · límite ' + fechaTxt(o.limite) + ' · ' + EST[estadoObs(o)]));
+  return L.join('\n');
+}
+function pintarInforme(I, AL) {
+  const t = textoInforme(I, AL);
+  $('v-informe').innerHTML = `<div class="panel"><div class="top"><div><h3>Informe gerencial · ${etiquetaMes()}</h3><div class="ph">Resumen listo para enviar a socios, al Dr. Leo o a los jefes de cada área. Cambie el mes arriba para otro período. Para un análisis con recomendaciones, pregúntele a Leo IA: "analiza el informe gerencial de este mes".</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec" onclick="copiarInforme()">📋 Copiar</button><button class="btn sec" onclick="correoInforme()">📧 Enviar por correo</button><button class="btn" onclick="excelInforme()">⬇ Descargar Excel</button></div></div>
+    <div class="resumen" id="txtInforme">${esc(t)}</div></div>`;
+}
+function copiarInforme() { const t = $('txtInforme').textContent; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('📋 Informe copiado'), () => toast('No se pudo copiar')); }
+function correoInforme() {
+  const t = $('txtInforme').textContent;
+  let url = 'mailto:?subject=' + encodeURIComponent('Informe gerencial · ' + etiquetaMes()) + '&body=' + encodeURIComponent(t);
+  if (window.conCorreoModulo) url = window.conCorreoModulo(url);
+  location.href = url;
+}
+function excelInforme() {
+  if (!window.Descargas) { toast('No se pudo preparar el archivo'); return; }
+  const I = indicadores(), AL = alertas(I), n = I;
+  Descargas.excel('Informe gerencial ' + etiquetaMes(), [
+    { nombre: 'Indicadores', columnas: ['Empresa', 'Área', 'Indicador', 'Valor'], filas: [
+      ['Clínica', 'Metas', 'Ventas del mes (Recopilación)', n.metas.ventas || 0], ['Clínica', 'Metas', 'Ventas del año', n.metas.anio || 0],
+      ['Clínica', 'Facturación', 'Compras del mes', n.ips.compras], ['Clínica', 'Facturación', 'Por pagar a proveedores', n.ips.pendValor], ['Clínica', 'Facturación', 'Facturas de proveedor vencidas', n.ips.venc.length],
+      ['Clínica', 'Facturación', 'Ventas facturadas del mes', n.ips.ventasMes], ['Clínica', 'Facturación', 'Cartera por cobrar', n.ips.cartera], ['Clínica', 'Facturación', 'Cartera vencida', n.ips.carteraVenc],
+      ['Clínica', 'Contabilidad', 'Facturas sin revisar', n.ips.sinRev], ['Clínica', 'Contabilidad', 'Retenciones del mes', n.ips.ret],
+      ['Clínica', 'Auditoría clínica', 'Auditorías del mes', n.audc.n], ['Clínica', 'Auditoría clínica', 'Calificación promedio del año (%)', n.audc.prom == null ? '' : Math.round(n.audc.prom)], ['Clínica', 'Auditoría clínica', 'Acciones de mejora vencidas', n.audc.vencidas],
+      ['Clínica', 'Marketing', 'Publicaciones planeadas', n.mkt.ips.plan], ['Clínica', 'Marketing', 'Publicadas', n.mkt.ips.pub],
+      ['Laboratorio', 'Producción', 'Trabajos recibidos en el mes', n.prod.recibidosMes], ['Laboratorio', 'Producción', 'En proceso', n.prod.enCurso], ['Laboratorio', 'Producción', 'Terminados sin facturar', n.prod.sinFacturar.length],
+      ['Laboratorio', 'Facturación', 'Ventas facturadas del mes', n.lab.ventasMes], ['Laboratorio', 'Facturación', 'Cartera por cobrar', n.lab.cartera], ['Laboratorio', 'Facturación', 'Cartera vencida', n.lab.carteraVenc],
+      ['Laboratorio', 'Contabilidad', 'Facturas sin revisar', n.lab.sinRev], ['Laboratorio', 'Marketing', 'Publicadas / planeadas', n.mkt.lab.pub + ' / ' + n.mkt.lab.plan],
+      ['Ambas', 'Gestión Humana', 'Personal activo', n.gh.activos], ['Ambas', 'Gestión Humana', 'Contratos por vencer (45 días)', n.gh.contratos.length]] },
+    { nombre: 'Alertas', columnas: ['Nivel', 'Módulo', 'Alerta', 'Detalle'], filas: AL.map(a => [a.nivel === 'bad' ? 'Importante' : 'Atención', a.mod ? MODS[a.mod][1] : 'Gerencia', a.txt.replace(/<[^>]+>/g, ''), a.sub || '']) },
+    { nombre: 'Observaciones', columnas: ['Módulo', 'Prioridad', 'Observación', 'Detalle', 'Responsable', 'Fecha límite', 'Estado', 'Respuesta', 'Creó', 'Fecha'], filas: obs().map(o => [MODS[o.modulo] ? MODS[o.modulo][1] : o.modulo, o.prioridad, o.titulo, o.detalle || '', o.responsable || '', o.limite || '', EST[estadoObs(o)], o.respuesta || '', o.por || '', String(o.creado || '').slice(0, 10)]) }
+  ]);
+}
+
+render();
+cargarSolicitudes();
+window.addEventListener('storage', () => render());
+</script>
+<script src="sidebar.js?v=45"></script>
+<script src="animo.js?v=17"></script>
+</body>
+</html>
