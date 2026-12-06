@@ -95,6 +95,18 @@
   var ref = tabs.querySelector('[data-tab="cursos"]'); tabs.insertBefore(btn, ref || null);
   var sec = document.createElement('div'); sec.className = 'gh-sec'; sec.id = 'tab-habilitacion';
   document.getElementById('tab-cursos').parentNode.insertBefore(sec, document.getElementById('tab-cursos'));
+  var btn2 = document.createElement('button'); btn2.className = 'gh-tab'; btn2.dataset.tab = 'estandares'; btn2.innerHTML = '📑 Estándares de gestión';
+  btn2.onclick = function () { verTab('estandares'); pintarEstandares(); }; tabs.insertBefore(btn2, ref || null);
+  var sec2 = document.createElement('div'); sec2.className = 'gh-sec'; sec2.id = 'tab-estandares';
+  document.getElementById('tab-cursos').parentNode.insertBefore(sec2, document.getElementById('tab-cursos'));
+  (function () {
+    var nav = document.querySelector('.sidebar .nav'), aj = nav && nav.querySelector('a[href^="ajustes.html"]'); if (!aj) return;
+    var a = document.createElement('a'); a.href = '#estandares'; a.className = 'nav-item'; a.innerHTML = '<span class="nav-icon">📑</span> Estándares de gestión';
+    a.onclick = function (e) { e.preventDefault(); H.ui.irEstandares(); };
+    var b = document.createElement('a'); b.href = '#habilitacion'; b.className = 'nav-item'; b.innerHTML = '<span class="nav-icon">🏥</span> Habilitación del personal';
+    b.onclick = function (e) { e.preventDefault(); verTab('habilitacion'); pintar(); window.scrollTo(0, 0); };
+    var div = aj.previousElementSibling; nav.insertBefore(a, div && div.classList.contains('nav-divider') ? div : aj); nav.insertBefore(b, a);
+  })();
   var css = document.createElement('style');
   css.textContent = '.hb-c{text-align:center;cursor:pointer;font-size:15px}.hb-c:hover{background:rgba(180,154,98,.1)}.hb-kpis{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.hb-k{background:#fff;border:1px solid rgba(180,154,98,.22);border-radius:12px;padding:10px 14px;min-width:140px}.hb-k b{display:block;font-size:22px;font-family:Playfair Display,serif}.hb-k span{font-size:11px;color:#8a867c;text-transform:uppercase;letter-spacing:.8px}.hb-th{font-size:10px!important;max-width:110px;white-space:normal!important;line-height:1.25}.hb-m label{display:block;font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;color:#9a8a68;font-weight:700;margin:10px 0 4px}.hb-m input,.hb-m select,.hb-m textarea{width:100%;border:1px solid rgba(180,154,98,.35);border-radius:9px;padding:9px 11px;font:13.5px Inter,sans-serif;background:#fffdf8;box-sizing:border-box}.hb-m .fila{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hb-roles label{display:inline-flex;gap:5px;align-items:center;text-transform:none;letter-spacing:0;font-weight:500;color:#4a463e;font-size:13px;margin-right:12px}.hb-roles input{width:auto}.hb-rev{color:#a8741c;font-weight:600}';
   document.head.appendChild(css);
@@ -125,15 +137,29 @@
           return '<td class="hb-c" style="color:' + COL[est] + '" title="' + esc2(q.nombre) + (it.vence ? ' · vence ' + fTxt(it.vence) : '') + '" onclick="Habilitacion.ui.soporte(\'' + e.id + '\',\'' + q.id + '\')">' + IC[est] + (it.vence && est !== 'ok' ? '<div style="font-size:10px">' + fTxt(it.vence) + '</div>' : '') + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>' +
       '<div class="ley">✔ vigente · ⏰ vence en 30 días o menos · ⛔ vencido · ✗ falta · — no aplica. Toque una casilla para subir o ver el soporte.</div>';
     h += '</div>';
-    // Biblioteca de normas
-    var N = (d.normas || []).slice().sort(function (a, b) { return (a.nombre || '') < (b.nombre || '') ? -1 : 1; });
-    h += '<div class="panel"><div class="panel-head"><div class="ph-title">📜 Normas y documentos vigentes</div><div class="filtros">' + (rw ? '<button class="btn-primary" onclick="Habilitacion.ui.normaForm()">＋ Subir norma o documento</button>' : '') + '</div></div>' +
-      '<div class="ley" style="margin:0 0 10px">Suba la versión actualizada de las normas y documentos internos (Res. 3100/2019, manual de bioseguridad, PGIRASA, protocolos, perfiles de cargo). Se marca para revisar si pasan 12 meses sin revisión.</div>' +
-      (N.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Documento</th><th>Norma o referencia</th><th>Versión</th><th>Última revisión</th><th>Archivo</th>' + (rw ? '<th></th>' : '') + '</tr></thead><tbody>' + N.map(function (x) {
-        var vieja = x.revisado && dias(x.revisado, hoy()) > 365;
-        return '<tr><td style="font-weight:600">' + esc2(x.nombre) + '</td><td>' + esc2(x.norma || '') + '</td><td>' + esc2(x.version || '') + '</td><td class="' + (vieja ? 'hb-rev' : '') + '">' + fTxt(x.revisado) + (vieja ? ' · revisar' : '') + '</td><td>' + (x.archivo ? '<a href="#" onclick="Habilitacion.ui.abrirArchivo(\'' + x.archivo.ruta.replace(/'/g, "\\'") + '\',\'' + esc2(x.archivo.nombre).replace(/'/g, "\\'") + '\');return false">📎 ' + esc2(x.archivo.nombre) + '</a>' : '—') + '</td>' + (rw ? '<td><button class="btn-sec" style="padding:5px 10px" onclick="Habilitacion.ui.normaForm(\'' + x.id + '\')">Editar</button></td>' : '') + '</tr>';
-      }).join('') + '</tbody></table></div>' : '<div class="empty">Aún no hay normas cargadas. Empiece por la Resolución 3100 de 2019 y el manual de bioseguridad de la IPS.</div>') + '</div>';
+    h += '<div class="ley" style="margin-top:-6px">📑 Las normas y los documentos de cada estándar (en Word) están en <a href="#" onclick="Habilitacion.ui.irEstandares();return false" style="color:#8a7444;font-weight:700">Estándares de gestión</a>.</div>';
     sec.innerHTML = h;
+    pintarEstandares();
+  }
+
+  /* ── Estándares de gestión: documentos en Word por estándar de habilitación ── */
+  var ESTANDARES = [['talento', '👥 Talento humano'], ['infra', '🏢 Infraestructura'], ['dotacion', '🦷 Dotación'], ['medicamentos', '💊 Medicamentos, dispositivos médicos e insumos'], ['procesos', '📋 Procesos prioritarios (protocolos y guías)'], ['historia', '📁 Historia clínica y registros'], ['interdep', '🔗 Interdependencia'], ['norma', '⚖️ Normas (resoluciones y decretos)'], ['otros', '📌 Otros documentos de gestión']];
+  function pintarEstandares() {
+    var d = leer(), N = (d.normas || []).slice().sort(function (a, b) { return (a.nombre || '') < (b.nombre || '') ? -1 : 1; }), rw = puedeEsc();
+    var h = '<div class="panel"><div class="panel-head"><div class="ph-title">📑 Estándares de gestión</div><div class="filtros">' + (rw ? '<button class="btn-primary" onclick="Habilitacion.ui.normaForm()">＋ Subir documento (Word)</button>' : '') + '</div></div>' +
+      '<div class="ley" style="margin:0 0 10px">El encargado de Gestión Humana sube aquí, en <b>Word</b>, la versión vigente de cada documento de los estándares de habilitación (Res. 3100 de 2019): manuales, procesos, protocolos, guías, perfiles de cargo y formatos. Toque <b>Abrir</b> para verlo. Cuando cambie la norma, suba la versión nueva con <b>Actualizar</b>. Si pasa un año sin revisión, se marca "revisar". El gerente revisa y deja su visto bueno.</div>';
+    h += ESTANDARES.map(function (es) {
+      var L = N.filter(function (x) { return (x.estandar || (/^res|^decreto|^ley/i.test(x.nombre || '') ? 'norma' : 'otros')) === es[0]; });
+      return '<div style="margin-top:14px"><div style="font-weight:700;color:#6b5428;font-size:13.5px;padding:6px 10px;background:#f6f1e4;border-radius:8px;display:flex;justify-content:space-between"><span>' + es[1] + '</span><span style="font-weight:500;color:#9a8a68">' + L.length + ' documento' + (L.length !== 1 ? 's' : '') + '</span></div>' +
+        (L.length ? L.map(function (x) {
+          var vieja = x.revisado && dias(x.revisado, hoy()) > 365, ext = x.archivo ? (x.archivo.nombre.split('.').pop() || '').toLowerCase() : '';
+          return '<div style="display:flex;gap:10px;align-items:center;padding:9px 10px;border-bottom:1px solid rgba(180,154,98,.14);flex-wrap:wrap"><span style="font-size:20px">' + (/docx?/.test(ext) ? '📘' : ext === 'pdf' ? '📕' : /xlsx?/.test(ext) ? '📗' : '📄') + '</span><div style="flex:1;min-width:200px"><div style="font-weight:600">' + esc2(x.nombre) + '</div><div style="font-size:11.5px;color:#8a867c">' + [x.norma, x.version ? 'versión ' + x.version : '', 'revisado ' + fTxt(x.revisado) + (vieja ? ' · <b style="color:#a8741c">revisar</b>' : ''), x.vistoGerencia ? '👔 visto bueno de gerencia ' + fTxt(x.vistoGerencia.slice(0, 10)) : ''].filter(Boolean).join(' · ') + '</div></div>' +
+            (x.archivo ? '<button class="btn-primary" style="padding:6px 12px" onclick="Habilitacion.ui.abrirArchivo(\'' + x.archivo.ruta.replace(/'/g, "\\'") + '\',\'' + esc2(x.archivo.nombre).replace(/'/g, "\\'") + '\')">Abrir</button>' : '<span style="font-size:12px;color:#c0392b">sin archivo</span>') +
+            (rw ? '<button class="btn-sec" style="padding:6px 12px" onclick="Habilitacion.ui.normaForm(\'' + x.id + '\')">Actualizar</button>' : '') +
+            (H.esGerente() ? '<button class="btn-sec" style="padding:6px 12px" onclick="Habilitacion.ui.vistoBueno(\'' + x.id + '\')">👔 Visto bueno</button>' : '') + '</div>';
+        }).join('') : '<div style="font-size:12.5px;color:#9a917f;padding:8px 10px">Sin documentos todavía.</div>') + '</div>';
+    }).join('') + '</div>';
+    sec2.innerHTML = h;
   }
 
   H.ui = {
@@ -193,25 +219,31 @@
     normaForm: function (nid) {
       var d = leer(), x = (d.normas || []).filter(function (y) { return y.id === nid; })[0] || {};
       abrir('<div class="modal-title">' + (nid ? 'Editar' : 'Subir') + ' <span>norma o documento</span></div><input type="hidden" id="nbId" value="' + (nid || '') + '">' +
-        '<label>Nombre del documento</label><input id="nbNom" value="' + esc2(x.nombre || '') + '" placeholder="Ej: Resolución 3100 de 2019 · Habilitación">' +
+        '<label>Estándar</label><select id="nbEst">' + ESTANDARES.map(function (es) { return '<option value="' + es[0] + '"' + ((x.estandar || 'talento') === es[0] ? ' selected' : '') + '>' + es[1] + '</option>'; }).join('') + '</select>' +
+        '<label>Nombre del documento</label><input id="nbNom" value="' + esc2(x.nombre || '') + '" placeholder="Ej: Manual de bioseguridad · Perfil de cargo del odontólogo">' +
         '<div class="fila"><div><label>Norma o referencia</label><input id="nbNorma" value="' + esc2(x.norma || '') + '" placeholder="Ej: Ministerio de Salud"></div><div><label>Versión o fecha de la norma</label><input id="nbVer" value="' + esc2(x.version || '') + '" placeholder="Ej: 2019, versión 3"></div></div>' +
         '<label>Fecha de la última revisión</label><input type="date" id="nbRev" value="' + (x.revisado || hoy()) + '">' +
-        '<label>Archivo ' + (x.archivo ? '(deje vacío para conservar: ' + esc2(x.archivo.nombre) + ')' : '') + '</label><input type="file" id="nbArch" accept=".pdf,image/*,.doc,.docx,.xls,.xlsx">' +
+        '<label>Archivo en Word ' + (x.archivo ? '(para actualizar suba la versión nueva; vacío conserva: ' + esc2(x.archivo.nombre) + ')' : '') + '</label><input type="file" id="nbArch" accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.pdf,.xls,.xlsx">' +
         '<div style="display:flex;gap:8px;justify-content:space-between;margin-top:14px">' + (nid ? '<button class="btn-sec" style="color:#c0392b" onclick="Habilitacion.ui.borrarNorma(\'' + nid + '\')">Eliminar</button>' : '<span></span>') + '<div style="display:flex;gap:8px"><button class="btn-sec" onclick="document.getElementById(\'ovHab\').classList.remove(\'open\')">Cancelar</button><button class="btn-primary" id="nbGuardar" onclick="Habilitacion.ui.guardarNorma()">Guardar</button></div></div>');
     },
     guardarNorma: function () {
       var nid = document.getElementById('nbId').value, nom = document.getElementById('nbNom').value.trim(), f = document.getElementById('nbArch').files[0];
       if (!nom) { aviso('Escriba el nombre del documento.'); return; }
+      if (!nid && !f) { aviso('Adjunte el documento en Word.'); return; }
       var b = document.getElementById('nbGuardar'); b.disabled = true; b.textContent = 'Subiendo…';
       subir('normas', f).then(function (arch) {
         var d = leer(); d.normas = d.normas || [];
         var x = d.normas.filter(function (y) { return y.id === nid; })[0];
         if (!x) { x = { id: id('n') }; d.normas.push(x); }
-        x.nombre = nom; x.norma = document.getElementById('nbNorma').value.trim(); x.version = document.getElementById('nbVer').value.trim(); x.revisado = document.getElementById('nbRev').value; x.por = quien(); x.fecha = new Date().toISOString();
+        if (arch && x.archivo) (x.versiones = x.versiones || []).push({ archivo: x.archivo, revisado: x.revisado, version: x.version, fecha: x.fecha });
+        if (arch) delete x.vistoGerencia;
+        x.estandar = document.getElementById('nbEst').value; x.nombre = nom; x.norma = document.getElementById('nbNorma').value.trim(); x.version = document.getElementById('nbVer').value.trim(); x.revisado = document.getElementById('nbRev').value; x.por = quien(); x.fecha = new Date().toISOString();
         if (arch) x.archivo = arch;
-        guardar(d); cerrarM(); pintar(); aviso('Documento guardado');
+        guardar(d); cerrarM(); pintar(); verTab('estandares'); aviso('Documento guardado');
       }, function (m) { b.disabled = false; b.textContent = 'Guardar'; aviso(typeof m === 'string' ? m : 'No se pudo subir el archivo.'); });
     },
+    irEstandares: function () { verTab('estandares'); pintarEstandares(); window.scrollTo(0, 0); },
+    vistoBueno: function (nid) { var d = leer(), x = (d.normas || []).filter(function (y) { return y.id === nid; })[0]; if (!x) return; x.vistoGerencia = new Date().toISOString(); x.vistoPor = quien(); guardar(d); pintarEstandares(); aviso('👔 Visto bueno registrado'); },
     revisar: function () {
       var t = H.totales();
       abrir('<div class="modal-title">Revisión de <span>gerencia</span></div><div style="font-size:13px;line-height:1.6">Cumplimiento actual: <b>' + (t.pct == null ? '—' : t.pct + ' %') + '</b> · vencidos <b style="color:#c0392b">' + t.vencido + '</b> · por vencer <b style="color:#a8741c">' + t.pronto + '</b> · faltan <b style="color:#c0392b">' + t.falta + '</b> · personal de salud ' + t.personas + '</div>' +
@@ -244,5 +276,6 @@
     };
   }
   pintar();
+  if (location.hash === '#estandares') setTimeout(H.ui.irEstandares, 300); else if (location.hash === '#habilitacion') setTimeout(function () { verTab('habilitacion'); }, 300);
   window.addEventListener('storage', function (e) { if (e.key === K || e.key === 'gh_empleados') pintar(); });
 })();
