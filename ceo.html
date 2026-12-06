@@ -100,7 +100,7 @@
       <a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a>
       <div class="nav-divider"></div>
       <a href="ceo.html" class="nav-item active"><span class="nav-icon">🏛️</span> CEO · Dirección general</a>
-      <a href="gerencia.html" class="nav-item"><span class="nav-icon">👔</span> Gerente general</a>
+      <a href="gerencia.html" class="nav-item"><span class="nav-icon">💼</span> Gerente general</a>
       <a href="ajustes.html" class="nav-item"><span class="nav-icon">⚙️</span> Usuarios y permisos</a>
       <div class="nav-section">Entrar a</div>
       <a href="metas.html" class="nav-item"><span class="nav-icon">🎯</span> Clínica · Metas</a>
@@ -124,7 +124,7 @@
         <div class="page-sub">Por encima del gerente general · todos los permisos y modificaciones en las Empresas Fernández</div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <a class="btn sec" href="gerencia.html" style="text-decoration:none">👔 Panel del gerente general</a>
+        <a class="btn sec" href="gerencia.html" style="text-decoration:none">💼 Panel del gerente general</a>
         <button class="btn" onclick="abrirDir()">＋ Directriz al gerente</button>
       </div>
     </div>
@@ -192,7 +192,7 @@ function pintarResumen() {
       ${kpi('Documentos sin visto bueno', ap.length, 'estándares y reglamentos', ap.length ? 'ambar' : '')}
       ${kpi('Personas en el sistema', U.length, 'Clínica ' + porEmp('ips') + ' · Laboratorio ' + porEmp('lab'))}
     </div>
-    <div class="panel"><h3>👔 Gerente general</h3>${ger.length ? ger.map(g => `<div style="padding:6px 0"><b>${esc(g.nombre)}</b> <span class="t-peq">${esc(g.email || '')}</span></div>`).join('') : '<div class="vacio">Aún no hay gerente general. Créelo en Usuarios y permisos con el rol «Gerente general».</div>'}
+    <div class="panel"><h3>💼 Gerente general</h3>${ger.length ? ger.map(g => `<div style="padding:6px 0"><b>${esc(g.nombre)}</b> <span class="t-peq">${esc(g.email || '')}</span></div>`).join('') : '<div class="vacio">Aún no hay gerente general. Créelo en Usuarios y permisos con el rol «Gerente general».</div>'}
       <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn sec" href="gerencia.html" style="text-decoration:none">Ver su tablero, alertas e informe</a><button class="btn sec" onclick="vista('dir')">Ver directrices</button></div></div>
     <div class="panel"><h3>🏛️ Dirección general</h3><div class="ph">El CEO tiene todos los permisos y modificaciones en la Clínica, el Laboratorio y todos sus módulos (incluidos los Ajustes y los usuarios). Da directrices al gerente general, aprueba documentos y revisa el trabajo de todas las áreas.</div>
       ${ceos.length ? ceos.map(c => `<div style="padding:4px 0">🏛️ <b>${esc(c.nombre)}</b> <span class="t-peq">${esc(c.email || '')}</span></div>`).join('') : '<div class="t-peq">Aún no hay CEO registrado. Solo el administrador principal lo nombra, en Ajustes → Usuarios con el rol «CEO».</div>'}</div>`;
@@ -230,7 +230,7 @@ function pintarAprob() {
   $('v-aprob').innerHTML = `<div class="panel"><h3>✅ Documentos que esperan visto bueno</h3><div class="ph">Estándares y reglamentos subidos por Auditoría clínica y Gestión Humana que todavía no tienen visto bueno. Toque «Revisar» para abrirlos y aprobarlos en su módulo.</div>
     ${P.length ? `<table><thead><tr><th>Documento</th><th>Dónde</th><th>Subido</th><th></th></tr></thead><tbody>${P.map(p => `<tr><td><b>${esc(p.nombre)}</b></td><td>${p.fuente}</td><td>${fTxt(p.fecha)}</td><td><a class="btn sec" style="text-decoration:none;padding:6px 12px" href="${p.link}">Revisar</a></td></tr>`).join('')}</tbody></table>` : '<div class="vacio">✔ Todo tiene visto bueno.</div>'}</div>`;
 }
-const ROL_TXT = { ceo: '🏛️ CEO', gerente: '👔 Gerente general', admin: 'Administrador de la clínica', admin_lab: 'Administrador del laboratorio', admin_fac: 'Encargado de facturación', admin_con: 'Contador', admin_mkt: 'Encargado de marketing', admin_gh: 'Encargado de Gestión Humana' };
+const ROL_TXT = { ceo: '🏛️ CEO', gerente: '💼 Gerente general', admin: 'Administrador de la clínica', admin_lab: 'Administrador del laboratorio', admin_fac: 'Encargado de facturación', admin_con: 'Contador', admin_mkt: 'Encargado de marketing', admin_gh: 'Encargado de Gestión Humana' };
 const EMP_TXT = { ips: 'Clínica', lab: 'Laboratorio', ambos: 'Todas', gh: 'Gestión Humana', mkt: 'Marketing', fac: 'Facturación', con: 'Contabilidad' };
 function pintarEquipo() {
   const orden = u => u.owner ? 0 : u.rol === 'ceo' ? 1 : u.rol === 'gerente' ? 2 : /^admin/.test(u.rol || '') ? 3 : 4;

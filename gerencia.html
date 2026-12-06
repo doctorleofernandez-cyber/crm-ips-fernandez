@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <script src="nube.js?v=9"></script>
   <script src="descargas.js?v=4"></script>
-  <script src="habilitacion-gh.js?v=4"></script>
+  <script src="habilitacion-gh.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Gerente general | Sistema de Gestión Empresas Fernández</title>
   <script src="tema.js?v=4"></script>
@@ -94,7 +94,7 @@
     <nav class="nav">
       <a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a>
       <div class="nav-divider"></div>
-      <a href="gerencia.html" class="nav-item active"><span class="nav-icon">👔</span> Gerente general</a>
+      <a href="gerencia.html" class="nav-item active"><span class="nav-icon">💼</span> Gerente general</a>
       <div class="nav-section">Entrar a</div>
       <a href="metas.html" class="nav-item"><span class="nav-icon">🎯</span> Clínica · Metas</a>
       <a href="auditoria-clinica.html" class="nav-item"><span class="nav-icon">🩺</span> Auditoría clínica</a>
@@ -268,7 +268,7 @@ function alertas(I) {
   I.audc.criticos.forEach(p => add('bad', '🩺', 'ips', `<b>${esc(p.nombre)}</b> tiene calificación crítica (menos de 75 %) en auditoría clínica`, 'Requiere plan de mejoramiento y seguimiento cercano.'));
   ['ips', 'lab'].forEach(e => { const k = I.mkt[e]; if (k.atrasadas) add('warn', '📣', 'mkt', `<b>${k.atrasadas} publicación${k.atrasadas > 1 ? 'es' : ''} atrasada${k.atrasadas > 1 ? 's' : ''}</b> en Marketing de ${e === 'ips' ? 'la clínica' : 'el laboratorio'}`, 'Planeadas para fechas que ya pasaron.'); });
   I.gh.contratos.forEach(e => add(dias(hoy(), e.fin) <= 30 ? 'bad' : 'warn', '📄', 'gh', `<b>Contrato de ${esc(e.nombre)}</b> vence el ${fechaTxt(e.fin)}`, 'Decidir renovación o preaviso (mínimo 30 días antes).'));
-  if (window.Habilitacion) { let v = 0, f = 0; Habilitacion.personal().forEach(e => { const r = Habilitacion.resumen(e); if (r) { v += r.vencido; f += r.falta; } }); const rv = Habilitacion.ultimaRevision(); if (Habilitacion.personal().length && (!rv || (Date.now() - new Date(rv.fecha)) / 86400000 > 31)) add('warn', '👔', 'gh', '<b>Habilitación: pendiente su revisión</b> de los soportes del personal de salud' + (rv ? ' (la última fue el ' + fechaTxt(rv.fecha.slice(0, 10)) + ')' : ''), 'Entre a Gestión Humana → 🏥 Habilitación (norma) y registre su revisión.'); if (v || f) add(v ? 'bad' : 'warn', '🏥', 'gh', `<b>Habilitación de la clínica:</b> ${v ? v + ' soporte' + (v > 1 ? 's' : '') + ' vencido' + (v > 1 ? 's' : '') : ''}${v && f ? ' y ' : ''}${f ? f + ' faltante' + (f > 1 ? 's' : '') : ''} del personal de salud`, 'Riesgo en la visita de verificación de la Secretaría de Salud (Res. 3100/2019).'); }
+  if (window.Habilitacion) { let v = 0, f = 0; Habilitacion.personal().forEach(e => { const r = Habilitacion.resumen(e); if (r) { v += r.vencido; f += r.falta; } }); const rv = Habilitacion.ultimaRevision(); if (Habilitacion.personal().length && (!rv || (Date.now() - new Date(rv.fecha)) / 86400000 > 31)) add('warn', '💼', 'gh', '<b>Habilitación: pendiente su revisión</b> de los soportes del personal de salud' + (rv ? ' (la última fue el ' + fechaTxt(rv.fecha.slice(0, 10)) + ')' : ''), 'Entre a Gestión Humana → 🏥 Habilitación (norma) y registre su revisión.'); if (v || f) add(v ? 'bad' : 'warn', '🏥', 'gh', `<b>Habilitación de la clínica:</b> ${v ? v + ' soporte' + (v > 1 ? 's' : '') + ' vencido' + (v > 1 ? 's' : '') : ''}${v && f ? ' y ' : ''}${f ? f + ' faltante' + (f > 1 ? 's' : '') : ''} del personal de salud`, 'Riesgo en la visita de verificación de la Secretaría de Salud (Res. 3100/2019).'); }
   if (I.gh.permisosPend) add('warn', '🙋', 'gh', `<b>${I.gh.permisosPend} permiso${I.gh.permisosPend > 1 ? 's' : ''} pendiente${I.gh.permisosPend > 1 ? 's' : ''}</b> de aprobar en Gestión Humana`, '');
   if (solicitudesPend && solicitudesPend.pend) add('warn', '🙋', 'gh', `<b>${solicitudesPend.pend} solicitud${solicitudesPend.pend > 1 ? 'es' : ''} del equipo</b> (permisos e incapacidades) esperando respuesta`, '');
   if (solicitudesPend && solicitudesPend.vencidas) add('bad', '⏱', 'gh', `<b>${solicitudesPend.vencidas} solicitud${solicitudesPend.vencidas > 1 ? 'es' : ''} con el plazo de respuesta vencido</b> (incapacidades 24 h · permisos 48 h)`, 'Gestión Humana debe responder en Permisos e incapacidades.');

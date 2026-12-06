@@ -46,10 +46,10 @@
       return '<div style="margin-top:14px"><div style="font-weight:700;color:#6b5428;font-size:13.5px;padding:6px 10px;background:#f6f1e4;border-radius:8px;display:flex;justify-content:space-between"><span>' + c[1] + '</span><span style="font-weight:500;color:#9a8a68">' + L.length + ' documento' + (L.length !== 1 ? 's' : '') + '</span></div>' +
         (L.length ? L.map(function (x) {
           var ext = x.archivo ? (x.archivo.nombre.split('.').pop() || '').toLowerCase() : '';
-          return '<div style="display:flex;gap:10px;align-items:center;padding:9px 10px;border-bottom:1px solid rgba(180,154,98,.14);flex-wrap:wrap"><span style="font-size:20px">' + (/docx?/.test(ext) ? '📘' : ext === 'pdf' ? '📕' : '📄') + '</span><div style="flex:1;min-width:200px"><div style="font-weight:600">' + esc(x.nombre) + '</div><div style="font-size:11.5px;color:#8a867c">' + [x.version ? 'versión ' + esc(x.version) : '', 'vigente desde ' + fTxt(x.vigente), (x.versiones || []).length ? (x.versiones.length + ' versión' + (x.versiones.length > 1 ? 'es' : '') + ' anterior' + (x.versiones.length > 1 ? 'es' : '')) : '', x.vistoGerencia ? '👔 visto bueno de gerencia ' + fTxt(x.vistoGerencia) : '<span style="color:#a8741c">pendiente visto bueno de gerencia</span>'].filter(Boolean).join(' · ') + '</div></div>' +
+          return '<div style="display:flex;gap:10px;align-items:center;padding:9px 10px;border-bottom:1px solid rgba(180,154,98,.14);flex-wrap:wrap"><span style="font-size:20px">' + (/docx?/.test(ext) ? '📘' : ext === 'pdf' ? '📕' : '📄') + '</span><div style="flex:1;min-width:200px"><div style="font-weight:600">' + esc(x.nombre) + '</div><div style="font-size:11.5px;color:#8a867c">' + [x.version ? 'versión ' + esc(x.version) : '', 'vigente desde ' + fTxt(x.vigente), (x.versiones || []).length ? (x.versiones.length + ' versión' + (x.versiones.length > 1 ? 'es' : '') + ' anterior' + (x.versiones.length > 1 ? 'es' : '')) : '', x.vistoGerencia ? '💼 visto bueno de gerencia ' + fTxt(x.vistoGerencia) : '<span style="color:#a8741c">pendiente visto bueno de gerencia</span>'].filter(Boolean).join(' · ') + '</div></div>' +
             (x.archivo ? '<button class="btn-primary" style="padding:6px 12px" onclick="Reglamento.abrir(\'' + x.id + '\')">Abrir</button>' : '') +
             (rw ? '<button class="btn-sec" style="padding:6px 12px" onclick="Reglamento.form(\'' + x.id + '\')">Actualizar</button>' : '') +
-            (ger ? '<button class="btn-sec" style="padding:6px 12px" onclick="Reglamento.visto(\'' + x.id + '\')">👔 Visto bueno</button>' : '') + '</div>';
+            (ger ? '<button class="btn-sec" style="padding:6px 12px" onclick="Reglamento.visto(\'' + x.id + '\')">💼 Visto bueno</button>' : '') + '</div>';
         }).join('') : '<div style="font-size:12.5px;color:#9a917f;padding:8px 10px">Sin documentos todavía.</div>') + '</div>';
     }).join('') + '</div>';
     sec.innerHTML = h;
@@ -89,7 +89,7 @@
         guardar(d); cerrar(); pintar(); aviso('Documento guardado');
       }, function () { b.disabled = false; b.textContent = 'Guardar'; aviso('No se pudo subir el documento. Revise la conexión.'); });
     },
-    visto: function (id) { var d = leer(), x = (d.docs || []).filter(function (y) { return y.id === id; })[0]; if (!x) return; x.vistoGerencia = hoy(); x.vistoPor = quien(); guardar(d); pintar(); aviso('👔 Visto bueno registrado'); },
+    visto: function (id) { var d = leer(), x = (d.docs || []).filter(function (y) { return y.id === id; })[0]; if (!x) return; x.vistoGerencia = hoy(); x.vistoPor = quien(); guardar(d); pintar(); aviso('💼 Visto bueno registrado'); },
     borrar: function (id) { if (!confirm('¿Eliminar este documento?')) return; var d = leer(); d.docs = (d.docs || []).filter(function (y) { return y.id !== id; }); guardar(d); cerrar(); pintar(); }
   };
   pintar();

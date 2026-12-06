@@ -31,16 +31,16 @@
     var viejos = D.filter(function (x) { return x.revisado && dias(x.revisado, hoy()) > 365; }).length, sinVisto = D.filter(function (x) { return !x.vistoGerencia; }).length;
     var h = '<div class="panel"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start"><div><h3>📑 Estándares de la IPS</h3><div class="ph">Suba aquí, en <b>Word</b>, la versión vigente de los documentos de los estándares de habilitación y calidad de la IPS (Res. 3100 de 2019 y Sistema Obligatorio de Garantía de Calidad): manuales, procesos prioritarios, guías y protocolos clínicos, seguridad del paciente, PAMEC e indicadores. Toque <b>Abrir</b> para verlo; con <b>Actualizar</b> sube la versión nueva y la anterior queda en el historial. Si pasa un año sin revisión se marca "revisar". El gerente da su visto bueno.</div></div>' +
       (rw ? '<button class="btn accion" onclick="EstandaresIPS.form()">＋ Subir estándar (Word)</button>' : '') + '</div>' +
-      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 4px;font-size:12.5px;color:#6b675e"><span>📄 <b>' + D.length + '</b> documentos</span>' + (viejos ? '<span style="color:#9a6b0c">⏰ <b>' + viejos + '</b> por revisar</span>' : '') + (sinVisto ? '<span style="color:#9a6b0c">👔 <b>' + sinVisto + '</b> sin visto bueno de gerencia</span>' : '') + '</div>';
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 4px;font-size:12.5px;color:#6b675e"><span>📄 <b>' + D.length + '</b> documentos</span>' + (viejos ? '<span style="color:#9a6b0c">⏰ <b>' + viejos + '</b> por revisar</span>' : '') + (sinVisto ? '<span style="color:#9a6b0c">💼 <b>' + sinVisto + '</b> sin visto bueno de gerencia</span>' : '') + '</div>';
     h += CATS.map(function (c) {
       var L = D.filter(function (x) { return (x.cat || 'otros') === c[0]; });
       return '<div style="margin-top:14px"><div class="sec-crit" style="display:flex;justify-content:space-between"><span>' + c[1] + '</span><span style="font-weight:500;color:#9a8a68">' + L.length + '</span></div>' +
         (L.length ? L.map(function (x) {
           var ext = x.archivo ? (x.archivo.nombre.split('.').pop() || '').toLowerCase() : '', vieja = x.revisado && dias(x.revisado, hoy()) > 365;
-          return '<div style="display:flex;gap:10px;align-items:center;padding:9px 6px;border-bottom:1px solid rgba(180,154,98,.14);flex-wrap:wrap"><span style="font-size:20px">' + (/docx?/.test(ext) ? '📘' : ext === 'pdf' ? '📕' : /xlsx?/.test(ext) ? '📗' : '📄') + '</span><div style="flex:1;min-width:200px"><div style="font-weight:600">' + esc(x.nombre) + '</div><div class="t-peq">' + [x.version ? 'versión ' + esc(x.version) : '', 'revisado ' + fTxt(x.revisado) + (vieja ? ' · <b style="color:#9a6b0c">revisar</b>' : ''), (x.versiones || []).length ? x.versiones.length + ' versión(es) anterior(es)' : '', x.vistoGerencia ? '👔 visto bueno ' + fTxt(x.vistoGerencia) : '<span style="color:#9a6b0c">pendiente visto bueno de gerencia</span>'].filter(Boolean).join(' · ') + '</div></div>' +
+          return '<div style="display:flex;gap:10px;align-items:center;padding:9px 6px;border-bottom:1px solid rgba(180,154,98,.14);flex-wrap:wrap"><span style="font-size:20px">' + (/docx?/.test(ext) ? '📘' : ext === 'pdf' ? '📕' : /xlsx?/.test(ext) ? '📗' : '📄') + '</span><div style="flex:1;min-width:200px"><div style="font-weight:600">' + esc(x.nombre) + '</div><div class="t-peq">' + [x.version ? 'versión ' + esc(x.version) : '', 'revisado ' + fTxt(x.revisado) + (vieja ? ' · <b style="color:#9a6b0c">revisar</b>' : ''), (x.versiones || []).length ? x.versiones.length + ' versión(es) anterior(es)' : '', x.vistoGerencia ? '💼 visto bueno ' + fTxt(x.vistoGerencia) : '<span style="color:#9a6b0c">pendiente visto bueno de gerencia</span>'].filter(Boolean).join(' · ') + '</div></div>' +
             (x.archivo ? '<button class="btn peq accion" onclick="EstandaresIPS.abrir(\'' + x.id + '\')">Abrir</button>' : '') +
             (rw ? '<button class="btn peq sec" onclick="EstandaresIPS.form(\'' + x.id + '\')">Actualizar</button>' : '') +
-            (ger ? '<button class="btn peq sec" onclick="EstandaresIPS.visto(\'' + x.id + '\')">👔 Visto bueno</button>' : '') + '</div>';
+            (ger ? '<button class="btn peq sec" onclick="EstandaresIPS.visto(\'' + x.id + '\')">💼 Visto bueno</button>' : '') + '</div>';
         }).join('') : '<div class="t-peq" style="padding:8px 6px">Sin documentos todavía.</div>') + '</div>';
     }).join('') + '</div>';
     cont.innerHTML = h;
@@ -88,7 +88,7 @@
         guardar(d); ov.classList.remove('open'); refrescar(); aviso('Estándar guardado');
       }, function () { b.disabled = false; b.textContent = 'Guardar'; aviso('No se pudo subir el documento. Revise la conexión.'); });
     },
-    visto: function (id) { var d = leer(), x = (d.docs || []).filter(function (y) { return y.id === id; })[0]; if (!x) return; x.vistoGerencia = hoy(); x.vistoPor = quien(); guardar(d); refrescar(); aviso('👔 Visto bueno registrado'); },
+    visto: function (id) { var d = leer(), x = (d.docs || []).filter(function (y) { return y.id === id; })[0]; if (!x) return; x.vistoGerencia = hoy(); x.vistoPor = quien(); guardar(d); refrescar(); aviso('💼 Visto bueno registrado'); },
     borrar: function (id) { if (!confirm('¿Eliminar este documento?')) return; var d = leer(); d.docs = (d.docs || []).filter(function (y) { return y.id !== id; }); guardar(d); ov.classList.remove('open'); refrescar(); }
   };
 })();
