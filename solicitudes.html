@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+  <meta charset="UTF-8" />
+  <script src="nube.js?v=9"></script>
+  <script src="tema.js?v=4"></script>
+  <link rel="stylesheet" href="light-theme.css?v=3" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Permisos e incapacidades | Sistema de Gestión Empresas Fernández</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <script>if (!(localStorage.getItem('crm_sesion') || sessionStorage.getItem('crm_sesion'))) (window.top || window).location.replace('index.html');</script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #faf9f6; font-family: 'Inter', sans-serif; color: #2b2a26; min-height: 100vh; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 26px 20px 120px; }
+    .volver { display: inline-block; font-size: 13px; color: #8a7444; text-decoration: none; margin-bottom: 14px; cursor: pointer; }
+    h1 { font-family: 'Playfair Display', serif; font-size: 28px; }
+    h1 span { color: #b49a62; }
+    .sub { color: #8a867c; font-size: 13.5px; margin-top: 4px; }
+    .tabs { display: flex; gap: 8px; margin: 22px 0 16px; flex-wrap: wrap; }
+    .tab { border: 1px solid rgba(180,154,98,0.35); background: #fff; color: #6b5a2e; border-radius: 22px; padding: 9px 16px; font: 600 13px Inter, sans-serif; cursor: pointer; }
+    .tab.on { background: linear-gradient(135deg,#d9b96f,#b49a62); color: #fff; border-color: transparent; }
+    .tab .n { background: #c0392b; color: #fff; border-radius: 10px; padding: 1px 7px; font-size: 11px; margin-left: 4px; }
+    .card { background: #fff; border: 1px solid rgba(180,154,98,0.22); border-radius: 18px; padding: 22px; box-shadow: 0 6px 22px rgba(90,65,25,0.06); margin-bottom: 16px; }
+    .card h2 { font-size: 15px; margin-bottom: 14px; color: #6b5428; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 14px; }
+    label { display: block; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #9a8a68; font-weight: 700; margin-bottom: 5px; }
+    input, select, textarea { width: 100%; border: 1px solid rgba(180,154,98,0.35); border-radius: 10px; padding: 10px 12px; font: 14px Inter, sans-serif; background: #fffdf8; color: #2b2a26; }
+    textarea { resize: vertical; min-height: 70px; }
+    .full { grid-column: 1 / -1; }
+    .aviso { background: #fff6e0; border: 1px solid #ecd59a; color: #7a5a14; border-radius: 12px; padding: 11px 14px; font-size: 13px; line-height: 1.5; margin: 14px 0 4px; }
+    .btn { border: 0; border-radius: 12px; padding: 12px 20px; font: 700 14px Inter, sans-serif; cursor: pointer; background: linear-gradient(135deg,#d9b96f,#b49a62); color: #fff; box-shadow: 0 6px 16px rgba(180,154,98,0.3); }
+    .btn:disabled { opacity: .6; cursor: default; }
+    .btn.sec { background: #f3ede0; color: #8a7444; box-shadow: none; }
+    .btn.rojo { background: #f6e1de; color: #a5372b; box-shadow: none; }
+    .btn.peq { padding: 7px 12px; font-size: 12.5px; border-radius: 10px; }
+    .lista { display: flex; flex-direction: column; gap: 10px; }
+    .item { border: 1px solid rgba(180,154,98,0.22); border-radius: 14px; padding: 14px 16px; background: #fffdf8; }
+    .item .top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .item .tit { font-weight: 700; font-size: 14.5px; }
+    .item .det { color: #6b675e; font-size: 13px; margin-top: 5px; line-height: 1.5; }
+    .est { border-radius: 12px; padding: 3px 10px; font-size: 11.5px; font-weight: 700; }
+    .est.pendiente { background: #fff1d6; color: #9a6b0c; }
+    .est.aprobada { background: #e3f3e1; color: #3b7a35; }
+    .est.rechazada { background: #f6e1de; color: #a5372b; }
+    .acciones { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+    .vacio { color: #8a867c; font-size: 13.5px; text-align: center; padding: 18px; }
+    .filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .filtros select { width: auto; }
+    .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); background: #2b2a26; color: #fff; padding: 11px 18px; border-radius: 22px; font-size: 13.5px; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 50; max-width: 90vw; text-align: center; }
+    .toast.ver { opacity: 1; }
+    .fis { font-size: 12.5px; color: #6b675e; display: flex; align-items: center; gap: 6px; text-transform: none; letter-spacing: 0; font-weight: 500; margin: 0; }
+    .fis input { width: auto; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="volver" onclick="volver()">← Volver</a>
+    <h1>🙋 Permisos e <span>incapacidades</span></h1>
+    <div class="sub" id="sub">Pida permisos o vacaciones y reporte sus incapacidades. Gestión Humana las revisa y le responde aquí.</div>
+
+    <div class="tabs">
+      <button class="tab on" data-v="nueva" onclick="vista('nueva')">➕ Nueva solicitud</button>
+      <button class="tab" data-v="mias" onclick="vista('mias')">📋 Mis solicitudes</button>
+      <button class="tab" data-v="revisar" id="tabRevisar" onclick="vista('revisar')" style="display:none">✅ Por revisar (Gestión Humana) <span class="n" id="nPend" style="display:none"></span></button>
+    </div>
+
+    <!-- Nueva solicitud -->
+    <div id="v-nueva" class="card">
+      <h2>Nueva solicitud</h2>
+      <form id="form" onsubmit="enviar(event)">
+        <div class="grid">
+          <div><label>¿Qué necesita?</label>
+            <select id="tipo" onchange="ajustarForm()">
+              <option value="permiso">🙋 Permiso</option>
+              <option value="incapacidad">🤒 Incapacidad médica</option>
+              <option value="vacaciones">🏖️ Vacaciones</option>
+              <option value="calamidad">⚠️ Calamidad doméstica</option>
+              <option value="luto">🕊️ Licencia de luto</option>
+              <option value="otro">📌 Otro</option>
+            </select></div>
+          <div><label>Empresa donde trabaja</label>
+            <select id="empresa"><option value="ips">🏥 Clínica Fernández</option><option value="lab">🦷 Laboratorio Fernández</option></select></div>
+          <div><label>Desde</label><input type="date" id="desde" required onchange="calcular()"></div>
+          <div><label>Hasta</label><input type="date" id="hasta" required onchange="calcular()"></div>
+          <div id="grpUnidad"><label>¿Por días u horas?</label>
+            <select id="unidad" onchange="calcular()"><option value="dias">Días</option><option value="horas">Horas</option></select></div>
+          <div><label id="lblCant">Cantidad de días</label><input type="number" id="cantidad" min="0" step="0.5" required></div>
+          <div id="grpRem"><label>¿Remunerado?</label>
+            <select id="remunerado"><option value="si">Sí</option><option value="no">No</option></select></div>
+          <div class="full"><label id="lblMotivo">Motivo</label><textarea id="motivo" required placeholder="Cuéntele a Gestión Humana el motivo"></textarea></div>
+          <div class="full" id="grpArchivo"><label>Foto o PDF de la incapacidad</label>
+            <input type="file" id="archivo" accept="image/*,application/pdf"></div>
+        </div>
+        <div class="aviso" id="avisoInc" style="display:none">📌 <b>Importante:</b> subir la foto o el PDF de la incapacidad <b>no reemplaza el documento físico</b>. Debe entregar la incapacidad original a Gestión Humana apenas regrese o lo antes posible.</div>
+        <div style="margin-top:16px"><button class="btn" id="btnEnviar" type="submit">Enviar solicitud</button></div>
+      </form>
+    </div>
+
+    <!-- Mis solicitudes -->
+    <div id="v-mias" class="card" style="display:none">
+      <h2>Mis solicitudes</h2>
+      <div class="lista" id="listaMias"><div class="vacio">Cargando…</div></div>
+    </div>
+
+    <!-- Por revisar -->
+    <div id="v-revisar" class="card" style="display:none">
+      <h2>Solicitudes del equipo</h2>
+      <div class="filtros">
+        <select id="fEstado" onchange="pintarRevisar()"><option value="pendiente">Pendientes</option><option value="">Todas</option><option value="aprobada">Aprobadas</option><option value="rechazada">Rechazadas</option></select>
+        <select id="fEmpresa" onchange="pintarRevisar()"><option value="">Clínica y laboratorio</option><option value="ips">Clínica</option><option value="lab">Laboratorio</option></select>
+        <select id="fFisica" onchange="pintarRevisar()"><option value="">Todas las incapacidades</option><option value="no">Falta la física</option></select>
+      </div>
+      <div class="lista" id="listaRevisar"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+<script>
+  const URL_SB = 'https://wqgzgauhwlneozeoiflt.supabase.co', CLAVE_PUBLICA = 'sb_publishable_wUuqTGnHEIaE4y1ukLFmKQ_Ic-3uIpu';
+  const TIPOS = { permiso: '🙋 Permiso', incapacidad: '🤒 Incapacidad', vacaciones: '🏖️ Vacaciones', calamidad: '⚠️ Calamidad doméstica', luto: '🕊️ Licencia de luto', otro: '📌 Otro' };
+  const ESTADOS = { pendiente: 'Pendiente', aprobada: 'Aprobada', rechazada: 'Rechazada' };
+  const EMPRESAS = { ips: 'Clínica', lab: 'Laboratorio' };
+  let mias = [], equipo = [], soyGH = false;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const hoyISO = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Bogota' });
+  const fecha = f => f ? new Date(f + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+  function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('ver'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('ver'), 3500); }
+  function yo() {
+    try { const uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario'); return (JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).find(x => x.id === uid) || {}; } catch (e) { return {}; }
+  }
+  function volver() {
+    const u = yo();
+    if (u.owner || !document.referrer || !/\.html/.test(document.referrer)) (window.top || window).location.href = 'inicio.html';
+    else history.back();
+  }
+
+  // ── Conexión con la nube (tabla "solicitudes", reglas en supabase/solicitudes.sql) ──
+  function api(metodo, ruta, cuerpo, prefer) {
+    return new Promise((ok, mal) => {
+      Nube.renovarSiHaceFalta(() => {
+        const s = Nube.sesion(); if (!s || !s.access_token) { mal(new Error('sesion')); return; }
+        const h = { apikey: CLAVE_PUBLICA, Authorization: 'Bearer ' + s.access_token, 'Content-Type': 'application/json' };
+        if (prefer) h.Prefer = prefer;
+        fetch(URL_SB + '/rest/v1/' + ruta, { method: metodo, headers: h, body: cuerpo ? JSON.stringify(cuerpo) : undefined })
+          .then(r => r.ok ? (r.status === 204 ? null : r.json()) : r.text().then(t => { const e = new Error(t || r.status); e.status = r.status; throw e; }))
+          .then(ok, mal);
+      });
+    });
+  }
+  function mensajeError(e) {
+    const t = String(e && e.message || '');
+    if (/solicitudes/.test(t) && /(does not exist|not find|42P01|PGRST20)/i.test(t)) return 'Este módulo todavía no está activado en la nube. Avísele al Dr. Leo.';
+    if (e && e.message === 'sesion') return 'Su sesión venció. Salga y vuelva a entrar.';
+    return 'No se pudo completar. Revise su internet e intente de nuevo.';
+  }
+
+  // ── Formulario ──
+  function ajustarForm() {
+    const t = $('tipo').value, inc = t === 'incapacidad';
+    $('grpArchivo').style.display = inc ? '' : 'none';
+    $('avisoInc').style.display = inc ? '' : 'none';
+    $('grpUnidad').style.display = t === 'permiso' ? '' : 'none';
+    $('grpRem').style.display = ['permiso', 'otro'].includes(t) ? '' : 'none';
+    if (t !== 'permiso') $('unidad').value = 'dias';
+    $('lblMotivo').textContent = inc ? 'Diagnóstico general o entidad que la expidió (opcional)' : 'Motivo';
+    $('motivo').required = !inc;
+    $('motivo').placeholder = inc ? 'Ej.: EPS Sura, incapacidad por 3 días' : 'Cuéntele a Gestión Humana el motivo';
+    calcular();
+  }
+  function calcular() {
+    const u = $('unidad').value; $('lblCant').textContent = u === 'horas' ? 'Cantidad de horas' : 'Cantidad de días';
+    const a = $('desde').value, b = $('hasta').value;
+    if (u === 'dias' && a && b && b >= a) $('cantidad').value = Math.round((new Date(b) - new Date(a)) / 86400000) + 1;
+  }
+  async function enviar(ev) {
+    ev.preventDefault();
+    const s = Nube.sesion() || {}, u = yo();
+    const d = { nombre: u.nombre || '', empresa: $('empresa').value, tipo: $('tipo').value, desde: $('desde').value, hasta: $('hasta').value,
+      unidad: $('unidad').value, cantidad: Number($('cantidad').value) || 0, motivo: $('motivo').value.trim(), remunerado: $('remunerado').value };
+    if (d.hasta < d.desde) { toast('La fecha "Hasta" no puede ser antes de "Desde".'); return; }
+    const f = $('archivo').files[0];
+    if (d.tipo === 'incapacidad' && !f) { toast('Adjunte la foto o el PDF de la incapacidad.'); return; }
+    if (f && f.size > 10 * 1024 * 1024) { toast('El archivo pesa más de 10 MB. Tome la foto con menos resolución.'); return; }
+    $('btnEnviar').disabled = true; $('btnEnviar').textContent = 'Enviando…';
+    try {
+      if (f) {
+        const ext = (f.name.split('.').pop() || 'jpg').toLowerCase().slice(0, 5);
+        const ruta = Nube.archivos.ruta('incapacidades', s.email || 'sin-correo', d.desde + '-' + Date.now() + '.' + ext);
+        await Nube.archivos.subir(ruta, f);
+        d.archivo = ruta; d.archivo_nombre = f.name.slice(0, 120);
+      }
+      await api('POST', 'solicitudes', d, 'return=minimal');
+      $('form').reset(); prepararForm();
+      toast(d.tipo === 'incapacidad' ? '✅ Incapacidad enviada. Recuerde entregar la física a Gestión Humana.' : '✅ Solicitud enviada. Gestión Humana le responderá aquí.');
+      await cargar(); vista('mias');
+    } catch (e) { toast(mensajeError(e)); }
+    $('btnEnviar').disabled = false; $('btnEnviar').textContent = 'Enviar solicitud';
+  }
+  function prepararForm() {
+    $('desde').value = $('hasta').value = hoyISO();
+    const esp = new URLSearchParams(location.search).get('esp'), u = yo();
+    $('empresa').value = esp === 'lab' || esp === 'ips' ? esp : (u.permisos && u.permisos.laboratorio && !u.permisos.metas ? 'lab' : 'ips');
+    ajustarForm();
+  }
+
+  // ── Listas ──
+  function tarjeta(x, revisar) {
+    const dur = x.unidad === 'horas' ? x.cantidad + ' h' : x.cantidad + ' día' + (Number(x.cantidad) === 1 ? '' : 's');
+    let h = `<div class="item"><div class="top"><div class="tit">${TIPOS[x.tipo] || x.tipo}${revisar ? ' · ' + esc(x.nombre || x.email) : ''}</div><span class="est ${x.estado}">${ESTADOS[x.estado]}</span></div>
+      <div class="det">${EMPRESAS[x.empresa] || ''} · ${fecha(x.desde)}${x.hasta !== x.desde ? ' al ' + fecha(x.hasta) : ''} · ${dur}${x.tipo === 'permiso' && x.remunerado === 'no' ? ' · no remunerado' : ''}
+      ${x.motivo ? '<br>📝 ' + esc(x.motivo) : ''}${x.respuesta ? '<br>💬 Respuesta: ' + esc(x.respuesta) : ''}${x.decidio ? '<br><span style="color:#9a917f">' + esc(x.decidio) + '</span>' : ''}
+      ${x.tipo === 'incapacidad' ? '<br>' + (x.fisica_entregada ? '📄 Incapacidad física <b>recibida</b>' : '📄 Incapacidad física: <b style="color:#a5372b">pendiente por entregar</b>') : ''}</div>
+      <div class="acciones">`;
+    if (x.archivo) h += `<button class="btn sec peq" onclick="verArchivo('${x.id}')">📎 Ver incapacidad</button>`;
+    if (revisar) {
+      if (x.estado === 'pendiente') h += `<button class="btn peq" onclick="decidir('${x.id}','aprobada')">✓ Aprobar</button><button class="btn rojo peq" onclick="decidir('${x.id}','rechazada')">✕ Rechazar</button>`;
+      if (x.tipo === 'incapacidad') h += `<label class="fis"><input type="checkbox" ${x.fisica_entregada ? 'checked' : ''} onchange="fisica('${x.id}', this.checked)"> Recibí la incapacidad física</label>`;
+    } else if (x.estado === 'pendiente') h += `<button class="btn rojo peq" onclick="cancelar('${x.id}')">Cancelar solicitud</button>`;
+    return h + '</div></div>';
+  }
+  function pintarMias() {
+    $('listaMias').innerHTML = mias.length ? mias.map(x => tarjeta(x, false)).join('') : '<div class="vacio">Todavía no tiene solicitudes.</div>';
+  }
+  function pintarRevisar() {
+    const e = $('fEstado').value, emp = $('fEmpresa').value, fis = $('fFisica').value;
+    const l = equipo.filter(x => (!e || x.estado === e) && (!emp || x.empresa === emp) && (!fis || (x.tipo === 'incapacidad' && !x.fisica_entregada)));
+    $('listaRevisar').innerHTML = l.length ? l.map(x => tarjeta(x, true)).join('') : '<div class="vacio">No hay solicitudes con ese filtro.</div>';
+    const n = equipo.filter(x => x.estado === 'pendiente').length;
+    $('nPend').textContent = n; $('nPend').style.display = n ? '' : 'none';
+  }
+  async function cargar() {
+    const s = Nube.sesion() || {}, correo = String(s.email || '').toLowerCase();
+    try {
+      const todas = await api('GET', 'solicitudes?select=*&order=creado.desc&limit=500');
+      mias = todas.filter(x => x.email === correo);
+      equipo = soyGH ? todas : [];
+      pintarMias(); if (soyGH) pintarRevisar();
+    } catch (e) { $('listaMias').innerHTML = '<div class="vacio">' + esc(mensajeError(e)) + '</div>'; }
+  }
+  function vista(v) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.v === v));
+    ['nueva', 'mias', 'revisar'].forEach(k => $('v-' + k).style.display = k === v ? '' : 'none');
+  }
+
+  // ── Acciones ──
+  async function cancelar(id) {
+    if (!confirm('¿Cancelar esta solicitud?')) return;
+    try { await api('DELETE', 'solicitudes?id=eq.' + id); toast('Solicitud cancelada'); cargar(); } catch (e) { toast(mensajeError(e)); }
+  }
+  function verArchivo(id) {
+    const x = mias.concat(equipo).find(y => y.id === id); if (!x || !x.archivo) return;
+    Nube.archivos.abrir(x.archivo, x.archivo_nombre || 'incapacidad').catch(() => toast('No se pudo abrir el archivo.'));
+  }
+  async function decidir(id, estado) {
+    const x = equipo.find(y => y.id === id); if (!x) return;
+    const resp = prompt(estado === 'aprobada' ? 'Comentario para el empleado (opcional):' : 'Motivo del rechazo (el empleado lo verá):', '');
+    if (resp === null) return;
+    if (estado === 'rechazada' && !resp.trim()) { toast('Escriba el motivo del rechazo.'); return; }
+    const u = yo();
+    try {
+      await api('PATCH', 'solicitudes?id=eq.' + id, { estado, respuesta: resp.trim() || null, decidio: (estado === 'aprobada' ? 'Aprobó ' : 'Rechazó ') + (u.nombre || 'Gestión Humana') + ' · ' + fecha(hoyISO()), decidido: new Date().toISOString() }, 'return=minimal');
+      if (estado === 'aprobada') pasarAGestionHumana(x);
+      toast(estado === 'aprobada' ? '✅ Aprobada' + (x.unidad === 'dias' ? ' y anotada en Vacaciones y ausencias' : '') : 'Solicitud rechazada');
+      cargar();
+    } catch (e) { toast(mensajeError(e)); }
+  }
+  // Al aprobar, queda anotada en Gestión Humana → Vacaciones y ausencias (si el empleado está registrado con ese correo)
+  function pasarAGestionHumana(x) {
+    if (x.unidad !== 'dias') return;
+    try {
+      const emps = JSON.parse(localStorage.getItem('gh_empleados') || '[]') || [];
+      const e = emps.find(m => String(m.correo || '').toLowerCase().trim() === x.email);
+      if (!e) { toast('Aprobada. El empleado no está en Gestión Humana con ese correo: anote la ausencia a mano.'); return; }
+      const aus = JSON.parse(localStorage.getItem('gh_ausencias') || '[]') || [];
+      if (aus.some(a => a.solicitudId === x.id)) return;
+      aus.push({ id: 'a' + Date.now() + Math.random().toString(36).slice(2, 5), empId: e.id, tipo: x.tipo === 'luto' || x.tipo === 'calamidad' || x.tipo === 'otro' ? x.tipo : x.tipo,
+        desde: x.desde, hasta: x.hasta, dias: Number(x.cantidad) || 0, notas: (x.motivo || '') + (x.remunerado === 'no' ? ' (no remunerado)' : '') + ' · desde Mis solicitudes', solicitudId: x.id });
+      localStorage.setItem('gh_ausencias', JSON.stringify(aus));
+      if (Nube.subirYa) Nube.subirYa();
+    } catch (err) {}
+  }
+  async function fisica(id, v) {
+    try { await api('PATCH', 'solicitudes?id=eq.' + id, { fisica_entregada: v }, 'return=minimal'); toast(v ? '📄 Incapacidad física recibida' : 'Marcada como pendiente'); cargar(); } catch (e) { toast(mensajeError(e)); }
+  }
+
+  // ── Inicio ──
+  prepararForm();
+  Nube.rpc('gh_puede', { escribir: false }, (err, si) => {
+    soyGH = !err && si === true;
+    if (soyGH) { $('tabRevisar').style.display = ''; if (new URLSearchParams(location.search).get('vista') === 'revisar') vista('revisar'); }
+    cargar();
+  });
+</script>
+</body>
+</html>

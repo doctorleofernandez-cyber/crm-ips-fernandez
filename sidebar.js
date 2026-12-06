@@ -708,3 +708,22 @@ if ('serviceWorker' in navigator) {
   // Espera a que la nube traiga lo último; luego revisa cada hora mientras la página esté abierta
   setTimeout(revisar, 5000); setInterval(revisar, 3600000);
 })();
+
+/* ════════ PERMISOS E INCAPACIDADES: para TODOS los usuarios ════════
+   Cada persona, sin importar su rol, ve en su menú "Permisos e incapacidades" para pedir
+   permisos o subir incapacidades (solicitudes.html). Gestión Humana las revisa allí. */
+(function () {
+  function poner() {
+    var nav = document.querySelector('.sidebar .nav');
+    if (!nav || nav.querySelector('[data-solicitudes]')) return;
+    var q = location.search, esp = /(^|[?&])esp=lab/.test(q) || /laboratorio|inventario-lab|equipos-lab/.test(location.pathname) ? 'lab' : 'ips';
+    var d = document.createElement('div'); d.className = 'nav-divider';
+    var a = document.createElement('a');
+    a.href = 'solicitudes.html?esp=' + esp; a.className = 'nav-item'; a.setAttribute('data-solicitudes', '1');
+    a.innerHTML = '<span class="nav-icon">🙋</span> Permisos e incapacidades';
+    nav.appendChild(d); nav.appendChild(a);
+  }
+  if (document.readyState === 'complete') setTimeout(poner, 300); else window.addEventListener('load', function () { setTimeout(poner, 300); });
+  // Algunas páginas vuelven a armar el menú: revisar un par de veces más
+  setTimeout(poner, 1500); setTimeout(poner, 4000);
+})();

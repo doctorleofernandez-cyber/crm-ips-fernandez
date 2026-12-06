@@ -278,6 +278,7 @@
       <button class="gh-tab" data-tab="alertas" onclick="verTab('alertas')">⚠️ Alertas</button>
       <button class="gh-tab" data-tab="ausencias" onclick="verTab('ausencias')">📅 Vacaciones y ausencias</button>
       <button class="gh-tab" data-tab="permisos" onclick="verTab('permisos')">🙋 Permisos <span id="nPerm"></span></button>
+      <button class="gh-tab" onclick="(window.location.href='solicitudes.html?vista=revisar&esp='+(new URLSearchParams(location.search).get('esp')||'ips'))">📥 Solicitudes del equipo <span id="nSolic" style="background:#c0392b;color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;display:none"></span></button>
       <button class="gh-tab" data-tab="novedades" onclick="verTab('novedades')">📝 Novedades</button>
       <button class="gh-tab" data-tab="cursos" onclick="verTab('cursos')">🎓 Cursos y capacitaciones</button>
       <button class="gh-tab" data-tab="cumples" onclick="verTab('cumples')">🎂 Cumpleaños y aniversarios</button>
@@ -683,7 +684,20 @@
       (GH_CLAVE_ACTIVA ? '<a href="#" class="nav-item" onclick="cerrarGH();return false"><span class="nav-icon">🔒</span> Cerrar Gestión humana</a>' : '');
   })();
   </script>
-  <script src="sidebar.js?v=42"></script>
+  <script src="sidebar.js?v=43"></script>
+  <script>
+    // Cuántas solicitudes del equipo (permisos e incapacidades) esperan respuesta
+    (function contarSolicitudes() {
+      if (!window.Nube || !Nube.renovarSiHaceFalta) return;
+      Nube.renovarSiHaceFalta(function () {
+        var s = Nube.sesion(); if (!s || !s.access_token) return;
+        fetch('https://wqgzgauhwlneozeoiflt.supabase.co/rest/v1/solicitudes?select=id&estado=eq.pendiente', { headers: { apikey: 'sb_publishable_wUuqTGnHEIaE4y1ukLFmKQ_Ic-3uIpu', Authorization: 'Bearer ' + s.access_token } })
+          .then(function (r) { return r.ok ? r.json() : []; })
+          .then(function (l) { var n = document.getElementById('nSolic'); if (n && l.length) { n.textContent = l.length; n.style.display = ''; } })
+          .catch(function () {});
+      });
+    })();
+  </script>
   <script src="animo.js?v=17"></script>
   <script>
   const E_KEY = 'gh_empleados', A_KEY = 'gh_ausencias';

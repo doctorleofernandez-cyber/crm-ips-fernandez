@@ -159,6 +159,12 @@
           <div class="modulo-sub">IPS Fernández O&amp;M</div>
           <div class="modulo-desc">Personal, contratos, permisos, novedades y cursos.</div>
         </a>
+        <a class="modulo" id="moduloSolIPS" href="modulo.html?p=solicitudes.html%3Fesp%3Dips">
+          <div class="modulo-icon">🙋</div>
+          <div class="modulo-nombre">Permisos e incapacidades</div>
+          <div class="modulo-sub">IPS Fernández O&amp;M</div>
+          <div class="modulo-desc">Solicitudes del equipo; se aprueban en Gestión Humana.</div>
+        </a>
       </div>
       <div class="empresa-tit">🦷 Laboratorio Fernández</div>
       <div class="fila">
@@ -192,6 +198,12 @@
           <div class="modulo-sub">Leo Fernández NU SAS</div>
           <div class="modulo-desc">Personal, contratos, permisos, novedades y cursos.</div>
         </a>
+        <a class="modulo" id="moduloSolLab" href="modulo.html?p=solicitudes.html%3Fesp%3Dlab">
+          <div class="modulo-icon">🙋</div>
+          <div class="modulo-nombre">Permisos e incapacidades</div>
+          <div class="modulo-sub">Leo Fernández NU SAS</div>
+          <div class="modulo-desc">Solicitudes del equipo; se aprueban en Gestión Humana.</div>
+        </a>
       </div>
     </div>
 
@@ -213,7 +225,7 @@
   ponerFondo(localStorage.getItem('fondo_inicio') || 'seda');
   document.addEventListener('click', e => { const p = document.getElementById('fondoPop'); if (p.classList.contains('open') && !p.contains(e.target) && !e.target.classList.contains('fondo-btn')) p.classList.remove('open'); });
   </script>
-  <script src="sidebar.js?v=42"></script>
+  <script src="sidebar.js?v=43"></script>
   <script src="animo.js?v=17"></script>
   <script>
     // Exige sesión (si no hay, sidebar.js ya redirige; reforzamos por si acaso)
