@@ -365,6 +365,10 @@
           var tipo = Nube.tomarSesionDeEnlace();
           if (tipo === 'recovery') ponerModo('nueva');
           else if (tipo) { ocupado(true); terminarEntrada(); }
+          else if (/error_code=/.test(location.hash)) {   // enlace del correo vencido o ya usado
+            history.replaceState(null, '', location.pathname);
+            error('Este enlace ya se usó o venció. Si ya activó su cuenta, ingrese con su correo y clave; si no, pida un correo nuevo.');
+          }
           else if (Nube.sesion() && (localStorage.getItem('crm_sesion') || sessionStorage.getItem('crm_sesion'))) {
             window.location.replace('inicio.html');   // ya había entrado
           }
