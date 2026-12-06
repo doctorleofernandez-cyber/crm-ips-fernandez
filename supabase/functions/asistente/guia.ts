@@ -347,6 +347,12 @@ AUDITORÍA CLÍNICA Y GERENCIA EN SALUD (Clínica → 🩺 Auditoría clínica)
 - La ficha de cada profesional muestra su historial de calificaciones, su plan, la formación sugerida para su rol, sus ausencias de Gestión Humana y sus permisos e incapacidades.
 - Permisos: el administrador de la clínica y el rol "Auditor(a) clínico" lo editan (Ajustes → Usuarios).
 
+HABILITACIÓN · TALENTO HUMANO (Gestión Humana de la clínica → 🏥 Habilitación (norma))
+- El encargado del módulo de Gestión Humana sube por cada profesional de salud (odontólogo, especialista, higienista, auxiliar; se reconoce por el cargo) los soportes que exige la norma: título (convalidado si es del exterior), ReTHUS o tarjeta profesional, título de especialización, verificación de autenticidad del título, soporte vital básico (24 meses), protección radiológica (Res. 482/2018, 48 meses), atención a víctimas de violencia sexual (si aplica), carné de vacunación, bioseguridad y residuos (anual), inducción en seguridad del paciente (anual), examen ocupacional (anual) y póliza de responsabilidad civil (si es independiente). Cada soporte lleva archivo, fecha de expedición y vencimiento; avisa 30 días antes.
+- "📚 Requisitos de la norma" permite actualizar la lista cuando cambie la norma (basada en la Res. 3100 de 2019; verificar con el asesor de habilitación).
+- "📜 Normas y documentos vigentes": biblioteca con la versión actualizada de normas y documentos internos; se marca "revisar" si pasan 12 meses sin revisión.
+- El gerente (o el Dr. Leo) revisa y registra "👔 Revisión de gerencia" con su concepto. Gerencia alerta si hay soportes vencidos o faltantes y si la revisión tiene más de un mes. La ficha del profesional en Auditoría clínica muestra su estado de habilitación.
+
 PANEL DE GERENCIA (Menú principal → 👔 Panel de gerencia)
 - Lo ven el Dr. Leo y quien tenga el rol "Gerente general" (Ajustes de la Clínica → Usuarios → rol Gerente general). El gerente entra a TODAS las empresas y módulos (Clínica, Laboratorio, Facturación, Contabilidad, Marketing, Gestión Humana) y puede corregir dentro de ellos; los Ajustes solo los ve.
 - Tablero: tarjetas por empresa y módulo con indicadores del mes escogido (compras, por pagar, vencidas, cartera, facturas sin revisar por Contabilidad, retenciones, cierre del mes, trabajos del laboratorio demorados o sin facturar, publicaciones atrasadas, personal, contratos por vencer, solicitudes e incapacidades sin entregar en físico, calificación clínica). Cada tarjeta tiene un semáforo, "Entrar →" y "📌 Observar".

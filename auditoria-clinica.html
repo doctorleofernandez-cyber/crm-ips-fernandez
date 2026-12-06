@@ -661,6 +661,7 @@ function verFicha(id) {
   const ab = C.filter(c => c.estado !== 'cumplida');
   h += `<div class="m-sec">Plan de mejoramiento (${ab.length} abierta${ab.length !== 1 ? 's' : ''} de ${C.length})</div>` + (C.length ? `<div class="lista-m">${C.sort((a, b) => a.estado === 'cumplida' ? 1 : -1).map(c => { const s = estadoAcc(c); return `<div style="cursor:pointer" onclick="cerrar('ovFicha');abrirAccion('${c.id}')"><span class="est e-${s}">${EST_ACC[s]}</span> ${esc(c.hallazgo)} · <span class="t-peq">límite ${fechaTxt(c.limite)}</span></div>`; }).join('')}</div>` : '<div class="vacio">Sin acciones de mejora.</div>');
   h += `<div class="m-sec">Formación sugerida para su rol</div><div class="lista-m">${(FORMACION[p.rol] || []).map(f => `<div>🎓 ${esc(f)}</div>`).join('')}</div>`;
+  if (window.Habilitacion && e) { const hb = Habilitacion.resumen(e); if (hb) h += `<div class="m-sec">Habilitación (soportes de la norma en Gestión Humana): ${hb.pct} %</div><div class="lista-m">${hb.items.filter(i => i.est !== 'ok' && i.est !== 'na' && (i.r.obligatorio || i.est !== 'falta')).map(i => `<div>${i.est === 'vencido' ? '⛔ Vencido' : i.est === 'pronto' ? '⏰ Vence pronto' : '✗ Falta'} · ${esc(i.r.nombre)}${i.vence ? ' · ' + fechaTxt(i.vence) : ''}</div>`).join('') || '<div>✔ Todos los soportes vigentes</div>'}</div>`; }
   h += `<div class="m-sec">Gestión Humana: ausencias</div>` + (!e ? '<div class="t-peq">No está conectado con Gestión Humana. Registre al profesional allá con el mismo nombre o correo.</div>' : aus.length ? `<div class="lista-m">${aus.map(x => `<div>${fechaTxt(x.desde)} al ${fechaTxt(x.hasta)} · ${esc(x.tipo)} · ${x.dias} día(s)${x.notas ? ' · ' + esc(x.notas) : ''}</div>`).join('')}</div>` : '<div class="t-peq">Sin ausencias registradas.</div>');
   h += `<div class="m-sec">Permisos e incapacidades</div><div id="fichaSolic" class="t-peq">${p.correo ? 'Cargando…' : 'Agregue el correo del profesional (el de su usuario) para ver sus solicitudes.'}</div>`;
   $('fichaCuerpo').innerHTML = h; $('ovFicha').classList.add('open');
@@ -720,6 +721,7 @@ if (!profesionales().length && empleadosGH().length) traerDeGH(true);
 render();
 window.addEventListener('storage', e => { if (e.key && /^(audc_|gh_)/.test(e.key)) render(); });
 </script>
+<script src="habilitacion-gh.js?v=1"></script>
 <script src="sidebar.js?v=45"></script>
 <script src="animo.js?v=17"></script>
 </body>
