@@ -81,6 +81,13 @@ Deno.serve(async (req: Request) => {
   // 3) Datos del módulo: se leen con el token del usuario, así las reglas de
   //    Supabase solo devuelven lo que esa persona tiene permiso de ver.
   const filas: { clave: string; valor: string }[] = (await sb("/rest/v1/datos?select=clave,valor", token)) ?? [];
+  // Nombre de quien pregunta (de Ajustes → Usuarios), para tratarlo por su nombre
+  let nombre = "";
+  try {
+    const us = JSON.parse(filas.find((f) => f.clave === "usuarios_sistema")?.valor ?? "[]");
+    const yo = Array.isArray(us) ? us.find((u: { email?: string }) => String(u.email ?? "").toLowerCase().trim() === String(usuario.email).toLowerCase()) : null;
+    nombre = String(yo?.nombre ?? "").trim().split(/\s+/)[0] ?? "";
+  } catch { /* sin nombre */ }
   let datos = "", recortado = false;
   for (const f of filas.filter((f) => tocaAlModulo(f.clave, modulo)).sort((a, b) => a.clave.localeCompare(b.clave))) {
     const bloque = `<dato clave="${f.clave}">\n${f.valor}\n</dato>\n`;
@@ -92,7 +99,7 @@ Deno.serve(async (req: Request) => {
   const sistema = `Eres Leo IA, el asistente del Sistema de Gestión Empresas Fernández (empresas del Dr. Leo Fernández en Colombia). Estás dentro del módulo: ${MODULOS[modulo]}.
 
 Cómo trabajas:
-- Respondes en español de Colombia, con trato de "usted", claro, cálido y breve. La mayoría de quienes te usan no son técnicos: nada de jerga, nombres de campos ni JSON.
+- Respondes en español de Colombia, con trato de "usted", claro, cálido y breve. Llama a la persona por su nombre (viene al inicio de cada pregunta) de forma natural, sin repetirlo en cada frase. Si es el Dr. Leo Fernández, dile "doctor" o "Dr. Leo". La mayoría de quienes te usan no son técnicos: nada de jerga, nombres de campos ni JSON.
 - Respondes solo con base en los datos del módulo que aparecen abajo. Si algo no está en los datos, dilo con sinceridad; nunca inventes cifras, nombres ni fechas.
 - Las cifras de dinero van en pesos colombianos con puntos de miles (ej.: $1.250.000). Cuando hagas cuentas, muestra el resultado y, si ayuda, cómo lo obtuviste en una línea.
 - Por ahora solo consultas: no puedes guardar, cambiar ni borrar nada. Si te piden hacerlo, explica qué pasos seguir en el sistema.
@@ -118,7 +125,7 @@ Cómo trabajas:
       ],
       messages: [
         ...mensajes.slice(0, -1),
-        { role: "user", content: `(Hoy es ${hoy}. Pregunta de ${usuario.email}.)\n\n${mensajes[mensajes.length - 1].content}` },
+        { role: "user", content: `(Hoy es ${hoy}. Pregunta de ${nombre ? nombre + " — " : ""}${usuario.email}.)\n\n${mensajes[mensajes.length - 1].content}` },
       ],
     });
     if (r.stop_reason === "refusal") return responder({ texto: "Disculpe, esa pregunta no la puedo responder. ¿Me la plantea de otra forma?" });

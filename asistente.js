@@ -37,6 +37,18 @@
     } catch (e) { return false; }
   }
 
+  function miNombre() {
+    try {
+      var uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario');
+      var us = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]');
+      for (var i = 0; i < us.length; i++) if (us[i].id === uid) {
+        var n = String(us[i].nombre || '').trim().split(/\s+/)[0] || '';
+        return us[i].owner && n && !/^dr/i.test(n) ? 'Dr. ' + n : n;
+      }
+    } catch (e) {}
+    return '';
+  }
+
   var modulo = null, mensajes = [], ocupado = false;
   var conversaciones = {};   // una conversación por módulo
 
@@ -49,7 +61,7 @@
     '#leoia-boton img{width:22px;height:auto;margin-left:2px}',
     '#leoia-boton .chispa{position:absolute;top:4px;right:6px;font-size:15px}',
     '#leoia-boton .etiqueta{position:absolute;right:72px;white-space:nowrap;background:#fff;color:#8a7444;font:600 13px Inter,Arial,sans-serif;padding:7px 12px;border-radius:20px;box-shadow:0 4px 14px rgba(0,0,0,.12);opacity:0;pointer-events:none;transition:opacity .2s}',
-    '#leoia-boton:hover .etiqueta{opacity:1}',
+    '#leoia-boton:hover .etiqueta,#leoia-boton.saluda .etiqueta{opacity:1}',
     '#leoia-panel{position:fixed;right:18px;bottom:80px;z-index:2147483000;width:290px;max-width:calc(100vw - 32px);height:390px;max-height:calc(100vh - 110px);',
     'background:#fff;border-radius:22px;box-shadow:0 18px 50px rgba(60,48,20,.28);display:none;flex-direction:column;overflow:hidden;font:13.5px/1.45 Inter,Arial,sans-serif;color:#2b2a26}',
     '#leoia-panel.abierto{display:flex}',
@@ -180,7 +192,7 @@
     caja.innerHTML = '';
     var u = (window.Nube && Nube.sesion && Nube.sesion()) || {};
     if (!mensajes.length) {
-      burbuja('m ia', '¡Hola! Soy Leo IA ✨ Pregúnteme sobre ' + (NOMBRES[modulo] || 'este módulo') + ', escribiendo o hablando.');
+      burbuja('m ia', '¡Hola' + (miNombre() ? ', ' + miNombre() : '') + '! Soy Leo IA ✨ Pregúnteme sobre ' + (NOMBRES[modulo] || 'este módulo') + ', escribiendo o hablando.');
       var s = document.createElement('div'); s.className = 'sug';
       (SUGERENCIAS[modulo] || []).forEach(function (t) {
         var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = function () { preguntar(t); }; s.appendChild(b);
@@ -254,6 +266,15 @@
     if (modulo) conversaciones[modulo] = mensajes;
     modulo = nuevo; mensajes = conversaciones[modulo] || [];
     boton.style.display = modulo ? 'flex' : 'none';
+    // Al entrar al sistema, Leo IA saluda una vez por su nombre
+    var yaSaludo = true; try { yaSaludo = sessionStorage.getItem('leoia_saludo') === '1'; } catch (e) {}
+    if (modulo && !yaSaludo) {
+      try { sessionStorage.setItem('leoia_saludo', '1'); } catch (e) {}
+      var et = boton.querySelector('.etiqueta');
+      et.textContent = '¡Hola' + (miNombre() ? ', ' + miNombre() : '') + '! ¿En qué le ayudo? ✨';
+      boton.classList.add('saluda');
+      setTimeout(function () { boton.classList.remove('saluda'); et.textContent = 'Pregúntele a Leo IA'; }, 7000);
+    }
     if (!modulo) panel.classList.remove('abierto');
     sub.textContent = modulo === 'todo' ? 'Asistente general' : (modulo ? 'Asistente de ' + NOMBRES[modulo] : '');
     if (panel.classList.contains('abierto')) pintar();
