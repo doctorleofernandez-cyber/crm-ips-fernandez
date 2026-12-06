@@ -198,6 +198,12 @@
   function callar() { try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} }
   function vozEspanol() {
     var voces = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
+    // Voz de mujer en español (es la asistente administrativa); si no hay, cualquier voz en español
+    var MUJER = /paulina|m[oó]nica|marisol|paloma|soledad|ang[eé]lica|isabela|helena|laura|sabina|elvira|dalia|salom[eé]|ximena|francisca|google espa[nñ]ol de estados unidos|female|mujer/i;
+    var es = voces.filter(function (v) { return /^es/i.test(v.lang); });
+    var mujer = es.filter(function (v) { return MUJER.test(v.name); });
+    var pref = function (lista) { return lista.find(function (v) { return /^es[-_]CO/i.test(v.lang); }) || lista.find(function (v) { return /^es[-_](419|MX|US)/i.test(v.lang); }) || lista[0]; };
+    if (mujer.length) return pref(mujer);
     return voces.find(function (v) { return /^es[-_]CO/i.test(v.lang); }) || voces.find(function (v) { return /^es[-_](419|MX|US)/i.test(v.lang); }) || voces.find(function (v) { return /^es/i.test(v.lang); }) || null;
   }
   function hablar(texto, alTerminar) {
@@ -253,7 +259,7 @@
     caja.innerHTML = '';
     var u = (window.Nube && Nube.sesion && Nube.sesion()) || {};
     if (!mensajes.length) {
-      burbuja('m ia', saludo() + ' ✨ Soy Leo IA: pregúnteme escribiendo o hablando.');
+      burbuja('m ia', saludo() + ' ✨ Soy Leo IA, su asistente administrativa. Pregúnteme escribiendo o hablando.');
       var s = document.createElement('div'); s.className = 'sug';
       (SUGERENCIAS[modulo] || []).forEach(function (t) {
         var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = function () { preguntar(t); }; s.appendChild(b);
@@ -342,7 +348,7 @@
       setTimeout(saludarEnVoz, 900);
     }
     if (!modulo) panel.classList.remove('abierto');
-    sub.textContent = modulo === 'todo' ? 'Asistente general' : (modulo ? 'Asistente de ' + NOMBRES[modulo] : '');
+    sub.textContent = modulo ? 'Su asistente administrativa' : '';
     if (panel.classList.contains('abierto')) pintar();
   }
   var marco = document.getElementById('marco');
