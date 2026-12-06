@@ -195,3 +195,34 @@ Hoy hubo **31 cambios**, todos subidos y publicados. Dos logros grandes:
 5. Al facturar trabajos del laboratorio, marcar `facturaId` en esos trabajos.
 6. Datos derivados (`mkt_cursos` y el Recaudo): escribir su origen.
 7. Nunca borrar `lab_ordenes` ni `lab_inventario`: escribir `[]`, para que no se llenen con datos de ejemplo.
+
+---
+
+## 🌇 Tarde: Leo IA ya trabaja (actualización)
+
+- **Ejecuta procesos con confirmación.** Antes de guardar, muestra una tarjeta "📝 ¿Guardo esto? ✓ Sí, guardar / No". Lo que puede hacer:
+  - Crear trabajos del laboratorio y cambiar su estado.
+  - Registrar entradas, salidas y ajustes de inventario.
+  - Registrar facturas de proveedor y marcarlas pagadas.
+  - Crear facturas de venta con número automático y registrar pagos.
+  - Anotar las ventas del mes en Metas.
+  - Crear piezas de Marketing y marcarlas publicadas.
+  - Auditar facturas.
+  - **Redactar correos:** abre el correo ya escrito y la persona solo toca Enviar.
+- **Reglas:**
+  - Nunca borra nada.
+  - Respeta los permisos de cada persona y los meses cerrados.
+  - Recarga la pantalla después de guardar.
+- **Conoce todo el sistema:** tiene cargada una guía de uso completa y explica paso a paso cómo hacer cualquier cosa.
+- **Rol definido por el Dr. Leo:**
+  - Solo habla del Sistema de Gestión.
+  - Es experto en gerencia administrativa, auditoría en salud, marketing digital y análisis de datos.
+  - Recomienda mejoras.
+- **Plan de mejoramiento por profesión en su memoria:** 12 cargos, con competencias, formación, indicadores y metas a 30, 60 y 90 días.
+- **También está en Gestión Humana:** solo lo usa quien tiene ese permiso, y trata los datos con discreción.
+- **Encendido para todo el equipo.** Se puede apagar en Ajustes → 🧠 Leo IA.
+
+**Pendientes que siguen:**
+1. Crear la cuenta de Azure para la voz natural de Gonzalo.
+2. Limpiar las llaves temporales y las cuentas de prueba.
+3. Registrar a los empleados en Gestión Humana con su cargo, para que Leo IA arme planes personalizados.
