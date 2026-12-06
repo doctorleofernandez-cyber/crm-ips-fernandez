@@ -140,13 +140,15 @@
     </div>
 
     <div class="tabs">
-      <button class="tab on" data-v="tablero" onclick="vista('tablero')">📊 Tablero</button>
+      <button class="tab on" data-v="lista" onclick="vista('lista')">📋 Llenar lista de chequeo</button>
+      <button class="tab" data-v="tablero" onclick="vista('tablero')">📊 Tablero</button>
       <button class="tab" data-v="profesionales" onclick="vista('profesionales')">👩‍⚕️ Profesionales</button>
       <button class="tab" data-v="auditorias" onclick="vista('auditorias')">📝 Auditorías</button>
       <button class="tab" data-v="planes" onclick="vista('planes')">✅ Planes de mejoramiento <span class="n" id="nVenc" style="display:none"></span></button>
     </div>
 
-    <section id="v-tablero"></section>
+    <section id="v-lista"></section>
+    <section id="v-tablero" style="display:none"></section>
     <section id="v-profesionales" style="display:none"></section>
     <section id="v-auditorias" style="display:none"></section>
     <section id="v-planes" style="display:none"></section>
@@ -441,17 +443,37 @@ function solicitudesDe(p) {
 }
 
 /* ── Vistas ── */
-let vistaActual = 'tablero';
+let vistaActual = 'lista';
 function vista(v) {
   vistaActual = v;
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.v === v));
-  ['tablero', 'profesionales', 'auditorias', 'planes'].forEach(k => $('v-' + k).style.display = k === v ? '' : 'none');
+  ['lista', 'tablero', 'profesionales', 'auditorias', 'planes'].forEach(k => $('v-' + k).style.display = k === v ? '' : 'none');
   render();
 }
 function render() {
   const venc = acciones().filter(a => estadoAcc(a) === 'vencida').length;
   $('nVenc').textContent = venc; $('nVenc').style.display = venc ? '' : 'none';
-  ({ tablero: pintarTablero, profesionales: pintarProfesionales, auditorias: pintarAuditorias, planes: pintarPlanes })[vistaActual]();
+  ({ lista: pintarLista, tablero: pintarTablero, profesionales: pintarProfesionales, auditorias: pintarAuditorias, planes: pintarPlanes })[vistaActual]();
+}
+
+/* ── Llenar lista de chequeo: el paso a paso, a la vista ── */
+function pintarLista() {
+  const P = profesionales().filter(p => p.estado !== 'inactivo');
+  let h = `<div class="panel"><h3>1. Escoja al profesional que va a auditar</h3><div class="ph">Odontólogos, especialistas, higienistas y auxiliares. Si no aparece, agréguelo (o tráigalo de Gestión Humana).</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      ${P.length ? `<select id="lProf" style="min-width:280px">${P.map(p => `<option value="${p.id}">${esc(p.nombre)} · ${esc(nombreRol(p))}</option>`).join('')}</select>` : '<span class="t-peq"><b>Aún no hay profesionales registrados.</b></span>'}
+      <button class="btn sec" onclick="abrirProf(null, true)">＋ Agregar profesional</button>
+      ${empleadosGH().length ? '<button class="btn sec" onclick="traerDeGH()">🔗 Traer de Gestión Humana</button>' : ''}
+    </div></div>
+    <div class="panel"><h3>2. Llene la lista de chequeo casilla por casilla</h3><div class="ph">Se abre el formulario con los 42 criterios de historia clínica (A a I), la sección de la especialidad del profesional, una observación por casilla y las alertas de Dentalink. Al guardar se calcula la calificación y el semáforo, y lo que no cumple pasa a su plan de mejoramiento.</div>
+      <button class="btn accion" ${P.length ? '' : 'disabled style="opacity:.5"'} onclick="nuevaAuditoria($('lProf').value)">📋 Llenar lista de chequeo</button></div>`;
+  // Vista previa de los criterios
+  let sec = '';
+  h += `<div class="panel"><h3>Criterios que se califican (historia clínica)</h3><div class="ph">⚠ = crítico: si no cumple, la auditoría queda en rojo. Semáforo: 🟢 90 % o más · 🟡 75–89 % · 🔴 menos de 75 % o con un crítico incumplido.</div>
+    ${TIPOS.historia.criterios.map(c => (c[2] !== sec ? (sec = c[2], `<div class="sec-crit">${esc(c[2])}<small>${esc(DONDE_DL[c[2]] || '')}</small></div>`) : '') + `<div class="crit" style="grid-template-columns:1fr"><div>${c[4] ? '<span class="tag-crit">⚠ Crítico</span> ' : ''}${esc(c[1])}</div></div>`).join('')}
+    <div class="sec-crit">J. Según la especialidad del profesional<small>Se agrega sola al escoger al profesional</small></div>
+    ${Object.values(HC_ESP).map(g => `<div class="crit" style="grid-template-columns:1fr"><div><b>${esc(g.nombre)}:</b> ${g.criterios.map(c => esc(c[1])).join(' · ')}</div></div>`).join('')}</div>`;
+  $('v-lista').innerHTML = h;
 }
 
 function pintarTablero() {
@@ -514,7 +536,9 @@ function pintarPlanes() {
 
 /* ── Profesionales ── */
 function pintarEsp() { $('grpEsp').style.display = $('pRol').value === 'especialista' ? '' : 'none'; }
-function abrirProf(id) {
+let auditarAlGuardar = false;
+function abrirProf(id, luegoAuditar) {
+  auditarAlGuardar = !!luegoAuditar;
   const p = profesionales().find(x => x.id === id) || { rol: 'odontologo', estado: 'activo' };
   $('profTit').innerHTML = id ? 'Editar <span>profesional</span>' : 'Nuevo <span>profesional</span>';
   $('pRol').innerHTML = Object.keys(ROLES).map(k => `<option value="${k}">${ROLES[k]}</option>`).join('');
@@ -527,7 +551,8 @@ function guardarProf(ev) {
   ev.preventDefault();
   const P = profesionales(), id = $('pId').value, d = { nombre: $('pNombre').value.trim(), rol: $('pRol').value, especialidad: $('pRol').value === 'especialista' ? $('pEsp').value : '', registro: $('pReg').value.trim(), correo: $('pCorreo').value.trim().toLowerCase(), estado: $('pEstado').value };
   if (id) Object.assign(P.find(x => x.id === id), d); else { const e = (leer('gh_empleados', []) || []).find(x => norm(x.nombre) === norm(d.nombre)); P.push(Object.assign({ id: nuevoId('p'), ghId: e ? e.id : '' }, d)); }
-  escribir(K_PROF, P); cerrar('ovProf'); toast('Profesional guardado'); render();
+  escribir(K_PROF, P); if (window.Nube && Nube.subirYa) Nube.subirYa(); cerrar('ovProf'); toast('Profesional guardado'); render();
+  if (auditarAlGuardar && !id) { auditarAlGuardar = false; const nuevo = P[P.length - 1]; setTimeout(() => nuevaAuditoria(nuevo.id), 250); }
 }
 
 /* ── Auditoría ── */
@@ -541,7 +566,7 @@ function criteriosDe(tipo, p, a) {
 }
 function nuevaAuditoria(profId) {
   const P = profesionales().filter(p => p.estado !== 'inactivo');
-  if (!P.length) { toast('Primero agregue o traiga a los profesionales de salud'); vista('profesionales'); return; }
+  if (!P.length) { toast('Primero agregue al profesional que va a auditar'); abrirProf(null, true); return; }
   audEditando = null; audViendo = null;
   $('audTit').innerHTML = 'Nueva <span>auditoría</span>';
   $('aProf').innerHTML = P.map(p => `<option value="${p.id}">${esc(p.nombre)} · ${esc(nombreRol(p))}</option>`).join('');
