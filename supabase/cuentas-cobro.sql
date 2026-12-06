@@ -81,3 +81,11 @@ language sql stable security definer set search_path = public as $$
   or (split_part(ruta, '/', 1) = 'cobros' and not escribir and public.es_gerente_general())
 $$;
 notify pgrst, 'reload schema';
+
+-- Soporte de lo que se cobra: reporte de Dentalink (producción/recaudo del profesional) y el cálculo
+alter table public.cuentas_cobro add column if not exists reporte text;
+alter table public.cuentas_cobro add column if not exists reporte_nombre text;
+alter table public.cuentas_cobro add column if not exists base_valor numeric;
+alter table public.cuentas_cobro add column if not exists base_tipo text;
+alter table public.cuentas_cobro add column if not exists porcentaje numeric;
+notify pgrst, 'reload schema';

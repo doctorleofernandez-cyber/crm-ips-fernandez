@@ -69,7 +69,7 @@
     <a class="volver" onclick="volver()">← Volver</a>
     <h1>👩‍⚕️ Profesionales <span>y especialistas</span></h1>
     <div class="sub" id="sub"></div>
-    <div class="barra"><div class="seg" id="segEmp"></div><select id="selMes" onchange="MES=this.value;pintar()"></select></div>
+    <div class="barra"><div class="seg" id="segEmp"></div><select id="selMes" onchange="MES=this.value;pintar()"></select><a class="btn sec" id="lnkReg" style="text-decoration:none" href="reglamento.html">📘 Reglamento interno</a></div>
     <div class="tabs" id="tabs"></div>
     <div id="vista"></div>
   </div>
@@ -88,7 +88,8 @@ const URL_SB = 'https://wqgzgauhwlneozeoiflt.supabase.co', CLAVE_PUBLICA = 'sb_p
 const $ = id => document.getElementById(id);
 const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const pesos = n => '$' + Math.round(Number(n) || 0).toLocaleString('es-CO');
-const num = v => Number(String(v == null ? '' : v).replace(/[^\d.-]/g, '')) || 0;
+// Pesos: se ignoran los puntos de miles y los centavos (ej. «21.000.000» o «21.000.000,50» → 21000000)
+const num = v => Number(String(v == null ? '' : v).split(',')[0].replace(/[^\d-]/g, '')) || 0;
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const mesTxt = m => { const [y, mm] = m.split('-'); return MESES[+mm - 1] + ' de ' + y; };
 function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('ver'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('ver'), 3600); }
@@ -193,6 +194,7 @@ function letras(n) {
 /* ══════ PINTAR ══════ */
 function pintarCabecera() {
   $('sub').textContent = 'Odontólogos, médicos, especialistas y demás profesionales de cada empresa: cuentas de cobro con la planilla de aportes a salud y pensión, directorio, producción y honorarios.';
+  $('lnkReg').href = 'reglamento.html?esp=' + EMP;
   $('segEmp').innerHTML = ['ips', 'lab'].map(e => `<button class="${EMP === e ? 'on' : ''}" onclick="EMP='${e}';pintar()">${EMPRESAS[e].icono} ${EMPRESAS[e].marca}</button>`).join('');
   const ops = []; for (let i = -12; i <= 1; i++) { const d = new Date(hoy.getFullYear(), hoy.getMonth() + i, 1); ops.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')); }
   $('selMes').innerHTML = ops.reverse().map(m => `<option value="${m}"${m === MES ? ' selected' : ''}>${mesTxt(m).replace(/^./, c => c.toUpperCase())}</option>`).join('');
@@ -211,10 +213,12 @@ function pintar() {
 const chip = e => `<span class="chip c-${e}">${{ pendiente: '⏳ Por revisar', aprobada: '✔ Aprobada', pagada: '💵 Pagada', rechazada: '✖ Devuelta' }[e] || e}</span>`;
 function filaCuenta(c, admin) {
   return `<div class="fila-cc"><div class="i"><b>${admin ? esc(c.nombre || c.email) + ' · ' : ''}${esc(mesTxt(c.periodo))} · ${pesos(c.valor)}</b>
+    <div>${c.base_valor ? (c.base_tipo === 'produccion' ? 'Producción' : c.base_tipo === 'fijo' ? 'Valor fijo' : 'Recaudo') + ' según reporte ' + pesos(c.base_valor) + (c.porcentaje ? ' × ' + c.porcentaje + ' %' : '') + ' · ' : ''}${c.reporte ? '📊 reporte adjunto' : '<b style="color:#a5372b">sin reporte de Dentalink</b>'}${admin && VE_PROD() ? comparar(c) : ''}</div>
     <div>${esc(c.concepto)}${c.planilla ? ' · 📎 planilla de aportes adjunta' + (c.planilla_valor ? ' (' + pesos(c.planilla_valor) + ')' : '') : ' · <b style="color:#a5372b">sin planilla de aportes</b>'}</div>
     ${c.respuesta ? `<div style="color:#6b5428">Respuesta: ${esc(c.respuesta)}</div>` : ''}</div>
     ${chip(c.estado)}
     <button class="btn sec peq" onclick="verDocumento('${c.id}')">📄 Cuenta de cobro</button>
+    ${c.reporte ? `<button class="btn sec peq" onclick="abrirArchivo('${c.id}','reporte')">📊 Reporte</button>` : ''}
     ${c.planilla ? `<button class="btn sec peq" onclick="abrirArchivo('${c.id}','planilla')">📎 Planilla</button>` : ''}
     ${c.cuenta_archivo ? `<button class="btn sec peq" onclick="abrirArchivo('${c.id}','cuenta')">✍️ Firmada</button>` : ''}
     ${!admin && (c.estado === 'pendiente' || c.estado === 'rechazada') ? `<button class="btn sec peq" onclick="formCuenta('${c.id}')">✏️ Corregir</button>` : ''}
@@ -223,11 +227,21 @@ function filaCuenta(c, admin) {
     ${admin && c.estado === 'aprobada' ? `<button class="btn peq" onclick="decidir('${c.id}','pagada')">💵 Marcar pagada</button>` : ''}
   </div>`;
 }
+/* Compara lo que cobra el profesional con lo calculado en «Producción y honorarios» */
+function comparar(c) {
+  if (c.empresa !== EMP) return '';
+  const p = directorio(EMP).find(x => (x.correo && String(x.correo).toLowerCase() === String(c.email).toLowerCase()) || x.nombre === c.nombre); if (!p) return '';
+  const cp = conProf(), pago = cp.pago[p.id] || {}, man = (cp.prod[c.periodo] || {})[p.id] || {}, a = EMP === 'lab' ? prodLab(c.periodo)[p.id] || {} : {};
+  const pr = EMP === 'lab' ? { produccion: a.valor || 0, recaudo: a.valor || 0, unidades: a.unidades || 0 } : { produccion: man.produccion || 0, recaudo: man.recaudo || 0, unidades: 0 };
+  const h = honorario(p, pago, pr); if (!h) return '';
+  const dif = Number(c.valor) - h;
+  return Math.abs(dif) < 1000 ? ' · <b style="color:#2f7a2a">✔ coincide con lo calculado</b>' : ' · <b style="color:#a5372b">⚠ el sistema calcula ' + pesos(h) + ' (' + (dif > 0 ? 'cobra ' + pesos(dif) + ' de más' : 'cobra ' + pesos(-dif) + ' de menos') + ')</b>';
+}
 function pintarMias() {
   if (CUENTAS == null) { $('vista').innerHTML = '<div class="card"><div class="vacio">Cargando…</div></div>'; if (!CARGANDO) cargarCuentas(); return; }
   const mias = CUENTAS.filter(c => String(c.email).toLowerCase() === String(U.email || '').toLowerCase() && c.empresa === EMP);
   const delMes = mias.find(c => c.periodo === MES);
-  $('vista').innerHTML = `<div class="aviso">📌 Si usted trabaja por <b>prestación de servicios</b>, cada mes genere aquí su cuenta de cobro y adjunte la <b>planilla de aportes a salud, pensión y ARL (PILA)</b> pagada del mismo mes. Sin la planilla, la empresa no puede pagar la cuenta (la ley exige verificar los aportes: el ingreso base es el 40 % de lo que cobra).</div>
+  $('vista').innerHTML = `<div class="aviso">📌 Si usted trabaja por <b>prestación de servicios</b>, cada mes genere aquí su cuenta de cobro y adjunte la <b>planilla de aportes a salud, pensión y ARL (PILA)</b> pagada del mismo mes. ${EMP === 'ips' ? 'Adjunte también el <b>reporte de Dentalink</b> con su producción o recaudo del mes: el valor a cobrar sale de ese reporte. ' : ''}Sin la planilla, la empresa no puede pagar la cuenta (la ley exige verificar los aportes: el ingreso base es el 40 % de lo que cobra).</div>
     <div class="card"><div class="top"><div><h3>Mis cuentas de cobro · ${esc(EMPRESAS[EMP].marca)}</h3><div class="ph">${delMes ? 'Ya tiene una cuenta para ' + esc(mesTxt(MES)) + '.' : 'Todavía no ha generado la cuenta de ' + esc(mesTxt(MES)) + '.'}</div></div>
     <button class="btn" onclick="formCuenta()">＋ Nueva cuenta de cobro</button></div>
     ${mias.length ? mias.map(c => filaCuenta(c, false)).join('') : '<div class="vacio">Aún no tiene cuentas de cobro en esta empresa.</div>'}</div>`;
@@ -236,6 +250,7 @@ function pintarRecibidas() {
   if (CUENTAS == null) { $('vista').innerHTML = '<div class="card"><div class="vacio">Cargando…</div></div>'; if (!CARGANDO) cargarCuentas(); return; }
   const L2 = CUENTAS.filter(c => c.empresa === EMP && c.periodo === MES);
   const tot = L2.reduce((s, c) => s + Number(c.valor || 0), 0), pag = L2.filter(c => c.estado === 'pagada').reduce((s, c) => s + Number(c.valor || 0), 0);
+  const sinRep = L2.filter(c => !c.reporte && c.estado !== 'rechazada').length;
   const sinPl = L2.filter(c => !c.planilla && c.estado !== 'rechazada').length, pend = L2.filter(c => c.estado === 'pendiente').length;
   // Profesionales por prestación que no han pasado cuenta este mes
   const dir = directorio(EMP).filter(p => p.vinculacion === 'prestacion');
@@ -243,7 +258,7 @@ function pintarRecibidas() {
   $('vista').innerHTML = `<div class="kpis">
       <div class="kpi"><div class="l">Cuentas del mes</div><div class="v">${L2.length}</div><div class="s">${pend} por revisar</div></div>
       <div class="kpi"><div class="l">Total cobrado</div><div class="v">${pesos(tot)}</div><div class="s">${pesos(pag)} ya pagado</div></div>
-      <div class="kpi"><div class="l">Sin planilla de aportes</div><div class="v" style="color:${sinPl ? '#a5372b' : '#2f7a2a'}">${sinPl}</div><div class="s">${sinPl ? 'no se deben pagar aún' : 'todas con aportes'}</div></div>
+      <div class="kpi"><div class="l">Sin planilla de aportes</div><div class="v" style="color:${sinPl ? '#a5372b' : '#2f7a2a'}">${sinPl}</div><div class="s">${sinPl ? 'no se deben pagar aún' : 'todas con aportes'}${sinRep ? ' · ' + sinRep + ' sin reporte de Dentalink' : ''}</div></div>
       <div class="kpi"><div class="l">No han pasado cuenta</div><div class="v" style="color:${falta.length ? '#9a6b0c' : '#2f7a2a'}">${falta.length}</div><div class="s">${falta.length ? esc(falta.slice(0, 3).map(p => p.nombre).join(', ')) + (falta.length > 3 ? '…' : '') : 'de los que están por prestación'}</div></div>
     </div>
     <div class="card"><div class="top"><div><h3>Cuentas recibidas · ${esc(EMPRESAS[EMP].marca)} · ${esc(mesTxt(MES))}</h3><div class="ph">Revise la planilla de aportes antes de aprobar. Al aprobar queda lista para pagar; luego márquela pagada.</div></div>
@@ -327,7 +342,18 @@ function formCuenta(id) {
   const c = (CUENTAS || []).find(x => x.id === id) || {}, f = miFicha(), ult = (CUENTAS || []).find(x => String(x.email).toLowerCase() === String(U.email || '').toLowerCase()) || {};
   abrirMod(`<h3>${id ? 'Corregir' : 'Nueva'} <span>cuenta de cobro</span></h3>
     <div class="ph" style="margin:0">Para ${esc(datosEmpresa(EMP).nombre)}${datosEmpresa(EMP).nit ? ' · NIT ' + esc(datosEmpresa(EMP).nit) : ''}</div>
-    <div class="g2"><div><label>Mes que cobra</label><select id="cPer">${$('selMes').innerHTML}</select></div><div><label>Valor a cobrar</label><input id="cVal" inputmode="numeric" value="${c.valor ? Number(c.valor).toLocaleString('es-CO') : ''}" placeholder="$"></div></div>
+    <label>Mes que cobra</label><select id="cPer">${$('selMes').innerHTML}</select>
+    <div style="background:#fbf6ea;border:1px solid #ecd59a;border-radius:12px;padding:12px;margin-top:12px">
+      <div style="font-weight:700;color:#6b5428;font-size:13.5px">📊 ${EMP === 'ips' ? 'Cálculo con el reporte de Dentalink' : 'Cálculo con el reporte de trabajos'}</div>
+      <div class="ph" style="margin:2px 0 0">${EMP === 'ips' ? 'Saque de Dentalink el reporte de su producción o recaudo del mes y súbalo aquí. El valor a cobrar sale de ese reporte.' : 'Adjunte el reporte de los trabajos que hizo en el mes. El valor a cobrar sale de ese reporte.'}</div>
+      <label>📎 Reporte ${EMP === 'ips' ? 'de Dentalink' : 'de trabajos'} del mes (PDF, Excel o foto)${EMP === 'ips' ? ' — obligatorio' : ''}</label><input type="file" id="cRep" accept="application/pdf,image/*,.xlsx,.xls,.csv">
+      ${c.reporte ? '<div class="ph" style="margin:4px 0 0">Ya tiene un reporte adjunto (' + esc(c.reporte_nombre || 'archivo') + '); suba otro solo si quiere reemplazarlo.</div>' : ''}
+      <div class="g2"><div><label>Según el reporte, su base es</label><select id="cBT"><option value="recaudo"${c.base_tipo !== 'produccion' && c.base_tipo !== 'fijo' ? ' selected' : ''}>Lo recaudado (pagado por los pacientes)</option><option value="produccion"${c.base_tipo === 'produccion' ? ' selected' : ''}>La producción (tratamientos realizados)</option><option value="fijo"${c.base_tipo === 'fijo' ? ' selected' : ''}>Valor fijo acordado</option></select></div>
+      <div><label>Total de esa base en el reporte</label><input id="cBase" inputmode="numeric" value="${c.base_valor ? Number(c.base_valor).toLocaleString('es-CO') : ''}" placeholder="$"></div></div>
+      <div class="g2"><div><label>Su porcentaje acordado</label><input id="cPct" inputmode="decimal" value="${c.porcentaje != null ? c.porcentaje : (ult.porcentaje != null ? ult.porcentaje : '')}" placeholder="%"></div>
+      <div><label>Valor a cobrar</label><input id="cVal" inputmode="numeric" value="${c.valor ? Number(c.valor).toLocaleString('es-CO') : ''}" placeholder="$" style="font-weight:700"></div></div>
+      <div class="ph" id="cCalc" style="margin:6px 0 0"></div>
+    </div>
     <label>Concepto</label><input id="cCon" value="${esc(c.concepto || ult.concepto || 'Honorarios por servicios profesionales de ' + ((EMP === 'ips' ? ROLES_IPS : ROLES_LAB)[f.rol] || 'salud').toLowerCase())}">
     <div class="g2"><div><label>Nombre completo</label><input id="cNom" value="${esc(c.nombre || ult.nombre || U.nombre || '')}"></div><div><label>Cédula o NIT</label><input id="cDoc" value="${esc(c.documento || ult.documento || f.documento || '')}"></div></div>
     <div class="g2"><div><label>Banco y tipo de cuenta</label><input id="cBan" value="${esc(c.banco || ult.banco || '')}" placeholder="Ej: Bancolombia ahorros"></div><div><label>Número de cuenta</label><input id="cCta" value="${esc(c.cuenta || ult.cuenta || '')}"></div></div>
@@ -338,19 +364,31 @@ function formCuenta(id) {
     <label>✍️ Cuenta de cobro firmada (opcional, si la firmó a mano)</label><input type="file" id="cFir" accept="application/pdf,image/*">
     <div class="pie"><button class="btn sec" onclick="cerrarMod()">Cancelar</button><button class="btn" id="cOk" onclick="guardarCuenta('${id || ''}')">Guardar y generar</button></div>`);
   $('cPer').value = c.periodo || MES;
+  // El valor se calcula solo: base del reporte × porcentaje (se puede ajustar a mano)
+  const calc = () => {
+    const t = $('cBT').value, b = num($('cBase').value), p = Number(String($('cPct').value).replace(',', '.')) || 0;
+    $('cPct').disabled = t === 'fijo';
+    if (t === 'fijo') { $('cCalc').textContent = 'Valor fijo: escriba el valor acordado.'; return; }
+    if (b && p) { const v = Math.round(b * p / 100); $('cVal').value = v.toLocaleString('es-CO'); $('cCalc').innerHTML = pesos(b) + ' × ' + p + ' % = <b>' + pesos(v) + '</b>'; }
+    else $('cCalc').textContent = 'Escriba el total del reporte y su porcentaje: el valor a cobrar se calcula solo.';
+  };
+  ['cBT', 'cBase', 'cPct'].forEach(i => $(i).addEventListener('input', calc)); $('cBT').addEventListener('change', calc); calc();
 }
 async function guardarCuenta(id) {
   const c = (CUENTAS || []).find(x => x.id === id) || {};
-  const d = { empresa: EMP, periodo: $('cPer').value, valor: num($('cVal').value), concepto: $('cCon').value.trim(), nombre: $('cNom').value.trim(), documento: $('cDoc').value.trim(), banco: $('cBan').value.trim(), cuenta: $('cCta').value.trim(), telefono: $('cTel').value.trim(), ciudad: $('cCiu').value.trim() || 'Bogotá D.C.', planilla_valor: num($('cPv').value) || null };
+  const d = { empresa: EMP, periodo: $('cPer').value, valor: num($('cVal').value), concepto: $('cCon').value.trim(), nombre: $('cNom').value.trim(), documento: $('cDoc').value.trim(), banco: $('cBan').value.trim(), cuenta: $('cCta').value.trim(), telefono: $('cTel').value.trim(), ciudad: $('cCiu').value.trim() || 'Bogotá D.C.', planilla_valor: num($('cPv').value) || null, base_tipo: $('cBT').value, base_valor: num($('cBase').value) || null, porcentaje: $('cBT').value === 'fijo' ? null : (Number(String($('cPct').value).replace(',', '.')) || null) };
   if (!d.valor) { toast('Escriba el valor a cobrar.'); return; }
   if (!d.nombre || !d.documento) { toast('Escriba su nombre y su cédula o NIT.'); return; }
-  const fPla = $('cPla').files[0], fFir = $('cFir').files[0];
+  const fPla = $('cPla').files[0], fFir = $('cFir').files[0], fRep = $('cRep').files[0];
+  if (EMP === 'ips' && !fRep && !c.reporte) { toast('Adjunte el reporte de Dentalink que respalda lo que cobra.'); return; }
+  if (d.base_tipo !== 'fijo' && !d.base_valor) { toast('Escriba el total que muestra el reporte.'); return; }
   if (!fPla && !c.planilla && !confirm('No adjuntó la planilla de aportes a salud y pensión. Sin ella no se puede pagar la cuenta. ¿Guardar de todas formas y subirla después?')) return;
   const b = $('cOk'); b.disabled = true; b.textContent = 'Guardando…';
   try {
     const carpeta = Nube.archivos.ruta('cobros', U.email || 'sin-correo');
     const subir = async (f, pref) => { const ext = (f.name.split('.').pop() || 'pdf').toLowerCase().slice(0, 5); const r = carpeta + '/' + Nube.archivos.ruta(d.periodo + '-' + pref + '-' + Date.now() + '.' + ext); await Nube.archivos.subir(r, f); return r; };
     if (fPla) { if (fPla.size > 10 * 1024 * 1024) throw new Error('grande'); d.planilla = await subir(fPla, 'planilla'); d.planilla_nombre = fPla.name; }
+    if (fRep) { if (fRep.size > 10 * 1024 * 1024) throw new Error('grande'); d.reporte = await subir(fRep, 'reporte'); d.reporte_nombre = fRep.name; }
     if (fFir) { if (fFir.size > 10 * 1024 * 1024) throw new Error('grande'); d.cuenta_archivo = await subir(fFir, 'firmada'); d.cuenta_nombre = fFir.name; }
     if (id) { d.estado = 'pendiente'; d.respuesta = null; await api('PATCH', 'cuentas_cobro?id=eq.' + id, d); }
     else { d.email = String(U.email || '').toLowerCase(); await api('POST', 'cuentas_cobro', d); }
@@ -361,9 +399,10 @@ async function guardarCuenta(id) {
   }
 }
 function borrarCuenta(id) { if (!confirm('¿Eliminar esta cuenta de cobro?')) return; const c = CUENTAS.find(x => x.id === id); api('DELETE', 'cuentas_cobro?id=eq.' + id).then(() => { [c && c.planilla, c && c.cuenta_archivo].filter(Boolean).forEach(r => Nube.archivos.borrar(r).catch(() => {})); toast('Eliminada'); cargarCuentas(); }, () => toast('No se pudo eliminar.')); }
-function abrirArchivo(id, cual) { const c = CUENTAS.find(x => x.id === id); if (!c) return; const r = cual === 'planilla' ? c.planilla : c.cuenta_archivo; toast('Abriendo…'); Nube.archivos.abrir(r, (cual === 'planilla' ? c.planilla_nombre : c.cuenta_nombre) || 'archivo').catch(() => toast('No se pudo abrir el archivo.')); }
+function abrirArchivo(id, cual) { const c = CUENTAS.find(x => x.id === id); if (!c) return; const r = cual === 'planilla' ? c.planilla : cual === 'reporte' ? c.reporte : c.cuenta_archivo; toast('Abriendo…'); Nube.archivos.abrir(r, (cual === 'planilla' ? c.planilla_nombre : cual === 'reporte' ? c.reporte_nombre : c.cuenta_nombre) || 'archivo').catch(() => toast('No se pudo abrir el archivo.')); }
 function decidir(id, estado) {
   const c = CUENTAS.find(x => x.id === id); if (!c) return;
+  if (estado === 'aprobada' && !c.reporte && !confirm('Esta cuenta NO tiene el reporte de Dentalink que respalda el valor. ¿Aprobarla de todas formas?')) return;
   if (estado === 'aprobada' && !c.planilla && !confirm('Esta cuenta NO tiene la planilla de aportes a salud y pensión. ¿Aprobarla de todas formas?')) return;
   let resp = null;
   if (estado === 'rechazada') { resp = prompt('¿Por qué la devuelve? (lo verá el profesional)'); if (resp == null) return; }
@@ -392,6 +431,7 @@ function verDocumento(id) {
   <div class="c"><b>${esc(c.nombre).toUpperCase()}</b><br>C.C. / NIT ${esc(c.documento)}</div>
   <div class="v">LA SUMA DE: <b>${esc(letras(c.valor).toUpperCase())} PESOS M/CTE</b><br><b>(${pesos(c.valor)})</b></div>
   <p><b>Por concepto de:</b> ${esc(c.concepto)}, correspondiente al mes de ${esc(mesTxt(c.periodo))}.</p>
+  ${c.base_valor && c.base_tipo !== 'fijo' ? `<p><b>Liquidación:</b> ${c.base_tipo === 'produccion' ? 'producción' : 'recaudo'} del mes según reporte ${c.empresa === 'ips' ? 'de Dentalink' : 'de trabajos'} ${pesos(c.base_valor)}${c.porcentaje ? ' × ' + c.porcentaje + ' % acordado' : ''} = ${pesos(c.valor)}.</p>` : ''}
   ${c.banco || c.cuenta ? `<p><b>Favor consignar en:</b> ${esc(c.banco)} · cuenta No. ${esc(c.cuenta)} a nombre de ${esc(c.nombre)}.</p>` : ''}
   <ul class="dec">
     <li>Declaro que no soy responsable del impuesto sobre las ventas (IVA) y que no estoy obligado(a) a expedir factura electrónica.</li>
@@ -406,8 +446,8 @@ function verDocumento(id) {
 /* ── Descargas ── */
 function descargarCuentas() {
   const L2 = (CUENTAS || []).filter(c => c.empresa === EMP && c.periodo === MES);
-  Descargas.excel('Cuentas de cobro ' + EMPRESAS[EMP].marca + ' ' + mesTxt(MES), [{ nombre: 'Cuentas', columnas: ['Profesional', 'Documento', 'Concepto', 'Valor', 'Planilla de aportes', 'Estado', 'Banco', 'Cuenta'], moneda: [3],
-    filas: L2.map(c => [c.nombre, c.documento, c.concepto, Number(c.valor), c.planilla ? 'Sí' : 'NO', c.estado, c.banco, c.cuenta]) }]);
+  Descargas.excel('Cuentas de cobro ' + EMPRESAS[EMP].marca + ' ' + mesTxt(MES), [{ nombre: 'Cuentas', columnas: ['Profesional', 'Documento', 'Concepto', 'Valor', 'Planilla de aportes', 'Estado', 'Banco', 'Cuenta', 'Base según reporte', '% acordado', 'Reporte Dentalink'], moneda: [3, 8],
+    filas: L2.map(c => [c.nombre, c.documento, c.concepto, Number(c.valor), c.planilla ? 'Sí' : 'NO', c.estado, c.banco, c.cuenta, c.base_valor || '', c.porcentaje || '', c.reporte ? 'Sí' : 'NO']) }]);
 }
 function descargarProd() {
   const D = directorio(EMP), cp = conProf(), pm = cp.prod[MES] || {}, auto = EMP === 'lab' ? prodLab(MES) : {};
