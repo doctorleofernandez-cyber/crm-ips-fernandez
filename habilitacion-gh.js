@@ -71,7 +71,10 @@
   window.Habilitacion = H;
 
   /* ── Pantalla dentro de Gestión Humana (solo la clínica) ── */
-  if (!document.getElementById('tab-empleados') || typeof ESP === 'undefined' || ESP !== 'ips') return;
+  if (!document.getElementById('tab-empleados') || typeof ESP === 'undefined') return;
+  var LAB = ESP === 'lab', KE = LAB ? 'gh_estandares_lab' : K;   // el laboratorio tiene su propia biblioteca de estándares
+  function leerE() { try { var d = JSON.parse(localStorage.getItem(KE)); return d && typeof d === 'object' ? d : {}; } catch (e) { return {}; } }
+  function guardarE(d) { localStorage.setItem(KE, JSON.stringify(d)); if (window.Nube && Nube.subirYa) Nube.subirYa(); }
   var puedeEsc = function () { return !(typeof soloVer === 'function' && soloVer()); };
   var esc2 = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var fTxt = function (f) { return f ? new Date(f + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'; };
@@ -92,7 +95,7 @@
   var tabs = document.querySelector('.gh-tabs'), btn = document.createElement('button');
   btn.className = 'gh-tab'; btn.dataset.tab = 'habilitacion'; btn.innerHTML = '🏥 Habilitación (norma) <span id="nHab"></span>';
   btn.onclick = function () { verTab('habilitacion'); pintar(); };
-  var ref = tabs.querySelector('[data-tab="cursos"]'); tabs.insertBefore(btn, ref || null);
+  var ref = tabs.querySelector('[data-tab="cursos"]'); if (!LAB) tabs.insertBefore(btn, ref || null);
   var sec = document.createElement('div'); sec.className = 'gh-sec'; sec.id = 'tab-habilitacion';
   document.getElementById('tab-cursos').parentNode.insertBefore(sec, document.getElementById('tab-cursos'));
   var btn2 = document.createElement('button'); btn2.className = 'gh-tab'; btn2.dataset.tab = 'estandares'; btn2.innerHTML = '📑 Subir estándares de gestión';
@@ -105,7 +108,7 @@
     a.onclick = function (e) { e.preventDefault(); H.ui.irEstandares(); };
     var b = document.createElement('a'); b.href = '#habilitacion'; b.className = 'nav-item'; b.innerHTML = '<span class="nav-icon">🏥</span> Habilitación del personal';
     b.onclick = function (e) { e.preventDefault(); verTab('habilitacion'); pintar(); window.scrollTo(0, 0); };
-    var div = aj.previousElementSibling; nav.insertBefore(a, div && div.classList.contains('nav-divider') ? div : aj); nav.insertBefore(b, a);
+    var div = aj.previousElementSibling; nav.insertBefore(a, div && div.classList.contains('nav-divider') ? div : aj); if (!LAB) nav.insertBefore(b, a);
   })();
   var css = document.createElement('style');
   css.textContent = '.hb-c{text-align:center;cursor:pointer;font-size:15px}.hb-c:hover{background:rgba(180,154,98,.1)}.hb-kpis{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.hb-k{background:#fff;border:1px solid rgba(180,154,98,.22);border-radius:12px;padding:10px 14px;min-width:140px}.hb-k b{display:block;font-size:22px;font-family:Playfair Display,serif}.hb-k span{font-size:11px;color:#8a867c;text-transform:uppercase;letter-spacing:.8px}.hb-th{font-size:10px!important;max-width:110px;white-space:normal!important;line-height:1.25}.hb-m label{display:block;font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;color:#9a8a68;font-weight:700;margin:10px 0 4px}.hb-m input,.hb-m select,.hb-m textarea{width:100%;border:1px solid rgba(180,154,98,.35);border-radius:9px;padding:9px 11px;font:13.5px Inter,sans-serif;background:#fffdf8;box-sizing:border-box}.hb-m .fila{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hb-roles label{display:inline-flex;gap:5px;align-items:center;text-transform:none;letter-spacing:0;font-weight:500;color:#4a463e;font-size:13px;margin-right:12px}.hb-roles input{width:auto}.hb-rev{color:#a8741c;font-weight:600}';
@@ -143,11 +146,11 @@
   }
 
   /* ── Estándares de gestión: documentos en Word por estándar de habilitación ── */
-  var ESTANDARES = [['talento', '👥 Talento humano'], ['infra', '🏢 Infraestructura'], ['dotacion', '🦷 Dotación'], ['medicamentos', '💊 Medicamentos, dispositivos médicos e insumos'], ['procesos', '📋 Procesos prioritarios (protocolos y guías)'], ['historia', '📁 Historia clínica y registros'], ['interdep', '🔗 Interdependencia'], ['norma', '⚖️ Normas (resoluciones y decretos)'], ['otros', '📌 Otros documentos de gestión']];
+  var ESTANDARES = LAB ? [['talento', '👥 Talento humano'], ['infra', '🏭 Infraestructura y áreas de trabajo'], ['equipos', '⚙️ Equipos y mantenimiento'], ['materiales', '🧪 Materiales e insumos (trazabilidad y lotes)'], ['procesos', '📋 Procesos y protocolos de fabricación'], ['bioseg', '🧤 Bioseguridad y residuos'], ['sst', '🦺 Seguridad y salud en el trabajo'], ['norma', '⚖️ Normas'], ['otros', '📌 Otros documentos de gestión']] : [['talento', '👥 Talento humano'], ['infra', '🏢 Infraestructura'], ['dotacion', '🦷 Dotación'], ['medicamentos', '💊 Medicamentos, dispositivos médicos e insumos'], ['procesos', '📋 Procesos prioritarios (protocolos y guías)'], ['historia', '📁 Historia clínica y registros'], ['interdep', '🔗 Interdependencia'], ['norma', '⚖️ Normas (resoluciones y decretos)'], ['otros', '📌 Otros documentos de gestión']];
   function pintarEstandares() {
-    var d = leer(), N = (d.normas || []).slice().sort(function (a, b) { return (a.nombre || '') < (b.nombre || '') ? -1 : 1; }), rw = puedeEsc();
+    var d = leerE(), N = (d.normas || []).slice().sort(function (a, b) { return (a.nombre || '') < (b.nombre || '') ? -1 : 1; }), rw = puedeEsc();
     var h = '<div class="panel"><div class="panel-head"><div class="ph-title">📑 Estándares de gestión</div><div class="filtros">' + (rw ? '<button class="btn-primary" onclick="Habilitacion.ui.normaForm()">＋ Subir documento (Word)</button>' : '') + '</div></div>' +
-      '<div class="ley" style="margin:0 0 10px">El encargado de Gestión Humana sube aquí, en <b>Word</b>, la versión vigente de cada documento de los estándares de habilitación (Res. 3100 de 2019): manuales, procesos, protocolos, guías, perfiles de cargo y formatos. Toque <b>Abrir</b> para verlo. Cuando cambie la norma, suba la versión nueva con <b>Actualizar</b>. Si pasa un año sin revisión, se marca "revisar". El gerente revisa y deja su visto bueno.</div>';
+      '<div class="ley" style="margin:0 0 10px">El encargado de Gestión Humana sube aquí, en <b>Word</b>, la versión vigente de cada documento de los estándares ' + (LAB ? 'del laboratorio' : 'de habilitación (Res. 3100 de 2019)') + ': manuales, procesos, protocolos, guías, perfiles de cargo y formatos. Toque <b>Abrir</b> para verlo. Cuando cambie la norma, suba la versión nueva con <b>Actualizar</b>. Si pasa un año sin revisión, se marca "revisar". El gerente revisa y deja su visto bueno.</div>';
     h += ESTANDARES.map(function (es) {
       var L = N.filter(function (x) { return (x.estandar || (/^res|^decreto|^ley/i.test(x.nombre || '') ? 'norma' : 'otros')) === es[0]; });
       return '<div style="margin-top:14px"><div style="font-weight:700;color:#6b5428;font-size:13.5px;padding:6px 10px;background:#f6f1e4;border-radius:8px;display:flex;justify-content:space-between"><span>' + es[1] + '</span><span style="font-weight:500;color:#9a8a68">' + L.length + ' documento' + (L.length !== 1 ? 's' : '') + '</span></div>' +
@@ -217,7 +220,7 @@
       var d = leer(); d.reqs = R; guardar(d); cerrarM(); pintar(); aviso('Requisitos actualizados');
     },
     normaForm: function (nid) {
-      var d = leer(), x = (d.normas || []).filter(function (y) { return y.id === nid; })[0] || {};
+      var d = leerE(), x = (d.normas || []).filter(function (y) { return y.id === nid; })[0] || {};
       abrir('<div class="modal-title">' + (nid ? 'Editar' : 'Subir') + ' <span>norma o documento</span></div><input type="hidden" id="nbId" value="' + (nid || '') + '">' +
         '<label>Estándar</label><select id="nbEst">' + ESTANDARES.map(function (es) { return '<option value="' + es[0] + '"' + ((x.estandar || 'talento') === es[0] ? ' selected' : '') + '>' + es[1] + '</option>'; }).join('') + '</select>' +
         '<label>Nombre del documento</label><input id="nbNom" value="' + esc2(x.nombre || '') + '" placeholder="Ej: Manual de bioseguridad · Perfil de cargo del odontólogo">' +
@@ -232,18 +235,18 @@
       if (!nid && !f) { aviso('Adjunte el documento en Word.'); return; }
       var b = document.getElementById('nbGuardar'); b.disabled = true; b.textContent = 'Subiendo…';
       subir('normas', f).then(function (arch) {
-        var d = leer(); d.normas = d.normas || [];
+        var d = leerE(); d.normas = d.normas || [];
         var x = d.normas.filter(function (y) { return y.id === nid; })[0];
         if (!x) { x = { id: id('n') }; d.normas.push(x); }
         if (arch && x.archivo) (x.versiones = x.versiones || []).push({ archivo: x.archivo, revisado: x.revisado, version: x.version, fecha: x.fecha });
         if (arch) delete x.vistoGerencia;
         x.estandar = document.getElementById('nbEst').value; x.nombre = nom; x.norma = document.getElementById('nbNorma').value.trim(); x.version = document.getElementById('nbVer').value.trim(); x.revisado = document.getElementById('nbRev').value; x.por = quien(); x.fecha = new Date().toISOString();
         if (arch) x.archivo = arch;
-        guardar(d); cerrarM(); pintar(); verTab('estandares'); aviso('Documento guardado');
+        guardarE(d); cerrarM(); pintarEstandares(); verTab('estandares'); aviso('Documento guardado');
       }, function (m) { b.disabled = false; b.textContent = 'Guardar'; aviso(typeof m === 'string' ? m : 'No se pudo subir el archivo.'); });
     },
     irEstandares: function () { verTab('estandares'); pintarEstandares(); window.scrollTo(0, 0); },
-    vistoBueno: function (nid) { var d = leer(), x = (d.normas || []).filter(function (y) { return y.id === nid; })[0]; if (!x) return; x.vistoGerencia = new Date().toISOString(); x.vistoPor = quien(); guardar(d); pintarEstandares(); aviso('👔 Visto bueno registrado'); },
+    vistoBueno: function (nid) { var d = leerE(), x = (d.normas || []).filter(function (y) { return y.id === nid; })[0]; if (!x) return; x.vistoGerencia = new Date().toISOString(); x.vistoPor = quien(); guardarE(d); pintarEstandares(); aviso('👔 Visto bueno registrado'); },
     revisar: function () {
       var t = H.totales();
       abrir('<div class="modal-title">Revisión de <span>gerencia</span></div><div style="font-size:13px;line-height:1.6">Cumplimiento actual: <b>' + (t.pct == null ? '—' : t.pct + ' %') + '</b> · vencidos <b style="color:#c0392b">' + t.vencido + '</b> · por vencer <b style="color:#a8741c">' + t.pronto + '</b> · faltan <b style="color:#c0392b">' + t.falta + '</b> · personal de salud ' + t.personas + '</div>' +
@@ -256,11 +259,11 @@
       d.revisiones.push({ fecha: new Date().toISOString(), por: quien() || 'Gerencia', pct: t.pct, vencidos: t.vencido, faltan: t.falta, nota: document.getElementById('rvNota').value.trim() });
       guardar(d); cerrarM(); pintar(); aviso('✔ Revisión de gerencia registrada');
     },
-    borrarNorma: function (nid) { if (!confirm('¿Eliminar este documento de la biblioteca?')) return; var d = leer(); d.normas = (d.normas || []).filter(function (y) { return y.id !== nid; }); guardar(d); cerrarM(); pintar(); }
+    borrarNorma: function (nid) { if (!confirm('¿Eliminar este documento de la biblioteca?')) return; var d = leerE(); d.normas = (d.normas || []).filter(function (y) { return y.id !== nid; }); guardarE(d); cerrarM(); pintarEstandares(); }
   };
 
   // Alertas de Gestión Humana: soportes vencidos, por vencer y faltantes
-  if (typeof alertas === 'function') {
+  if (!LAB && typeof alertas === 'function') {
     var orig = alertas;
     alertas = function () {
       var l = orig(), d = leer();
@@ -275,7 +278,7 @@
       return l;
     };
   }
-  pintar();
+  if (LAB) pintarEstandares(); else pintar();
   if (location.hash === '#estandares') setTimeout(H.ui.irEstandares, 300); else if (location.hash === '#habilitacion') setTimeout(function () { verTab('habilitacion'); }, 300);
-  window.addEventListener('storage', function (e) { if (e.key === K || e.key === 'gh_empleados') pintar(); });
+  window.addEventListener('storage', function (e) { if (LAB) { if (e.key === KE) pintarEstandares(); } else if (e.key === K || e.key === 'gh_empleados') pintar(); });
 })();
