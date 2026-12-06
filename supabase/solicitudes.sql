@@ -84,3 +84,7 @@ language sql stable security definer set search_path = public as $$
                                   else 'gh' = any(public.mis_modulos('leer')) end)
     else false end)
 $$;
+
+-- Avisos por correo (función "avisos"): marca si ya se avisó a Gestión Humana
+alter table public.solicitudes add column if not exists avisado boolean not null default false;
+grant all on public.solicitudes to service_role;

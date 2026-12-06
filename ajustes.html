@@ -875,6 +875,7 @@
             <div class="form-group">
               <label>Correo de este módulo <span id="correoModNombre" style="display:none"></span></label>
               <input type="email" id="correoModulo" placeholder="area@drleofernandez.com" autocomplete="off" />
+              <div id="correoGHNota" style="display:none;font-size:12px;color:#8a7444;margin-top:6px">📥 A este correo llegan automáticamente las solicitudes de <b>permisos e incapacidades</b> del equipo (con la incapacidad adjunta).</div>
             </div>
             <div class="form-group" id="grpCorreoPrincipal">
               <label>Correo principal del sistema</label>
@@ -2527,6 +2528,7 @@
       document.getElementById('correoModulo').value = c[ESP] || '';
       document.getElementById('correoModulo').placeholder = CORREO_SUGERIDO[ESP] || 'area@drleofernandez.com';
       document.getElementById('correoPrincipal').value = c.principal || '';
+      document.getElementById('correoGHNota').style.display = ESP === 'gh' ? '' : 'none';
       // Solo el dueño cambia el correo principal
       const dueno = !window.esDuenoActual || esDuenoActual();
       document.getElementById('grpCorreoPrincipal').style.display = dueno ? '' : 'none';

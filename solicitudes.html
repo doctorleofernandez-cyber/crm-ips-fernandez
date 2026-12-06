@@ -192,12 +192,20 @@
         await Nube.archivos.subir(ruta, f);
         d.archivo = ruta; d.archivo_nombre = f.name.slice(0, 120);
       }
-      await api('POST', 'solicitudes', d, 'return=minimal');
+      const creada = await api('POST', 'solicitudes', d, 'return=representation');
       $('form').reset(); prepararForm();
-      toast(d.tipo === 'incapacidad' ? '✅ Incapacidad enviada. Recuerde entregar la física a Gestión Humana.' : '✅ Solicitud enviada. Gestión Humana le responderá aquí.');
+      const aviso = await avisarGH(creada && creada[0] && creada[0].id);
+      toast((d.tipo === 'incapacidad' ? '✅ Incapacidad enviada' : '✅ Solicitud enviada') + (aviso ? ' y avisada por correo a Gestión Humana.' : '.') + (d.tipo === 'incapacidad' ? ' Recuerde entregar la física.' : ''));
       await cargar(); vista('mias');
     } catch (e) { toast(mensajeError(e)); }
     $('btnEnviar').disabled = false; $('btnEnviar').textContent = 'Enviar solicitud';
+  }
+  // Aviso por correo a Gestión Humana (al correo de Ajustes de Gestión Humana)
+  function avisarGH(id) {
+    const ses = Nube.sesion() || {};
+    if (!id || !ses.access_token) return Promise.resolve(false);
+    return fetch(URL_SB + '/functions/v1/avisos', { method: 'POST', headers: { apikey: CLAVE_PUBLICA, Authorization: 'Bearer ' + ses.access_token, 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) })
+      .then(r => r.json()).then(j => !!(j && j.ok)).catch(() => false);
   }
   function prepararForm() {
     $('desde').value = $('hasta').value = hoyISO();
