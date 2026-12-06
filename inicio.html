@@ -81,21 +81,19 @@
     .modulo { -webkit-backdrop-filter: blur(12px) saturate(1.15); backdrop-filter: blur(12px) saturate(1.15); }
 
     /* Fotos de fondo (assets/fondos, Unsplash License) con un velo para que todo se lea bien */
-    body.f-seda #fondoCapa, body.f-oro #fondoCapa, body.f-marmol #fondoCapa { background-position: center; background-size: cover; background-repeat: no-repeat; }
+    body.f-seda #fondoCapa, body.f-perlas #fondoCapa{ background-position: center; background-size: cover; background-repeat: no-repeat; }
     body.f-seda #fondoCapa { background-image: url('assets/fondos/seda-champan.jpg'); }
-    body.f-oro #fondoCapa { background-image: url('assets/fondos/oro-liquido.jpg'); }
-    body.f-marmol #fondoCapa { background-image: url('assets/fondos/marmol-crema.jpg'); }
-    body.f-seda #fondoCapa::after, body.f-oro #fondoCapa::after, body.f-marmol #fondoCapa::after { content: ''; position: absolute; inset: 0; }
+    body.f-perlas #fondoCapa { background-image: url('assets/fondos/perlas-seda.jpg'); }
+    body.f-seda #fondoCapa::after, body.f-perlas #fondoCapa::after{ content: ''; position: absolute; inset: 0; }
     body.f-seda #fondoCapa::after { background: radial-gradient(ellipse 60% 45% at 50% 26%, rgba(255,251,242,0.85) 0%, rgba(255,251,242,0.4) 60%, rgba(255,251,242,0) 100%), linear-gradient(180deg, rgba(253,249,240,0.25), rgba(253,249,240,0.45)); }
-    body.f-oro #fondoCapa::after { background: radial-gradient(ellipse at 50% 28%, rgba(255,251,242,0.82) 0%, rgba(255,251,242,0.45) 45%, rgba(255,251,242,0.2) 100%); }
-    body.f-marmol #fondoCapa::after { background: radial-gradient(ellipse at 50% 30%, rgba(255,255,255,0.6), rgba(255,255,255,0.2) 70%); }
-    body.f-seda .modulo, body.f-oro .modulo, body.f-marmol .modulo { background: rgba(255,253,248,0.8); border-color: rgba(255,255,255,0.8); box-shadow: 0 10px 34px rgba(90,65,25,0.18); }
-    body.f-seda .modulo:hover, body.f-oro .modulo:hover, body.f-marmol .modulo:hover { background: rgba(255,253,248,0.94); }
-    body.f-seda .empresa-tit, body.f-oro .empresa-tit, body.f-marmol .empresa-tit { color: #6b5428; text-shadow: 0 1px 8px rgba(255,250,235,0.9); }
-    body.f-seda .header h1, body.f-oro .header h1, body.f-marmol .header h1 { text-shadow: 0 2px 14px rgba(255,250,235,0.95); }
+    body.f-perlas #fondoCapa::after { background: radial-gradient(ellipse 60% 45% at 50% 26%, rgba(255,251,242,0.82) 0%, rgba(255,251,242,0.35) 60%, rgba(255,251,242,0) 100%), linear-gradient(180deg, rgba(253,249,240,0.2), rgba(253,249,240,0.4)); }
+    body.f-seda .modulo, body.f-perlas .modulo{ background: rgba(255,253,248,0.8); border-color: rgba(255,255,255,0.8); box-shadow: 0 10px 34px rgba(90,65,25,0.18); }
+    body.f-seda .modulo:hover, body.f-perlas .modulo:hover{ background: rgba(255,253,248,0.94); }
+    body.f-seda .empresa-tit, body.f-perlas .empresa-tit{ color: #6b5428; text-shadow: 0 1px 8px rgba(255,250,235,0.9); }
+    body.f-seda .header h1, body.f-perlas .header h1{ text-shadow: 0 2px 14px rgba(255,250,235,0.95); }
 
     /* En modo oscuro las fotos se oscurecen */
-    html[data-theme="oscuro"] body.f-seda #fondoCapa, html[data-theme="oscuro"] body.f-oro #fondoCapa, html[data-theme="oscuro"] body.f-marmol #fondoCapa { filter: brightness(.3) sepia(.3); }
+    html[data-theme="oscuro"] body.f-seda #fondoCapa, html[data-theme="oscuro"] body.f-perlas #fondoCapa{ filter: brightness(.3) sepia(.3); }
     html[data-theme="oscuro"] .modulo { background: rgba(30,28,24,0.66) !important; border-color: rgba(214,181,108,0.22) !important; }
 
     /* Selector de fondo */
@@ -115,8 +113,7 @@
   <div class="fondo-pop" id="fondoPop">
     <div class="fp-t">Fondo del menú principal</div>
     <button type="button" class="fondo-op libre" data-f="seda" onclick="ponerFondo('seda')"><i style="background:url(assets/fondos/seda-champan.jpg) center/cover"></i>Seda champán</button>
-    <button type="button" class="fondo-op libre" data-f="oro" onclick="ponerFondo('oro')"><i style="background:url(assets/fondos/oro-liquido.jpg) center/cover"></i>Oro líquido</button>
-    <button type="button" class="fondo-op libre" data-f="marmol" onclick="ponerFondo('marmol')"><i style="background:url(assets/fondos/marmol-crema.jpg) center/cover"></i>Mármol crema y oro</button>
+    <button type="button" class="fondo-op libre" data-f="perlas" onclick="ponerFondo('perlas')"><i style="background:url(assets/fondos/perlas-seda.jpg) center/cover"></i>Perlas sobre seda</button>
     <button type="button" class="fondo-op libre" data-f="liso" onclick="ponerFondo('liso')"><i style="background:#faf9f6"></i>Liso (sin fondo)</button>
   </div>
   <div class="wrap">
@@ -207,8 +204,8 @@
   /* ════════ FONDO DEL MENÚ PRINCIPAL ════════
      Tres propuestas para escoger (se recuerda en este aparato: 'fondo_inicio'). */
   function ponerFondo(f) {
-    if (!/^(seda|oro|marmol|liso)$/.test(f)) f = 'seda';
-    document.body.classList.remove('f-seda', 'f-oro', 'f-marmol', 'f-liso');
+    if (!/^(seda|perlas|liso)$/.test(f)) f = 'seda';
+    document.body.classList.remove('f-seda', 'f-perlas', 'f-liso');
     document.body.classList.add('f-' + f);
     document.querySelectorAll('.fondo-op').forEach(b => b.classList.toggle('on', b.dataset.f === f));
     try { localStorage.setItem('fondo_inicio', f); } catch (e) {}
@@ -235,7 +232,7 @@
         var uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario');
         var users = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]');
         var u = users.filter(function (x) { return x.id === uid; })[0];
-        if (u) document.getElementById('saludo').textContent = 'Hola, ' + u.nombre + ' 👋';
+        if (u) { const h = Number(new Date().toLocaleString('en-US', { timeZone: 'America/Bogota', hour: 'numeric', hour12: false })) % 24; document.getElementById('saludo').textContent = (h >= 5 && h < 12 ? 'Buenos días' : h < 19 && h >= 12 ? 'Buenas tardes' : 'Buenas noches') + ', ' + u.nombre + ' 👋'; }
 
         // Mostrar cada módulo solo si el usuario tiene permiso
         if (u && u.permisos) {
@@ -282,6 +279,6 @@
       document.getElementById('fraseDia').textContent = FRASES_DIA[n % FRASES_DIA.length];
     })();
   </script>
-<script src="asistente.js?v=8"></script>
+<script src="asistente.js?v=9"></script>
 </body>
 </html>

@@ -61,6 +61,16 @@
     return '';
   }
 
+  // Buenos días / tardes / noches según la hora de Colombia
+  function franja() {
+    var h = Number(new Date().toLocaleString('en-US', { timeZone: 'America/Bogota', hour: 'numeric', hour12: false })) % 24;
+    return h >= 5 && h < 12 ? 'Buenos días' : h >= 12 && h < 19 ? 'Buenas tardes' : 'Buenas noches';
+  }
+  function saludo() {
+    var n = miNombre();
+    return franja() + (n ? ', ' + n : '') + '. ¿En qué le puedo ayudar hoy?';
+  }
+
   var modulo = null, mensajes = [], ocupado = false;
   var conversaciones = {};   // una conversación por módulo
 
@@ -72,7 +82,7 @@
     '#leoia-boton:hover{transform:scale(1.07)}',
     '#leoia-boton img{width:22px;height:auto;margin-left:2px}',
     '#leoia-boton .chispa{position:absolute;top:4px;right:6px;font-size:15px}',
-    '#leoia-boton .etiqueta{position:absolute;right:72px;white-space:nowrap;background:#fff;color:#8a7444;font:600 13px Inter,Arial,sans-serif;padding:7px 12px;border-radius:20px;box-shadow:0 4px 14px rgba(0,0,0,.12);opacity:0;pointer-events:none;transition:opacity .2s}',
+    '#leoia-boton .etiqueta{position:absolute;right:64px;white-space:normal;width:max-content;max-width:230px;text-align:left;line-height:1.35;background:#fff;color:#8a7444;font:600 13px Inter,Arial,sans-serif;padding:7px 12px;border-radius:20px;box-shadow:0 4px 14px rgba(0,0,0,.12);opacity:0;pointer-events:none;transition:opacity .2s}',
     '#leoia-boton:hover .etiqueta,#leoia-boton.saluda .etiqueta{opacity:1}',
     /* Estrellitas que salen del círculo y un brillo que late: invitan a hablar */
     '#leoia-boton{overflow:visible;animation:leoia-late 2.8s ease-in-out infinite}',
@@ -212,7 +222,7 @@
     caja.innerHTML = '';
     var u = (window.Nube && Nube.sesion && Nube.sesion()) || {};
     if (!mensajes.length) {
-      burbuja('m ia', '¡Hola' + (miNombre() ? ', ' + miNombre() : '') + '! Soy Leo IA ✨ Pregúnteme sobre ' + (NOMBRES[modulo] || 'este módulo') + ', escribiendo o hablando.');
+      burbuja('m ia', saludo() + ' ✨ Soy Leo IA: pregúnteme escribiendo o hablando.');
       var s = document.createElement('div'); s.className = 'sug';
       (SUGERENCIAS[modulo] || []).forEach(function (t) {
         var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = function () { preguntar(t); }; s.appendChild(b);
@@ -294,9 +304,11 @@
     if (modulo && !yaSaludo) {
       try { sessionStorage.setItem('leoia_saludo', '1'); } catch (e) {}
       var et = boton.querySelector('.etiqueta');
-      et.textContent = '¡Hola' + (miNombre() ? ', ' + miNombre() : '') + '! ¿En qué le ayudo? ✨';
+      et.textContent = saludo() + ' ✨';
       boton.classList.add('saluda');
-      setTimeout(function () { boton.classList.remove('saluda'); et.textContent = 'Pregúntele a Leo IA'; }, 7000);
+      setTimeout(function () { boton.classList.remove('saluda'); et.textContent = 'Pregúntele a Leo IA'; }, 9000);
+      // Lo dice en voz alta (si el navegador lo permite sin tocar la pantalla)
+      setTimeout(function () { try { hablar(saludo()); } catch (e) {} }, 900);
     }
     if (!modulo) panel.classList.remove('abierto');
     sub.textContent = modulo === 'todo' ? 'Asistente general' : (modulo ? 'Asistente de ' + NOMBRES[modulo] : '');
