@@ -42,43 +42,43 @@
   /* ── Estilos (crema y dorado, como la marca) ── */
   var css = document.createElement('style');
   css.textContent = [
-    '#leoia-boton{position:fixed;right:18px;bottom:18px;z-index:2147483000;width:62px;height:62px;border-radius:50%;border:0;cursor:pointer;padding:0;',
+    '#leoia-boton{position:fixed;right:18px;bottom:18px;z-index:2147483000;width:52px;height:52px;border-radius:50%;border:0;cursor:pointer;padding:0;',
     'background:radial-gradient(circle at 30% 25%,#fffaf0,#f3e6c9 70%);box-shadow:0 8px 24px rgba(138,116,68,.35),inset 0 0 0 2px #d9bd7a;display:none;align-items:center;justify-content:center;transition:transform .2s}',
     '#leoia-boton:hover{transform:scale(1.07)}',
-    '#leoia-boton img{width:26px;height:auto;margin-left:2px}',
+    '#leoia-boton img{width:22px;height:auto;margin-left:2px}',
     '#leoia-boton .chispa{position:absolute;top:4px;right:6px;font-size:15px}',
     '#leoia-boton .etiqueta{position:absolute;right:72px;white-space:nowrap;background:#fff;color:#8a7444;font:600 13px Inter,Arial,sans-serif;padding:7px 12px;border-radius:20px;box-shadow:0 4px 14px rgba(0,0,0,.12);opacity:0;pointer-events:none;transition:opacity .2s}',
     '#leoia-boton:hover .etiqueta{opacity:1}',
-    '#leoia-panel{position:fixed;right:18px;bottom:92px;z-index:2147483000;width:380px;max-width:calc(100vw - 32px);height:560px;max-height:calc(100vh - 120px);',
-    'background:#fff;border-radius:22px;box-shadow:0 18px 50px rgba(60,48,20,.28);display:none;flex-direction:column;overflow:hidden;font:15px/1.5 Inter,Arial,sans-serif;color:#2b2a26}',
+    '#leoia-panel{position:fixed;right:18px;bottom:80px;z-index:2147483000;width:320px;max-width:calc(100vw - 32px);height:440px;max-height:calc(100vh - 110px);',
+    'background:#fff;border-radius:22px;box-shadow:0 18px 50px rgba(60,48,20,.28);display:none;flex-direction:column;overflow:hidden;font:13.5px/1.45 Inter,Arial,sans-serif;color:#2b2a26}',
     '#leoia-panel.abierto{display:flex}',
-    '#leoia-panel .cab{padding:14px 16px;display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#fbf6ec,#f1e4cc);border-bottom:1px solid #eadcbf}',
-    '#leoia-panel .cab .avatar{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fffaf0,#f3e6c9 70%);box-shadow:inset 0 0 0 2px #d9bd7a;display:flex;align-items:center;justify-content:center;flex:none}',
-    '#leoia-panel .cab .avatar img{width:18px}',
-    '#leoia-panel .cab .nombre{font:700 17px "Playfair Display",Georgia,serif}',
-    '#leoia-panel .cab .sub{font-size:12px;color:#8a7444}',
+    '#leoia-panel .cab{padding:10px 12px;display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#fbf6ec,#f1e4cc);border-bottom:1px solid #eadcbf}',
+    '#leoia-panel .cab .avatar{width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fffaf0,#f3e6c9 70%);box-shadow:inset 0 0 0 2px #d9bd7a;display:flex;align-items:center;justify-content:center;flex:none}',
+    '#leoia-panel .cab .avatar img{width:14px}',
+    '#leoia-panel .cab .nombre{font:700 15px "Playfair Display",Georgia,serif}',
+    '#leoia-panel .cab .sub{font-size:11px;color:#8a7444}',
     '#leoia-panel .cab button{margin-left:auto;background:none;border:0;font-size:22px;color:#8a867c;cursor:pointer;line-height:1}',
-    '#leoia-panel .msjs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:#fdfcfa}',
-    '#leoia-panel .m{max-width:86%;padding:10px 13px;border-radius:16px;white-space:pre-wrap;word-wrap:break-word}',
+    '#leoia-panel .msjs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#fdfcfa}',
+    '#leoia-panel .m{max-width:88%;padding:8px 11px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}',
     '#leoia-panel .m.yo{align-self:flex-end;background:linear-gradient(135deg,#d9b96f,#b49a62);color:#fff;border-bottom-right-radius:5px}',
     '#leoia-panel .m.ia{align-self:flex-start;background:#fff;border:1px solid #eee5d3;border-bottom-left-radius:5px}',
     '#leoia-panel .m.error{background:#fbeeee;border-color:#efcaca;color:#8a3b3b}',
     '#leoia-panel .pensando{align-self:flex-start;color:#b49a62;font-size:13px}',
     '#leoia-panel .sug{display:flex;flex-wrap:wrap;gap:6px}',
-    '#leoia-panel .sug button{border:1px solid #e3d2a8;background:#fbf6ec;color:#8a7444;border-radius:16px;padding:6px 11px;font:13px Inter,Arial,sans-serif;cursor:pointer}',
-    '#leoia-panel form{display:flex;gap:8px;padding:12px;border-top:1px solid #eee5d3;background:#fff}',
-    '#leoia-panel textarea{flex:1;resize:none;border:1px solid #e3d2a8;border-radius:14px;padding:9px 12px;font:15px Inter,Arial,sans-serif;max-height:110px;outline:none}',
+    '#leoia-panel .sug button{border:1px solid #e3d2a8;background:#fbf6ec;color:#8a7444;border-radius:14px;padding:4px 9px;font:12px Inter,Arial,sans-serif;cursor:pointer}',
+    '#leoia-panel form{display:flex;gap:6px;padding:8px 10px;border-top:1px solid #eee5d3;background:#fff}',
+    '#leoia-panel textarea{flex:1;resize:none;border:1px solid #e3d2a8;border-radius:12px;padding:7px 10px;font:13.5px Inter,Arial,sans-serif;max-height:110px;outline:none}',
     '#leoia-panel textarea:focus{border-color:#b49a62}',
-    '#leoia-panel form button{border:0;border-radius:14px;padding:0 16px;background:linear-gradient(135deg,#d9b96f,#b49a62);color:#fff;font-weight:600;cursor:pointer}',
+    '#leoia-panel form button{border:0;border-radius:12px;padding:0 12px;font-size:13px;background:linear-gradient(135deg,#d9b96f,#b49a62);color:#fff;font-weight:600;cursor:pointer}',
     '#leoia-panel form button:disabled{opacity:.5;cursor:default}',
-    '#leoia-panel form .mic{background:#fbf6ec;color:#8a7444;border:1px solid #e3d2a8;padding:0 12px;font-size:18px}',
+    '#leoia-panel form .mic{background:#fbf6ec;color:#8a7444;border:1px solid #e3d2a8;padding:0 9px;font-size:15px}',
     '#leoia-panel form .mic.oyendo{background:#c97878;color:#fff;border-color:#c97878;animation:leoiaLatido 1s infinite}',
     '@keyframes leoiaLatido{50%{opacity:.6}}',
-    '#leoia-panel .cab .voz{font-size:18px;margin-left:auto}',
+    '#leoia-panel .cab .voz{font-size:15px;margin-left:auto}',
     '#leoia-panel .cab .voz + button{margin-left:6px}',
-    '#leoia-panel .hablar-grande{align-self:center;margin-top:auto;width:110px;height:110px;border-radius:50%;border:0;cursor:pointer;font-size:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;background:radial-gradient(circle at 30% 25%,#e6c97f,#b49a62);box-shadow:0 10px 26px rgba(180,154,98,.45)}',
-    '#leoia-panel .hablar-grande span{font:600 12px Inter,Arial,sans-serif}',
-    '#leoia-panel .pie{font-size:11px;color:#a5a094;text-align:center;padding:0 12px 10px;background:#fff}',
+    '#leoia-panel .hablar-grande{align-self:center;margin-top:auto;width:78px;height:78px;border-radius:50%;border:0;cursor:pointer;font-size:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;background:radial-gradient(circle at 30% 25%,#e6c97f,#b49a62);box-shadow:0 10px 26px rgba(180,154,98,.45)}',
+    '#leoia-panel .hablar-grande span{font:600 10px Inter,Arial,sans-serif}',
+    '#leoia-panel .pie{font-size:10px;color:#a5a094;text-align:center;padding:0 10px 7px;background:#fff}',
     '@media (max-width:520px){#leoia-panel{right:8px;left:8px;width:auto;max-width:none;bottom:84px;height:calc(100vh - 110px)}#leoia-boton{right:12px;bottom:12px}}'
   ].join('');
   document.head.appendChild(css);
@@ -177,7 +177,7 @@
     caja.innerHTML = '';
     var u = (window.Nube && Nube.sesion && Nube.sesion()) || {};
     if (!mensajes.length) {
-      burbuja('m ia', '¡Hola! Soy Leo IA ✨\nPregúnteme lo que necesite sobre ' + (NOMBRES[modulo] || 'este módulo') + ', escribiendo o hablando. Reviso los datos y le respondo en voz alta.');
+      burbuja('m ia', '¡Hola! Soy Leo IA ✨ Pregúnteme sobre ' + (NOMBRES[modulo] || 'este módulo') + ', escribiendo o hablando.');
       var s = document.createElement('div'); s.className = 'sug';
       (SUGERENCIAS[modulo] || []).forEach(function (t) {
         var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = function () { preguntar(t); }; s.appendChild(b);
@@ -185,7 +185,7 @@
       caja.appendChild(s);
       if (Reconocer) {
         var g = document.createElement('button'); g.type = 'button'; g.className = 'hablar-grande';
-        g.innerHTML = '🎤<span>Toque y hable</span>'; g.onclick = function () { escuchar(); };
+        g.innerHTML = '🎤<span>Hable</span>'; g.onclick = function () { escuchar(); };
         caja.appendChild(g);
       }
     }
