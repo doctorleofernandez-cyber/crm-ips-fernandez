@@ -355,6 +355,10 @@
     .aud-observada { background: rgba(212,168,90,0.18); color: #a8741c; }
     .aud-rechazada { background: rgba(192,57,43,0.12); color: #c0392b; }
     .aud-cerrado   { background: rgba(0,0,0,0.06); color: #6b675e; }
+    .aud-sin       { background: rgba(180,154,98,0.12); color: #8a7444; }
+    .aud-obs { font-size: 11px; color: #8a6420; margin-top: 4px; max-width: 220px; line-height: 1.35; white-space: normal; }
+    .aud-btn { margin-top: 5px; border: 1px solid rgba(180,154,98,0.5); background: #fffaf0; color: #8a7444; border-radius: 8px; padding: 3px 9px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .aviso-conta { background: #fff6e0; border: 1px solid #ecd59a; color: #7a5a14; border-radius: 12px; padding: 11px 14px; font-size: 13px; margin: 0 0 12px; cursor: pointer; }
 
     /* Acciones */
     .td-actions { display: flex; gap: 6px; opacity: 0; transition: opacity 0.15s; }
@@ -814,6 +818,7 @@
       </div>
     </div>
 
+    <div id="avisoConta" class="aviso-conta" style="display:none" onclick="verPorCorregir()"></div>
     <!-- Tabla -->
     <div class="table-wrap">
       <div class="table-scroll">
@@ -827,7 +832,7 @@
               <th>Concepto</th>
               <th>Valor</th>
               <th>Estado</th>
-              <th>Revisado</th>
+              <th title="Revisión interna de Facturación (la de Contabilidad aparece en Estado)">Verificada</th>
               <th></th>
             </tr>
           </thead>
@@ -1001,10 +1006,34 @@
     // ── CONTABILIDAD: solo lee la revisión ('con_auditoria') y los meses cerrados ('con_cierres') ──
     function conLeer(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
     function conMesCerrado(fecha) { const c = conLeer('con_cierres')[EMP + ':' + String(fecha || '').slice(0, 7)]; return !!(c && c.cerrado); }
-    function conChips(f) {
-      const a = conLeer('con_auditoria')[EMP + ':' + f.id], t = { aprobada: 'Aprobada', observada: 'Observada', rechazada: 'Rechazada' }[a && a.estado];
-      return (t ? `<span class="aud-chip aud-${a.estado}" title="Revisión de Contabilidad">${t}</span> ` : '') + (conMesCerrado(f.fecha) ? '<span class="aud-chip aud-cerrado" title="Mes cerrado por Contabilidad">🔒 Mes cerrado</span>' : '');
+    // ¿Contabilidad la devolvió (observada o rechazada) y Facturación aún no la corrige?
+    function conPorCorregir(f, A) {
+      const a = (A || conLeer('con_auditoria'))[EMP + ':' + f.id];
+      return !!(a && (a.estado === 'observada' || a.estado === 'rechazada') && !(f.corregida && f.corregida > a.fecha));
     }
+    function conChips(f) {
+      const a = conLeer('con_auditoria')[EMP + ':' + f.id], t = { aprobada: '✓ Contabilidad: aprobada', observada: '◐ Contabilidad: observada', rechazada: '✕ Contabilidad: rechazada' }[a && a.estado];
+      let h = '';
+      if (!a || !t) h += '<span class="aud-chip aud-sin" title="Contabilidad todavía no la revisa">⏳ Por revisar en Contabilidad</span> ';
+      else if (f.corregida && f.corregida > a.fecha) h += '<span class="aud-chip aud-sin" title="Corregida, Contabilidad la revisa de nuevo">🔁 Corregida · en revisión</span> ';
+      else {
+        h += `<span class="aud-chip aud-${a.estado}" title="Revisión de Contabilidad">${t}</span> `;
+        if (a.estado !== 'aprobada') h += `<div class="aud-obs">💬 ${escAud(a.comentario || 'Sin comentario')}${a.por ? ' — ' + escAud(a.por) : ''}</div><button class="aud-btn" onclick="event.stopPropagation();yaCorregi('${f.id}')">✔ Ya corregí</button> `;
+      }
+      return h + (conMesCerrado(f.fecha) ? '<span class="aud-chip aud-cerrado" title="Mes cerrado por Contabilidad">🔒 Mes cerrado</span>' : '');
+    }
+    function escAud(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
+    // Facturación avisa que ya corrigió: Contabilidad la ve como "Corregida, revisar de nuevo"
+    function yaCorregi(id) {
+      const f = facturas.find(x => x.id === id); if (!f) return;
+      if (conMesCerrado(f.fecha)) { avisoFlotante(AVISO_CERRADO); return; }
+      if (!confirm('¿Ya hizo la corrección que pidió Contabilidad? La factura vuelve a Contabilidad para revisarla de nuevo.')) return;
+      f.corregida = new Date().toISOString();
+      localStorage.setItem(K_PROV, JSON.stringify(facturas));
+      renderTabla(); avisoFlotante('🔁 Enviada a Contabilidad para revisar de nuevo');
+    }
+    function verPorCorregir() { soloPorCorregir = !soloPorCorregir; paginaActual = 1; renderTabla(); }
+    let soloPorCorregir = false;
     const AVISO_CERRADO = '🔒 El mes está cerrado por Contabilidad. Pida que lo reabran para cambiar esta factura.';
     let filtroEstado = '';
     let editandoId = null;
@@ -1066,6 +1095,7 @@
     function facturasFiltradas() {
       const q = document.getElementById('searchInput').value.toLowerCase();
       return facturas.filter(f => {
+        if (soloPorCorregir) return conPorCorregir(f);
         if (!enPeriodo(f.fecha)) return false;
         const matchEstado = !filtroEstado || f.estado === filtroEstado;
         const matchSearch = !q ||
@@ -1076,7 +1106,15 @@
       });
     }
 
+    function pintarAvisoConta() {
+      const el = document.getElementById('avisoConta'); if (!el) return;
+      const A = conLeer('con_auditoria'), n = facturas.filter(f => conPorCorregir(f, A)).length;
+      if (!n && !soloPorCorregir) { el.style.display = 'none'; return; }
+      el.style.display = '';
+      el.innerHTML = soloPorCorregir ? '← Ver todas las facturas' : `📝 <b>Contabilidad devolvió ${n} factura${n > 1 ? 's' : ''}</b> con observaciones. Toque aquí para verla${n > 1 ? 's' : ''}, corríjala${n > 1 ? 's' : ''} y marque <b>“✔ Ya corregí”</b>.`;
+    }
     function renderTabla() {
+      pintarAvisoConta();
       const lista = facturasFiltradas();
       const total = lista.length;
       const inicio = (paginaActual - 1) * POR_PAGINA;
@@ -1223,6 +1261,7 @@
         estado:      document.getElementById('fEstado').value,
       };
       if (conMesCerrado(factura.fecha)) { avisoFlotante(AVISO_CERRADO); return; }
+      if (editandoId) { const ant = facturas.find(f => f.id === editandoId); if (ant) { if (ant.revisado) factura.revisado = ant.revisado; if (ant.corregida) factura.corregida = ant.corregida; if (conPorCorregir(ant)) factura.corregida = new Date().toISOString(); } }
 
       const anterior = editandoId ? facturas.find(f => f.id === editandoId) : null;
       const vencidasAntes = facturas.filter(f => f.estado === 'vencido').length;

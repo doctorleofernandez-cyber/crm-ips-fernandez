@@ -112,6 +112,8 @@
     /* Chips de estado */
     .est { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 11px; white-space: nowrap; }
     .a-sin  { background: rgba(0,0,0,0.06); color: #6b675e; }
+    .a-corregida { background: rgba(70,120,190,0.12); color: #3a6aa8; }
+    .aviso-pend { background: #fff6e0; border: 1px solid #ecd59a; color: #7a5a14; border-radius: 12px; padding: 11px 14px; font-size: 13px; margin: 0 0 12px; cursor: pointer; }
     .a-aprobada  { background: rgba(79,157,79,0.12); color: #3f8a3f; }
     .a-observada { background: rgba(212,168,90,0.18); color: #a8741c; }
     .a-rechazada { background: rgba(192,57,43,0.12); color: #c0392b; }
@@ -391,6 +393,7 @@
 
     <!-- ═══ BANDEJA DE AUDITORÍA ═══ -->
     <section id="tabBandeja">
+      <div id="avisoPend" class="aviso-pend" style="display:none" onclick="verPendientes()"></div>
       <div class="panel">
         <div class="panel-head">
           <div>
@@ -711,8 +714,8 @@
   const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
   const MESES_LARGO = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   const EMPRESA = { ips: 'IPS Fernández O&M', lab: 'Leo Fernández NU SAS' };
-  const AUD_LBL = { sin: 'Sin revisar', aprobada: '✓ Aprobada', observada: '◐ Con observaciones', rechazada: '✕ Rechazada' };
-  const AUD_TXT = { sin: 'Sin revisar', aprobada: 'Aprobada', observada: 'Con observaciones', rechazada: 'Rechazada' };
+  const AUD_LBL = { corregida: '🔁 Corregida · revisar de nuevo', sin: 'Sin revisar', aprobada: '✓ Aprobada', observada: '◐ Con observaciones', rechazada: '✕ Rechazada' };
+  const AUD_TXT = { corregida: 'Corregida, por revisar de nuevo', sin: 'Sin revisar', aprobada: 'Aprobada', observada: 'Con observaciones', rechazada: 'Rechazada' };
   const CHECKS = [
     ['soporte', 'Soporte recibido (factura física o electrónica)'],
     ['datos', 'Datos del proveedor o cliente completos (NIT o documento)'],
@@ -806,7 +809,23 @@
   const etiquetaPeriodo = () => mes < 0 ? 'Año ' + anio : MESES_LARGO[mes] + ' ' + anio;
   const auditorias = () => leer(K_AUD, {}) || {};
   const cierres = () => leer(K_CIE, {}) || {};
-  const estadoAud = (f, A) => ((A || auditorias())[f.key] || {}).estado || 'sin';
+  const estadoAud = (f, A) => {
+    const a = (A || auditorias())[f.key] || {}, e = a.estado || 'sin';
+    // Facturación marcó "Ya corregí" después de la revisión: vuelve a la bandeja
+    if ((e === 'observada' || e === 'rechazada') && f.raw && f.raw.corregida && f.raw.corregida > a.fecha) return 'corregida';
+    return e;
+  };
+  const porRevisar = (e) => e === 'sin' || e === 'corregida';
+  let soloPend = false;
+  function verPendientes() { soloPend = !soloPend; render(); }
+  function pintarAvisoPend() {
+    const el = document.getElementById('avisoPend'); if (!el) return;
+    const A = auditorias(), l = facturasDe(emp).filter(f => !f.anulada && porRevisar(estadoAud(f, A)));
+    const nc = l.filter(f => estadoAud(f, A) === 'corregida').length;
+    if (!l.length && !soloPend) { el.style.display = 'none'; return; }
+    el.style.display = '';
+    el.innerHTML = soloPend ? '← Volver al período' : `📥 <b>${l.length} factura${l.length > 1 ? 's' : ''} de Facturación esperando su revisión</b>${nc ? ` (${nc} ya corregida${nc > 1 ? 's' : ''} por Facturación)` : ''}, de todos los meses. <u>Ver todas</u>`;
+  }
   const mesCerrado = (f, C) => { const c = (C || cierres())[f.emp + ':' + mesDe(f)]; return !!(c && c.cerrado); };
 
   /* ── Alertas automáticas ── */
@@ -888,7 +907,7 @@
   function renderKPIs() {
     const A = auditorias(), lista = facturasDe(emp).filter(f => !f.anulada && enPeriodo(f));
     const n = (e) => lista.filter(f => estadoAud(f, A) === e).length;
-    document.getElementById('kSin').textContent = n('sin');
+    document.getElementById('kSin').textContent = n('sin') + n('corregida');
     document.getElementById('kOk').textContent = n('aprobada');
     document.getElementById('kObs').textContent = n('observada');
     document.getElementById('kRech').textContent = n('rechazada');
@@ -900,15 +919,18 @@
   /* ── Bandeja ── */
   function bandejaLista() {
     const A = auditorias(), q = norm(document.getElementById('buscar').value);
+    if (soloPend) return facturasDe(emp).filter(f => !f.anulada && porRevisar(estadoAud(f, A))).sort((a, b) => (a.fecha > b.fecha ? 1 : -1));
     return facturasDe(emp).filter(enPeriodo)
-      .filter(f => !filtroAud || estadoAud(f, A) === filtroAud)
+      .filter(f => !filtroAud || estadoAud(f, A) === filtroAud || (filtroAud === 'sin' && estadoAud(f, A) === 'corregida'))
       .filter(f => !q || norm([f.numero, f.tercero, f.doc, f.concepto].join(' ')).includes(q))
       .sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : 0));
   }
   function renderBandeja() {
+    pintarAvisoPend();
     const A = auditorias(), C = cierres(), lista = bandejaLista();
     const nAl = {}; alertasDe(emp).forEach(a => nAl[a.f.key] = (nAl[a.f.key] || 0) + 1);
     document.getElementById('bandejaTit').textContent = (emp === 'ips' ? 'Facturas de la clínica' : 'Facturas del laboratorio') + ' (proveedores y ventas) — ' + etiquetaPeriodo();
+    if (soloPend) document.getElementById('bandejaTit').textContent = (emp === 'ips' ? 'Facturas de la clínica' : 'Facturas del laboratorio') + ' — pendientes por revisar (todos los meses)';
     document.getElementById('thTercero').textContent = 'Proveedor / cliente';
     const tb = document.getElementById('bandejaBody');
     if (!lista.length) { tb.innerHTML = `<tr><td colspan="7" class="empty">No hay facturas ${filtroAud || document.getElementById('buscar').value ? 'con ese filtro' : 'registradas en Facturación'} para ${etiquetaPeriodo().toLowerCase()}.</td></tr>`; return; }
@@ -977,7 +999,7 @@
     A[revKey] = { estado, checks, comentario, por, fecha: ahora, historial: (antes.historial || []).concat([{ estado, comentario, por, fecha: ahora, checks: marcados }]) };
     escribir(K_AUD, A);
     cerrar('ovRev'); render();
-    const pend = facturasDe(f.emp).filter(x => !x.anulada && enPeriodo(x) && estadoAud(x, A) === 'sin').length;
+    const pend = facturasDe(f.emp).filter(x => !x.anulada && enPeriodo(x) && porRevisar(estadoAud(x, A))).length;
     if (window.Animo) { if (!pend && estado === 'aprobada') Animo.celebrar({ emoji: '✅', titulo: '¡Período revisado!', sub: 'No quedan facturas por revisar en ' + etiquetaPeriodo().toLowerCase() }); else Animo.clic(); }
     aviso('Revisión guardada: ' + AUD_TXT[estado]);
   }

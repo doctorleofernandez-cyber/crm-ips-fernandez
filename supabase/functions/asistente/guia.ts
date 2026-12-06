@@ -319,4 +319,11 @@ PERMISOS E INCAPACIDADES (módulo para TODOS los usuarios)
 - Para reportar una incapacidad: "➕ Nueva solicitud" → "Incapacidad médica" → fechas → adjunte la foto o el PDF → "Enviar solicitud". IMPORTANTE: subirla no reemplaza el documento físico; la incapacidad original se entrega a Gestión Humana.
 - En "📋 Mis solicitudes" cada persona ve solo las suyas, su estado (pendiente, aprobada, rechazada) y la respuesta; mientras esté pendiente la puede cancelar.
 - Gestión Humana y el Dr. Leo revisan en "✅ Por revisar" (o desde Gestión Humana → "📥 Solicitudes del equipo"): Aprobar, Rechazar (con motivo), ver la incapacidad y marcar "Recibí la incapacidad física". El filtro "Falta la física" muestra quién no la ha entregado. Al aprobar una solicitud por días, queda anotada en Gestión Humana → Vacaciones y ausencias si el empleado está registrado con el mismo correo.
+
+
+FACTURACIÓN ↔ CONTABILIDAD (flujo de revisión de facturas)
+- Paso 1, Facturación: registra cada factura de proveedor. En la columna Estado aparece "⏳ Por revisar en Contabilidad" hasta que Contabilidad la revise. La casilla "Verificada" es solo la revisión interna de Facturación.
+- Paso 2, Contabilidad → Auditoría de facturas: arriba sale "📥 N facturas de Facturación esperando su revisión" (de todos los meses); al tocarlo muestra todas las pendientes. "Revisar" abre la lista de chequeo y la decisión: Aprobada, Con observaciones o Rechazada (el comentario es obligatorio si no se aprueba).
+- Paso 3, Facturación: las devueltas muestran "◐ Contabilidad: observada" o "✕ rechazada" con el comentario, y un aviso arriba "Contabilidad devolvió N facturas". Se corrige la factura (editarla la marca sola como corregida) o se toca "✔ Ya corregí".
+- Paso 4, Contabilidad: la factura vuelve a la bandeja como "🔁 Corregida · revisar de nuevo" y cuenta en "Por revisar". Cuando todo el mes está aprobado, se cierra el mes en "Cierre de mes" (con el mes cerrado, Facturación ya no puede cambiar esas facturas).
 `;
