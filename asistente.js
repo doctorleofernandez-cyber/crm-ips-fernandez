@@ -84,7 +84,7 @@
     ,'body.leoia-menu #leoia-boton{bottom:66px}body.leoia-menu #leoia-panel{bottom:128px;max-height:calc(100vh - 150px)}'
   ].join('');
   document.head.appendChild(css);
-  if (!document.getElementById('marco') && /(^|\/)inicio\.html$/.test(location.pathname)) document.body.classList.add('leoia-menu');   // encima del botón «🎨 Fondo»
+  if (document.querySelector('.fondo-btn')) document.body.classList.add('leoia-menu');   // encima del botón «🎨 Fondo»
 
   /* ── Botón y panel ── */
   var boton = document.createElement('button');
@@ -248,7 +248,7 @@
   function revisarModulo() {
     var marco = document.getElementById('marco'), pagina = '';
     if (marco) { try { pagina = marco.contentWindow.location.pathname.split('/').pop(); } catch (e) {} }
-    var enMenu = !marco && /(^|\/)inicio\.html$/.test(location.pathname);   // menú principal: todos los módulos
+    var enMenu = !marco;   // fuera del marco = menú principal (inicio.html)   // menú principal: todos los módulos
     var nuevo = (SOLO_DUENO && !esDueno()) ? null : (enMenu ? 'todo' : (PAGINAS[pagina] || null));
     if (nuevo === modulo) return;
     if (modulo) conversaciones[modulo] = mensajes;
