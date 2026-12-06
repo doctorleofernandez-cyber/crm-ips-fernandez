@@ -311,6 +311,9 @@ Todo lo de esta parte quedó **subido y publicado**.
   - Crear el **CNAME «www»** → doctorleofernandez-cyber.github.io.
 - Cuando el Dr. diga **«listo»**, Claude comprueba el dominio, lo conecta con https, actualiza el inicio de sesión (Supabase) y los enlaces de los correos automáticos. La dirección actual sigue sirviendo mientras tanto.
 
+### ⏳ Pendiente para mañana: mejorar la voz de Leo IA
+- Hoy habla con la voz del teléfono o computador. La función ya está lista para una voz natural colombiana (Azure, plan gratuito F0, voz «Gonzalo»). Falta crear la cuenta gratuita de Azure y guardar su llave en Supabase.
+
 ### Otros pendientes del Dr. Leo
 - Borrar las dos llaves temporales de Supabase **mañana, al terminar el dominio** (se dejan hasta entonces porque se necesitan).
 - Crear los usuarios reales: CEO, Gerente general y profesionales.
