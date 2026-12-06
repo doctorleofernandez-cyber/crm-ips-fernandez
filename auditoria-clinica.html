@@ -78,6 +78,14 @@
     .m-sec { font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: #8a7444; font-weight: 700; margin: 18px 0 8px; }
     .crit { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid rgba(180,154,98,0.12); font-size: 13px; }
     .crit .norma { font-size: 11px; color: #9a917f; }
+    .crit .nota { grid-column: 1 / -1; border: 1px dashed rgba(180,154,98,0.35); border-radius: 8px; padding: 6px 9px; font: 12.5px Inter, sans-serif; background: #fffdf8; }
+    .crit.critico { background: #fffaf6; }
+    .tag-crit { background: #f6e1de; color: #a5372b; border-radius: 8px; padding: 1px 7px; font-size: 10.5px; font-weight: 700; }
+    .sec-crit { margin-top: 14px; padding: 7px 10px; background: #f6f1e4; border-radius: 8px; font-weight: 700; font-size: 12.5px; color: #6b5428; }
+    .sec-crit small { display: block; font-weight: 500; color: #9a8a68; font-size: 11px; }
+    .alertas-dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 6px; }
+    .alr { display: flex; gap: 8px; align-items: flex-start; border: 1px solid rgba(180,154,98,0.25); border-radius: 9px; padding: 7px 9px; font-size: 12.5px; cursor: pointer; }
+    .alr small { display: block; color: #9a8a68; font-size: 11px; }
     .opc { display: flex; gap: 4px; }
     .opc label { border: 1px solid rgba(180,154,98,0.35); border-radius: 8px; padding: 5px 8px; font-size: 11.5px; cursor: pointer; white-space: nowrap; color: #6b675e; }
     .opc input { display: none; }
@@ -170,13 +178,15 @@
       <div><label>Profesional</label><select id="aProf" onchange="pintarCriterios()"></select></div>
       <div><label>Tipo de auditoría</label><select id="aTipo" onchange="pintarCriterios()"></select></div>
       <div><label>Fecha</label><input type="date" id="aFecha"></div>
-      <div><label>N° de historia o caso auditado</label><input id="aCaso" placeholder="Ej: HC 1234 (sin nombre del paciente)"></div>
+      <div><label>N° de historia / ID del paciente en Dentalink</label><input id="aCaso" placeholder="Ej: ID 299 (sin nombre del paciente)"></div>
     </div>
+    <div class="t-peq" style="margin-top:8px">Marque cada casilla: <b>Cumple</b>, <b>No cumple</b> o <b>No aplica</b>, y escriba la observación si hace falta. Calificación = cumple ÷ (cumple + no cumple). Los criterios <b>⚠ Críticos</b> incumplidos dejan el resultado en rojo.</div>
     <div class="m-sec" id="aCritTit">Criterios</div>
     <div id="aCrit"></div>
-    <div class="m-sec">Hallazgos y observaciones</div>
+    <div id="aAlertasBox"><div class="m-sec">Alertas automáticas encontradas en Dentalink</div><div class="t-peq" style="margin-bottom:6px">Marque las que encontró en esta historia (no cambian la calificación; quedan en el informe).</div><div id="aAlertas" class="alertas-dl"></div></div>
+    <div class="m-sec">Hallazgos generales de la historia</div>
     <textarea id="aObs" placeholder="Qué encontró, fortalezas y oportunidades de mejora"></textarea>
-    <div class="puntaje"><div>Calificación: <b id="aPuntaje">—</b> <span id="aSem"></span></div>
+    <div class="puntaje"><div>Calificación: <b id="aPuntaje">—</b> <span id="aSem"></span> <span class="t-peq" id="aProg"></span></div>
       <div style="display:flex;gap:8px"><button type="button" class="btn sec" onclick="cerrar('ovAud')">Cancelar</button><button type="button" class="btn accion" id="aGuardar" onclick="guardarAuditoria()">Guardar auditoría</button></div></div>
   </div></div>
 
@@ -229,20 +239,49 @@ const PROFESIONALES_DE = ['odontologo', 'especialista', 'higienista'];   // quie
 
 // Criterios: [id, texto, norma o referencia, a quién aplica]
 const TIPOS = {
-  historia: { nombre: 'Historia clínica', roles: PROFESIONALES_DE, criterios: [
-    ['hc1', 'Identificación completa del paciente', 'Res. 1995/1999'],
-    ['hc2', 'Motivo de consulta y enfermedad actual', 'Res. 1995/1999'],
-    ['hc3', 'Antecedentes médicos y odontológicos (alergias, medicamentos, enfermedades)', 'Res. 1995/1999'],
-    ['hc4', 'Examen extraoral e intraoral (estomatológico) registrado', 'Res. 1995/1999'],
-    ['hc5', 'Odontograma inicial completo y actualizado', 'Res. 1995/1999'],
-    ['hc6', 'Diagnóstico con código CIE-10', 'Res. 1995/1999'],
-    ['hc7', 'Plan de tratamiento registrado y aceptado por el paciente', 'Res. 1995/1999'],
-    ['hc8', 'Consentimiento informado firmado para el procedimiento', 'Res. 1995/1999 · Ley 23/1981'],
-    ['hc9', 'Evolución de cada cita (fecha, procedimiento, materiales, anestesia)', 'Res. 1995/1999'],
-    ['hc10', 'Ayudas diagnósticas (radiografías) registradas e interpretadas', 'Res. 1995/1999'],
-    ['hc11', 'Registro legible, sin enmendaduras, con firma y registro del profesional', 'Res. 1995/1999'],
-    ['hc12', 'Indicaciones y recomendaciones dadas al paciente', 'Res. 1995/1999'],
-    ['hc13', 'Remisiones e interconsultas registradas cuando aplican', 'Res. 1995/1999']] },
+  historia: { nombre: 'Historia clínica', roles: PROFESIONALES_DE, escala: 'cnc', criterios: [
+    ['h01', "Campos obligatorios de identificación completos (documento, fecha de nacimiento, EPS, dirección, teléfono, ocupación)", "A. Identificación", null, false],
+    ['h02', "En menores de 18: acudiente con nombre, documento, teléfono y parentesco", "A. Identificación", null, false],
+    ['h03', "Motivo de consulta en palabras del paciente y vigente para el tratamiento actual", "B. Anamnesis", null, false],
+    ['h04', "Enfermedad actual registrada", "B. Anamnesis", null, false],
+    ['h05', "Antecedentes médicos, alergias, medicamentos, hábitos, antecedentes odontológicos y familiares diligenciados", "B. Anamnesis", null, false],
+    ['h06', "Anamnesis actualizada en los últimos 12 meses o al iniciar un plan nuevo", "B. Anamnesis", null, false],
+    ['h07', "Odontograma inicial registrado antes del primer procedimiento", "C. Examen y diagnóstico", null, false],
+    ['h08', "Odontograma actualizado según lo realizado", "C. Examen y diagnóstico", null, false],
+    ['h09', "Índice de placa o periodontograma cuando el caso lo exige", "C. Examen y diagnóstico", null, false],
+    ['h10', "Diagnóstico CIE-10 coherente con los hallazgos", "C. Examen y diagnóstico", null, false],
+    ['h11', "Ayudas diagnósticas cargadas, con título y fecha", "C. Examen y diagnóstico", null, false],
+    ['h12', "Existe plan de tratamiento", "D. Plan de tratamiento", null, false],
+    ['h13', "Plan coherente con el diagnóstico", "D. Plan de tratamiento", null, false],
+    ['h14', "Presupuesto aceptado por el paciente", "D. Plan de tratamiento", null, false],
+    ['h15', "Alternativas y pronóstico registrados", "D. Plan de tratamiento", null, false],
+    ['h16', "Un consentimiento por cada procedimiento que lo requiere", "E. Consentimiento informado", null, true],
+    ['h17', "Fecha de firma anterior o igual a la primera acción del tratamiento", "E. Consentimiento informado", null, true],
+    ['h18', "Firma del profesional", "E. Consentimiento informado", null, true],
+    ['h19', "Firma del paciente", "E. Consentimiento informado", null, true],
+    ['h20', "En menores, firma del representante legal", "E. Consentimiento informado", null, true],
+    ['h21', "Autorización de uso de imágenes si hay fotos para publicidad", "E. Consentimiento informado", null, true],
+    ['h22', "Contratos (p. ej. ortodoncia) firmados por ambas partes", "E. Consentimiento informado", null, true],
+    ['h23', "Una evolución por cada cita atendida", "F. Evoluciones", null, false],
+    ['h24', "Evolución escrita el mismo día de la atención", "F. Evoluciones", null, false],
+    ['h25', "Diagnóstico CIE-10 y procedimiento CUPS en cada evolución", "F. Evoluciones", null, false],
+    ['h26', "Diente y superficie tratados", "F. Evoluciones", null, false],
+    ['h27', "Anestesia y dosis cuando aplica", "F. Evoluciones", null, false],
+    ['h28', "Materiales utilizados", "F. Evoluciones", null, false],
+    ['h29', "Lotes de esterilización", "F. Evoluciones", null, false],
+    ['h30', "Indicaciones al paciente y próximo control", "F. Evoluciones", null, false],
+    ['h31', "Firmas del profesional y del paciente", "F. Evoluciones", null, false],
+    ['h32', "Sin copiar y pegar (texto distinto a la nota anterior; la edad coincide con la fecha de nacimiento)", "F. Evoluciones", null, false],
+    ['h33', "Sin evoluciones duplicadas en el mismo minuto", "F. Evoluciones", null, false],
+    ['h34', "Sin abreviaturas no aprobadas", "F. Evoluciones", null, false],
+    ['h35', "Medicamento en denominación genérica, con dosis, vía, frecuencia y duración", "G. Prescripción", null, false],
+    ['h36', "Prescripción coherente con alergias y medicamentos del paciente", "G. Prescripción", null, false],
+    ['h37', "Alertas médicas visibles y actualizadas", "H. Seguridad del paciente", null, false],
+    ['h38', "Eventos adversos registrados", "H. Seguridad del paciente", null, false],
+    ['h39', "Remisiones e interconsultas documentadas", "H. Seguridad del paciente", null, false],
+    ['h40', "Motivo → diagnóstico → odontograma → plan → consentimiento → CUPS → evolución cuentan la misma historia", "I. Coherencia global", null, false],
+    ['h41', "Lo cobrado coincide con lo evolucionado", "I. Coherencia global", null, false],
+    ['h42', "Sin planes en 0 % o sin cita futura por más de 60 días", "I. Coherencia global", null, false]] },
   guias: { nombre: 'Adherencia a guías y protocolos clínicos', roles: ['odontologo', 'especialista', 'higienista', 'auxiliar'], criterios: [
     ['gp1', 'Sigue el protocolo o guía de práctica clínica de la IPS para el procedimiento', 'Res. 3100/2019 · procesos prioritarios', ['odontologo', 'especialista', 'higienista']],
     ['gp2', 'Técnica y dosis de anestesia registradas', 'Protocolo IPS', ['odontologo', 'especialista']],
@@ -284,6 +323,20 @@ const TIPOS = {
     ['hu5', 'Sin quejas o reclamos (PQRS) atribuibles en el período', 'Sistema de información al usuario']] },
   especialidad: { nombre: 'Criterios de la especialidad', roles: ['especialista'], criterios: [] }
 };
+const HC_ANTERIOR = [
+    ['hc1', 'Identificación completa del paciente', 'Res. 1995/1999'],
+    ['hc2', 'Motivo de consulta y enfermedad actual', 'Res. 1995/1999'],
+    ['hc3', 'Antecedentes médicos y odontológicos (alergias, medicamentos, enfermedades)', 'Res. 1995/1999'],
+    ['hc4', 'Examen extraoral e intraoral (estomatológico) registrado', 'Res. 1995/1999'],
+    ['hc5', 'Odontograma inicial completo y actualizado', 'Res. 1995/1999'],
+    ['hc6', 'Diagnóstico con código CIE-10', 'Res. 1995/1999'],
+    ['hc7', 'Plan de tratamiento registrado y aceptado por el paciente', 'Res. 1995/1999'],
+    ['hc8', 'Consentimiento informado firmado para el procedimiento', 'Res. 1995/1999 · Ley 23/1981'],
+    ['hc9', 'Evolución de cada cita (fecha, procedimiento, materiales, anestesia)', 'Res. 1995/1999'],
+    ['hc10', 'Ayudas diagnósticas (radiografías) registradas e interpretadas', 'Res. 1995/1999'],
+    ['hc11', 'Registro legible, sin enmendaduras, con firma y registro del profesional', 'Res. 1995/1999'],
+    ['hc12', 'Indicaciones y recomendaciones dadas al paciente', 'Res. 1995/1999'],
+    ['hc13', 'Remisiones e interconsultas registradas cuando aplican', 'Res. 1995/1999']];
 // Criterios propios de cada especialidad
 const CRIT_ESP = {
   ortodoncia: [['or1', 'Registros iniciales completos (modelos o escaneo, fotos y radiografías con cefalometría)'], ['or2', 'Controles periódicos registrados con la activación realizada'], ['or3', 'Plan de retención o contención definido y explicado'], ['or4', 'Consentimiento con riesgos (reabsorción, recidiva) firmado']],
@@ -297,6 +350,22 @@ const CRIT_ESP = {
   patologia: [['pa1', 'Descripción de la lesión (tamaño, color, localización, evolución)'], ['pa2', 'Toma de biopsia y remisión cuando aplica'], ['pa3', 'Seguimiento del resultado registrado']],
   radiologia: [['ra1', 'Protección radiológica al paciente (chaleco plomado)'], ['ra2', 'Informe radiológico completo'], ['ra3', 'Calidad de la imagen y repeticiones registradas']]
 };
+// Criterios de historia clínica por especialidad (hoja "Por especialidad" de la lista de chequeo)
+const HC_ESP = {
+  ortodoncia: { nombre: "Ortodoncia", criterios: [["xort1", "Radiografía panorámica y cefálica"], ["xort2", "Fotos intraorales y extraorales"], ["xort3", "Modelos o escaneo"], ["xort4", "Análisis y objetivos del tratamiento"], ["xort5", "Contrato y consentimiento firmados"], ["xort6", "Control con arco/calibre y activaciones"], ["xort7", "Registro de higiene y de adherencia del paciente"]] },
+  endodoncia: { nombre: "Endodoncia", criterios: [["xend1", "Pruebas de sensibilidad"], ["xend2", "Diagnóstico pulpar y periapical"], ["xend3", "Radiografías inicial, de conductometría y final"], ["xend4", "Longitud de trabajo"], ["xend5", "Técnica y material de obturación"], ["xend6", "Aislamiento absoluto"]] },
+  periodoncia: { nombre: "Periodoncia", criterios: [["xper1", "Periodontograma completo"], ["xper2", "Índice de placa"], ["xper3", "Diagnóstico según clasificación 2017"], ["xper4", "Reevaluación"], ["xper5", "Plan de mantenimiento"]] },
+  cirugia: { nombre: "Cirugía oral e implantes", criterios: [["xcir1", "Imagen diagnóstica (CBCT cuando aplique)"], ["xcir2", "Riesgo sistémico"], ["xcir3", "Anestesia y dosis"], ["xcir4", "Técnica quirúrgica"], ["xcir5", "Marca, lote y dimensiones del implante"], ["xcir6", "Sutura"], ["xcir7", "Indicaciones y control posoperatorio"]] },
+  estetica: { nombre: "Rehabilitación y estética", criterios: [["xest1", "Protocolo de 12 fotos"], ["xest2", "Análisis macro, mini y micro estética"], ["xest3", "DSD y mock-up aprobado por el paciente"], ["xest4", "Color registrado"], ["xest5", "Material registrado"], ["xest6", "Laboratorio y lote"], ["xest7", "Cementación"]] },
+  odontopediatria: { nombre: "Odontopediatría", criterios: [["xodo1", "Acudiente presente"], ["xodo2", "Manejo de conducta"], ["xodo3", "Riesgo de caries"], ["xodo4", "Consentimiento del representante legal"]] },
+  general: { nombre: "Odontología general e higiene", criterios: [["xgen1", "Índice de placa"], ["xgen2", "Educación en higiene"], ["xgen3", "Valoración inicial completa"]] }
+};
+const HC_ESP_DE = { ortodoncia: 'ortodoncia', endodoncia: 'endodoncia', periodoncia: 'periodoncia', cirugia: 'cirugia', implantologia: 'cirugia', rehabilitacion: 'estetica', estetica: 'estetica', odontopediatria: 'odontopediatria' };
+function grupoEspHC(p) { if (!p) return null; if (p.rol === 'especialista') return HC_ESP_DE[p.especialidad] || null; return (p.rol === 'odontologo' || p.rol === 'higienista') ? 'general' : null; }
+// Alertas automáticas a revisar en Dentalink (hoja "Alertas")
+const ALERTAS_DL = [['al1', 'Consentimiento o contrato con firma pendiente', 'Ficha clínica > Documentos > Consentimientos'], ['al2', 'Cita "Atendido" sin evolución', 'Agenda y Evoluciones'], ['al3', 'Evolución escrita más de 24 h después de la cita', 'Evoluciones'], ['al4', 'Menor de edad sin acudiente registrado', 'Datos personales'], ['al5', 'Plan activo sin odontograma inicial', 'Odontograma y Planes de tratamiento'], ['al6', 'Evolución sin CIE-10 o sin CUPS', 'Evoluciones'], ['al7', 'Anamnesis sin actualizar', 'Ficha Anamnesis'], ['al8', 'Documentos "Sin título"', 'Rx y Documentos'], ['al9', 'Planes detenidos (0 % o sin cita futura)', 'Planes de tratamiento'], ['al10', 'Evoluciones duplicadas', 'Evoluciones']];
+// Dónde se revisa cada sección en Dentalink (hoja "Estructura Dentalink")
+const DONDE_DL = { 'A. Identificación': 'Dentalink: Datos personales', 'B. Anamnesis': 'Dentalink: Ficha Anamnesis', 'C. Examen y diagnóstico': 'Dentalink: Odontograma FDI · Índice de placa / Periodontograma · Rx y Documentos', 'D. Plan de tratamiento': 'Dentalink: Planes de tratamiento', 'E. Consentimiento informado': 'Dentalink: Ficha clínica > Documentos > Consentimientos', 'F. Evoluciones': 'Dentalink: Evoluciones', 'G. Prescripción': 'Dentalink: Recetas', 'H. Seguridad del paciente': 'Dentalink: Ficha Anamnesis (alertas) · Evoluciones', 'I. Coherencia global': 'Dentalink: toda la ficha y Planes de tratamiento' };
 // Formación sugerida por rol (para el plan de desarrollo)
 const FORMACION = {
   odontologo: ['Auditoría y diligenciamiento de historia clínica (Res. 1995/1999)', 'Comunicación y presentación de planes de tratamiento', 'Actualización en estética (macro, mini y micro estética; DSD)', 'Seguridad del paciente y reporte de eventos adversos'],
@@ -317,15 +386,17 @@ function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('ve
 function cerrar(id) { $(id).classList.remove('open'); }
 function quien() { try { const uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario'); const u = (JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).find(x => x.id === uid); return u ? u.nombre : 'Auditor'; } catch (e) { return 'Auditor'; } }
 
+let audViendo = null;   // auditoría guardada que se está mirando (solo lectura)
 const profesionales = () => leer(K_PROF, []) || [];
 const auditorias = () => leer(K_AUD, []) || [];
 const acciones = () => leer(K_ACC, []) || [];
 const nombreRol = p => p ? (p.rol === 'especialista' && p.especialidad ? 'Especialista en ' + (ESPECIALIDADES[p.especialidad] || p.especialidad) : ROLES[p.rol] || p.rol) : '';
-function semaforo(v) {
+function semaforo(v, criticos) {
   if (v == null) return ['s-sin', 'Sin auditar'];
-  if (v >= 90) return ['s-exc', 'Excelente']; if (v >= 80) return ['s-bue', 'Bueno']; if (v >= 70) return ['s-ace', 'Aceptable']; return ['s-cri', 'Crítico'];
+  if (criticos > 0) return ['s-cri', 'Rojo · ' + criticos + ' crítico' + (criticos > 1 ? 's' : '') + ' incumplido' + (criticos > 1 ? 's' : '')];
+  if (v >= 90) return ['s-exc', 'Verde']; if (v >= 75) return ['s-ace', 'Amarillo']; return ['s-cri', 'Rojo'];
 }
-const chip = v => { const s = semaforo(v); return `<span class="sem ${s[0]}">${v == null ? '' : Math.round(v) + ' % · '}${s[1]}</span>`; };
+const chip = (v, criticos) => { const s = semaforo(v, criticos); return `<span class="sem ${s[0]}">${v == null ? '' : Math.round(v) + ' % · '}${s[1]}</span>`; };
 const estadoAcc = a => a.estado !== 'cumplida' && a.limite && a.limite < hoy() ? 'vencida' : a.estado;
 const EST_ACC = { pendiente: 'Pendiente', curso: 'En curso', cumplida: 'Cumplida', vencida: 'Vencida' };
 function promedio(profId, n) {
@@ -398,7 +469,7 @@ function pintarTablero() {
     <div class="kpi"><div class="l">Profesionales</div><div class="v">${P.length}</div><div class="s">${sinAud ? sinAud + ' sin auditar en ' + anio : 'todos auditados en ' + anio}</div></div>
   </div>`;
   if (!P.length) h += `<div class="aviso">👋 Empiece trayendo a los profesionales de salud desde Gestión Humana o agregándolos a mano en la pestaña <b>Profesionales</b>. Luego haga la primera auditoría con <b>＋ Nueva auditoría</b>.</div>`;
-  h += `<div class="panel"><h3>Calificación por profesional</h3><div class="ph">Promedio de sus últimas 6 auditorías. Toque un profesional para ver su ficha, su historial, sus permisos e incapacidades y su plan de mejoramiento. Semáforo: 90 % o más excelente · 80–89 bueno · 70–79 aceptable · menos de 70 crítico.</div>
+  h += `<div class="panel"><h3>Calificación por profesional</h3><div class="ph">Promedio de sus últimas 6 auditorías. Toque un profesional para ver su ficha, su historial, sus permisos e incapacidades y su plan de mejoramiento. Semáforo: 🟢 Verde 90 % o más · 🟡 Amarillo 75–89 % · 🔴 Rojo menos de 75 % o cualquier criterio crítico incumplido (consentimientos).</div>
     ${P.length ? `<table><thead><tr><th>Profesional</th><th>Rol</th><th>Última auditoría</th><th>Calificación</th><th class="num">Acciones abiertas</th></tr></thead><tbody>${P.map(p => {
       const ult = A.filter(a => a.profId === p.id).sort((a, b) => a.fecha < b.fecha ? 1 : -1)[0], ab = C.filter(c => c.profId === p.id && c.estado !== 'cumplida'), v = ab.filter(c => estadoAcc(c) === 'vencida').length;
       return `<tr class="clic" onclick="verFicha('${p.id}')"><td><b>${esc(p.nombre)}</b></td><td>${esc(nombreRol(p))}</td><td>${ult ? fechaTxt(ult.fecha) + '<div class="t-peq">' + TIPOS[ult.tipo].nombre + '</div>' : '—'}</td><td>${chip(promedio(p.id))}</td><td class="num">${ab.length}${v ? ' <span class="est e-vencida">' + v + ' vencida' + (v > 1 ? 's' : '') + '</span>' : ''}</td></tr>`;
@@ -423,11 +494,11 @@ function pintarAuditorias() {
   const P = profesionales(), A = auditorias().slice().sort((a, b) => a.fecha < b.fecha ? 1 : -1);
   const fp = ($('fAudProf') || {}).value || '', ft = ($('fAudTipo') || {}).value || '';
   const l = A.filter(a => (!fp || a.profId === fp) && (!ft || a.tipo === ft));
-  $('v-auditorias').innerHTML = `<div class="panel"><h3>Auditorías realizadas</h3><div class="ph">Cada auditoría califica criterios con Cumple, Cumple parcialmente o No cumple. Los criterios que no se cumplen generan acciones del plan de mejoramiento.</div>
+  $('v-auditorias').innerHTML = `<div class="panel"><h3>Auditorías realizadas</h3><div class="ph">Cada auditoría se llena casilla por casilla para un profesional (Cumple, No cumple o No aplica, con observación). Los criterios que no se cumplen generan acciones del plan de mejoramiento.</div>
     <div class="filtros"><select id="fAudProf" onchange="pintarAuditorias()"><option value="">Todos los profesionales</option>${P.map(p => `<option value="${p.id}"${p.id === fp ? ' selected' : ''}>${esc(p.nombre)}</option>`).join('')}</select>
     <select id="fAudTipo" onchange="pintarAuditorias()"><option value="">Todos los tipos</option>${Object.keys(TIPOS).map(t => `<option value="${t}"${t === ft ? ' selected' : ''}>${TIPOS[t].nombre}</option>`).join('')}</select></div>
     ${l.length ? `<table><thead><tr><th>Fecha</th><th>Profesional</th><th>Tipo</th><th>Caso</th><th>Calificación</th><th>Auditó</th></tr></thead><tbody>${l.map(a => { const p = P.find(x => x.id === a.profId);
-      return `<tr class="clic" onclick="verAuditoria('${a.id}')"><td>${fechaTxt(a.fecha)}</td><td><b>${esc(p ? p.nombre : '—')}</b><div class="t-peq">${esc(nombreRol(p))}</div></td><td>${TIPOS[a.tipo].nombre}</td><td>${esc(a.caso) || '—'}</td><td>${chip(a.puntaje)}</td><td>${esc(a.por)}</td></tr>`; }).join('')}</tbody></table>` : '<div class="vacio">No hay auditorías con ese filtro.</div>'}</div>`;
+      return `<tr class="clic" onclick="verAuditoria('${a.id}')"><td>${fechaTxt(a.fecha)}</td><td><b>${esc(p ? p.nombre : '—')}</b><div class="t-peq">${esc(nombreRol(p))}</div></td><td>${TIPOS[a.tipo].nombre}</td><td>${esc(a.caso) || '—'}</td><td>${chip(a.puntaje, a.criticos)}</td><td>${esc(a.por)}</td></tr>`; }).join('')}</tbody></table>` : '<div class="vacio">No hay auditorías con ese filtro.</div>'}</div>`;
 }
 
 function pintarPlanes() {
@@ -461,15 +532,17 @@ function guardarProf(ev) {
 
 /* ── Auditoría ── */
 let audEditando = null;
-function criteriosDe(tipo, p) {
+function criteriosDe(tipo, p, a) {
   if (!p) return [];
+  if (tipo === 'historia' && a && a.respuestas && a.respuestas.hc1 !== undefined) return HC_ANTERIOR;   // auditorías hechas con la versión anterior
+  if (tipo === 'historia') { const g = HC_ESP[grupoEspHC(p)]; return TIPOS.historia.criterios.concat(g ? g.criterios.map(c => [c[0], c[1], 'J. ' + g.nombre, null, false]) : []); }
   if (tipo === 'especialidad') return (CRIT_ESP[p.especialidad] || []).map(c => [c[0], c[1], 'Guía de ' + (ESPECIALIDADES[p.especialidad] || 'la especialidad')]);
   return TIPOS[tipo].criterios.filter(c => !c[3] || c[3].includes(p.rol));
 }
 function nuevaAuditoria(profId) {
   const P = profesionales().filter(p => p.estado !== 'inactivo');
   if (!P.length) { toast('Primero agregue o traiga a los profesionales de salud'); vista('profesionales'); return; }
-  audEditando = null;
+  audEditando = null; audViendo = null;
   $('audTit').innerHTML = 'Nueva <span>auditoría</span>';
   $('aProf').innerHTML = P.map(p => `<option value="${p.id}">${esc(p.nombre)} · ${esc(nombreRol(p))}</option>`).join('');
   if (profId) $('aProf').value = profId;
@@ -485,10 +558,19 @@ function pintarTipos() {
 }
 function pintarCriterios(resp, bloq) {
   if (!resp) pintarTipos();
-  const p = profesionales().find(x => x.id === $('aProf').value), tipo = $('aTipo').value, cr = criteriosDe(tipo, p), R = resp || {};
-  $('aCritTit').textContent = 'Criterios · ' + (TIPOS[tipo] ? TIPOS[tipo].nombre : '') + ' (' + cr.length + ')';
+  const p = profesionales().find(x => x.id === $('aProf').value), tipo = $('aTipo').value, cr = criteriosDe(tipo, p, audViendo), R = resp || {}, NT = (audViendo && audViendo.notas) || {};
+  const cnc = TIPOS[tipo] && TIPOS[tipo].escala === 'cnc' && !(audViendo && audViendo.respuestas && audViendo.respuestas.hc1 !== undefined);
+  $('aCritTit').textContent = 'Lista de chequeo · ' + (TIPOS[tipo] ? TIPOS[tipo].nombre : '') + ' (' + cr.length + ' criterios)';
+  $('aAlertasBox').style.display = tipo === 'historia' ? '' : 'none';
+  const AL = (audViendo && audViendo.alertas) || [];
+  $('aAlertas').innerHTML = ALERTAS_DL.map(x => `<label class="alr"><input type="checkbox" value="${x[0]}" ${AL.includes(x[0]) ? 'checked' : ''} ${bloq ? 'disabled' : ''}><span>${esc(x[1])}<small>${esc(x[2])}</small></span></label>`).join('');
   const opc = (id, v, l) => `<label class="${R[id] === undefined ? '' : (String(R[id]) === String(v) ? 'on-' + String(v).replace('.', '') : '')}"><input type="radio" name="c_${id}" value="${v}" ${String(R[id]) === String(v) ? 'checked' : ''} ${bloq ? 'disabled' : ''} onchange="marcar(this)"><span>${l}</span></label>`;
-  $('aCrit').innerHTML = cr.map(c => `<div class="crit"><div>${esc(c[1])}<div class="norma">${esc(c[2] || '')}</div></div><div class="opc" data-id="${c[0]}">${opc(c[0], 1, '✓ Cumple')}${opc(c[0], 0.5, '◐ Parcial')}${opc(c[0], 0, '✕ No cumple')}${opc(c[0], 'na', 'N/A')}</div></div>`).join('') || '<div class="vacio">No hay criterios para este tipo y rol.</div>';
+  let sec = '';
+  $('aCrit').innerHTML = cr.map(c => {
+    const conSec = /^[A-J]\. /.test(c[2] || ''), cab = conSec && c[2] !== sec ? (sec = c[2], `<div class="sec-crit">${esc(c[2])}${DONDE_DL[c[2]] ? '<small>' + esc(DONDE_DL[c[2]]) + '</small>' : ''}</div>`) : '';
+    return cab + `<div class="crit${c[4] ? ' critico' : ''}"><div>${c[4] ? '<span class="tag-crit">⚠ Crítico</span> ' : ''}${esc(c[1])}${conSec ? '' : '<div class="norma">' + esc(c[2] || '') + '</div>'}</div><div class="opc" data-id="${c[0]}">${opc(c[0], 1, '✓ Cumple')}${cnc ? '' : opc(c[0], 0.5, '◐ Parcial')}${opc(c[0], 0, '✕ No cumple')}${opc(c[0], 'na', 'No aplica')}</div>
+      <input class="nota" data-nota="${c[0]}" placeholder="Observación (opcional)" value="${esc(NT[c[0]] || '')}" ${bloq ? 'disabled' : ''}></div>`;
+  }).join('') || '<div class="vacio">No hay criterios para este tipo y rol.</div>';
   calcularPuntaje();
 }
 function marcar(inp) {
@@ -498,37 +580,45 @@ function marcar(inp) {
 }
 function respuestas() { const R = {}; document.querySelectorAll('#aCrit .opc').forEach(o => { const c = o.querySelector('input:checked'); if (c) R[o.dataset.id] = c.value === 'na' ? 'na' : Number(c.value); }); return R; }
 function puntajeDe(R) { const v = Object.values(R).filter(x => x !== 'na'); return v.length ? v.reduce((s, x) => s + x, 0) / v.length * 100 : null; }
-function calcularPuntaje() { const p = puntajeDe(respuestas()); $('aPuntaje').textContent = p == null ? '—' : Math.round(p) + ' %'; $('aSem').innerHTML = p == null ? '' : chip(p); }
+function criticosDe(cr, R) { return cr.filter(c => c[4] && R[c[0]] === 0).length; }
+function calcularPuntaje() {
+  const p = profesionales().find(x => x.id === $('aProf').value), R = respuestas(), cr = criteriosDe($('aTipo').value, p, audViendo), v = puntajeDe(R), k = criticosDe(cr, R);
+  $('aPuntaje').textContent = v == null ? '—' : Math.round(v) + ' %'; $('aSem').innerHTML = v == null ? '' : chip(v, k);
+  $('aProg').textContent = Object.keys(R).length + ' de ' + cr.length + ' calificados';
+}
+function notas() { const N = {}; document.querySelectorAll('#aCrit [data-nota]').forEach(i => { if (i.value.trim()) N[i.dataset.nota] = i.value.trim(); }); return N; }
 function guardarAuditoria() {
   const p = profesionales().find(x => x.id === $('aProf').value), tipo = $('aTipo').value, cr = criteriosDe(tipo, p), R = respuestas();
   if (Object.keys(R).length < cr.length) { toast(`Falta calificar ${cr.length - Object.keys(R).length} criterio(s)`); return; }
   const puntaje = puntajeDe(R); if (puntaje == null) { toast('Todos los criterios quedaron como "No aplica"'); return; }
-  const a = { id: nuevoId('a'), profId: p.id, tipo, fecha: $('aFecha').value || hoy(), caso: $('aCaso').value.trim(), respuestas: R, puntaje, obs: $('aObs').value.trim(), por: quien(), creado: new Date().toISOString() };
+  const NT = notas(), criticos = criticosDe(cr, R), alertas = tipo === 'historia' ? [...document.querySelectorAll('#aAlertas input:checked')].map(i => i.value) : [];
+  const a = { id: nuevoId('a'), profId: p.id, tipo, fecha: $('aFecha').value || hoy(), caso: $('aCaso').value.trim(), respuestas: R, notas: NT, criticos, alertas, puntaje, obs: $('aObs').value.trim(), por: quien(), creado: new Date().toISOString() };
   const A = auditorias(); A.push(a); escribir(K_AUD, A);
   // Plan de mejoramiento: una acción por cada criterio que no se cumple o se cumple parcialmente
   const brechas = cr.filter(c => R[c[0]] === 0 || R[c[0]] === 0.5);
   let n = 0;
   if (brechas.length && confirm(`Hay ${brechas.length} criterio(s) por mejorar. ¿Crear las acciones del plan de mejoramiento para ${p.nombre}?`)) {
-    const C = acciones(), lim = new Date(a.fecha + 'T12:00:00'); lim.setDate(lim.getDate() + 30);
-    brechas.forEach(c => { C.push({ id: nuevoId('c'), profId: p.id, audId: a.id, hallazgo: c[1] + (R[c[0]] === 0.5 ? ' (cumple parcialmente)' : ' (no cumple)'), accion: 'Reinducción y capacitación en: ' + c[1].toLowerCase() + '. Se verifica en la próxima auditoría de ' + TIPOS[tipo].nombre.toLowerCase() + '.', limite: lim.toISOString().slice(0, 10), estado: 'pendiente', seguimiento: '', creado: new Date().toISOString() }); n++; });
+    const C = acciones(), limite = d => { const l = new Date(a.fecha + 'T12:00:00'); l.setDate(l.getDate() + d); return l.toISOString().slice(0, 10); };
+    brechas.forEach(c => { C.push({ id: nuevoId('c'), profId: p.id, audId: a.id, hallazgo: (c[4] ? '⚠ CRÍTICO · ' : '') + c[1] + (R[c[0]] === 0.5 ? ' (cumple parcialmente)' : ' (no cumple)') + (a.caso ? ' · ' + a.caso : '') + (NT[c[0]] ? ' — ' + NT[c[0]] : ''), accion: (c[4] ? 'Corregir de inmediato en la historia (' + (a.caso || 'caso auditado') + ') y reinducción en: ' : 'Reinducción y capacitación en: ') + c[1].toLowerCase() + '. Se verifica en la próxima auditoría de ' + TIPOS[tipo].nombre.toLowerCase() + '.', limite: limite(c[4] ? 8 : 30), estado: 'pendiente', seguimiento: '', creado: new Date().toISOString() }); n++; });
     escribir(K_ACC, C);
   }
   const enGH = novedadGH(p, a);
   if (window.Nube && Nube.subirYa) Nube.subirYa();
   cerrar('ovAud');
-  if (window.Animo && puntaje >= 90) Animo.celebrar({ emoji: '🩺', titulo: '¡Excelente resultado!', sub: p.nombre + ' · ' + Math.round(puntaje) + ' %' });
-  toast(`Auditoría guardada: ${Math.round(puntaje)} %${n ? ' · ' + n + ' acciones de mejora' : ''}${enGH ? ' · anotada en Gestión Humana' : ''}`);
+  if (window.Animo && puntaje >= 90 && !criticos) Animo.celebrar({ emoji: '🩺', titulo: '¡Excelente resultado!', sub: p.nombre + ' · ' + Math.round(puntaje) + ' %' });
+  toast(`Auditoría guardada: ${Math.round(puntaje)} %${criticos ? ' · ⚠ ' + criticos + ' crítico(s)' : ''}${n ? ' · ' + n + ' acciones de mejora' : ''}${enGH ? ' · anotada en Gestión Humana' : ''}`);
   render();
 }
 function verAuditoria(id) {
   const a = auditorias().find(x => x.id === id); if (!a) return;
   const P = profesionales(), p = P.find(x => x.id === a.profId);
+  audViendo = a;
   $('audTit').innerHTML = TIPOS[a.tipo].nombre + ' · <span>' + Math.round(a.puntaje) + ' %</span>';
   $('aProf').innerHTML = p ? `<option value="${p.id}">${esc(p.nombre)} · ${esc(nombreRol(p))}</option>` : '<option>—</option>';
   $('aTipo').innerHTML = `<option value="${a.tipo}">${TIPOS[a.tipo].nombre}</option>`;
   $('aFecha').value = a.fecha; $('aCaso').value = a.caso || ''; $('aObs').value = (a.obs || '') + (a.por ? '\n— Auditó: ' + a.por : '');
   [$('aProf'), $('aTipo'), $('aFecha'), $('aCaso'), $('aObs')].forEach(e => e.disabled = true); $('aGuardar').style.display = 'none';
-  pintarCriterios(a.respuestas, true); $('ovAud').classList.add('open');
+  pintarCriterios(a.respuestas, true); $('aSem').innerHTML = chip(a.puntaje, a.criticos); $('ovAud').classList.add('open');
 }
 
 /* ── Ficha del profesional (con Gestión Humana) ── */
@@ -541,7 +631,7 @@ function verFicha(id) {
   let h = `<div class="ficha-cab"><div class="avatar-g">${esc(ini)}</div><div><div class="modal-title" style="margin:0">${esc(p.nombre)}</div><div class="t-peq">${esc(nombreRol(p))}${p.registro ? ' · Registro ' + esc(p.registro) : ''}${e ? ' · 🔗 Gestión Humana: ' + esc(e.cargo || '') : ''}</div></div>
     <div style="margin-left:auto;display:flex;gap:8px;align-items:center">${chip(promedio(id))}<button class="btn peq accion" onclick="cerrar('ovFicha');nuevaAuditoria('${id}')">＋ Auditar</button></div></div>`;
   h += `<div class="m-sec">Historial de calificaciones</div>` + (ult.length ? `<div class="barras">${ult.map(a => `<div style="height:${Math.max(4, a.puntaje * 0.9)}px" title="${TIPOS[a.tipo].nombre} · ${fechaTxt(a.fecha)}"><span>${Math.round(a.puntaje)}</span></div>`).join('')}</div><div class="t-peq">Últimas ${ult.length} auditorías, de la más antigua a la más reciente</div>
-    <div class="lista-m" style="margin-top:8px">${A.slice().reverse().slice(0, 6).map(a => `<div style="cursor:pointer" onclick="cerrar('ovFicha');verAuditoria('${a.id}')">${fechaTxt(a.fecha)} · ${TIPOS[a.tipo].nombre} · ${chip(a.puntaje)}</div>`).join('')}</div>` : '<div class="vacio">Todavía no tiene auditorías.</div>');
+    <div class="lista-m" style="margin-top:8px">${A.slice().reverse().slice(0, 6).map(a => `<div style="cursor:pointer" onclick="cerrar('ovFicha');verAuditoria('${a.id}')">${fechaTxt(a.fecha)} · ${TIPOS[a.tipo].nombre}${a.caso ? ' · ' + esc(a.caso) : ''} · ${chip(a.puntaje, a.criticos)}</div>`).join('')}</div>` : '<div class="vacio">Todavía no tiene auditorías.</div>');
   const ab = C.filter(c => c.estado !== 'cumplida');
   h += `<div class="m-sec">Plan de mejoramiento (${ab.length} abierta${ab.length !== 1 ? 's' : ''} de ${C.length})</div>` + (C.length ? `<div class="lista-m">${C.sort((a, b) => a.estado === 'cumplida' ? 1 : -1).map(c => { const s = estadoAcc(c); return `<div style="cursor:pointer" onclick="cerrar('ovFicha');abrirAccion('${c.id}')"><span class="est e-${s}">${EST_ACC[s]}</span> ${esc(c.hallazgo)} · <span class="t-peq">límite ${fechaTxt(c.limite)}</span></div>`; }).join('')}</div>` : '<div class="vacio">Sin acciones de mejora.</div>');
   h += `<div class="m-sec">Formación sugerida para su rol</div><div class="lista-m">${(FORMACION[p.rol] || []).map(f => `<div>🎓 ${esc(f)}</div>`).join('')}</div>`;
@@ -588,8 +678,12 @@ function descargar() {
   Descargas.excel('Auditoría clínica ' + hoy(), [
     { nombre: 'Profesionales', columnas: ['Nombre', 'Rol', 'Registro', 'Correo', 'Estado', 'Auditorías', 'Calificación (promedio %)', 'Semáforo', 'Acciones abiertas'],
       filas: P.map(p => { const v = promedio(p.id); return [p.nombre, nombreRol(p), p.registro || '', p.correo || '', p.estado, auditorias().filter(a => a.profId === p.id).length, v == null ? '' : Math.round(v), semaforo(v)[1], acciones().filter(c => c.profId === p.id && c.estado !== 'cumplida').length]; }) },
-    { nombre: 'Auditorías', columnas: ['Fecha', 'Profesional', 'Tipo', 'Caso', 'Calificación %', 'Semáforo', 'Observaciones', 'Auditó'],
-      filas: auditorias().map(a => [a.fecha, nom(a.profId), TIPOS[a.tipo].nombre, a.caso || '', Math.round(a.puntaje), semaforo(a.puntaje)[1], a.obs || '', a.por || '']) },
+    { nombre: 'Auditorías', columnas: ['Fecha', 'Profesional', 'Tipo', 'Caso', 'Calificación %', 'Críticos incumplidos', 'Semáforo', 'Observaciones', 'Auditó'],
+      filas: auditorias().map(a => [a.fecha, nom(a.profId), TIPOS[a.tipo].nombre, a.caso || '', Math.round(a.puntaje), a.criticos || 0, semaforo(a.puntaje, a.criticos)[1], a.obs || '', a.por || '']) },
+    { nombre: 'Detalle por criterio', columnas: ['Fecha', 'Profesional', 'Historia / caso', 'Tipo', 'Sección', 'Criterio', 'Crítico', 'Resultado', 'Observación'],
+      filas: auditorias().flatMap(a => { const p = P.find(x => x.id === a.profId); return criteriosDe(a.tipo, p, a).filter(c => a.respuestas[c[0]] !== undefined).map(c => { const r = a.respuestas[c[0]]; return [a.fecha, nom(a.profId), a.caso || '', TIPOS[a.tipo].nombre, /^[A-J]\. /.test(c[2] || '') ? c[2] : '', c[1], c[4] ? 'Sí' : 'No', r === 'na' ? 'No aplica' : r === 1 ? 'Cumple' : r === 0.5 ? 'Parcial' : 'No cumple', (a.notas || {})[c[0]] || '']; }); }) },
+    { nombre: 'Alertas Dentalink', columnas: ['Fecha', 'Profesional', 'Historia / caso', 'Alerta', 'Dónde se revisa'],
+      filas: auditorias().flatMap(a => (a.alertas || []).map(id => { const x = ALERTAS_DL.find(y => y[0] === id) || ['', id, '']; return [a.fecha, nom(a.profId), a.caso || '', x[1], x[2]]; })) },
     { nombre: 'Plan de mejoramiento', columnas: ['Profesional', 'Hallazgo', 'Acción', 'Fecha límite', 'Estado', 'Seguimiento'],
       filas: acciones().map(c => [nom(c.profId), c.hallazgo, c.accion, c.limite, EST_ACC[estadoAcc(c)], c.seguimiento || '']) }
   ]);
