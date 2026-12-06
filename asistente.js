@@ -128,6 +128,13 @@
     '#leoia-panel .cab .sub{font-size:11px;color:#8a7444}',
     '#leoia-panel .cab button{margin-left:auto;background:none;border:0;font-size:22px;color:#8a867c;cursor:pointer;line-height:1}',
     '#leoia-panel .msjs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#fdfcfa}',
+    '#leoia-panel .propuesta{align-self:stretch;background:#fffaf0;border:1px solid #e3d2a8;border-radius:14px;padding:10px 12px;font-size:12.5px;color:#4a4439}',
+    '#leoia-panel .propuesta .p-tit{font-weight:700;color:#8a7444;margin-bottom:6px}',
+    '#leoia-panel .propuesta .p-item{margin:3px 0;line-height:1.4}',
+    '#leoia-panel .propuesta .p-botones{display:flex;gap:8px;margin-top:9px}',
+    '#leoia-panel .propuesta button{border:0;border-radius:10px;padding:7px 12px;font:600 12.5px Inter,Arial,sans-serif;cursor:pointer}',
+    '#leoia-panel .propuesta .p-si{background:linear-gradient(135deg,#d9b96f,#b49a62);color:#fff;flex:1}',
+    '#leoia-panel .propuesta .p-no{background:#f3ede0;color:#8a7444}',
     '#leoia-panel .m{max-width:88%;padding:8px 11px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}',
     '#leoia-panel .m.yo{align-self:flex-end;background:linear-gradient(135deg,#d9b96f,#b49a62);color:#fff;border-bottom-right-radius:5px}',
     '#leoia-panel .m.ia{align-self:flex-start;background:#fff;border:1px solid #eee5d3;border-bottom-left-radius:5px}',
@@ -251,10 +258,87 @@
         caja.appendChild(g);
       }
     }
-    mensajes.forEach(function (m) { burbuja('m ' + (m.rol === 'usuario' ? 'yo' : 'ia') + (m.error ? ' error' : ''), m.texto); });
+    mensajes.forEach(function (m) {
+      burbuja('m ' + (m.rol === 'usuario' ? 'yo' : 'ia') + (m.error ? ' error' : ''), m.texto);
+      if (m.propuestas && m.estadoProp === 'pendiente') tarjeta(m);
+    });
     if (ocupado) burbuja('pensando', 'Leo IA está revisando los datos…');
     caja.scrollTop = caja.scrollHeight;
     enviar.disabled = ocupado;
+  }
+
+  /* ── Procesos: Leo IA prepara, la persona confirma, la página guarda ── */
+  function tarjeta(m) {
+    var t = document.createElement('div'); t.className = 'propuesta';
+    var soloCorreo = m.propuestas.every(function (p) { return p.correo && !(p.acciones || []).length; });
+    t.innerHTML = '<div class="p-tit">' + (soloCorreo ? '📧 Correo listo' : '📝 ¿Guardo esto?') + '</div>';
+    m.propuestas.forEach(function (p) { var li = document.createElement('div'); li.className = 'p-item'; li.textContent = '• ' + p.resumen; t.appendChild(li); });
+    var fila = document.createElement('div'); fila.className = 'p-botones';
+    var si = document.createElement('button'); si.type = 'button'; si.className = 'p-si'; si.textContent = soloCorreo ? '📧 Abrir correo' : '✓ Sí, guardar';
+    var no = document.createElement('button'); no.type = 'button'; no.className = 'p-no'; no.textContent = 'No';
+    si.onclick = function () { si.disabled = no.disabled = true; si.textContent = 'Guardando…'; confirmar(m); };
+    no.onclick = function () { m.estadoProp = 'cancelado'; mensajes.push({ rol: 'asistente', texto: 'Listo, no guardé nada. ¿Le ayudo con otra cosa?' }); pintar(); };
+    fila.appendChild(si); fila.appendChild(no); t.appendChild(fila);
+    caja.appendChild(t);
+  }
+  function leerJSON(c, def) { try { var v = JSON.parse(localStorage.getItem(c)); return v == null ? def : v; } catch (e) { return def; } }
+  function aplicarOps(ops) {
+    var uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario') || 'u_owner';
+    var cambios = {};
+    var dato = function (c, def) { if (!(c in cambios)) cambios[c] = leerJSON(c, def); return cambios[c]; };
+    var item = function (c, id) {
+      var l = dato(c, []); if (!Array.isArray(l)) throw new Error('lista');
+      for (var i = 0; i < l.length; i++) if (String(l[i].id) === String(id)) return l[i];
+      throw new Error('No encontré el registro (puede que alguien lo haya cambiado). Pregúnteme de nuevo.');
+    };
+    ops.forEach(function (op) {
+      var obj = JSON.parse(JSON.stringify(op.obj || {}).replace(/__USUARIO__/g, uid));
+      if (op.op === 'agregar') { var l = dato(op.clave, []); if (!Array.isArray(l)) throw new Error('lista'); if (op.inicio) l.unshift(obj); else l.push(obj); }
+      else if (op.op === 'actualizar') Object.assign(item(op.clave, op.id), op.campos);
+      else if (op.op === 'sumar') { var r = item(op.clave, op.id), v = (Number(r[op.campo]) || 0) + op.delta; r[op.campo] = op.minimo != null ? Math.max(op.minimo, v) : v; }
+      else if (op.op === 'empujar') { var r2 = item(op.clave, op.id); if (!Array.isArray(r2[op.campo])) r2[op.campo] = []; r2[op.campo].push(op.valor); }
+      else if (op.op === 'ruta') {
+        var o = dato(op.clave, null); if (!o) throw new Error('No encontré la Recopilación de ese año.');
+        var cur = o; for (var k = 0; k < op.ruta.length - 1; k++) { if (cur[op.ruta[k]] == null) cur[op.ruta[k]] = typeof op.ruta[k + 1] === 'number' ? [] : {}; cur = cur[op.ruta[k]]; }
+        var ult = op.ruta[op.ruta.length - 1];
+        cur[ult] = op.sumar != null ? (Number(cur[ult]) || 0) + op.sumar : op.valor;
+      }
+      else if (op.op === 'auditar') {
+        var A = dato(op.clave, {}), prev = A[op.llave] || {}, ok = op.estado === 'aprobada', ahora = new Date().toISOString();
+        var por = miNombre() || ((window.Nube && Nube.sesion && Nube.sesion()) || {}).email || '';
+        var checks = { soporte: ok, datos: ok, valores: ok, retencion: ok, fechas: ok };
+        A[op.llave] = { estado: op.estado, checks: checks, comentario: op.comentario || '', por: por, fecha: ahora,
+          historial: (prev.historial || []).concat([{ estado: op.estado, comentario: op.comentario || '', por: por, fecha: ahora, checks: ok ? 5 : 0 }]) };
+      }
+    });
+    Object.keys(cambios).forEach(function (c) { localStorage.setItem(c, JSON.stringify(cambios[c])); });
+  }
+  function abrirCorreo(c) {
+    var a = document.createElement('a');
+    a.href = 'mailto:' + encodeURIComponent(c.para).replace(/%2C/g, ',') + '?subject=' + encodeURIComponent(c.asunto) + '&body=' + encodeURIComponent(c.cuerpo);
+    a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove();
+  }
+  function confirmar(m) {
+    var ops = [], correos = [];
+    m.propuestas.forEach(function (p) { ops = ops.concat(p.acciones || []); if (p.correo) correos.push(p.correo); });
+    var listo = function (err) {
+      if (err) { m.estadoProp = 'error'; mensajes.push({ rol: 'asistente', texto: '⚠️ No pude guardar: ' + err, error: true }); pintar(); return; }
+      m.estadoProp = 'hecho';
+      correos.forEach(abrirCorreo);
+      var t = (ops.length ? '✅ Listo, quedó guardado: ' : '📧 Le abrí el correo listo para enviar: ') + m.propuestas.map(function (p) { return p.resumen; }).join(' ');
+      mensajes.push({ rol: 'asistente', texto: t });
+      pintar(); hablar(ops.length ? 'Listo, quedó guardado.' : 'Le abrí el correo. Solo toque enviar.');
+      // La pantalla del módulo se recarga para mostrar el cambio (y no guardar encima una copia vieja)
+      var marco = document.getElementById('marco');
+      if (ops.length && marco) setTimeout(function () { try { marco.contentWindow.location.reload(); } catch (e) {} }, 400);
+    };
+    if (!ops.length) { listo(); return; }
+    var hacer = function () {
+      try { aplicarOps(ops); } catch (e) { listo(e.message || 'error'); return; }
+      if (window.Nube && Nube.subirYa) Nube.subirYa(function () { listo(); }); else listo();
+    };
+    // Trae lo último de la nube antes de cambiar, para no pisar cambios de otra persona
+    if (window.Nube && Nube.traer) Nube.traer(hacer); else hacer();
   }
 
   var ERRORES = {
@@ -284,14 +368,16 @@
           mensajes: lista.filter(function (m) { return !m.error; }).map(function (m) { return { rol: m.rol, texto: m.texto }; })
         })
       }).then(function (r) { return r.json().catch(function () { return {}; }); })
-        .then(function (d) { terminar(lista, d && d.texto, d && d.error); })
+        .then(function (d) { terminar(lista, d && d.texto, d && d.error, d && d.propuestas); })
         .catch(function () { terminar(lista, null, 'red'); });
     });
   }
 
-  function terminar(lista, texto, error) {
+  function terminar(lista, texto, error, propuestas) {
     if (texto) {
-      lista.push({ rol: 'asistente', texto: texto });
+      var msj = { rol: 'asistente', texto: texto };
+      if (propuestas && propuestas.length) { msj.propuestas = propuestas; msj.estadoProp = 'pendiente'; }
+      lista.push(msj);
       // Conversación por voz: lee la respuesta y, si la pregunta fue hablada, vuelve a escuchar
       if (lista === mensajes) { var seguir = porVoz && leerEnVoz; hablar(texto, function () { if (seguir && panel.classList.contains('abierto')) escuchar(); }); }
     } else {

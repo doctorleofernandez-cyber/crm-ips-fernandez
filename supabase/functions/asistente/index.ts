@@ -6,6 +6,7 @@
 // Etapa 1: solo responde preguntas. No guarda ni borra nada.
 
 import Anthropic from "npm:@anthropic-ai/sdk";
+import { HERRAMIENTAS, preparar, type Propuesta } from "./acciones.ts";
 
 const URL_SB = Deno.env.get("SUPABASE_URL") ?? "https://wqgzgauhwlneozeoiflt.supabase.co";
 const CLAVE_PUBLICA = "sb_publishable_wUuqTGnHEIaE4y1ukLFmKQ_Ic-3uIpu";
@@ -171,7 +172,12 @@ Cómo trabajas:
 - Respondes en español de Colombia, con trato de "usted", claro, cálido y breve. Llama a la persona por su nombre (viene al inicio de cada pregunta) de forma natural, sin repetirlo en cada frase. Si es el Dr. Leo Fernández, dile "doctor" o "Dr. Leo". La mayoría de quienes te usan no son técnicos: nada de jerga, nombres de campos ni JSON.
 - Respondes solo con base en los datos del módulo que aparecen abajo. Si algo no está en los datos, dilo con sinceridad; nunca inventes cifras, nombres ni fechas.
 - Las cifras de dinero van en pesos colombianos con puntos de miles (ej.: $1.250.000). Cuando hagas cuentas, muestra el resultado y, si ayuda, cómo lo obtuviste en una línea.
-- Por ahora solo consultas: no puedes guardar, cambiar ni borrar nada. Si te piden hacerlo, explica qué pasos seguir en el sistema.
+- Puedes EJECUTAR PROCESOS con tus herramientas: crear trabajos del laboratorio y cambiar su estado, mover inventario, registrar facturas de proveedores y de venta, registrar pagos, anotar ventas del mes en Metas, crear y publicar piezas de Marketing, auditar facturas y preparar correos.
+  · Las herramientas solo PREPARAN el cambio: la persona ve un botón "Sí, guardar" (o "Abrir correo") y decide. Nunca digas que ya quedó guardado o enviado; di qué preparaste y pide que confirme con el botón.
+  · Usa los id exactos que aparecen en los datos; nunca inventes un id. Si hay varias coincidencias (por ejemplo, dos trabajos del mismo cliente), pregunta cuál.
+  · Si falta un dato obligatorio, pregúntalo antes de preparar. Si te dicen "hoy", "ayer", "este mes", conviértelo a fechas reales con la fecha de hoy.
+  · No puedes borrar nada. Si piden algo que no está en tus herramientas, explica paso a paso cómo hacerlo en la pantalla del sistema.
+  · Si una herramienta responde con un error (por ejemplo, sin permiso o mes cerrado), explícalo con palabras sencillas.
 - No das diagnósticos clínicos ni manejas historias clínicas.
 - Gestión Humana tiene datos personales (salarios, documentos, ausencias): úsalos solo para lo que te pregunten, con discreción, y nunca los menciones si la persona está consultando otro tema.
 - Tienes los datos de todos los módulos que esta persona tiene autorizados (no solo el que tiene abierto): si pregunta por otro, respóndele con gusto. Si algo no aparece, puede ser que no tenga permiso para verlo: díselo con amabilidad.
@@ -187,25 +193,61 @@ Cómo trabajas:
   const llave = Deno.env.get("ANTHROPIC_API_KEY");
   if (!llave) return responder({ error: "llave" }, 500);
   const claude = new Anthropic({ apiKey: llave });
+  // Lectura rápida de los datos actuales (para que las herramientas validen y armen los cambios)
+  const mapa = new Map(filas.map((f) => [f.clave, f.valor]));
+  const leerDato = (c: string) => { const v = mapa.get(c); if (v == null) return undefined; try { return JSON.parse(v); } catch { return undefined; } };
+  const permisoCache = new Map<string, boolean>();
+  async function puedeEscribir(c: string) {
+    if (!permisoCache.has(c)) {
+      const r = await fetch(`${URL_SB}/rest/v1/rpc/puede_escribir`, { method: "POST", headers: { apikey: CLAVE_PUBLICA, Authorization: token, "Content-Type": "application/json" }, body: JSON.stringify({ c }) });
+      permisoCache.set(c, r.ok ? (await r.json()) === true : false);
+    }
+    return permisoCache.get(c)!;
+  }
+
+  const conversacion: Anthropic.Beta.BetaMessageParam[] = [
+    ...mensajes.slice(0, -1),
+    { role: "user", content: `(Hoy es ${hoy}. Pregunta de ${nombre ? nombre + " — " : ""}${usuario.email}.)\n\n${mensajes[mensajes.length - 1].content}` },
+  ];
+  const propuestas: Propuesta[] = [];
   try {
-    const r = await claude.beta.messages.create({
-      model: MODELO,
-      max_tokens: 16000,
-      output_config: { effort: "medium" },
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      system: [
-        { type: "text", text: sistema + extra },
-        { type: "text", text: contexto, cache_control: { type: "ephemeral" } },
-      ],
-      messages: [
-        ...mensajes.slice(0, -1),
-        { role: "user", content: `(Hoy es ${hoy}. Pregunta de ${nombre ? nombre + " — " : ""}${usuario.email}.)\n\n${mensajes[mensajes.length - 1].content}` },
-      ],
-    });
-    if (r.stop_reason === "refusal") return responder({ texto: "Disculpe, esa pregunta no la puedo responder. ¿Me la plantea de otra forma?" });
-    const texto = r.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("\n").trim();
-    return responder({ texto: texto || "No encontré qué responder. ¿Me da más detalles?" });
+    let texto = "";
+    for (let vuelta = 0; vuelta < 6; vuelta++) {
+      const r = await claude.beta.messages.create({
+        model: MODELO,
+        max_tokens: 16000,
+        output_config: { effort: "medium" },
+        betas: ["server-side-fallback-2026-07-01"],
+        fallbacks: "default",
+        system: [
+          { type: "text", text: sistema + extra },
+          { type: "text", text: contexto, cache_control: { type: "ephemeral" } },
+        ],
+        tools: HERRAMIENTAS,
+        messages: conversacion,
+      });
+      if (r.stop_reason === "refusal") return responder({ texto: "Disculpe, esa solicitud no la puedo atender. ¿Me la plantea de otra forma?" });
+      texto = r.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("\n").trim();
+      const usos = r.content.filter((b): b is Anthropic.Beta.BetaToolUseBlock => b.type === "tool_use");
+      if (r.stop_reason !== "tool_use" || !usos.length) break;
+      conversacion.push({ role: "assistant", content: r.content });
+      const resultados: Anthropic.Beta.BetaToolResultBlockParam[] = [];
+      for (const u of usos) {
+        let res = preparar(u.name, u.input, leerDato);
+        if (!("error" in res)) {
+          for (const op of res.acciones) {
+            if (!(await puedeEscribir(op.clave))) { res = { error: "Esta persona no tiene permiso para cambiar esa información. Si lo necesita, el Dr. Leo se lo puede dar en Ajustes → Usuarios." }; break; }
+          }
+        }
+        if ("error" in res) resultados.push({ type: "tool_result", tool_use_id: u.id, content: res.error, is_error: true });
+        else {
+          propuestas.push(res);
+          resultados.push({ type: "tool_result", tool_use_id: u.id, content: `Preparado, pendiente de que la persona toque el botón para confirmar: ${res.resumen}` });
+        }
+      }
+      conversacion.push({ role: "user", content: resultados });
+    }
+    return responder({ texto: texto || (propuestas.length ? "Esto es lo que preparé. ¿Lo confirmo?" : "No encontré qué responder. ¿Me da más detalles?"), propuestas });
   } catch (e) {
     console.error(e);
     if (e instanceof Anthropic.RateLimitError) return responder({ error: "ocupado" }, 429);

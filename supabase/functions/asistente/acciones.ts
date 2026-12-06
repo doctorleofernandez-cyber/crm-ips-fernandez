@@ -1,0 +1,370 @@
+// ════════ Leo IA — procesos que puede ejecutar ════════
+// Claude NO guarda nada directamente: cada herramienta solo PREPARA el cambio (lo valida contra
+// los datos actuales y arma las operaciones). La página le muestra a la persona "¿Guardo? Sí/No"
+// y, si confirma, aplica las operaciones por el mismo camino que usan las pantallas (localStorage
+// → nube), así las reglas de permisos de Supabase se siguen cumpliendo.
+// Formas de los datos: ver resúmenes/Día catorce (resumen).md (mapa por módulo).
+
+import type Anthropic from "npm:@anthropic-ai/sdk";
+
+export type Op =
+  | { clave: string; op: "agregar"; obj: Record<string, unknown>; inicio?: boolean }
+  | { clave: string; op: "actualizar"; id: string; campos: Record<string, unknown> }
+  | { clave: string; op: "sumar"; id: string; campo: string; delta: number; minimo?: number }
+  | { clave: string; op: "empujar"; id: string; campo: string; valor: unknown }
+  | { clave: string; op: "ruta"; ruta: (string | number)[]; valor?: number; sumar?: number }
+  | { clave: string; op: "auditar"; llave: string; estado: string; comentario: string };
+
+export type Propuesta = { resumen: string; acciones: Op[]; correo?: { para: string; asunto: string; cuerpo: string } };
+type Res = Propuesta | { error: string };
+type Datos = (clave: string) => unknown;
+
+const EMP = { type: "string", enum: ["ips", "lab"], description: "ips = Clínica (IPS Fernández O&M); lab = Laboratorio (Leo Fernández NU SAS)" } as const;
+const FECHA = { type: "string", description: "Fecha AAAA-MM-DD. Si no la dicen, omítela y se usa hoy." } as const;
+
+export const HERRAMIENTAS: Anthropic.Beta.BetaTool[] = [
+  {
+    name: "lab_crear_trabajo",
+    description: "Prepara un trabajo (orden) nuevo del laboratorio. Queda en estado 'recibido'. Pide los datos que falten (cliente y procedimiento) antes de llamarla.",
+    input_schema: {
+      type: "object",
+      properties: {
+        cliente: { type: "string", description: "Odontólogo o clínica que envía el trabajo" },
+        procedimiento: { type: "string", description: "id del procedimiento (de lab_procs o: carilla_feld, carilla_disi, corona_zirc, corona_disi, corona_feld, incrust_imp)" },
+        unidades: { type: "integer", minimum: 1 },
+        fecha: FECHA,
+        referencia: { type: "string", description: "Paciente o referencia del caso" },
+        observaciones: { type: "string" },
+        correo_cliente: { type: "string" },
+      },
+      required: ["cliente", "procedimiento", "unidades"],
+    },
+  },
+  {
+    name: "lab_cambiar_estado",
+    description: "Prepara el cambio de estado de un trabajo del laboratorio existente (usa su id de los datos).",
+    input_schema: {
+      type: "object",
+      properties: {
+        trabajo_id: { type: "string" },
+        estado: { type: "string", enum: ["recibido", "diseno", "fabricacion", "terminado", "entregado"] },
+      },
+      required: ["trabajo_id", "estado"],
+    },
+  },
+  {
+    name: "inventario_movimiento",
+    description: "Prepara una entrada, salida (consumo) o ajuste de un material del inventario del laboratorio. En 'ajuste', cantidad es el conteo real.",
+    input_schema: {
+      type: "object",
+      properties: {
+        material_id: { type: "string" },
+        tipo: { type: "string", enum: ["entrada", "salida", "ajuste"] },
+        cantidad: { type: "number", minimum: 0 },
+        nota: { type: "string" },
+        trabajo_id: { type: "string", description: "Trabajo del laboratorio relacionado, si lo hay" },
+      },
+      required: ["material_id", "tipo", "cantidad"],
+    },
+  },
+  {
+    name: "compra_registrar",
+    description: "Prepara el registro de una factura de PROVEEDOR (compra o gasto) de la clínica o del laboratorio.",
+    input_schema: {
+      type: "object",
+      properties: {
+        empresa: EMP,
+        proveedor: { type: "string" },
+        numero: { type: "string", description: "Número de la factura del proveedor" },
+        concepto: { type: "string" },
+        valor: { type: "number", minimum: 0, description: "Valor total en pesos" },
+        fecha: FECHA,
+        vencimiento: { type: "string", description: "AAAA-MM-DD, opcional" },
+        estado: { type: "string", enum: ["pendiente", "pagado"] },
+      },
+      required: ["empresa", "proveedor", "numero", "concepto", "valor"],
+    },
+  },
+  {
+    name: "compra_marcar_pagada",
+    description: "Prepara marcar como pagada una factura de proveedor existente.",
+    input_schema: { type: "object", properties: { empresa: EMP, factura_id: { type: "string" } }, required: ["empresa", "factura_id"] },
+  },
+  {
+    name: "venta_crear",
+    description: "Prepara una factura de VENTA nueva (clínica: FV-; laboratorio: LAB-). El número se asigna solo. En el laboratorio, cada ítem puede llevar el trabajo que factura.",
+    input_schema: {
+      type: "object",
+      properties: {
+        empresa: EMP,
+        cliente: { type: "string" },
+        items: {
+          type: "array",
+          minItems: 1,
+          items: {
+            type: "object",
+            properties: { descripcion: { type: "string" }, cantidad: { type: "number", minimum: 0 }, precio: { type: "number", minimum: 0 }, trabajo_id: { type: "string" } },
+            required: ["descripcion", "cantidad", "precio"],
+          },
+        },
+        fecha: FECHA,
+        correo: { type: "string" },
+        documento: { type: "string", description: "Cédula o NIT del cliente" },
+        descuento: { type: "number", minimum: 0, maximum: 100, description: "% de descuento" },
+        iva: { type: "number", minimum: 0, maximum: 100, description: "% de IVA" },
+        notas: { type: "string" },
+      },
+      required: ["empresa", "cliente", "items"],
+    },
+  },
+  {
+    name: "venta_registrar_pago",
+    description: "Prepara un pago (abono o pago total) a una factura de venta existente. No puede pasar del saldo.",
+    input_schema: {
+      type: "object",
+      properties: {
+        empresa: EMP,
+        factura_id: { type: "string" },
+        valor: { type: "number", minimum: 1 },
+        medio: { type: "string", enum: ["Transferencia", "Efectivo", "Tarjeta", "Consignación", "Otro"] },
+        fecha: FECHA,
+      },
+      required: ["empresa", "factura_id", "valor", "medio"],
+    },
+  },
+  {
+    name: "metas_ventas_mes",
+    description: "Prepara anotar las ventas de un mes en la Recopilación de datos para metas de la clínica. 'sumar' agrega al total que ya hay (por ejemplo, las ventas de un día); 'reemplazar' pone el total del mes.",
+    input_schema: {
+      type: "object",
+      properties: {
+        anio: { type: "integer" },
+        mes: { type: "integer", minimum: 1, maximum: 12 },
+        valor: { type: "number", minimum: 0 },
+        modo: { type: "string", enum: ["sumar", "reemplazar"] },
+      },
+      required: ["anio", "mes", "valor", "modo"],
+    },
+  },
+  {
+    name: "marketing_crear_pieza",
+    description: "Prepara una pieza nueva en la parrilla de contenido. Canales clínica: instagram2, instagram, youtube, google_ads, tiktok, blogs, noticias. Canales laboratorio: instagram, whatsapp, visitas, eventos, correo.",
+    input_schema: {
+      type: "object",
+      properties: {
+        empresa: EMP,
+        titulo: { type: "string" },
+        canal: { type: "string" },
+        tipo: { type: "string", enum: ["video", "anuncio", "post", "blog", "noticia", "visita", "evento", "correo"] },
+        fecha: FECHA,
+        estado: { type: "string", enum: ["planeado", "proceso", "publicado"] },
+      },
+      required: ["empresa", "titulo", "canal", "tipo"],
+    },
+  },
+  {
+    name: "marketing_cambiar_estado",
+    description: "Prepara el cambio de estado de una pieza de contenido existente (por ejemplo, marcarla publicada con su enlace).",
+    input_schema: {
+      type: "object",
+      properties: {
+        empresa: EMP,
+        pieza_id: { type: "string" },
+        estado: { type: "string", enum: ["planeado", "proceso", "publicado"] },
+        enlace: { type: "string", description: "Enlace de la publicación, si lo dan" },
+      },
+      required: ["empresa", "pieza_id", "estado"],
+    },
+  },
+  {
+    name: "preparar_correo",
+    description: "Prepara un correo para que la persona lo envíe: se abre su programa de correo con el destinatario, asunto y texto ya escritos (ella solo toca Enviar). Úsalo para recordatorios a proveedores, avisos a clientes, cobros, envío de información, etc.",
+    input_schema: {
+      type: "object",
+      properties: {
+        para: { type: "string", description: "Correo(s) del destinatario, separados por coma. Si no lo sabes, pregúntalo o búscalo en los datos." },
+        asunto: { type: "string" },
+        cuerpo: { type: "string", description: "Texto completo del correo, cordial y en español de Colombia, firmado por la empresa que corresponda." },
+      },
+      required: ["para", "asunto", "cuerpo"],
+    },
+  },
+  {
+    name: "contabilidad_auditar",
+    description: "Prepara la auditoría de una factura (de proveedor o de venta): aprobada, observada o rechazada. Si no es aprobada, el comentario es obligatorio.",
+    input_schema: {
+      type: "object",
+      properties: {
+        empresa: EMP,
+        factura_id: { type: "string" },
+        estado: { type: "string", enum: ["aprobada", "observada", "rechazada"] },
+        comentario: { type: "string" },
+      },
+      required: ["empresa", "factura_id", "estado"],
+    },
+  },
+];
+
+// ── Ayudas ──
+const hoy = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Bogota" });
+const esFecha = (f: unknown) => typeof f === "string" && /^\d{4}-\d{2}-\d{2}$/.test(f);
+const rnd = () => Math.random().toString(36).slice(2, 5);
+const pesos = (n: number) => "$" + Math.round(n).toLocaleString("es-CO");
+const txt = (v: unknown, max = 500) => String(v ?? "").trim().slice(0, max);
+const lista = (d: Datos, c: string) => { const v = d(c); return Array.isArray(v) ? (v as Record<string, unknown>[]) : []; };
+const buscar = (d: Datos, c: string, id: unknown) => lista(d, c).find((x) => String(x.id) === String(id));
+function mesCerrado(d: Datos, emp: string, fecha: string) {
+  const c = d("con_cierres") as Record<string, { cerrado?: boolean }> | undefined;
+  return !!c?.[`${emp}:${fecha.slice(0, 7)}`]?.cerrado;
+}
+const NOMBRE_EMP: Record<string, string> = { ips: "la clínica", lab: "el laboratorio" };
+const ESTADOS_LAB: Record<string, string> = { recibido: "Recibido", diseno: "En diseño", fabricacion: "En fabricación", terminado: "Terminado", entregado: "Entregado" };
+const PROCS_BASE: Record<string, string> = {
+  carilla_feld: "Carillas en feldespato", carilla_disi: "Carillas en disilicato", corona_zirc: "Coronas en circonio",
+  corona_disi: "Coronas en disilicato", corona_feld: "Coronas en feldespato", incrust_imp: "Incrustaciones impresas",
+};
+const CANALES: Record<string, string[]> = {
+  ips: ["instagram2", "instagram", "youtube", "google_ads", "tiktok", "blogs", "noticias"],
+  lab: ["instagram", "whatsapp", "visitas", "eventos", "correo"],
+};
+function totalVenta(f: Record<string, unknown>) {
+  const items = Array.isArray(f.items) ? (f.items as { cant?: number; precio?: number }[]) : [];
+  const sub = items.reduce((s, i) => s + (Number(i.cant) || 0) * (Number(i.precio) || 0), 0);
+  const desc = sub * (Number(f.descuento) || 0) / 100;
+  return Math.round(sub - desc + (sub - desc) * (Number(f.iva) || 0) / 100);
+}
+
+// ── Preparar cada proceso ──
+// deno-lint-ignore no-explicit-any
+export function preparar(nombre: string, e: any, d: Datos): Res {
+  switch (nombre) {
+    case "lab_crear_trabajo": {
+      const procs = lista(d, "lab_procs");
+      const nombres: Record<string, string> = { ...PROCS_BASE };
+      for (const p of procs) if (p.id) nombres[String(p.id)] = String(p.label ?? p.corto ?? p.id);
+      if (!nombres[e.procedimiento]) return { error: `Procedimiento desconocido. Opciones: ${Object.entries(nombres).map(([k, v]) => `${k} (${v})`).join(", ")}` };
+      const fecha = esFecha(e.fecha) ? e.fecha : hoy();
+      const obj = {
+        id: "o" + Date.now() + rnd(), proc: e.procedimiento, unidades: Math.max(1, Math.round(Number(e.unidades) || 1)), fecha,
+        ref: txt(e.referencia), cliente: txt(e.cliente, 120), clienteEmail: txt(e.correo_cliente, 120), obs: txt(e.observaciones),
+        odontologoId: "", disenadorId: "", tecnicoId: "", ceramistaId: "", estado: "recibido",
+      };
+      return { resumen: `Crear trabajo del laboratorio: ${obj.unidades} × ${nombres[obj.proc]} para ${obj.cliente}${obj.ref ? ` (${obj.ref})` : ""}, fecha ${fecha}.`, acciones: [{ clave: "lab_ordenes", op: "agregar", obj }] };
+    }
+    case "lab_cambiar_estado": {
+      const o = buscar(d, "lab_ordenes", e.trabajo_id);
+      if (!o) return { error: "No encontré ese trabajo en el laboratorio." };
+      if (!ESTADOS_LAB[e.estado]) return { error: "Estado no válido." };
+      return { resumen: `Cambiar el trabajo de ${o.cliente ?? "—"}${o.ref ? ` (${o.ref})` : ""} de "${ESTADOS_LAB[String(o.estado)] ?? o.estado}" a "${ESTADOS_LAB[e.estado]}".`, acciones: [{ clave: "lab_ordenes", op: "actualizar", id: String(o.id), campos: { estado: e.estado } }] };
+    }
+    case "inventario_movimiento": {
+      const m = buscar(d, "lab_inventario", e.material_id);
+      if (!m) return { error: "No encontré ese material en el inventario." };
+      const cant = Number(e.cantidad) || 0, antes = Number(m.stock) || 0;
+      if (!["entrada", "salida", "ajuste"].includes(e.tipo)) return { error: "Tipo no válido." };
+      if (e.tipo !== "ajuste" && cant <= 0) return { error: "La cantidad debe ser mayor que cero." };
+      const despues = e.tipo === "entrada" ? antes + cant : e.tipo === "salida" ? Math.max(0, antes - cant) : cant;
+      const mov = { id: "v" + Date.now() + rnd(), fecha: hoy(), matId: String(m.id), tipo: e.tipo, cant, nota: txt(e.nota), ordenId: txt(e.trabajo_id, 60), quien: "__USUARIO__" };
+      const stockOp: Op = e.tipo === "ajuste"
+        ? { clave: "lab_inventario", op: "actualizar", id: String(m.id), campos: { stock: cant } }
+        : { clave: "lab_inventario", op: "sumar", id: String(m.id), campo: "stock", delta: e.tipo === "entrada" ? cant : -cant, minimo: 0 };
+      const verbo = e.tipo === "entrada" ? "Entrada de" : e.tipo === "salida" ? "Salida de" : "Ajuste a";
+      return { resumen: `${verbo} ${cant} ${m.unidad ?? ""} de ${m.nombre}. Existencias: ${antes} → ${despues}.`, acciones: [stockOp, { clave: "lab_movimientos", op: "agregar", obj: mov }] };
+    }
+    case "compra_registrar": {
+      const clave = e.empresa === "lab" ? "fac_proveedores_lab" : "facturas_ips";
+      const fecha = esFecha(e.fecha) ? e.fecha : hoy();
+      if (mesCerrado(d, e.empresa, fecha)) return { error: `El mes ${fecha.slice(0, 7)} ya está cerrado en Contabilidad.` };
+      const obj = {
+        id: Date.now().toString(), numero: txt(e.numero, 60), fecha, vencimiento: esFecha(e.vencimiento) ? e.vencimiento : "",
+        proveedor: txt(e.proveedor, 120), paciente: txt(e.proveedor, 120), documento: "", telefono: "", concepto: txt(e.concepto),
+        valor: String(Math.round(Number(e.valor) || 0)), estado: e.estado === "pagado" ? "pagado" : "pendiente",
+      };
+      return { resumen: `Registrar factura de proveedor de ${NOMBRE_EMP[e.empresa]}: ${obj.proveedor}, N.º ${obj.numero}, ${pesos(Number(obj.valor))} (${obj.concepto}), ${obj.estado}.`, acciones: [{ clave, op: "agregar", obj, inicio: true }] };
+    }
+    case "compra_marcar_pagada": {
+      const clave = e.empresa === "lab" ? "fac_proveedores_lab" : "facturas_ips";
+      const f = buscar(d, clave, e.factura_id);
+      if (!f) return { error: "No encontré esa factura de proveedor." };
+      if (f.estado === "pagado") return { error: "Esa factura ya está pagada." };
+      return { resumen: `Marcar como pagada la factura N.º ${f.numero} de ${f.proveedor} por ${pesos(Number(f.valor) || 0)}.`, acciones: [{ clave, op: "actualizar", id: String(f.id), campos: { estado: "pagado" } }] };
+    }
+    case "venta_crear": {
+      const clave = e.empresa === "lab" ? "lab_facturas" : "fac_ventas_ips", pref = e.empresa === "lab" ? "LAB-" : "FV-";
+      const fecha = esFecha(e.fecha) ? e.fecha : hoy();
+      if (mesCerrado(d, e.empresa, fecha)) return { error: `El mes ${fecha.slice(0, 7)} ya está cerrado en Contabilidad.` };
+      const existentes = lista(d, clave);
+      const sig = existentes.reduce((mx, f) => Math.max(mx, Number(String(f.numero ?? "").replace(/\D/g, "")) || 0), 0) + 1;
+      const vence = new Date(fecha + "T12:00:00Z"); vence.setUTCDate(vence.getUTCDate() + 30);
+      // deno-lint-ignore no-explicit-any
+      const items = (Array.isArray(e.items) ? e.items : []).slice(0, 50).map((i: any) => {
+        const it: Record<string, unknown> = { desc: txt(i.descripcion, 200), cant: Number(i.cantidad) || 0, precio: Math.round(Number(i.precio) || 0) };
+        if (e.empresa === "lab" && i.trabajo_id) it.ordenId = txt(i.trabajo_id, 60);
+        return it;
+      });
+      if (!items.length) return { error: "La factura necesita al menos un ítem." };
+      for (const it of items) if (it.ordenId && !buscar(d, "lab_ordenes", it.ordenId)) return { error: `No encontré el trabajo ${it.ordenId}.` };
+      const obj: Record<string, unknown> = {
+        id: "f" + Date.now() + rnd(), estado: "activa", pagos: [], numero: pref + String(sig).padStart(4, "0"), fecha,
+        cliente: txt(e.cliente, 120), email: txt(e.correo, 120), doc: txt(e.documento, 40), vence: vence.toISOString().slice(0, 10),
+        descuento: Number(e.descuento) || 0, iva: Number(e.iva) || 0, notas: txt(e.notas), items,
+      };
+      const acciones: Op[] = [{ clave, op: "agregar", obj }];
+      for (const it of items) if (it.ordenId) acciones.push({ clave: "lab_ordenes", op: "actualizar", id: String(it.ordenId), campos: { facturaId: obj.id } });
+      return { resumen: `Crear factura de venta ${obj.numero} de ${NOMBRE_EMP[e.empresa]} a ${obj.cliente} por ${pesos(totalVenta(obj))} (${items.length} ítem${items.length > 1 ? "s" : ""}), vence ${obj.vence}.`, acciones };
+    }
+    case "venta_registrar_pago": {
+      const clave = e.empresa === "lab" ? "lab_facturas" : "fac_ventas_ips";
+      const f = buscar(d, clave, e.factura_id);
+      if (!f) return { error: "No encontré esa factura de venta." };
+      const fecha = esFecha(e.fecha) ? e.fecha : hoy();
+      if (mesCerrado(d, e.empresa, fecha)) return { error: `El mes ${fecha.slice(0, 7)} ya está cerrado en Contabilidad.` };
+      const pagado = (Array.isArray(f.pagos) ? (f.pagos as { valor?: number }[]) : []).reduce((s, p) => s + (Number(p.valor) || 0), 0);
+      const saldo = totalVenta(f) - pagado, valor = Math.round(Number(e.valor) || 0);
+      if (saldo <= 0) return { error: "Esa factura ya está pagada por completo." };
+      if (valor > saldo) return { error: `El pago (${pesos(valor)}) es mayor que el saldo (${pesos(saldo)}).` };
+      return { resumen: `Registrar pago de ${pesos(valor)} (${e.medio}) a la factura ${f.numero} de ${f.cliente}. Saldo: ${pesos(saldo)} → ${pesos(saldo - valor)}.`, acciones: [{ clave, op: "empujar", id: String(f.id), campo: "pagos", valor: { fecha, valor, medio: e.medio } }] };
+    }
+    case "metas_ventas_mes": {
+      const clave = `taller_metas_${Math.round(Number(e.anio))}`, m = Math.round(Number(e.mes));
+      const est = d(clave) as { tablero?: { ventas?: (number | null)[] } } | undefined;
+      if (!est?.tablero) return { error: `Todavía no existe la Recopilación de datos de ${e.anio}. Hay que abrirla una vez en la Clínica para crearla.` };
+      const antes = Number(est.tablero.ventas?.[m - 1]) || 0, valor = Math.round(Number(e.valor) || 0);
+      const despues = e.modo === "sumar" ? antes + valor : valor;
+      const MES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"][m - 1];
+      return {
+        resumen: `${e.modo === "sumar" ? `Sumar ${pesos(valor)} a` : "Poner"} las ventas de ${MES} de ${e.anio}${e.modo === "sumar" ? "" : ` en ${pesos(valor)}`}: ${pesos(antes)} → ${pesos(despues)}.`,
+        acciones: [e.modo === "sumar" ? { clave, op: "ruta", ruta: ["tablero", "ventas", m - 1], sumar: valor } : { clave, op: "ruta", ruta: ["tablero", "ventas", m - 1], valor }],
+      };
+    }
+    case "marketing_crear_pieza": {
+      const clave = e.empresa === "lab" ? "lab_mkt_contenido" : "mkt_contenido";
+      if (!CANALES[e.empresa]?.includes(e.canal)) return { error: `Canal no válido para ${NOMBRE_EMP[e.empresa]}. Opciones: ${CANALES[e.empresa]?.join(", ")}` };
+      const fecha = esFecha(e.fecha) ? e.fecha : hoy();
+      const obj = { id: "c" + Date.now(), titulo: txt(e.titulo, 200), canal: e.canal, tipo: e.tipo, fecha, responsableId: "", estado: e.estado ?? "planeado", enlace: "" };
+      return { resumen: `Crear pieza de marketing de ${NOMBRE_EMP[e.empresa]}: "${obj.titulo}" (${obj.tipo} en ${obj.canal}) para el ${fecha}, estado ${obj.estado}.`, acciones: [{ clave, op: "agregar", obj }] };
+    }
+    case "marketing_cambiar_estado": {
+      const clave = e.empresa === "lab" ? "lab_mkt_contenido" : "mkt_contenido";
+      const p = buscar(d, clave, e.pieza_id);
+      if (!p) return { error: "No encontré esa pieza de contenido." };
+      const campos: Record<string, unknown> = { estado: e.estado };
+      const enlace = txt(e.enlace, 500);
+      if (enlace && /^https?:\/\//i.test(enlace)) campos.enlace = enlace;
+      return { resumen: `Cambiar la pieza "${p.titulo}" a "${e.estado}"${campos.enlace ? " con su enlace" : ""}.`, acciones: [{ clave, op: "actualizar", id: String(p.id), campos }] };
+    }
+    case "preparar_correo": {
+      const para = txt(e.para, 300).split(/[,;\s]+/).filter((x) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
+      if (!para.length) return { error: "Falta un correo válido del destinatario." };
+      return { resumen: `Enviar correo a ${para.join(", ")} — Asunto: "${txt(e.asunto, 200)}".`, acciones: [], correo: { para: para.join(","), asunto: txt(e.asunto, 200), cuerpo: txt(e.cuerpo, 6000) } };
+    }
+    case "contabilidad_auditar": {
+      const f = buscar(d, e.empresa === "lab" ? "fac_proveedores_lab" : "facturas_ips", e.factura_id) ?? buscar(d, e.empresa === "lab" ? "lab_facturas" : "fac_ventas_ips", e.factura_id);
+      if (!f) return { error: "No encontré esa factura." };
+      if (e.estado !== "aprobada" && !txt(e.comentario)) return { error: "Para observar o rechazar una factura hace falta un comentario: pregúntale el motivo." };
+      if (f.fecha && mesCerrado(d, e.empresa, String(f.fecha))) return { error: "Ese mes ya está cerrado en Contabilidad." };
+      return { resumen: `Marcar como "${e.estado}" la factura N.º ${f.numero} (${f.proveedor ?? f.cliente ?? ""})${txt(e.comentario) ? `: ${txt(e.comentario)}` : ""}.`, acciones: [{ clave: "con_auditoria", op: "auditar", llave: `${e.empresa}:${f.id}`, estado: e.estado, comentario: txt(e.comentario) }] };
+    }
+  }
+  return { error: "Proceso desconocido." };
+}
