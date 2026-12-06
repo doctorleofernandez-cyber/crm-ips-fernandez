@@ -1561,7 +1561,7 @@
     const ESP = ({ lab: 'lab', gh: 'gh', mkt: 'mkt', fac: 'fac', con: 'con' })[new URLSearchParams(location.search).get('esp')] || 'ips';
     const ESPACIOS = {
       ips: { nombre: 'IPS Fernández O&M', marca: 'IPS Fernández <span>O&M</span>', icon: '🏥',
-             menu: [['taller-metas.html', '🧭', 'Recopilación de datos para metas'], ['metas.html', '🎯', 'Metas'], ['auditoria-clinica.html', '🩺', 'Auditoría clínica'], ['auditoria-clinica.html?m=ger', '🏥', 'Gerencia clínica']] },
+             menu: [['taller-metas.html', '🧭', 'Recopilación de datos para metas'], ['metas.html', '🎯', 'Metas'], ['auditoria-clinica.html?m=ger', '🏥', 'Gerencia clínica'], ['auditoria-clinica.html', '🩺', 'Auditoría clínica']] },
       lab: { nombre: 'Laboratorio Fernández · Leo Fernández NU SAS', marca: 'Laboratorio <span>Fernández</span>', icon: '🦷',
              menu: [['laboratorio.html', '🦷', 'Panel del laboratorio'], ['inventario-lab.html', '📦', 'Inventario'], ['equipos-lab.html', '🔧', 'Equipos y mantenimiento']] },
       gh:  { nombre: 'Gestión Humana', marca: 'Gestión <span>Humana</span>', icon: '🧑‍💼',
@@ -1765,8 +1765,8 @@
     const MODULOS_POR_ESP = {
       ips: [
         { id: 'metas',        label: 'Metas (objetivos y bonos)' },
-        { id: 'audclin',      label: 'Auditoría clínica (lista de chequeo, calificación de profesionales y planes de mejoramiento)' },
         { id: 'gerclin',      label: 'Gerencia clínica (tablero de calidad y estándares de gestión IPS O&M)' },
+        { id: 'audclin',      label: 'Auditoría clínica (lista de chequeo, calificación de profesionales y planes de mejoramiento)' },
         { id: 'ajustes_ips',  label: 'Ajustes de la IPS' },
       ],
       lab: [
@@ -2659,7 +2659,7 @@
       setTimeout(() => t.classList.remove('show'), 2800);
     }
   </script>
-  <script src="sidebar.js?v=49"></script>
+  <script src="sidebar.js?v=50"></script>
   <script>cargarCorreos();</script>
   <script src="animo.js?v=17"></script>
 </body>

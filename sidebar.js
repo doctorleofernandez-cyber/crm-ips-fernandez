@@ -295,7 +295,7 @@ window.esDuenoActual = function () {
 window.esAdminPrincipal = function () { var u = usuarioActual(); try { var l = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]'); if (!l.length) return true; } catch (e) {} return !!(u && u.owner); };
 /* Página de entrada del módulo de cada usuario (la primera que puede ver) */
 window.paginaDeEntrada = function () {
-  var orden = [['metas', 'metas.html'], ['audclin', 'auditoria-clinica.html'], ['fac', 'facturacion.html'], ['laboratorio', 'laboratorio.html'], ['mkt', 'marketing.html'], ['talento', 'gestion-humana.html'], ['con', 'contabilidad.html'], ['ajustes_ips', 'ajustes.html'], ['ajustes_lab', 'ajustes.html?esp=lab'], ['ajustes_gh', 'ajustes.html?esp=gh'], ['ajustes_mkt', 'ajustes.html?esp=mkt'], ['ajustes_fac', 'ajustes.html?esp=fac'], ['ajustes_con', 'ajustes.html?esp=con']];
+  var orden = [['metas', 'metas.html'], ['gerclin', 'auditoria-clinica.html?m=ger'], ['audclin', 'auditoria-clinica.html'], ['fac', 'facturacion.html'], ['laboratorio', 'laboratorio.html'], ['mkt', 'marketing.html'], ['talento', 'gestion-humana.html'], ['con', 'contabilidad.html'], ['ajustes_ips', 'ajustes.html'], ['ajustes_lab', 'ajustes.html?esp=lab'], ['ajustes_gh', 'ajustes.html?esp=gh'], ['ajustes_mkt', 'ajustes.html?esp=mkt'], ['ajustes_fac', 'ajustes.html?esp=fac'], ['ajustes_con', 'ajustes.html?esp=con']];
   for (var i = 0; i < orden.length; i++) if (puedeAcceder(orden[i][0])) return orden[i][1];
   return null;
 };
