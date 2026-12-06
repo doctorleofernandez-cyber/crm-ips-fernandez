@@ -10,6 +10,8 @@
   <link rel="stylesheet" href="light-theme.css?v=3" />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
   <style>
+    /* Datos de prueba, borrar y limpiar: solo en Ajustes de la Clínica y del Laboratorio, con las tarjetas de todos los módulos */
+    body.esp-ips #sec-datos .config-card[data-esp], body.esp-lab #sec-datos .config-card[data-esp] { display: block !important; }
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     :root {
@@ -78,6 +80,7 @@
 
     .settings-title span { color: #8a7444; }
     .esp-chip { display: inline-block; margin: -6px 0 14px; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; color: #8a7444; background: rgba(180,154,98,0.12); border: 1px solid rgba(180,154,98,0.3); padding: 4px 10px; border-radius: 12px; }
+    body.esp-fac [data-limpieza], body.esp-con [data-limpieza], body.esp-mkt [data-limpieza], body.esp-gh [data-limpieza],
     body.esp-ips [data-esp="lab"], body.esp-lab [data-esp="ips"],
     body.esp-ips [data-esp="gh"], body.esp-lab [data-esp="gh"],
     body.esp-gh [data-esp="ips"], body.esp-gh [data-esp="lab"], body.esp-gh [data-sin-gh],
@@ -764,7 +767,7 @@
       <button class="s-tab" data-leoia onclick="setTab(this,'leoia')" style="display:none">
         <span class="s-tab-icon">🧠</span> Leo IA
       </button>
-      <button class="s-tab" onclick="setTab(this,'datos')">
+      <button class="s-tab" data-limpieza onclick="setTab(this,'datos')">
         <span class="s-tab-icon">💾</span> Copia y datos de prueba
       </button>
 
@@ -797,7 +800,7 @@
           <button type="button" class="msel-opt" data-id="notificaciones" onclick="pickMsel('notificaciones')">🔔 Notificaciones</button>
           <div class="msel-group">Herramientas</div>
           <button type="button" class="msel-opt" data-leoia data-id="leoia" onclick="pickMsel('leoia')" style="display:none">🧠 Leo IA</button>
-          <button type="button" class="msel-opt" data-id="datos" onclick="pickMsel('datos')">💾 Copia y datos de prueba</button>
+          <button type="button" class="msel-opt" data-limpieza data-id="datos" onclick="pickMsel('datos')">💾 Copia y datos de prueba</button>
           <div class="msel-group">Cuenta</div>
           <button type="button" class="msel-opt" data-id="perfil" onclick="pickMsel('perfil')">👤 Mi perfil</button>
           <button type="button" class="msel-opt" data-id="seguridad" onclick="pickMsel('seguridad')">🔒 Seguridad</button>
@@ -1256,7 +1259,7 @@
 
         <div class="danger-zone">
           <div class="danger-title">⚠️ Zona de peligro</div>
-          <div class="danger-row">
+          <div class="danger-row" data-limpieza>
             <div class="danger-row-info">Borrar todos los datos de <b class="nombreEsp">este espacio</b> (no toca el otro). Conserva tema y preferencias visuales.</div>
             <button class="btn-danger" onclick="limpiarDatos()">Limpiar todo</button>
           </div>
@@ -1598,6 +1601,11 @@
        para entrar se pide la clave de entrada al sistema (la revisa Supabase). */
     let datosAbierto = false;
     function activateSection(id) {
+      if (id === 'datos' && ESP !== 'ips' && ESP !== 'lab') {
+        if (!document.querySelector('.section.active')) activateSection('apariencia');
+        showToast('Borrar y limpiar datos está en Ajustes de la Clínica o del Laboratorio');
+        return;
+      }
       if (id === 'datos' && window.esDuenoActual && !window.esDuenoActual()) {
         if (!document.querySelector('.section.active')) activateSection('apariencia');
         showToast('Esta sección es solo para el administrador principal');
