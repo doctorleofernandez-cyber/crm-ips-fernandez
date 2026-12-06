@@ -128,7 +128,7 @@ Deno.serve(async (req: Request) => {
   // Voz natural (Azure, "Gonzalo", colombiano): la página manda el texto y recibe el audio
   if (entrada.accion === "voz") return await voz(String((entrada as { texto?: string }).texto ?? ""));
   const [ajustes, dueno] = await Promise.all([leerAjustes(), esDueno(token)]);
-  const loVe = dueno || ajustes.equipo === true;
+  const loVe = dueno || ajustes.equipo !== false;   // encendido para el equipo salvo que el Dr. lo apague
   // La página pregunta en qué módulos debe mostrar a Leo IA
   if (entrada.accion === "estado") {
     const modulos: Record<string, boolean> = {};
