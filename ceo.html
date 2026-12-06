@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+  <meta charset="UTF-8" />
+  <script src="nube.js?v=9"></script>
+  <script src="descargas.js?v=4"></script>
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CEO · Dirección general | Sistema de Gestión Empresas Fernández</title>
+  <script src="tema.js?v=4"></script>
+  <link rel="stylesheet" href="light-theme.css?v=3" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root { --dorado: #b49a62; --blanco: #2b2a26; --gris: #6b675e; }
+    body { background: #faf9f6; font-family: 'Inter', sans-serif; color: #2b2a26; display: flex; min-height: 100vh; }
+    .sidebar { width: 220px; background: #f3efe6; border-right: 1px solid rgba(180,154,98,0.15); position: fixed; top: 0; bottom: 0; left: 0; display: flex; flex-direction: column; z-index: 10; }
+    .sidebar-logo { padding: 22px 18px; border-bottom: 1px solid rgba(180,154,98,0.12); display: flex; align-items: center; gap: 10px; }
+    .logo-icon { width: 40px; height: auto; flex-shrink: 0; }
+    .logo-text { font-family: 'Playfair Display', serif; font-size: 13px; font-weight: 700; line-height: 1.3; } .logo-text span { color: var(--dorado); }
+    .logo-sub { font-size: 9px; color: #8a867c; letter-spacing: 1.5px; text-transform: uppercase; margin-top: 1px; }
+    .nav { flex: 1; padding: 14px 10px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+    .nav-section { font-size: 9px; color: #8a867c; letter-spacing: 2px; text-transform: uppercase; padding: 8px 10px 3px; margin-top: 4px; }
+    .nav-item { display: flex; align-items: center; gap: 9px; padding: 9px 10px; border-radius: 7px; cursor: pointer; font-size: 12.5px; color: var(--gris); text-decoration: none; }
+    .nav-item:hover { background: rgba(180,154,98,0.06); } .nav-item.active { background: rgba(180,154,98,0.12); color: #8a7444; font-weight: 600; }
+    .nav-icon { font-size: 14px; width: 18px; text-align: center; flex-shrink: 0; }
+    .nav-divider { height: 1px; background: rgba(180,154,98,0.12); margin: 8px 10px; }
+    .sidebar-footer { padding: 14px 18px; border-top: 1px solid rgba(180,154,98,0.12); }
+    .user-info { display: flex; align-items: center; gap: 9px; }
+    .user-avatar { width: 32px; height: 32px; background: rgba(180,154,98,0.15); border: 1px solid rgba(180,154,98,0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #8a7444; font-weight: 700; }
+    .user-name { font-size: 12px; font-weight: 500; } .user-role { font-size: 10px; color: #8a867c; }
+    .logout-btn { width: 100%; margin-top: 10px; background: transparent; border: 1px solid rgba(180,154,98,0.3); color: #8a7444; border-radius: 8px; padding: 8px; font-size: 12px; cursor: pointer; }
+    .main { margin-left: 220px; flex: 1; padding: 30px 34px 120px; max-width: 1320px; }
+    .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
+    .page-title { font-family: 'Playfair Display', serif; font-size: 27px; } .page-title span { color: var(--dorado); }
+    .page-sub { color: #8a867c; font-size: 13px; margin-top: 4px; }
+    .btn { border: 0; border-radius: 10px; padding: 10px 16px; font: 700 13px Inter, sans-serif; cursor: pointer; background: linear-gradient(135deg,#d9b96f,#b49a62); color: #fff; box-shadow: 0 6px 16px rgba(180,154,98,0.28); text-decoration: none; display: inline-block; }
+    .btn.sec { background: #fff; color: #8a7444; border: 1px solid rgba(180,154,98,0.4); box-shadow: none; }
+    .btn.peq { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+    .btn.rojo { background: #f6e1de; color: #a5372b; box-shadow: none; }
+    .tabs { display: flex; gap: 6px; margin: 20px 0 16px; flex-wrap: wrap; background: #fff; border: 1px solid rgba(180,154,98,0.2); border-radius: 12px; padding: 5px; width: fit-content; }
+    .tab { border: 0; background: transparent; color: #6b675e; border-radius: 8px; padding: 9px 14px; font: 600 13px Inter, sans-serif; cursor: pointer; }
+    .tab.on { background: rgba(180,154,98,0.16); color: #6b5428; }
+    .tab .n { background: #c0392b; color: #fff; border-radius: 10px; padding: 0 6px; font-size: 10.5px; margin-left: 3px; }
+    .empresa { font-family: 'Playfair Display', serif; font-size: 17px; color: #6b5428; margin: 18px 0 10px; }
+    .tarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+    .tj { background: #fff; border: 1px solid rgba(180,154,98,0.2); border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+    .tj-cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .tj-tit { font-weight: 700; font-size: 14px; } .tj-ic { font-size: 20px; margin-right: 6px; }
+    .tj-fila { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; border-bottom: 1px dashed rgba(180,154,98,0.18); }
+    .tj-fila b { font-weight: 700; } .rojo-t { color: #a5372b; } .verde-t { color: #2f7a2a; } .ambar-t { color: #9a6b0c; }
+    .tj-pie { margin-top: auto; display: flex; gap: 6px; flex-wrap: wrap; padding-top: 6px; }
+    .estado-pt { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .ok { background: #5aa152; } .warn { background: #e0a93b; } .bad { background: #c0392b; }
+    .panel { background: #fff; border: 1px solid rgba(180,154,98,0.2); border-radius: 16px; padding: 18px 20px; margin-bottom: 16px; }
+    .panel h3 { font-size: 14.5px; color: #6b5428; margin-bottom: 4px; } .panel .ph { font-size: 12.5px; color: #8a867c; margin-bottom: 12px; line-height: 1.5; }
+    .alerta { display: flex; gap: 12px; align-items: flex-start; padding: 11px 4px; border-bottom: 1px solid rgba(180,154,98,0.12); font-size: 13.5px; }
+    .alerta .ic { font-size: 18px; } .alerta .txt { flex: 1; line-height: 1.45; } .alerta .t-peq { font-size: 11.5px; color: #8a867c; }
+    .alerta.bad .txt b:first-child { color: #a5372b; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: .8px; color: #9a8a68; padding: 9px 8px; border-bottom: 1px solid rgba(180,154,98,0.25); }
+    td { padding: 10px 8px; border-bottom: 1px solid rgba(180,154,98,0.12); vertical-align: top; }
+    tr.clic { cursor: pointer; } tr.clic:hover td { background: #fdfaf2; }
+    .t-peq { font-size: 11.5px; color: #8a867c; margin-top: 2px; }
+    .est { border-radius: 10px; padding: 2px 9px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .e-abierta { background: #fff1d6; color: #9a6b0c; } .e-proceso { background: #e3ecf8; color: #3a6aa8; } .e-resuelta { background: #e3f3e1; color: #2f7a2a; } .e-vencida { background: #f6e1de; color: #a5372b; }
+    .p-alta { color: #a5372b; font-weight: 700; } .p-media { color: #9a6b0c; font-weight: 600; } .p-baja { color: #6b675e; }
+    .vacio { color: #8a867c; font-size: 13px; text-align: center; padding: 22px; }
+    .filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    select, input, textarea { border: 1px solid rgba(180,154,98,0.35); border-radius: 9px; padding: 9px 11px; font: 13.5px Inter, sans-serif; background: #fffdf8; color: #2b2a26; }
+    textarea { width: 100%; resize: vertical; min-height: 70px; }
+    .overlay { position: fixed; inset: 0; background: rgba(40,34,20,0.35); display: none; align-items: flex-start; justify-content: center; z-index: 100; overflow-y: auto; padding: 30px 14px; }
+    .overlay.open { display: flex; }
+    .modal { background: #fff; border-radius: 18px; width: 100%; max-width: 640px; padding: 24px 26px; position: relative; box-shadow: 0 30px 70px rgba(60,45,20,0.25); }
+    .modal-close { position: absolute; top: 14px; right: 16px; border: 0; background: transparent; font-size: 18px; cursor: pointer; color: #8a867c; }
+    .modal-title { font-family: 'Playfair Display', serif; font-size: 21px; margin-bottom: 14px; } .modal-title span { color: var(--dorado); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px 12px; }
+    .grid label { display: block; font-size: 10.5px; letter-spacing: .8px; text-transform: uppercase; color: #9a8a68; font-weight: 700; margin-bottom: 4px; }
+    .grid input, .grid select { width: 100%; } .full { grid-column: 1 / -1; }
+    .footer { display: flex; gap: 8px; margin-top: 16px; align-items: center; }
+    .resumen { background: #fdfaf2; border: 1px solid rgba(180,154,98,0.25); border-radius: 12px; padding: 14px 16px; font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; }
+    .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); background: #2b2a26; color: #fff; padding: 11px 18px; border-radius: 22px; font-size: 13.5px; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 300; }
+    .toast.ver { opacity: 1; }
+    @media (max-width: 860px) { .sidebar { display: none; } .main { margin-left: 0; padding: 20px 14px 110px; } }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi { background: #fff; border: 1px solid rgba(180,154,98,0.2); border-radius: 14px; padding: 14px 16px; }
+    .kpi-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: .8px; color: #9a8a68; font-weight: 700; }
+    .kpi-valor { font-family: 'Playfair Display', serif; font-size: 28px; margin: 4px 0 2px; } .kpi-valor.rojo { color: #a5372b; } .kpi-valor.ambar { color: #9a6b0c; }
+    .kpi-sub { font-size: 12px; color: #8a867c; }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <img src="assets/logo.png" alt="Logo" class="logo-icon" />
+      <div><div class="logo-text">Dirección <span>general</span></div><div class="logo-sub">CEO · Empresas Fernández</div></div>
+    </div>
+    <nav class="nav">
+      <a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a>
+      <div class="nav-divider"></div>
+      <a href="ceo.html" class="nav-item active"><span class="nav-icon">🏛️</span> CEO · Dirección general</a>
+      <a href="gerencia.html" class="nav-item"><span class="nav-icon">👔</span> Gerente general</a>
+      <a href="ajustes.html" class="nav-item"><span class="nav-icon">⚙️</span> Usuarios y permisos</a>
+      <div class="nav-section">Entrar a</div>
+      <a href="metas.html" class="nav-item"><span class="nav-icon">🎯</span> Clínica · Metas</a>
+      <a href="auditoria-clinica.html" class="nav-item"><span class="nav-icon">🩺</span> Auditoría clínica</a>
+      <a href="laboratorio.html" class="nav-item"><span class="nav-icon">🦷</span> Laboratorio</a>
+      <a href="facturacion.html" class="nav-item"><span class="nav-icon">🧾</span> Facturación</a>
+      <a href="contabilidad.html" class="nav-item"><span class="nav-icon">📒</span> Contabilidad</a>
+      <a href="marketing.html" class="nav-item"><span class="nav-icon">📣</span> Marketing</a>
+      <a href="gestion-humana.html" class="nav-item"><span class="nav-icon">🧑‍💼</span> Gestión Humana</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info"><div class="user-avatar">C</div><div><div class="user-name" id="quienSoy">CEO</div><div class="user-role">Dirección general</div></div></div>
+      <button class="logout-btn" onclick="cerrarSesion()">→ Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <div>
+        <div class="page-title">CEO · <span>Dirección general</span></div>
+        <div class="page-sub">Por encima del gerente general · todos los permisos y modificaciones en las Empresas Fernández</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <a class="btn sec" href="gerencia.html" style="text-decoration:none">👔 Panel del gerente general</a>
+        <button class="btn" onclick="abrirDir()">＋ Directriz al gerente</button>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab on" data-v="resumen" onclick="vista('resumen')">🏛️ Resumen</button>
+      <button class="tab" data-v="dir" onclick="vista('dir')">🧭 Directrices al gerente <span class="n" id="nDir" style="display:none"></span></button>
+      <button class="tab" data-v="aprob" onclick="vista('aprob')">✅ Aprobaciones <span class="n" id="nAp" style="display:none"></span></button>
+      <button class="tab" data-v="equipo" onclick="vista('equipo')">👥 Equipo y permisos</button>
+    </div>
+    <section id="v-resumen"></section>
+    <section id="v-dir" style="display:none"></section>
+    <section id="v-aprob" style="display:none"></section>
+    <section id="v-equipo" style="display:none"></section>
+  </main>
+  <div class="overlay" id="ov" onclick="if(event.target===this)this.classList.remove('open')"><div class="modal" id="modal"></div></div>
+  <div class="toast" id="toast"></div>
+<script>
+/* ════════ MÓDULO DEL CEO (Dirección general) ════════
+   El CEO está por encima del gerente general: tiene todos los permisos y modificaciones (sidebar.js: rol 'ceo';
+   en la nube supabase/ceo.sql). Aquí: resumen de las empresas, directrices al gerente ('ceo_directrices',
+   el gerente las ve y responde en su panel), aprobaciones pendientes y el equipo con sus permisos. */
+const $ = id => document.getElementById(id);
+const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const hoy = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Bogota' });
+const fTxt = f => f ? new Date(String(f).slice(0, 10) + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+const leer = k => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? null : v; } catch (e) { return null; } };
+const nid = () => 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('ver'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('ver'), 3200); }
+function usuarios() { const l = leer('usuarios_sistema'); return Array.isArray(l) ? l : []; }
+function yo() { const uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario'); return usuarios().find(x => x.id === uid) || null; }
+const esSuperior = () => { const l = usuarios(), u = yo(); return !l.length || !!(u && (u.owner || u.rol === 'ceo')); };
+if (!esSuperior()) (window.top || window).location.replace('inicio.html');
+function cerrarSesion() { ['crm_sesion', 'crm_usuario', 'crm_rol'].forEach(k => { localStorage.removeItem(k); sessionStorage.removeItem(k); }); (window.top || window).location.href = 'index.html'; }
+if (yo()) $('quienSoy').textContent = yo().nombre || 'CEO';
+
+const KD = 'ceo_directrices';
+const dirs = () => ((leer(KD) || {}).lista || []);
+function guardarDirs(l) { localStorage.setItem(KD, JSON.stringify({ lista: l })); if (window.Nube && Nube.subirYa) Nube.subirYa(); }
+const AREAS = [['todas', 'Todas las empresas'], ['ips', 'Clínica'], ['audclin', 'Auditoría clínica'], ['lab', 'Laboratorio'], ['fac', 'Facturación'], ['con', 'Contabilidad'], ['mkt', 'Marketing'], ['gh', 'Gestión Humana']];
+const areaTxt = a => (AREAS.find(x => x[0] === a) || AREAS[0])[1];
+function estadoDir(d) { if (d.estado === 'cumplida') return ['e-resuelta', 'Cumplida']; if (d.limite && d.limite < hoy()) return ['e-vencida', 'Vencida']; return d.estado === 'proceso' ? ['e-proceso', 'En proceso'] : ['e-abierta', 'Pendiente']; }
+
+// Documentos que esperan visto bueno de la dirección / gerencia
+function pendientesAprob() {
+  const P = [];
+  const add = (k, campo, fuente, link) => ((leer(k) || {})[campo] || []).forEach(x => { if (!x.vistoGerencia) P.push({ fuente, nombre: x.nombre || x.titulo || 'Documento', fecha: x.fecha || x.revisado || x.vigente, link }); });
+  add('audc_estandares', 'docs', '🩺 Estándares de la IPS', 'auditoria-clinica.html#estandares');
+  add('gh_habilitacion', 'normas', '🧑‍💼 Estándares de gestión · Clínica', 'gestion-humana.html#estandares');
+  add('gh_estandares_lab', 'normas', '🧑‍💼 Estándares de gestión · Laboratorio', 'gestion-humana.html?esp=lab#estandares');
+  add('gh_reglamento_ips', 'docs', '📘 Reglamento interno · Clínica', 'gestion-humana.html#reglamento');
+  add('gh_reglamento_lab', 'docs', '📘 Reglamento interno · Laboratorio', 'gestion-humana.html?esp=lab#reglamento');
+  return P;
+}
+function kpi(t, v, nota, cls) { return `<div class="kpi"><div class="kpi-label">${t}</div><div class="kpi-valor ${cls || ''}">${v}</div><div class="kpi-sub">${nota || ''}</div></div>`; }
+
+function pintarResumen() {
+  const D = dirs(), abiertas = D.filter(d => d.estado !== 'cumplida'), venc = abiertas.filter(d => d.limite && d.limite < hoy());
+  const obs = ((leer('ger_observaciones') || {}).lista || leer('ger_observaciones') || []), obsAb = Array.isArray(obs) ? obs.filter(o => o.estado !== 'resuelta') : [];
+  const U = usuarios(), ger = U.filter(u => u.rol === 'gerente'), ceos = U.filter(u => u.rol === 'ceo');
+  const porEmp = e => U.filter(u => !u.owner && (u.espacio === e || (e === 'ips' && !u.espacio))).length;
+  const ap = pendientesAprob();
+  $('v-resumen').innerHTML = `<div class="kpis">
+      ${kpi('Directrices abiertas', abiertas.length, venc.length ? venc.length + ' vencida(s)' : 'al día', venc.length ? 'rojo' : '')}
+      ${kpi('Observaciones del gerente sin resolver', obsAb.length, 'a los módulos')}
+      ${kpi('Documentos sin visto bueno', ap.length, 'estándares y reglamentos', ap.length ? 'ambar' : '')}
+      ${kpi('Personas en el sistema', U.length, 'Clínica ' + porEmp('ips') + ' · Laboratorio ' + porEmp('lab'))}
+    </div>
+    <div class="panel"><h3>👔 Gerente general</h3>${ger.length ? ger.map(g => `<div style="padding:6px 0"><b>${esc(g.nombre)}</b> <span class="t-peq">${esc(g.email || '')}</span></div>`).join('') : '<div class="vacio">Aún no hay gerente general. Créelo en Usuarios y permisos con el rol «Gerente general».</div>'}
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn sec" href="gerencia.html" style="text-decoration:none">Ver su tablero, alertas e informe</a><button class="btn sec" onclick="vista('dir')">Ver directrices</button></div></div>
+    <div class="panel"><h3>🏛️ Dirección general</h3><div class="ph">El CEO tiene todos los permisos y modificaciones en la Clínica, el Laboratorio y todos sus módulos (incluidos los Ajustes y los usuarios). Da directrices al gerente general, aprueba documentos y revisa el trabajo de todas las áreas.</div>
+      ${ceos.length ? ceos.map(c => `<div style="padding:4px 0">🏛️ <b>${esc(c.nombre)}</b> <span class="t-peq">${esc(c.email || '')}</span></div>`).join('') : '<div class="t-peq">Aún no hay CEO registrado. Solo el administrador principal lo nombra, en Ajustes → Usuarios con el rol «CEO».</div>'}</div>`;
+}
+
+function pintarDir() {
+  const D = dirs().slice().sort((a, b) => (a.estado === 'cumplida') - (b.estado === 'cumplida') || (a.limite || '9') < (b.limite || '9') ? -1 : 1);
+  $('v-dir').innerHTML = `<div class="panel"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h3>🧭 Directrices al gerente general</h3><div class="ph">Instrucciones y decisiones de la dirección. El gerente general las ve en su panel, responde qué hizo y las marca en proceso o cumplidas.</div></div><button class="btn" onclick="abrirDir()">＋ Nueva directriz</button></div>
+    ${D.length ? `<table><thead><tr><th>Directriz</th><th>Área</th><th>Prioridad</th><th>Fecha límite</th><th>Estado</th></tr></thead><tbody>${D.map(d => { const e = estadoDir(d); return `<tr class="clic" onclick="abrirDir('${d.id}')"><td><b>${esc(d.titulo)}</b>${d.respuesta ? `<div class="t-peq">💬 Gerente: ${esc(d.respuesta)}</div>` : ''}</td><td>${areaTxt(d.area)}</td><td class="p-${d.prioridad || 'media'}">${{ alta: 'Alta', media: 'Media', baja: 'Baja' }[d.prioridad || 'media']}</td><td>${fTxt(d.limite)}</td><td><span class="est ${e[0]}">${e[1]}</span></td></tr>`; }).join('')}</tbody></table>` : '<div class="vacio">Sin directrices todavía.</div>'}</div>`;
+}
+function abrirDir(id) {
+  const d = dirs().find(x => x.id === id) || {};
+  $('modal').innerHTML = `<button class="modal-close" onclick="$('ov').classList.remove('open')">✕</button><div class="modal-title">${id ? 'Directriz' : 'Nueva <span>directriz</span>'}</div><input type="hidden" id="dId" value="${id || ''}"><div class="grid">
+    <div class="full"><label>Directriz</label><input id="dTit" value="${esc(d.titulo || '')}" placeholder="Ej: Bajar la cartera vencida de la clínica al 10 %"></div>
+    <div class="full"><label>Detalle</label><textarea id="dDet">${esc(d.detalle || '')}</textarea></div>
+    <div><label>Área</label><select id="dArea">${AREAS.map(a => `<option value="${a[0]}"${(d.area || 'todas') === a[0] ? ' selected' : ''}>${a[1]}</option>`).join('')}</select></div>
+    <div><label>Prioridad</label><select id="dPri">${[['alta', 'Alta'], ['media', 'Media'], ['baja', 'Baja']].map(p => `<option value="${p[0]}"${(d.prioridad || 'media') === p[0] ? ' selected' : ''}>${p[1]}</option>`).join('')}</select></div>
+    <div><label>Fecha límite</label><input type="date" id="dLim" value="${d.limite || ''}"></div>
+    <div><label>Estado</label><select id="dEst">${[['pendiente', 'Pendiente'], ['proceso', 'En proceso'], ['cumplida', 'Cumplida']].map(p => `<option value="${p[0]}"${(d.estado || 'pendiente') === p[0] ? ' selected' : ''}>${p[1]}</option>`).join('')}</select></div>
+    ${d.respuesta ? `<div class="full"><label>Respuesta del gerente</label><div class="resumen">${esc(d.respuesta)}${d.respondio ? '\n— ' + esc(d.respondio) + ', ' + fTxt(d.fechaResp) : ''}</div></div>` : ''}
+    </div><div class="footer">${id ? `<button class="btn sec" style="color:#a5372b" onclick="borrarDir('${id}')">Eliminar</button>` : ''}<span style="flex:1"></span><button class="btn sec" onclick="$('ov').classList.remove('open')">Cancelar</button><button class="btn" onclick="guardarDir()">Guardar</button></div>`;
+  $('ov').classList.add('open');
+}
+function guardarDir() {
+  const t = $('dTit').value.trim(); if (!t) { toast('Escriba la directriz'); return; }
+  const l = dirs(), id = $('dId').value; let d = l.find(x => x.id === id);
+  if (!d) { d = { id: nid(), fecha: new Date().toISOString(), por: (yo() || {}).nombre || 'CEO' }; l.push(d); }
+  Object.assign(d, { titulo: t, detalle: $('dDet').value.trim(), area: $('dArea').value, prioridad: $('dPri').value, limite: $('dLim').value, estado: $('dEst').value });
+  guardarDirs(l); $('ov').classList.remove('open'); render(); toast('Directriz guardada');
+}
+function borrarDir(id) { if (!confirm('¿Eliminar esta directriz?')) return; guardarDirs(dirs().filter(x => x.id !== id)); $('ov').classList.remove('open'); render(); }
+
+function pintarAprob() {
+  const P = pendientesAprob();
+  $('v-aprob').innerHTML = `<div class="panel"><h3>✅ Documentos que esperan visto bueno</h3><div class="ph">Estándares y reglamentos subidos por Auditoría clínica y Gestión Humana que todavía no tienen visto bueno. Toque «Revisar» para abrirlos y aprobarlos en su módulo.</div>
+    ${P.length ? `<table><thead><tr><th>Documento</th><th>Dónde</th><th>Subido</th><th></th></tr></thead><tbody>${P.map(p => `<tr><td><b>${esc(p.nombre)}</b></td><td>${p.fuente}</td><td>${fTxt(p.fecha)}</td><td><a class="btn sec" style="text-decoration:none;padding:6px 12px" href="${p.link}">Revisar</a></td></tr>`).join('')}</tbody></table>` : '<div class="vacio">✔ Todo tiene visto bueno.</div>'}</div>`;
+}
+const ROL_TXT = { ceo: '🏛️ CEO', gerente: '👔 Gerente general', admin: 'Administrador de la clínica', admin_lab: 'Administrador del laboratorio', admin_fac: 'Encargado de facturación', admin_con: 'Contador', admin_mkt: 'Encargado de marketing', admin_gh: 'Encargado de Gestión Humana' };
+const EMP_TXT = { ips: 'Clínica', lab: 'Laboratorio', ambos: 'Todas', gh: 'Gestión Humana', mkt: 'Marketing', fac: 'Facturación', con: 'Contabilidad' };
+function pintarEquipo() {
+  const orden = u => u.owner ? 0 : u.rol === 'ceo' ? 1 : u.rol === 'gerente' ? 2 : /^admin/.test(u.rol || '') ? 3 : 4;
+  const U = usuarios().slice().sort((a, b) => orden(a) - orden(b) || (a.nombre || '').localeCompare(b.nombre || ''));
+  $('v-equipo').innerHTML = `<div class="panel"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h3>👥 Equipo y permisos</h3><div class="ph">Todas las personas con acceso al sistema, en orden de jerarquía. Para crear usuarios, cambiar roles o permisos, entre a Usuarios y permisos.</div></div><a class="btn" style="text-decoration:none" href="ajustes.html">⚙️ Usuarios y permisos</a></div>
+    ${U.length ? `<table><thead><tr><th>Persona</th><th>Rol</th><th>Empresa</th><th>Acceso</th></tr></thead><tbody>${U.map(u => { const acc = u.owner || u.rol === 'ceo' ? 'Todo (modifica)' : u.rol === 'gerente' ? 'Todas las empresas (Ajustes solo ver)' : Object.keys(u.niveles || {}).filter(k => u.niveles[k]).length + ' sección(es)'; return `<tr><td><b>${esc(u.nombre)}</b><div class="t-peq">${esc(u.email || '')}</div></td><td>${u.owner ? '⭐ Administrador principal' : ROL_TXT[u.rol] || esc(u.rol || '')}</td><td>${EMP_TXT[u.owner ? 'ambos' : u.espacio || 'ips'] || esc(u.espacio)}</td><td>${acc}</td></tr>`; }).join('')}</tbody></table>` : '<div class="vacio">Sin usuarios registrados.</div>'}</div>`;
+}
+function vista(v) { document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.v === v)); ['resumen', 'dir', 'aprob', 'equipo'].forEach(x => $('v-' + x).style.display = x === v ? '' : 'none'); }
+function render() {
+  pintarResumen(); pintarDir(); pintarAprob(); pintarEquipo();
+  const ab = dirs().filter(d => d.estado !== 'cumplida').length, ap = pendientesAprob().length;
+  $('nDir').style.display = ab ? '' : 'none'; $('nDir').textContent = ab; $('nAp').style.display = ap ? '' : 'none'; $('nAp').textContent = ap;
+}
+render();
+window.addEventListener('storage', e => { if (e.key && /^(ceo_|ger_|usuarios_sistema|audc_|gh_)/.test(e.key)) render(); });
+</script>
+<script src="sidebar.js?v=47"></script>
+<script src="animo.js?v=17"></script>
+</body>
+</html>

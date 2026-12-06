@@ -312,7 +312,25 @@ function pintarTablero(I, AL) {
   h += '</div><div class="empresa">🧑‍💼 Talento humano · Clínica y Laboratorio</div><div class="tarjetas">';
   h += tarjeta('gh', '🧑‍💼', 'Gestión Humana', fila('Personal activo', I.gh.activos + ' (clínica ' + I.gh.ips + ' · laboratorio ' + I.gh.lab + ')') + fila('Ausentes hoy', I.gh.ausentesHoy) + (window.Habilitacion ? (function () { const t = Habilitacion.totales(), rv = Habilitacion.ultimaRevision(); return fila('Habilitación: soportes de la norma', t.pct == null ? '—' : t.pct + ' %' + (t.vencido ? ' · ' + t.vencido + ' vencidos' : ''), t.vencido || t.falta ? 'rojo-t' : 'verde-t') + fila('Última revisión de gerencia', rv ? fechaTxt(rv.fecha.slice(0, 10)) : 'pendiente', rv ? '' : 'ambar-t'); })() : '') + fila('Contratos por vencer (45 días)', I.gh.contratos.length, I.gh.contratos.length ? 'ambar-t' : 'verde-t') + fila('Solicitudes por responder', solicitudesPend ? solicitudesPend.pend : '—', solicitudesPend && solicitudesPend.pend ? 'ambar-t' : '') + fila('Incapacidades sin entregar en físico', solicitudesPend ? solicitudesPend.fisica : '—', solicitudesPend && solicitudesPend.fisica ? 'rojo-t' : ''), AL, 'gestion-humana.html');
   h += '</div>';
-  $('v-tablero').innerHTML = h;
+  $('v-tablero').innerHTML = panelDirectrices() + h;
+}
+/* ── Directrices del CEO ('ceo_directrices', se crean en ceo.html): el gerente las ve aquí y responde ── */
+function directrices() { try { return (JSON.parse(localStorage.getItem('ceo_directrices')) || {}).lista || []; } catch (e) { return []; } }
+function panelDirectrices() {
+  const L = directrices().filter(d => d.estado !== 'cumplida'); if (!L.length) return '';
+  const hoyS = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Bogota' });
+  return `<div class="panel" style="border-color:#d9b96f;background:#fffaf0"><h3>🏛️ Directrices del CEO (${L.length})</h3><div class="ph">Instrucciones de la dirección general. Responda qué hizo y márquelas en proceso o cumplidas.</div>` +
+    L.map(d => `<div style="display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid rgba(180,154,98,.18);flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>${esc(d.titulo)}</b>${d.detalle ? `<div class="t-peq">${esc(d.detalle)}</div>` : ''}<div class="t-peq">Prioridad ${d.prioridad || 'media'}${d.limite ? ' · límite ' + d.limite + (d.limite < hoyS ? ' <b style="color:#a5372b">vencida</b>' : '') : ''}${d.respuesta ? ' · 💬 ' + esc(d.respuesta) : ''}</div></div><button class="btn sec peq" onclick="responderDir('${d.id}')">Responder</button></div>`).join('') + '</div>';
+}
+function responderDir(id) {
+  const raw = (() => { try { return JSON.parse(localStorage.getItem('ceo_directrices')) || { lista: [] }; } catch (e) { return { lista: [] }; } })();
+  const d = (raw.lista || []).find(x => x.id === id); if (!d) return;
+  const r = prompt('¿Qué se hizo con esta directriz?\n\n' + d.titulo, d.respuesta || ''); if (r === null) return;
+  const est = confirm('¿Ya quedó CUMPLIDA?\n\nAceptar = cumplida · Cancelar = en proceso') ? 'cumplida' : 'proceso';
+  let quien = ''; try { const uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario'); quien = ((JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).find(x => x.id === uid) || {}).nombre || ''; } catch (e) {}
+  Object.assign(d, { respuesta: r.trim(), estado: est, respondio: quien, fechaResp: new Date().toISOString() });
+  localStorage.setItem('ceo_directrices', JSON.stringify(raw)); if (window.Nube && Nube.subirYa) Nube.subirYa();
+  render(); toast('Respuesta enviada a la dirección');
 }
 function pintarAlertas(AL) {
   $('v-alertas').innerHTML = `<div class="panel"><h3>Alertas de todas las empresas</h3><div class="ph">El sistema las detecta solo a partir de los datos de cada módulo. Convierta cualquiera en una observación para que el equipo la corrija.</div>
@@ -425,7 +443,7 @@ render();
 cargarSolicitudes();
 window.addEventListener('storage', () => render());
 </script>
-<script src="sidebar.js?v=46"></script>
+<script src="sidebar.js?v=47"></script>
 <script src="animo.js?v=17"></script>
 </body>
 </html>

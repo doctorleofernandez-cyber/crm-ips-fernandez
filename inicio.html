@@ -127,6 +127,14 @@
     <a class="aviso-imp" id="avisoImp" href="modulo.html?p=contabilidad.html%3Ftab%3Dimpuestos" style="display:none"></a>
 
     <div class="modulos">
+      <div class="fila" id="moduloCEO" style="display:none;margin-bottom:6px">
+        <a class="modulo" href="modulo.html?p=ceo.html" style="max-width:none;flex:1 1 100%">
+          <div class="modulo-icon">🏛️</div>
+          <div class="modulo-nombre">CEO</div>
+          <div class="modulo-sub">Dirección general · Empresas Fernández</div>
+          <div class="modulo-desc">Todos los permisos y modificaciones · directrices al gerente general y aprobaciones.</div>
+        </a>
+      </div>
       <div class="fila" id="moduloGerencia" style="display:none;margin-bottom:6px">
         <a class="modulo" href="modulo.html?p=gerencia.html" style="max-width:none;flex:1 1 100%">
           <div class="modulo-icon">👔</div>
@@ -239,7 +247,7 @@
   ponerFondo(localStorage.getItem('fondo_inicio') || 'seda');
   document.addEventListener('click', e => { const p = document.getElementById('fondoPop'); if (p.classList.contains('open') && !p.contains(e.target) && !e.target.classList.contains('fondo-btn')) p.classList.remove('open'); });
   </script>
-  <script src="sidebar.js?v=46"></script>
+  <script src="sidebar.js?v=47"></script>
   <script src="animo.js?v=17"></script>
   <script>
     // Exige sesión (si no hay, sidebar.js ya redirige; reforzamos por si acaso)
@@ -261,8 +269,9 @@
         if (u) { const h = Number(new Date().toLocaleString('en-US', { timeZone: 'America/Bogota', hour: 'numeric', hour12: false })) % 24; document.getElementById('saludo').textContent = (h >= 5 && h < 12 ? 'Buenos días' : h < 19 && h >= 12 ? 'Buenas tardes' : 'Buenas noches') + ', ' + u.nombre + ' 👋'; }
 
         // Mostrar cada módulo solo si el usuario tiene permiso
-        if (u && (u.owner || u.rol === 'gerente')) document.getElementById('moduloGerencia').style.display = '';
-        if (u && u.permisos && u.rol !== 'gerente') {
+        if (u && (u.owner || u.rol === 'ceo')) document.getElementById('moduloCEO').style.display = '';
+        if (u && (u.owner || u.rol === 'gerente' || u.rol === 'ceo')) document.getElementById('moduloGerencia').style.display = '';
+        if (u && u.permisos && u.rol !== 'gerente' && u.rol !== 'ceo') {
           // La tarjeta de la IPS abre la primera sección que la persona puede ver
           var ips = [['metas', 'metas.html']].filter(function (x) { return u.permisos[x[0]]; });
           if (ips.length) document.getElementById('moduloIPS').href = 'modulo.html?p=' + ips[0][1];

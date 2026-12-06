@@ -76,7 +76,11 @@ var NIVELES_ROL = {
 /* Gerente general: entra a todas las empresas y módulos para revisar, analizar, corregir e informar */
 NIVELES_ROL.gerente = {};
 TODOS_MODULOS.forEach(function (k) { NIVELES_ROL.gerente[k] = k.indexOf('ajustes_') === 0 ? 'ver' : 'editar'; });
-var ESPACIO_ROL = { gerente:'ambos', admin_lab:'lab', disenador:'lab', tecnico:'lab', ceramista:'lab', odontologo:'lab', admin_gh:'gh', auxiliar_gh:'gh', consulta_gh:'gh', admin_mkt:'mkt', auxiliar_mkt:'mkt', consulta_mkt:'mkt', admin_fac:'fac', auxiliar_fac:'fac', consulta_fac:'fac', asistente_adm_fac:'fac', admin_con:'con', auxiliar_con:'con', consulta_con:'con' };
+/* CEO de las Empresas Fernández: por encima del gerente general; todos los permisos y modificaciones (como el administrador principal) */
+NIVELES_ROL.ceo = {};
+TODOS_MODULOS.forEach(function (k) { NIVELES_ROL.ceo[k] = 'editar'; });
+function esSuperior(u) { return !!(u && (u.owner || u.rol === 'ceo')); }
+var ESPACIO_ROL = { ceo:'ambos', gerente:'ambos', admin_lab:'lab', disenador:'lab', tecnico:'lab', ceramista:'lab', odontologo:'lab', admin_gh:'gh', auxiliar_gh:'gh', consulta_gh:'gh', admin_mkt:'mkt', auxiliar_mkt:'mkt', consulta_mkt:'mkt', admin_fac:'fac', auxiliar_fac:'fac', consulta_fac:'fac', asistente_adm_fac:'fac', admin_con:'con', auxiliar_con:'con', consulta_con:'con' };
 function espacioDeRol(rol) { return ESPACIO_ROL[rol] || 'ips'; }
 var NIVELES_DUENO = {};
 TODOS_MODULOS.forEach(function (k) { NIVELES_DUENO[k] = 'editar'; });
@@ -130,7 +134,7 @@ var ESPACIO_MODULO = { metas: 'ips', audclin: 'ips', ajustes_ips: 'ips', laborat
   mkt: 'mkt', ajustes_mkt: 'mkt', fac: 'fac', ajustes_fac: 'fac', con: 'con', ajustes_con: 'con' };
 var ADMIN_DE = { admin: 'ips', admin_lab: 'lab', admin_gh: 'gh', admin_mkt: 'mkt', admin_fac: 'fac', admin_con: 'con' };
 function nivelDeUsuario(u, k) {
-  if (u.owner) return 'editar';
+  if (u.owner || u.rol === 'ceo') return 'editar';
   if (u.rol === 'gerente') return NIVELES_ROL.gerente[k] || '';
   var nr = NIVELES_ROL[u.rol] || {};
   if (!(u.permisos ? u.permisos[k] : nr[k])) return '';
@@ -178,7 +182,25 @@ window.sincronizarAccesos = function (forzar) {
     }, porCorreo[c].acceso);
   });
 };
-window.addEventListener('load', function () { setTimeout(function () { window.sincronizarAccesos(false); }, 2500); });
+/* El administrador principal mantiene en la nube la lista de CEO (tabla "directores", supabase/ceo.sql) */
+window.sincronizarCEO = function () {
+  if (!window.esAdminPrincipal || !window.esAdminPrincipal() || !window.Nube || !Nube.renovarSiHaceFalta) return;
+  var users; try { users = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]'); } catch (e) { return; }
+  var ceos = (users || []).filter(function (u) { return u.rol === 'ceo' && u.email && /@/.test(u.email); }).map(function (u) { return { email: u.email.toLowerCase().trim(), nombre: u.nombre || '' }; });
+  var firma = JSON.stringify(ceos); if (localStorage.getItem('nube_ceo_firma') === firma) return;
+  Nube.renovarSiHaceFalta(function () {
+    var s = Nube.sesion(); if (!s || !s.access_token) return;
+    var URLD = 'https://wqgzgauhwlneozeoiflt.supabase.co/rest/v1/directores', H = { apikey: 'sb_publishable_wUuqTGnHEIaE4y1ukLFmKQ_Ic-3uIpu', Authorization: 'Bearer ' + s.access_token, 'Content-Type': 'application/json' };
+    fetch(URLD + '?select=email', { headers: H }).then(function (r) { return r.ok ? r.json() : null; }).then(function (act) {
+      if (!act) return;
+      var quitar = act.map(function (x) { return x.email; }).filter(function (e) { return !ceos.some(function (c) { return c.email === e; }); });
+      var ps = quitar.map(function (e) { return fetch(URLD + '?email=eq.' + encodeURIComponent(e), { method: 'DELETE', headers: H }); });
+      if (ceos.length) ps.push(fetch(URLD + '?on_conflict=email', { method: 'POST', headers: Object.assign({ Prefer: 'resolution=merge-duplicates,return=minimal' }, H), body: JSON.stringify(ceos) }));
+      return Promise.all(ps).then(function (rs) { if (rs.every(function (r) { return r.ok; })) localStorage.setItem('nube_ceo_firma', firma); });
+    }).catch(function () {});
+  });
+};
+window.addEventListener('load', function () { setTimeout(function () { window.sincronizarAccesos(false); window.sincronizarCEO(); }, 2500); });
 
 /* Lista de módulos permitidos para el usuario que inició sesión.
    Usa los permisos individuales del usuario; si no, cae al rol. */
@@ -188,6 +210,7 @@ function permisosActuales() {
     try {
       var users = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]');
       for (var i = 0; i < users.length; i++) {
+        if (users[i].id === uid && users[i].rol === 'ceo') return TODOS_MODULOS.concat(['gerencia', 'ceo']);
         if (users[i].id === uid && users[i].rol === 'gerente') return TODOS_MODULOS.concat(['gerencia']);
         if (users[i].id === uid && users[i].permisos) {
           return Object.keys(users[i].permisos).filter(function (k) { return users[i].permisos[k]; });
@@ -202,7 +225,7 @@ function permisosActuales() {
 var PAGINA_MODULO = {
   'facturacion.html':'fac', 'reportes-facturacion.html':'fac', 'facturacion-lab.html':'fac',
   'contabilidad.html':'con',
-  'metas.html':'metas', 'taller-metas.html':'metas', 'auditoria-clinica.html':'audclin', 'gerencia.html':'gerencia',
+  'metas.html':'metas', 'taller-metas.html':'metas', 'auditoria-clinica.html':'audclin', 'gerencia.html':'gerencia', 'ceo.html':'ceo',
   'marketing.html':'mkt',
   'laboratorio.html':'laboratorio', 'inventario-lab.html':'laboratorio', 'equipos-lab.html':'laboratorio',
   'ajustes.html':'ajustes_ips'
@@ -237,7 +260,7 @@ function nivelDe(modulo) {
   if (!modulo || !puedeAcceder(modulo)) return '';
   var u = usuarioActual();
   if (!u) return 'editar';                              // primer uso, sin usuarios: el dueño
-  if (u.owner) return 'editar';                         // el dueño puede modificar todo
+  if (u.owner || u.rol === 'ceo') return 'editar';      // el dueño y el CEO pueden modificar todo
   if (u.rol === 'gerente') return NIVELES_ROL.gerente[modulo] || (modulo === 'gerencia' ? 'editar' : '');
   // El administrador de cada espacio siempre puede modificar su espacio
   if (u.rol === 'admin' && MODULOS_ESPACIO.ips.indexOf(modulo) !== -1) return 'editar';
@@ -256,8 +279,9 @@ window.puedeEditar = function (modulo) { return nivelDe(modulo) === 'editar'; };
    otro. Los demás usuarios entran directo a su módulo y se quedan en él. */
 window.esDuenoActual = function () {
   try { var l = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]'); if (!Array.isArray(l) || !l.length) return true; } catch (e) { return true; }
-  var u = usuarioActual(); return !!(u && u.owner);
+  var u = usuarioActual(); return esSuperior(u);   // el administrador principal o el CEO
 };
+window.esAdminPrincipal = function () { var u = usuarioActual(); try { var l = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]'); if (!l.length) return true; } catch (e) {} return !!(u && u.owner); };
 /* Página de entrada del módulo de cada usuario (la primera que puede ver) */
 window.paginaDeEntrada = function () {
   var orden = [['metas', 'metas.html'], ['audclin', 'auditoria-clinica.html'], ['fac', 'facturacion.html'], ['laboratorio', 'laboratorio.html'], ['mkt', 'marketing.html'], ['talento', 'gestion-humana.html'], ['con', 'contabilidad.html'], ['ajustes_ips', 'ajustes.html'], ['ajustes_lab', 'ajustes.html?esp=lab'], ['ajustes_gh', 'ajustes.html?esp=gh'], ['ajustes_mkt', 'ajustes.html?esp=mkt'], ['ajustes_fac', 'ajustes.html?esp=fac'], ['ajustes_con', 'ajustes.html?esp=con']];
@@ -265,7 +289,7 @@ window.paginaDeEntrada = function () {
   return null;
 };
 /* ¿Ve el menú principal y pasa de una empresa a otra? El dueño y el gerente general */
-window.esGerenteActual = function () { var u = usuarioActual(); return !!(u && u.rol === 'gerente'); };
+window.esGerenteActual = function () { var u = usuarioActual(); return !!(u && (u.rol === 'gerente' || u.rol === 'ceo')); };
 window.veMenuPrincipal = function () { return window.esDuenoActual() || window.esGerenteActual(); };
 if (!window.veMenuPrincipal()) {
   var cssMenu = document.createElement('style');
@@ -309,7 +333,7 @@ window.conCorreoModulo = function (url) {
 
 function puedeAcceder(modulo) {
   if (!modulo) return true;
-  var yo = usuarioActual(); if (yo && (yo.owner || yo.rol === 'gerente')) return true;   // el administrador principal y el gerente entran a todo
+  var yo = usuarioActual(); if (yo && (yo.owner || yo.rol === 'ceo' || yo.rol === 'gerente')) return modulo !== 'ceo' || esSuperior(yo);   // el administrador principal y el gerente entran a todo
   return permisosActuales().indexOf(modulo) !== -1;
 }
 
