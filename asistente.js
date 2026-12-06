@@ -71,6 +71,37 @@
     return franja() + (n ? ', ' + n : '') + '. ¿En qué le puedo ayudar hoy?';
   }
 
+  // Saludo hablado al entrar. Los navegadores no dejan hablar hasta que la persona toca algo:
+  // se intenta de una vez y, si lo bloquean, se dice con el primer toque o tecla en cualquier parte.
+  function saludarEnVoz() {
+    if (!leerEnVoz || !window.speechSynthesis) return;
+    var dicho = false, pendiente = false;
+    function decir() {
+      if (dicho) return;
+      var u = new SpeechSynthesisUtterance(saludo());
+      var v = vozEspanol(); if (v) u.voice = v;
+      u.lang = v ? v.lang : 'es-CO'; u.rate = 1.05;
+      u.onstart = function () { dicho = true; quitar(); };
+      u.onerror = function () { esperarToque(); };
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+      setTimeout(function () { if (!dicho) { speechSynthesis.cancel(); esperarToque(); } }, 1500);
+    }
+    var docs = [];
+    function alToque() { quitar(); pendiente = false; decir(); }
+    function esperarToque() {
+      if (pendiente || dicho) return; pendiente = true;
+      docs = [document];
+      var m = document.getElementById('marco');
+      try { if (m && m.contentDocument) docs.push(m.contentDocument); } catch (e) {}
+      docs.forEach(poner);
+      if (m) m.addEventListener('load', function () { if (pendiente) { try { poner(m.contentDocument); docs.push(m.contentDocument); } catch (e) {} } });
+    }
+    var EVENTOS = ['click', 'touchend', 'keydown'];   // el iPhone solo deja hablar con un toque completo
+    function poner(d) { EVENTOS.forEach(function (ev) { d.addEventListener(ev, alToque, true); }); }
+    function quitar() { docs.forEach(function (d) { EVENTOS.forEach(function (ev) { try { d.removeEventListener(ev, alToque, true); } catch (e) {} }); }); }
+    decir();
+  }
+
   var modulo = null, mensajes = [], ocupado = false;
   var conversaciones = {};   // una conversación por módulo
 
@@ -308,7 +339,7 @@
       boton.classList.add('saluda');
       setTimeout(function () { boton.classList.remove('saluda'); et.textContent = 'Pregúntele a Leo IA'; }, 9000);
       // Lo dice en voz alta (si el navegador lo permite sin tocar la pantalla)
-      setTimeout(function () { try { hablar(saludo()); } catch (e) {} }, 900);
+      setTimeout(saludarEnVoz, 900);
     }
     if (!modulo) panel.classList.remove('abierto');
     sub.textContent = modulo === 'todo' ? 'Asistente general' : (modulo ? 'Asistente de ' + NOMBRES[modulo] : '');
