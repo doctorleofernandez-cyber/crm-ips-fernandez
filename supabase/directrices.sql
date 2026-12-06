@@ -102,3 +102,19 @@ begin
   return new;
 end $$;
 notify pgrst, 'reload schema';
+
+-- También dan directrices el gerente en salud (administrador de la clínica o Gerencia clínica con permiso de editar)
+-- y Gestión Humana (administrador de GH o Gestión Humana con permiso de editar). Ellos ven solo las que envían y reciben;
+-- el dueño, el CEO y el gerente general siguen viendo todas.
+create or replace function public.puede_dar_directriz() returns boolean
+language sql stable security definer set search_path = public as $$
+  select public.puede_dirigir() or (public.es_permitido() and exists (
+    select 1 from public.datos d, jsonb_array_elements(case when jsonb_typeof(d.valor::jsonb) = 'array' then d.valor::jsonb else '[]'::jsonb end) u
+    where d.clave = 'usuarios_sistema' and lower(u->>'email') = public.mi_email() and coalesce(u->>'activo', 'true') <> 'false'
+      and (u->>'rol' in ('admin', 'admin_gh') or u->'niveles'->>'gerclin' = 'editar' or u->'niveles'->>'talento' = 'editar')))
+$$;
+grant execute on function public.puede_dar_directriz() to authenticated;
+drop policy if exists "dir_crear" on public.directrices;
+create policy "dir_crear" on public.directrices for insert to authenticated
+  with check (lower(de_email) = lower(public.mi_email()) and (public.puede_dar_directriz() or (tipo = 'observacion' and public.es_permitido())));
+notify pgrst, 'reload schema';

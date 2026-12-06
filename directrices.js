@@ -29,8 +29,10 @@
   }
   function usuarios() { try { return (JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).filter(function (u) { return u && u.email && u.activo !== false; }); } catch (e) { return []; } }
   function yo() { try { var uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario'); return usuarios().filter(function (u) { return u.id === uid; })[0] || {}; } catch (e) { return {}; } }
-  var ROL_TXT = { ceo: 'CEO', gerente: 'Gerente general', admin: 'Administrador', admin_lab: 'Admin. laboratorio', admin_fac: 'Facturación', auxiliar_fac: 'Aux. facturación', asistente_adm_fac: 'Asist. administrativa', admin_con: 'Contabilidad', auxiliar_con: 'Aux. contable', admin_mkt: 'Marketing', auxiliar_mkt: 'Aux. marketing', admin_gh: 'Gestión Humana', auxiliar_gh: 'Aux. Gestión Humana', auditor_clin: 'Auditoría clínica' };
+  var ROL_TXT = { ceo: 'CEO', gerente: 'Gerente general', admin: 'Administrador', admin_lab: 'Admin. laboratorio', admin_fac: 'Facturación', auxiliar_fac: 'Aux. facturación', asistente_adm_fac: 'Asist. administrativa', admin_con: 'Contabilidad', auxiliar_con: 'Aux. contable', admin_mkt: 'Marketing', auxiliar_mkt: 'Aux. marketing', admin_gh: 'Gestión Humana', auxiliar_gh: 'Aux. Gestión Humana', auditor_clin: 'Auditoría clínica', asistente: 'Asistente', recepcionista: 'Recepción', odontologo_ips: 'Odontólogo(a) general', odontologo_esp: 'Odontólogo(a) especialista', higienista: 'Higienista oral', aux_odonto: 'Aux. odontología', medico_general: 'Médico(a) general', medico_esp: 'Médico(a) especialista', enfermero: 'Enfermero(a)', aux_enfermeria: 'Aux. enfermería', otro_salud: 'Profesional de la salud', odontologo: 'Odontólogo(a)', disenador: 'Diseñador(a) digital', tecnico: 'Técnico(a) dental', ceramista: 'Ceramista dental' };
   function puedeDirigir() { var u = yo(); return !!(u.owner || u.rol === 'ceo' || u.rol === 'gerente'); }
+  // También dan directrices el gerente en salud (administrador de la clínica / Gerencia clínica) y Gestión Humana
+  function puedeDar() { var u = yo(), n = u.niveles || {}; return puedeDirigir() || u.rol === 'admin' || u.rol === 'admin_gh' || n.gerclin === 'editar' || n.talento === 'editar'; }
   var TIPO = { directriz: '🎯 Directriz', observacion: '📌 Observación' };
   function nombreU(u) { return (u.owner ? 'Dr. ' : '') + (u.nombre || u.email) + (ROL_TXT[u.rol] ? ' · ' + ROL_TXT[u.rol] : u.owner ? ' · Administrador principal' : ''); }
 
@@ -102,7 +104,7 @@
     if (!contTodas) return;
     var L = cacheTodas.filter(function (d) { var venc = d.estado !== 'cumplida' && new Date(d.limite) < new Date(); return filtro === 'todas' ? true : filtro === 'vencidas' ? venc : filtro === 'cumplidas' ? d.estado === 'cumplida' : d.estado !== 'cumplida'; });
     var n = function (f) { return cacheTodas.filter(f).length; };
-    contTodas.innerHTML = (!soloYo && puedeDirigir() ? eficiencia() : '') + '<div class="dz-fil">' + [['abiertas', 'Abiertas (' + n(function (d) { return d.estado !== 'cumplida'; }) + ')'], ['vencidas', 'Vencidas (' + n(function (d) { return d.estado !== 'cumplida' && new Date(d.limite) < new Date(); }) + ')'], ['cumplidas', 'Cumplidas'], ['todas', 'Todas']].map(function (f) { return '<button class="' + (filtro === f[0] ? 'on' : '') + '" onclick="Directrices.filtrar(\'' + f[0] + '\')">' + f[1] + '</button>'; }).join('') + '</div>' +
+    contTodas.innerHTML = (puedeDar() ? eficiencia() : '') + '<div class="dz-fil">' + [['abiertas', 'Abiertas (' + n(function (d) { return d.estado !== 'cumplida'; }) + ')'], ['vencidas', 'Vencidas (' + n(function (d) { return d.estado !== 'cumplida' && new Date(d.limite) < new Date(); }) + ')'], ['cumplidas', 'Cumplidas'], ['todas', 'Todas']].map(function (f) { return '<button class="' + (filtro === f[0] ? 'on' : '') + '" onclick="Directrices.filtrar(\'' + f[0] + '\')">' + f[1] + '</button>'; }).join('') + '</div>' +
       (L.length ? L.map(function (d) { return tarjeta(d, 'todas'); }).join('') : '<div style="color:#8a867c;font-size:13.5px;padding:18px;text-align:center">No hay nada en esta lista.</div>');
   }
   var soloYo = false;
@@ -128,11 +130,12 @@
   window.Directrices = {
     _mias: [],
     puedeDirigir: puedeDirigir,
+    puedeDar: puedeDar,
     montarTodas: function (cont, solo) { css(); contTodas = cont; soloYo = !!solo; cont.innerHTML = '<div style="color:#8a867c;font-size:13px">Cargando…</div>'; cargarTodas(); },
     montarMias: function (cont) { css(); contMias = cont; cont.innerHTML = '<div style="color:#8a867c;font-size:13px">Cargando…</div>'; cargarMias(); },
     filtrar: function (f) { filtro = f; pintarTodas(); },
     nueva: function (paraEmail, tipo) {
-      var dirige = puedeDirigir(); tipo = dirige ? (tipo || 'directriz') : 'observacion';
+      var dirige = puedeDar(); tipo = dirige ? (tipo || 'directriz') : 'observacion';
       var U = usuarios().sort(function (a, b) { return (a.nombre || '') < (b.nombre || '') ? -1 : 1; }), me = yo();
       var manana = new Date(Date.now() + 864e5); manana.setHours(17, 0, 0, 0);
       var loc = function (d) { var z = new Date(d.getTime() - d.getTimezoneOffset() * 6e4); return z.toISOString().slice(0, 16); };
@@ -164,7 +167,7 @@
             var nom = tipo === 'directriz' ? '🎯 Directriz' : '📌 Observación';
             var id = r && r[0] && r[0].id; if (!id) { aviso(nom + ' guardada'); return; }
             return api('POST', '/functions/v1/directriz', { id: id }).then(function (x) { aviso(x && x.ok ? nom + ' enviada a ' + (pu.nombre || para) + (copia.length ? ' con copia a ' + copia.length : '') + ' · llegó al correo' : nom + ' guardada'); }, function (e) { aviso(/sin_clave/.test(String(e.message)) ? nom + ' guardada. El correo no salió: falta configurar la clave del correo del sistema.' : nom + ' guardada. No se pudo enviar el correo.'); });
-          }, function (e) { b.disabled = false; b.textContent = 'Enviar'; aviso(e.status === 403 || /row-level/.test(String(e.message)) ? 'Solo el CEO, el gerente general o el administrador principal pueden dar directrices; usted puede enviar observaciones.' : 'No se pudo guardar. Revise su internet.'); });
+          }, function (e) { b.disabled = false; b.textContent = 'Enviar'; aviso(e.status === 403 || /row-level/.test(String(e.message)) ? 'Las directrices las dan el CEO, el gerente general, el gerente en salud y Gestión Humana; usted puede enviar observaciones.' : 'No se pudo guardar. Revise su internet.'); });
       };
     },
     responder: function (id, estado) {

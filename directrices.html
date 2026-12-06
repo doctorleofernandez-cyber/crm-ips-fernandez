@@ -27,18 +27,19 @@
   <div class="wrap">
     <a class="volver" onclick="volver()">← Volver</a>
     <h1>🎯 Mis directrices <span>y observaciones</span></h1>
-    <div class="sub">Directrices que le dio el CEO, el Gerente general o el Dr. Leo, y observaciones que le hicieron sus compañeros, cada una con su fecha límite. El reloj muestra cuánto tiempo le queda. Márquelas en proceso o cumplidas y cuente qué hizo: quien se la dio lo ve de inmediato.</div>
+    <div class="sub">Directrices que le dio el CEO, el Gerente general, el gerente en salud, Gestión Humana o el Dr. Leo, y observaciones que le hicieron sus compañeros, cada una con su fecha límite. El reloj muestra cuánto tiempo le queda. Márquelas en proceso o cumplidas y cuente qué hizo: quien se la dio lo ve de inmediato.</div>
     <div id="mias"></div>
     <div class="card" id="dar" style="display:none"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start"><div><h3 id="darT">Lo que he enviado</h3><div class="ph" id="darP">Observaciones a cualquier compañero, con temporizador y aviso por correo.</div></div><button class="btn" id="darB" onclick="Directrices.nueva()">＋ Nueva observación</button></div><div id="todas"></div></div>
   </div>
-<script src="directrices.js?v=2"></script>
+<script src="directrices.js?v=3"></script>
 <script>
   function yo() { try { const uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario'); return (JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).find(x => x.id === uid) || {}; } catch (e) { return {}; } }
   function volver() { if (!document.referrer || !/\.html/.test(document.referrer)) (window.top || window).location.href = 'inicio.html'; else history.back(); }
   Directrices.montarMias(document.getElementById('mias'));
   const u = yo();
-  const dirige = Directrices.puedeDirigir();
+  const dirige = Directrices.puedeDirigir(), da = Directrices.puedeDar();
   document.getElementById('dar').style.display = '';
+  if (da && !dirige) { document.getElementById('darT').textContent = 'Directrices y observaciones que he enviado'; document.getElementById('darP').textContent = 'Como gerente en salud o Gestión Humana, usted da directrices y observaciones a cualquier persona, con temporizador y correo, y ve qué tan rápido responden.'; document.getElementById('darB').textContent = '＋ Nueva directriz u observación'; }
   if (dirige) { document.getElementById('darT').textContent = 'Directrices y observaciones de todo el equipo'; document.getElementById('darP').textContent = 'Usted da directrices y observaciones a cualquier persona del sistema, con temporizador y correo; aquí ve también las que se hacen entre compañeros.'; document.getElementById('darB').textContent = '＋ Nueva directriz u observación'; }
   Directrices.montarTodas(document.getElementById('todas'), !dirige);
 </script>
