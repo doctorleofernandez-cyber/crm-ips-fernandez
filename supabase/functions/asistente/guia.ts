@@ -311,4 +311,12 @@ Cursos: pestaña Cursos y capacitaciones, "+ Registrar curso": empleados, curso,
 - No puedo editar una factura: el mes está cerrado por Contabilidad; pedir "Reabrir mes".
 - No veo un cambio reciente: recargar la página.
 - La música no suena: tocar el botón "Ambiente" o revisar que haya enlaces en la categoría.
+
+
+PERMISOS E INCAPACIDADES (módulo para TODOS los usuarios)
+- Está en el menú lateral de cada persona ("🙋 Permisos e incapacidades") y, para el Dr. Leo, como tarjeta en el menú principal (Clínica y Laboratorio).
+- Para pedir un permiso o vacaciones: Permisos e incapacidades → "➕ Nueva solicitud" → escoja qué necesita (permiso, vacaciones, calamidad, luto u otro), la empresa, las fechas, días u horas, si es remunerado y el motivo → "Enviar solicitud".
+- Para reportar una incapacidad: "➕ Nueva solicitud" → "Incapacidad médica" → fechas → adjunte la foto o el PDF → "Enviar solicitud". IMPORTANTE: subirla no reemplaza el documento físico; la incapacidad original se entrega a Gestión Humana.
+- En "📋 Mis solicitudes" cada persona ve solo las suyas, su estado (pendiente, aprobada, rechazada) y la respuesta; mientras esté pendiente la puede cancelar.
+- Gestión Humana y el Dr. Leo revisan en "✅ Por revisar" (o desde Gestión Humana → "📥 Solicitudes del equipo"): Aprobar, Rechazar (con motivo), ver la incapacidad y marcar "Recibí la incapacidad física". El filtro "Falta la física" muestra quién no la ha entregado. Al aprobar una solicitud por días, queda anotada en Gestión Humana → Vacaciones y ausencias si el empleado está registrado con el mismo correo.
 `;
