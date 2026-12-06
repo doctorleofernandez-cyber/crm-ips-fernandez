@@ -820,8 +820,23 @@
         return { emp: e, tipo: 'prov', key: e + ':' + f.id, id: f.id, numero: f.numero || '', tercero: f.proveedor || f.paciente || '', doc: f.documento || '',
           fecha: f.fecha || '', vence: f.vencimiento || '', concepto: f.concepto || '', valor, pagado: pagada ? valor : 0, saldo: pagada ? 0 : valor,
           pago: vencida && f.estado !== 'vencido' ? 'Vencida' : p[0], pagoCls: vencida ? 'p-bad' : p[1], vencida, anulada: false, raw: f };
-      });
+      }).concat(inversionMkt(e));
     }
+  }
+  /* Inversión de Marketing por canal (inversion-mkt.js): cada pago de publicidad con su factura entra como factura de proveedor */
+  const CANAL_INV = { meta: 'Meta Ads', google: 'Google Ads', tiktok: 'TikTok Ads', youtube: 'YouTube', influencer: 'Influenciadores', agencia: 'Agencia / community manager', foto: 'Fotografía y video', web: 'Página web y SEO', impresos: 'Impresos y publicidad física', eventos: 'Eventos y patrocinios', medios: 'Radio, TV y prensa', otro: 'Otro' };
+  function inversionMkt(e) {
+    const d = leer(e === 'ips' ? 'mkt_inversion' : 'lab_mkt_inversion', {}) || {};
+    return (d.lista || []).filter(Boolean).map(x => {
+      const valor = Number(x.valor) || 0, pagada = x.estado !== 'pendiente', vencida = !pagada && x.vence && x.vence < hoy();
+      return { emp: e, tipo: 'prov', key: e + ':mk_' + x.id, id: 'mk_' + x.id, numero: x.numero || '', tercero: x.proveedor || '', doc: x.nit || '',
+        fecha: x.fecha || '', vence: x.vence || '', concepto: '📣 Marketing · ' + (CANAL_INV[x.canal] || 'Otro') + (x.concepto ? ' · ' + x.concepto : ''), valor, pagado: pagada ? valor : 0, saldo: pagada ? 0 : valor,
+        pago: pagada ? 'Pagada' : vencida ? 'Vencida' : 'Pendiente', pagoCls: pagada ? 'p-ok' : vencida ? 'p-bad' : 'p-warn', vencida, anulada: false, deMarketing: true, raw: x };
+    });
+  }
+  function abrirSoporte(ruta, nombre) {
+    if (!(window.Nube && Nube.archivos && Nube.sesion && Nube.sesion())) { aviso('Para abrir la factura se necesita conexión a internet.'); return; }
+    Nube.archivos.abrir(ruta, nombre).catch(() => aviso('No se pudo abrir la factura.'));
   }
   function ventasDe(e) {
     const P = { pendiente: ['Pendiente', 'p-warn'], parcial: ['Abonada', 'p-info'], pagada: ['Pagada', 'p-ok'], vencida: ['Vencida', 'p-bad'], anulada: ['Anulada', 'p-gris'] };
@@ -1000,6 +1015,8 @@
     if (f.tipo === 'venta') datos += d('Subtotal', money(f.sub)) + d('Descuento', (Number(f.raw.descuento) || 0) + ' % · ' + money(f.desc)) + d('IVA', (Number(f.raw.iva) || 0) + ' % · ' + money(f.iva)) + d('Total', '<b>' + money(f.valor) + '</b>') + d('Pagado', money(f.pagado)) + d('Saldo', money(f.saldo));
     else datos += d('Valor', '<b>' + money(f.valor) + '</b>');
     datos += `<div style="grid-column:1/-1"><span>Concepto</span>${esc(f.concepto) || '—'}</div>`;
+    if (f.raw && f.raw.archivo && f.raw.archivo.ruta) datos += `<div style="grid-column:1/-1"><span>Factura adjunta</span><a href="#" onclick="abrirSoporte('${esc(f.raw.archivo.ruta)}','${esc(f.raw.archivo.nombre)}');return false">📄 ${esc(f.raw.archivo.nombre)}</a>${f.deMarketing ? ' · registrada por Marketing' : ''}</div>`;
+    else if (f.deMarketing) datos += `<div style="grid-column:1/-1"><span>Factura adjunta</span><b style="color:#c0392b">Marketing no adjuntó la factura</b></div>`;
     document.getElementById('revDatos').innerHTML = datos;
     const als = alertasDe(f.emp).filter(x => x.f.key === key);
     document.getElementById('revAlertas').innerHTML = als.length ? '<div class="m-sec">Alertas de esta factura</div><div class="m-alertas">' + als.map(x => `<div>${TIPO_IC[x.tipo]} <b>${x.titulo}:</b> ${esc(x.texto)}</div>`).join('') + '</div>' : '';
