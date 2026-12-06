@@ -366,6 +366,7 @@
       ['trat', '🦷 Tratamientos', 'La meta en cantidades y la revisión de tu agenda'],
       ['vendidos', '🧾 Tratamientos vendidos', 'Cuántos hiciste de cada tratamiento cada mes'],
       ['tablero', '📊 Tablero', 'Los 5 indicadores de cada mes'],
+      ['mkt', '📣 Marketing', 'Cuánto se invierte en publicidad frente a las ventas'],
       ['comparativo', '📈 ' + A26 + ' vs ' + A27 + '', 'Ventas ' + A26 + ' frente a la meta y lo real de ' + A27 + ''],
       ['revision', '🔍 Revisión', 'Revisión mensual y trimestral']
     ];
@@ -645,6 +646,41 @@
     }
 
     /* ════════ HOJA: ' + A26 + ' VS ' + A27 + ' ════════ */
+    /* ════════ HOJA: MARKETING (solo la clínica) ════════
+       La inversión la registra Marketing de la clínica (mkt_inversion, con su factura). Aquí se compara con las ventas
+       del Tablero y con la meta. El tope de inversión (% de la meta del mes) se guarda en 'metas_mkt_tope' = { 'AAAA': pct }. */
+    function hojaMkt() {
+      return encabezado('Marketing frente a las ventas', 'Solo la IPS Fernández O&M. El laboratorio lleva lo suyo aparte, en Marketing del laboratorio.') +
+        '<p class="tm-vinculo">🔗 La inversión de cada mes viene sola de <a href="marketing.html#inversion">Marketing · Inversión por canal</a> (cada pago con su factura, revisada por Contabilidad). Las ventas vienen del <a href="#" data-ir="tablero">Tablero</a>.</p>' +
+        '<div id="mkHoja"></div>';
+    }
+    function pintarMk() {
+      var cont = document.getElementById('mkHoja'); if (!cont || !r) return;
+      var inv = {}; try { inv = JSON.parse(localStorage.getItem('mkt_inversion')) || {}; } catch (e) {}
+      var tope = {}; try { tope = JSON.parse(localStorage.getItem('metas_mkt_tope')) || {}; } catch (e) {}
+      var pct = Number(tope[String(Y)]) || 0;
+      var mes = lista12(function (m) { var k = Y + '-' + String(m + 1).padStart(2, '0'); return (inv.lista || []).filter(function (x) { return x && String(x.fecha).slice(0, 7) === k; }).reduce(function (a, x) { return a + (Number(x.valor) || 0); }, 0); });
+      var F = r.tablero.filas, tI = 0, tV = 0, tT = 0;
+      var filas = F.map(function (f, m) {
+        var i = mes[m], v = f.ventas, meta = f.metaMes, topeM = pct && meta ? meta * pct / 100 : null;
+        tI += i; if (v) tV += v; if (f.tratVendidos) tT += f.tratVendidos;
+        var sem = topeM == null || !i ? '' : i <= topeM ? 'sem-verde' : i <= topeM * 1.1 ? 'sem-amarillo' : 'sem-rojo';
+        return '<tr><td class="mes">' + MES3[m] + ' ' + A27 + '</td><td class="' + sem + '">' + (i ? M(i) : '—') + '</td><td>' + (topeM ? M(topeM) : '—') + '</td><td>' + (v ? M(v) : '—') + '</td>' +
+          '<td>' + (i && v ? P(i / v) : '—') + '</td><td>' + (i && v ? '$' + N1(v / i) : '—') + '</td><td>' + (i && f.tratVendidos ? M(i / f.tratVendidos) : '—') + '</td></tr>';
+      }).join('');
+      var tot = '<tr class="total"><td class="mes">Total</td><td>' + (tI ? M(tI) : '—') + '</td><td>' + (pct && r.meta.metaMensual ? M(r.meta.metaMensual * 12 * pct / 100) : '—') + '</td><td>' + (tV ? M(tV) : '—') + '</td><td>' + (tI && tV ? P(tI / tV) : '—') + '</td><td>' + (tI && tV ? '$' + N1(tV / tI) : '—') + '</td><td>' + (tI && tT ? M(tI / tT) : '—') + '</td></tr>';
+      var th = ['Mes', 'Inversión en marketing', 'Tope de inversión', 'Ventas del mes', '% de las ventas', 'Ventas por cada $1', 'Costo por tratamiento vendido'].map(function (h) { return '<th>' + h + '</th>'; }).join('');
+      cont.innerHTML = panel('Meta de inversión',
+          '<div class="tm-umbrales"><div class="tm-lbl">Invertir como máximo</div><div><input id="mkTope" type="number" min="0" max="100" step="0.5" value="' + (pct || '') + '" placeholder="%" style="width:90px;padding:8px;border:1px solid rgba(180,154,98,.4);border-radius:8px"' + (soloLectura ? ' disabled' : '') + '> % de la meta del mes</div>' +
+          '<div class="tm-nota">Referencia frecuente en clínicas: entre 5 % y 10 % de las ventas. Es una convención para empezar, no una norma: ajústela a su realidad. Verde si la inversión no pasa el tope, amarillo hasta 10 % por encima, rojo si lo pasa más.</div></div>') +
+        '<section class="tm-panel"><div class="tm-scroll"><table class="tm-tabla"><thead><tr>' + th + '</tr></thead><tbody>' + filas + tot + '</tbody></table></div>' +
+        '<p class="tm-nota-pie">Ventas por cada $1: ventas del mes ÷ inversión en marketing. Costo por tratamiento vendido: inversión ÷ tratamientos vendidos del mes (hoja Tratamientos vendidos). Las ventas son todas las del mes, no solo las que llegaron por publicidad.</p></section>';
+      var t = document.getElementById('mkTope');
+      if (t) t.onchange = function () { var o = {}; try { o = JSON.parse(localStorage.getItem('metas_mkt_tope')) || {}; } catch (e) {} var v = Number(t.value) || 0; if (v) o[String(Y)] = v; else delete o[String(Y)]; localStorage.setItem('metas_mkt_tope', JSON.stringify(o)); if (window.Nube && Nube.subirYa) Nube.subirYa(); pintarMk(); };
+    }
+    window.addEventListener('storage', function (e) { if (e.key === 'mkt_inversion' || e.key === 'metas_mkt_tope') { try { pintarMk(); } catch (x) {} } });
+    function lista12(fn) { var a = []; for (var i = 0; i < 12; i++) a.push(fn(i)); return a; }
+
     function hojaComparativo() {
       var th = ['Mes', 'Ventas ' + A26 + '', 'Meta ' + A27 + '', 'La meta frente a ' + A26 + '', 'Ventas reales ' + A27 + '', 'Real frente a ' + A26 + '', 'Real frente a la meta'].map(function (h) { return '<th>' + h + '</th>'; }).join('');
       var cols = ['B', 'C', 'D', 'E', 'F', 'G'];
@@ -689,7 +725,7 @@
     }
 
     /* ── Armar pantalla ── */
-    var constructores = { inicio: hojaInicio, datos: hojaDatos, meta: hojaMeta, trat: hojaTrat, vendidos: hojaVendidos, tablero: hojaTablero, comparativo: hojaComparativo, revision: hojaRevision };
+    var constructores = { inicio: hojaInicio, datos: hojaDatos, meta: hojaMeta, trat: hojaTrat, vendidos: hojaVendidos, tablero: hojaTablero, mkt: hojaMkt, comparativo: hojaComparativo, revision: hojaRevision };
     document.getElementById('tmTabs').innerHTML = HOJAS.map(function (h) { return '<button type="button" class="tm-tab" data-tab="' + h[0] + '">' + h[1] + '</button>'; }).join('');
     document.getElementById('tmHojas').innerHTML = HOJAS.map(function (h) { return '<section class="tm-hoja" id="hoja-' + h[0] + '">' + constructores[h[0]]() + '</section>'; }).join('');
 
@@ -765,6 +801,7 @@
     }
     function pintar() {
       r = T.calcular(estado, Y);
+      try { pintarMk(); } catch (e) {}
       var d = r.datos, m = r.meta, t = r.tratamientos;
       // Inicio
       poner_('iMeta', M(m.metaMensual) || '—');

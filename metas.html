@@ -86,7 +86,7 @@
     .btn-primary:hover { opacity: 0.85; }
 
     /* ── KPIs ── */
-    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 26px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 26px; }
     .stat-card { background: rgba(255,255,255,0.62); border: 1px solid rgba(0,0,0,0.07); border-radius: 12px; padding: 18px 20px; box-shadow: 0 4px 18px rgba(70,60,40,0.07); }
     .stat-label { font-size: 11px; color: #8a867c; font-weight: 500; letter-spacing: 0.4px; }
     .stat-value { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: #2b2a26; margin-top: 6px; }
@@ -357,6 +357,7 @@
       <div class="stat-card"><div class="stat-label" id="lblKVentas">Ventas del mes</div><div class="stat-value ok" id="kAldia">$0</div></div>
       <div class="stat-card"><div class="stat-label" id="lblKCump">Cumplimiento del año</div><div class="stat-value" id="kCump">0%</div></div>
       <div class="stat-card"><div class="stat-label">Meses cumplidos</div><div class="stat-value warn" id="kAtras">0</div></div>
+      <a class="stat-card" href="taller-metas.html" onclick="try{sessionStorage.setItem('taller_tab','mkt')}catch(e){}" style="text-decoration:none;color:inherit" title="Ver Marketing frente a las ventas en la Recopilación"><div class="stat-label" id="lblKMkt">📣 Marketing del mes</div><div class="stat-value" id="kMkt">$0</div><div style="font-size:11.5px;color:#8a867c;margin-top:4px" id="kMktSub">—</div></a>
     </div>
 
     <!-- Panel ejecutivo de INGRESOS (resume todas las metas de dinero) -->
@@ -804,6 +805,18 @@
       conDato++; if (o > 0 && Number(l) >= o) cumplidos++;
     }
     document.getElementById('kAtras').textContent = cumplidos + ' de ' + conDato;
+    // Marketing de la clínica (Marketing · Inversión por canal) frente a las ventas y al tope de la Recopilación
+    try {
+      const k = anioActual + '-' + String(mesSel + 1).padStart(2, '0');
+      const inv = (JSON.parse(localStorage.getItem('mkt_inversion') || '{}').lista || []).filter(x => x && String(x.fecha).slice(0, 7) === k).reduce((a, x) => a + (Number(x.valor) || 0), 0);
+      const pct = Number((JSON.parse(localStorage.getItem('metas_mkt_tope') || '{}') || {})[String(anioActual)]) || 0;
+      const ven = Number(dr.meses[mesSel]) || 0, obj = Number(dr.objetivos[mesSel]) || 0, tope = pct && obj ? obj * pct / 100 : 0;
+      const $f = v => '$' + Math.round(v).toLocaleString('es-CO');
+      document.getElementById('lblKMkt').textContent = '📣 Marketing de ' + MESES_LARGO[mesSel].toLowerCase();
+      const kv = document.getElementById('kMkt'); kv.textContent = $f(inv);
+      kv.className = 'stat-value' + (tope && inv ? (inv <= tope ? ' ok' : ' warn') : '');
+      document.getElementById('kMktSub').textContent = (inv && ven ? Math.round(inv / ven * 100) + ' % de las ventas · ' : '') + (tope ? 'tope ' + $f(tope) : 'sin tope definido');
+    } catch (e) {}
   }
 
   /* ── Tarjetas de metas (se adaptan a la vista) ── */

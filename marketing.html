@@ -275,10 +275,13 @@
           <div class="stat-card"><div class="stat-label">Cumplimiento de ventas</div><div class="stat-value" id="pCump">0%</div></div>
           <div class="stat-card"><div class="stat-label">Clientes nuevos del mes</div><div class="stat-value ok" id="pClientes">0</div><div class="stock-min" id="pClientesMeta"></div></div>
           <div class="stat-card"><div class="stat-label">Ventas del año</div><div class="stat-value" id="pAnio">$0</div><div class="stock-min" id="pAnioMeta"></div></div>
+          <div class="stat-card"><div class="stat-label">📣 Inversión en marketing del mes</div><div class="stat-value" id="pInv">$0</div><div class="stock-min" id="pInvTope"></div></div>
+          <div class="stat-card"><div class="stat-label">Costo por cliente nuevo</div><div class="stat-value" id="pCpc">—</div><div class="stock-min">inversión ÷ clientes nuevos</div></div>
+          <div class="stat-card"><div class="stat-label">Ventas por cada $1 de marketing</div><div class="stat-value" id="pRoi">—</div><div class="stock-min">facturado ÷ inversión</div></div>
         </div>
         <div class="tbl-wrap">
           <table class="tbl">
-            <thead><tr><th>Mes</th><th class="num">Meta de ventas</th><th class="num">Facturado</th><th class="num">Cumplimiento</th><th class="num">Clientes nuevos</th></tr></thead>
+            <thead><tr><th>Mes</th><th class="num">Meta de ventas</th><th class="num">Facturado</th><th class="num">Cumplimiento</th><th class="num">Clientes nuevos</th><th class="num">Inversión marketing</th><th class="num">Costo por cliente nuevo</th></tr></thead>
             <tbody id="proyMesBody"></tbody>
           </table>
         </div>
@@ -350,6 +353,7 @@
         <div class="form-group full"><label>Venta mensual base 2027 ($)</label><input type="number" id="prBase" min="0" step="any" /></div>
         <div class="form-group"><label>Crecimiento anual (%)</label><input type="number" id="prCrec" min="0" step="0.5" /></div>
         <div class="form-group"><label>Meta de clientes nuevos al mes</label><input type="number" id="prClientes" min="0" step="1" /></div>
+        <div class="form-group full"><label>Tope de inversión en marketing (% de la meta del mes)</label><input type="number" id="prTope" min="0" max="100" step="0.5" placeholder="Ej: 5" /></div>
       </div>
       <div id="prSug" style="font-size:12px;color:#6b675e;margin-top:10px"></div>
       <div class="modal-footer">
@@ -907,6 +911,11 @@
     const pref = y + '-' + String(m + 1).padStart(2, '0');
     return Object.values(primero).filter(f => (f || '').startsWith(pref)).length;
   }
+  /* Inversión en marketing del laboratorio (pestaña Inversión por canal: 'lab_mkt_inversion'), solo de esta empresa */
+  function invMes(y, m) {
+    const k = y + '-' + String(m + 1).padStart(2, '0');
+    return ((leerJSON('lab_mkt_inversion', {}) || {}).lista || []).filter(x => x && String(x.fecha).slice(0, 7) === k).reduce((a, x) => a + (Number(x.valor) || 0), 0);
+  }
   function configProy() {
     const c = leerJSON(PR_KEY, null);
     if (c) return c;
@@ -932,10 +941,15 @@
     document.getElementById('pClientesMeta').textContent = 'Meta: ' + c.clientes + ' al mes';
     document.getElementById('pAnio').textContent = money(va);
     document.getElementById('pAnioMeta').textContent = 'Meta del año: ' + money(metaMes * 12);
+    const inv = invMes(y, m), tope = c.topePct ? metaMes * c.topePct / 100 : 0;
+    const pi = document.getElementById('pInv'); pi.textContent = money(inv); pi.className = 'stat-value' + (tope && inv ? (inv <= tope ? ' ok' : ' warn') : '');
+    document.getElementById('pInvTope').textContent = (inv && vm ? Math.round(inv / vm * 100) + ' % de lo facturado · ' : '') + (tope ? 'tope ' + money(tope) + ' (' + String(c.topePct).replace('.', ',') + ' % de la meta)' : 'sin tope: póngalo en ⚙ Base y crecimiento');
+    document.getElementById('pCpc').textContent = inv && cm ? money(inv / cm) : '—';
+    document.getElementById('pRoi').textContent = inv ? '$' + (vm / inv).toFixed(1).replace('.', ',') : '—';
     document.getElementById('proyMesBody').innerHTML = MESES_LARGO.map((nm, k) => {
       const f = facturadoMes(y, k), cl = clientesNuevosMes(y, k), cu = metaMes ? Math.round(f / metaMes * 100) : 0;
       const col = !f ? '#8a867c' : (cu >= 100 ? '#3f8a3f' : (cu >= 70 ? '#a8741c' : '#c0392b'));
-      return `<tr${k === m ? ' style="background:rgba(180,154,98,0.07)"' : ''}><td style="font-weight:600">${nm}</td><td class="num">${money(metaMes)}</td><td class="num">${f ? money(f) : '—'}</td><td class="num"><b style="color:${col}">${f ? cu + '%' : '—'}</b></td><td class="num">${cl}${cl >= c.clientes && cl ? ' ✓' : ''} <span class="stock-min">/ ${c.clientes}</span></td></tr>`;
+      return `<tr${k === m ? ' style="background:rgba(180,154,98,0.07)"' : ''}><td style="font-weight:600">${nm}</td><td class="num">${money(metaMes)}</td><td class="num">${f ? money(f) : '—'}</td><td class="num"><b style="color:${col}">${f ? cu + '%' : '—'}</b></td><td class="num">${cl}${cl >= c.clientes && cl ? ' ✓' : ''} <span class="stock-min">/ ${c.clientes}</span></td><td class="num">${invMes(y, k) ? money(invMes(y, k)) : '—'}</td><td class="num">${invMes(y, k) && cl ? money(invMes(y, k) / cl) : '—'}</td></tr>`;
     }).join('');
     let filas = '';
     for (let k = 0; k < 20; k++) {
@@ -948,7 +962,7 @@
   }
   function abrirModalProy() {
     const c = configProy();
-    document.getElementById('prBase').value = c.base; document.getElementById('prCrec').value = c.crec; document.getElementById('prClientes').value = c.clientes;
+    document.getElementById('prBase').value = c.base; document.getElementById('prCrec').value = c.crec; document.getElementById('prClientes').value = c.clientes; document.getElementById('prTope').value = c.topePct || '';
     const prom = promedioFacturado();
     document.getElementById('prSug').textContent = (prom ? '📊 Promedio facturado por mes hasta hoy: ' + money(prom) + '. ' : '') + '💡 Con estos valores, en 2036 la meta sería de ' + money(metaMensualAnio(c, 2036)) + ' al mes, y en 2046 de ' + money(metaMensualAnio(c, 2046)) + '.';
     bloquearMetas('ovProy');
@@ -956,7 +970,7 @@
   }
   function guardarProy() {
     if (!soyDueno()) { cerrar('ovProy'); return; }
-    const c = { base: Number(document.getElementById('prBase').value) || 0, crec: Number(document.getElementById('prCrec').value) || 0, clientes: Number(document.getElementById('prClientes').value) || 0 };
+    const c = { base: Number(document.getElementById('prBase').value) || 0, crec: Number(document.getElementById('prCrec').value) || 0, clientes: Number(document.getElementById('prClientes').value) || 0, topePct: Number(document.getElementById('prTope').value) || 0 };
     localStorage.setItem(PR_KEY, JSON.stringify(c)); cerrar('ovProy'); render(); Animo.clic();
   }
 
