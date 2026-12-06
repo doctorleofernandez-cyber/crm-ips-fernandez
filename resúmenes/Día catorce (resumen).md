@@ -226,3 +226,40 @@ Hoy hubo **31 cambios**, todos subidos y publicados. Dos logros grandes:
 1. Crear la cuenta de Azure para la voz natural de Gonzalo.
 2. Limpiar las llaves temporales y las cuentas de prueba.
 3. Registrar a los empleados en Gestión Humana con su cargo, para que Leo IA arme planes personalizados.
+
+---
+
+## 🙋 Final del día: módulo Permisos e incapacidades (actualización)
+
+- **Módulo nuevo para todos los usuarios**, sin dar permisos uno por uno.
+  - Aparece en el menú lateral de cada persona como "🙋 Permisos e incapacidades".
+  - El Dr. Leo lo tiene además como tarjeta en el menú principal (Clínica y Laboratorio).
+- **El empleado:**
+  - Pide permisos (por días u horas, remunerados o no), vacaciones, calamidad, luto u otros.
+  - Reporta su incapacidad subiendo la foto o el PDF.
+  - En "Mis solicitudes" ve solo las suyas, su estado y la respuesta. Puede cancelarlas mientras estén pendientes.
+- **Regla del Dr. Leo:** subir la incapacidad **no reemplaza la física**. El aviso aparece fijo en el formulario y en el correo.
+- **Gestión Humana y el Dr. Leo:**
+  - Revisan todo en "✅ Por revisar" o desde el botón "📥 Solicitudes del equipo" de Gestión Humana, que muestra el número de pendientes.
+  - Aprueban o rechazan (con motivo), ven la incapacidad y marcan "Recibí la incapacidad física". El filtro "Falta la física" muestra quién no la ha entregado.
+  - Al aprobar por días, la ausencia queda anotada en Vacaciones y ausencias si el empleado está registrado con el mismo correo.
+- **Seguridad, probada:**
+  - Lista propia en la nube y carpeta privada para las incapacidades.
+  - Nadie ve las de otros, nadie se aprueba a sí mismo y nadie sube archivos a carpetas ajenas.
+- **Aviso por correo a Gestión Humana:**
+  - Cada solicitud nueva envía un correo con los datos, la incapacidad adjunta y el botón "Revisar y responder".
+  - Llega al correo configurado en Gestión Humana → Ajustes → "Correo de este módulo". Si está vacío, llega a gerencia@drleofernandez.com.
+  - El envío ya está programado, pero falta la clave del correo para que salga.
+- **Leo IA conoce el módulo** y explica cómo usarlo.
+
+**Pendientes que siguen:**
+1. **Encender el aviso por correo:**
+   - Con la cuenta gerencia@drleofernandez.com, crear una contraseña de aplicación en myaccount.google.com/apppasswords.
+   - Guardarla en Supabase como `CORREO_CLAVE`.
+   - Escribir el correo de destino en Gestión Humana → Ajustes.
+   - Luego decir "listo" para hacer la prueba.
+2. **Borrar las llaves temporales** en supabase.com/dashboard/account/tokens: "Claude solicitudes", "Claude Leo IA" y "Claude correos".
+3. **Registrar en Gestión Humana el correo y el cargo de cada empleado.**
+4. **Avisar al equipo** del botón nuevo y de que la incapacidad física se sigue entregando.
+5. **Crear la cuenta de Azure** para la voz natural de Leo IA.
+6. **Borrar las cuentas de prueba** doctorleofernandez+…
