@@ -117,8 +117,9 @@
       <a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a>
       <div class="nav-divider"></div>
       <div class="nav-section">IPS Fernández O&amp;M</div>
-      <a href="auditoria-clinica.html" class="nav-item active"><span class="nav-icon">🩺</span> Auditoría clínica</a>
-      <a href="#" class="nav-item" onclick="vista('estandares');window.scrollTo(0,0);return false"><span class="nav-icon">📑</span> Subir estándares de la IPS</a>
+      <a href="auditoria-clinica.html" class="nav-item" id="navAud"><span class="nav-icon">🩺</span> Auditoría clínica</a>
+      <a href="auditoria-clinica.html?m=ger" class="nav-item" id="navGer"><span class="nav-icon">🏥</span> Gerencia clínica</a>
+      <a href="#" class="nav-item" id="navEst" style="padding-left:30px" onclick="vista('estandares');window.scrollTo(0,0);return false"><span class="nav-icon">📑</span> Subir estándares de la IPS</a>
       <div class="nav-divider"></div>
       <a href="ajustes.html" class="nav-item"><span class="nav-icon">⚙</span> Ajustes</a>
     </nav>
@@ -720,14 +721,38 @@ function descargar() {
 }
 
 /* ── Inicio ── */
+/* Dos módulos en esta misma página:
+   · Auditoría clínica (auditoria-clinica.html): lista de chequeo, profesionales, auditorías y planes de mejoramiento.
+   · Gerencia clínica (auditoria-clinica.html?m=ger, permiso 'gerclin'): tablero de calidad y estándares de la IPS. */
+const GER = /(^|[?&])m=ger/.test(location.search);
+const TABS_MOD = GER ? ['tablero', 'estandares'] : ['lista', 'profesionales', 'auditorias', 'planes'];
+document.querySelectorAll('.tabs .tab').forEach(t => { if (TABS_MOD.indexOf(t.dataset.v) === -1) t.style.display = 'none'; });
+$(GER ? 'navGer' : 'navAud').classList.add('active');
+if (!GER) $('navEst').style.display = 'none';
+if (GER) {
+  vistaActual = 'tablero';
+  document.querySelector('.page-title').innerHTML = 'Gerencia <span>clínica</span>';
+  document.querySelector('.page-sub').textContent = 'Tablero de calidad de la IPS y estándares de habilitación, guías, seguridad del paciente y PAMEC';
+  document.querySelector('.logo-sub').textContent = 'Gerencia clínica'; document.querySelector('.user-role').textContent = 'Gerencia clínica';
+  document.title = document.title.replace(/^[^|]*/, 'Gerencia clínica ');
+  document.querySelectorAll('.top .btn.accion').forEach(b => b.style.display = 'none');
+  ['lista', 'tablero', 'profesionales', 'auditorias', 'planes', 'estandares'].forEach(k => $('v-' + k).style.display = k === 'tablero' ? '' : 'none');
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.v === 'tablero'));
+} else {
+  document.querySelector('.page-title').innerHTML = 'Auditoría <span>clínica</span>';
+  document.querySelector('.page-sub').textContent = 'Lista de chequeo, calificación de los profesionales de salud, auditorías y planes de mejoramiento · conectado con Gestión Humana';
+}
+// Si desde un módulo se pide una pestaña del otro, se abre el otro módulo
+const vistaBase = vista;
+vista = function (v) { if (TABS_MOD.indexOf(v) === -1) { location.href = 'auditoria-clinica.html' + (GER ? '' : '?m=ger') + '#' + v; return; } vistaBase(v); };
 if (!profesionales().length && empleadosGH().length) traerDeGH(true);
 render();
 window.addEventListener('storage', e => { if (e.key && /^(audc_|gh_)/.test(e.key)) render(); });
-if (location.hash === '#estandares') setTimeout(() => vista('estandares'), 200);
+{ const h = location.hash.slice(1); if (h && TABS_MOD.indexOf(h) !== -1) setTimeout(() => vista(h), 200); }
 </script>
 <script src="habilitacion-gh.js?v=5"></script>
-<script src="estandares-ips.js?v=2"></script>
-<script src="sidebar.js?v=47"></script>
+<script src="estandares-ips.js?v=3"></script>
+<script src="sidebar.js?v=48"></script>
 <script src="animo.js?v=17"></script>
 </body>
 </html>

@@ -1551,7 +1551,7 @@
     const ESP = ({ lab: 'lab', gh: 'gh', mkt: 'mkt', fac: 'fac', con: 'con' })[new URLSearchParams(location.search).get('esp')] || 'ips';
     const ESPACIOS = {
       ips: { nombre: 'IPS Fernández O&M', marca: 'IPS Fernández <span>O&M</span>', icon: '🏥',
-             menu: [['taller-metas.html', '🧭', 'Recopilación de datos para metas'], ['metas.html', '🎯', 'Metas'], ['auditoria-clinica.html', '🩺', 'Auditoría clínica']] },
+             menu: [['taller-metas.html', '🧭', 'Recopilación de datos para metas'], ['metas.html', '🎯', 'Metas'], ['auditoria-clinica.html', '🩺', 'Auditoría clínica'], ['auditoria-clinica.html?m=ger', '🏥', 'Gerencia clínica']] },
       lab: { nombre: 'Laboratorio Fernández · Leo Fernández NU SAS', marca: 'Laboratorio <span>Fernández</span>', icon: '🦷',
              menu: [['laboratorio.html', '🦷', 'Panel del laboratorio'], ['inventario-lab.html', '📦', 'Inventario'], ['equipos-lab.html', '🔧', 'Equipos y mantenimiento']] },
       gh:  { nombre: 'Gestión Humana', marca: 'Gestión <span>Humana</span>', icon: '🧑‍💼',
@@ -1746,7 +1746,8 @@
     const MODULOS_POR_ESP = {
       ips: [
         { id: 'metas',        label: 'Metas (objetivos y bonos)' },
-        { id: 'audclin',      label: 'Auditoría clínica y gerencia en salud (calificación de profesionales y planes de mejoramiento)' },
+        { id: 'audclin',      label: 'Auditoría clínica (lista de chequeo, calificación de profesionales y planes de mejoramiento)' },
+        { id: 'gerclin',      label: 'Gerencia clínica (tablero de calidad y estándares de la IPS)' },
         { id: 'ajustes_ips',  label: 'Ajustes de la IPS' },
       ],
       lab: [
@@ -1786,8 +1787,9 @@
     /* Nivel por módulo: 'editar' (puede modificar), 'ver' (solo lectura) o '' (sin acceso).
        Debe coincidir con NIVELES_ROL de sidebar.js. */
     const NIVELES_POR_ROL = {
-      ceo:           { metas:'editar', audclin:'editar', ajustes_ips:'editar', laboratorio:'editar', ajustes_lab:'editar', talento:'editar', ajustes_gh:'editar', mkt:'editar', ajustes_mkt:'editar', fac:'editar', ajustes_fac:'editar', con:'editar', ajustes_con:'editar' },
-      admin:         { metas:'editar', ajustes_ips:'editar' },
+      ceo:           { metas:'editar', audclin:'editar', gerclin:'editar', ajustes_ips:'editar', laboratorio:'editar', ajustes_lab:'editar', talento:'editar', ajustes_gh:'editar', mkt:'editar', ajustes_mkt:'editar', fac:'editar', ajustes_fac:'editar', con:'editar', ajustes_con:'editar' },
+      admin:         { metas:'editar', audclin:'editar', gerclin:'editar', ajustes_ips:'editar' },
+      auditor_clin:  { audclin:'editar' },
       asistente:     { metas:'ver' },
       recepcionista: { metas:'ver' },
       admin_lab:     { laboratorio:'editar', ajustes_lab:'editar' },
@@ -2624,7 +2626,7 @@
       setTimeout(() => t.classList.remove('show'), 2800);
     }
   </script>
-  <script src="sidebar.js?v=47"></script>
+  <script src="sidebar.js?v=48"></script>
   <script>cargarCorreos();</script>
   <script src="animo.js?v=17"></script>
 </body>

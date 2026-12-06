@@ -20,7 +20,7 @@
   function leer() { try { var d = JSON.parse(localStorage.getItem(K)); return d && typeof d === 'object' ? d : {}; } catch (e) { return {}; } }
   function guardar(d) { localStorage.setItem(K, JSON.stringify(d)); if (window.Nube && Nube.subirYa) Nube.subirYa(); }
   function usuario() { try { var uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario'), L = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []; return { u: L.filter(function (x) { return x.id === uid; })[0] || null, vacio: !L.length }; } catch (e) { return { u: null, vacio: false }; } }
-  var puede = function () { return typeof window.puedeEditar === 'function' ? window.puedeEditar('audclin') : true; };
+  var puede = function () { return typeof window.puedeEditar === 'function' ? window.puedeEditar('gerclin') : true; };
   var gerente = function () { var x = usuario(); return x.vacio || !!(x.u && (x.u.owner || x.u.rol === 'gerente')); };
   var quien = function () { var x = usuario(); return x.u ? x.u.nombre : ''; };
   var nube = function () { return !!(window.Nube && Nube.archivos && Nube.sesion && Nube.sesion()); };

@@ -33,7 +33,7 @@ window.hashClave = function (uid, clave) {
    NU SAS: Laboratorio). Cada espacio tiene sus Ajustes, su administrador, sus
    usuarios y sus roles. El dueño (Dr. Leo) administra los dos. */
 var MODULOS_ESPACIO = {
-  ips: ['metas', 'audclin', 'ajustes_ips'],
+  ips: ['metas', 'audclin', 'gerclin', 'ajustes_ips'],
   lab: ['laboratorio', 'ajustes_lab'],
   gh:  ['talento', 'ajustes_gh'],
   mkt: ['mkt', 'ajustes_mkt'],
@@ -45,7 +45,7 @@ var TODOS_MODULOS = MODULOS_ESPACIO.ips.concat(MODULOS_ESPACIO.lab, MODULOS_ESPA
    Lo que no aparece = sin acceso. Ajustes → Usuarios permite cambiarlo por persona. */
 var NIVELES_ROL = {
   // IPS
-  admin:         { metas:'editar', audclin:'editar', ajustes_ips:'editar' },
+  admin:         { metas:'editar', audclin:'editar', gerclin:'editar', ajustes_ips:'editar' },
   auditor_clin:  { audclin:'editar' },
   asistente:     { metas:'ver' },
   recepcionista: { metas:'ver' },
@@ -130,7 +130,7 @@ Object.keys(NIVELES_ROL).forEach(function (r) { PERMISOS[r] = Object.keys(NIVELE
    Con los permisos de cada usuario se calcula qué módulos de la nube puede VER y
    cuáles puede CAMBIAR. Solo el dueño lo envía a la nube (tabla permitidos); las
    reglas de la base (supabase/separar-datos.sql) hacen que se cumpla. */
-var ESPACIO_MODULO = { metas: 'ips', audclin: 'ips', ajustes_ips: 'ips', laboratorio: 'lab', ajustes_lab: 'lab', talento: 'gh', ajustes_gh: 'gh',
+var ESPACIO_MODULO = { metas: 'ips', audclin: 'ips', gerclin: 'ips', ajustes_ips: 'ips', laboratorio: 'lab', ajustes_lab: 'lab', talento: 'gh', ajustes_gh: 'gh',
   mkt: 'mkt', ajustes_mkt: 'mkt', fac: 'fac', ajustes_fac: 'fac', con: 'con', ajustes_con: 'con' };
 var ADMIN_DE = { admin: 'ips', admin_lab: 'lab', admin_gh: 'gh', admin_mkt: 'mkt', admin_fac: 'fac', admin_con: 'con' };
 function nivelDeUsuario(u, k) {
@@ -235,6 +235,7 @@ function moduloDePagina(pagina, query) {
   var lab = /(^|[?&])esp=lab/.test(query || ''), gh = /(^|[?&])esp=gh/.test(query || ''), mk = /(^|[?&])esp=mkt/.test(query || '');
   var fc = /(^|[?&])esp=fac/.test(query || ''), cn = /(^|[?&])esp=con/.test(query || '');
   if (pagina === 'ajustes.html') return cn ? 'ajustes_con' : fc ? 'ajustes_fac' : (mk ? 'ajustes_mkt' : (gh ? 'ajustes_gh' : (lab ? 'ajustes_lab' : 'ajustes_ips')));
+  if (pagina === 'auditoria-clinica.html' && /(^|[?&])m=ger/.test(query || '')) return 'gerclin';   // Gerencia clínica
   if (pagina === 'marketing.html') return 'mkt';   // Marketing de las dos empresas
   if (pagina === 'gestion-humana.html') return 'talento';
    // y, si está activada, además pide su propia clave

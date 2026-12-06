@@ -105,6 +105,7 @@
       <div class="nav-section">Entrar a</div>
       <a href="metas.html" class="nav-item"><span class="nav-icon">🎯</span> Clínica · Metas</a>
       <a href="auditoria-clinica.html" class="nav-item"><span class="nav-icon">🩺</span> Auditoría clínica</a>
+      <a href="auditoria-clinica.html?m=ger" class="nav-item"><span class="nav-icon">🏥</span> Gerencia clínica</a>
       <a href="laboratorio.html" class="nav-item"><span class="nav-icon">🦷</span> Laboratorio</a>
       <a href="facturacion.html" class="nav-item"><span class="nav-icon">🧾</span> Facturación</a>
       <a href="contabilidad.html" class="nav-item"><span class="nav-icon">📒</span> Contabilidad</a>
@@ -171,7 +172,7 @@ function estadoDir(d) { if (d.estado === 'cumplida') return ['e-resuelta', 'Cump
 function pendientesAprob() {
   const P = [];
   const add = (k, campo, fuente, link) => ((leer(k) || {})[campo] || []).forEach(x => { if (!x.vistoGerencia) P.push({ fuente, nombre: x.nombre || x.titulo || 'Documento', fecha: x.fecha || x.revisado || x.vigente, link }); });
-  add('audc_estandares', 'docs', '🩺 Estándares de la IPS', 'auditoria-clinica.html#estandares');
+  add('audc_estandares', 'docs', '🩺 Estándares de la IPS', 'auditoria-clinica.html?m=ger#estandares');
   add('gh_habilitacion', 'normas', '🧑‍💼 Estándares de gestión · Clínica', 'gestion-humana.html#estandares');
   add('gh_estandares_lab', 'normas', '🧑‍💼 Estándares de gestión · Laboratorio', 'gestion-humana.html?esp=lab#estandares');
   add('gh_reglamento_ips', 'docs', '📘 Reglamento interno · Clínica', 'gestion-humana.html#reglamento');
@@ -247,7 +248,7 @@ function render() {
 render();
 window.addEventListener('storage', e => { if (e.key && /^(ceo_|ger_|usuarios_sistema|audc_|gh_)/.test(e.key)) render(); });
 </script>
-<script src="sidebar.js?v=47"></script>
+<script src="sidebar.js?v=48"></script>
 <script src="animo.js?v=17"></script>
 </body>
 </html>

@@ -179,7 +179,13 @@
           <div class="modulo-icon">🩺</div>
           <div class="modulo-nombre">Auditoría clínica</div>
           <div class="modulo-sub">IPS Fernández O&amp;M</div>
-          <div class="modulo-desc">Calificación de profesionales de salud y planes de mejoramiento.</div>
+          <div class="modulo-desc">Lista de chequeo, calificación de profesionales de salud y planes de mejoramiento.</div>
+        </a>
+        <a class="modulo" id="moduloGerClin" href="modulo.html?p=auditoria-clinica.html%3Fm%3Dger">
+          <div class="modulo-icon">🏥</div>
+          <div class="modulo-nombre">Gerencia clínica</div>
+          <div class="modulo-sub">IPS Fernández O&amp;M</div>
+          <div class="modulo-desc">Tablero de calidad y estándares de la IPS: habilitación, guías, seguridad del paciente y PAMEC.</div>
         </a>
         <a class="modulo" id="moduloSolIPS" href="modulo.html?p=solicitudes.html%3Fesp%3Dips">
           <div class="modulo-icon">🙋</div>
@@ -247,7 +253,7 @@
   ponerFondo(localStorage.getItem('fondo_inicio') || 'seda');
   document.addEventListener('click', e => { const p = document.getElementById('fondoPop'); if (p.classList.contains('open') && !p.contains(e.target) && !e.target.classList.contains('fondo-btn')) p.classList.remove('open'); });
   </script>
-  <script src="sidebar.js?v=47"></script>
+  <script src="sidebar.js?v=48"></script>
   <script src="animo.js?v=17"></script>
   <script>
     // Exige sesión (si no hay, sidebar.js ya redirige; reforzamos por si acaso)
@@ -278,6 +284,7 @@
           else document.getElementById('moduloIPS').style.display = 'none';
           if (!u.permisos.laboratorio) document.getElementById('moduloLab').style.display = 'none';
           if (!u.owner && !u.permisos.audclin) document.getElementById('moduloAudClin').style.display = 'none';
+          if (!u.owner && !u.permisos.gerclin) document.getElementById('moduloGerClin').style.display = 'none';
         }
       } catch (e) {}
 
