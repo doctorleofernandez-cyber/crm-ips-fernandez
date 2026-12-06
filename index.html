@@ -368,7 +368,8 @@
           function vozHombre() {
             var vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [], es = vs.filter(function (v) { return /^es/i.test(v.lang); });
             var h = es.filter(function (v) { return /carlos|jorge|juan|diego|andr[eé]s|pablo|enrique|[aá]lvaro|gonzalo|jos[eé]|antonio|ra[uú]l|gerardo|federico|rodrigo|eddy|reed|rocko|grandpa|male|hombre/i.test(v.name); });
-            var l = h.length ? h : es;
+            var nat = h.filter(function (v) { return /premium|mejorada|enhanced|neural|natural|online/i.test(v.name); });
+            var l = nat.length ? nat : h.length ? h : es;
             return l.filter(function (v) { return /^es[-_]CO/i.test(v.lang); })[0] || l.filter(function (v) { return /^es[-_](419|MX|US)/i.test(v.lang); })[0] || l[0] || null;
           }
           function saludarYEntrar(u) {

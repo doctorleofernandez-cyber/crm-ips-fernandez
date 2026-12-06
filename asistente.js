@@ -203,6 +203,10 @@
     var es = voces.filter(function (v) { return /^es/i.test(v.lang); });
     var hombre = es.filter(function (v) { return HOMBRE.test(v.name); });
     var pref = function (lista) { return lista.find(function (v) { return /^es[-_]CO/i.test(v.lang); }) || lista.find(function (v) { return /^es[-_](419|MX|US)/i.test(v.lang); }) || lista[0]; };
+    // Primero las voces naturales (Premium / Mejorada / Neural / Online de Microsoft Edge)
+    var NATURAL = /premium|mejorada|enhanced|neural|natural|online/i;
+    var natH = hombre.filter(function (v) { return NATURAL.test(v.name); });
+    if (natH.length) return pref(natH);
     if (hombre.length) return pref(hombre);
     return voces.find(function (v) { return /^es[-_]CO/i.test(v.lang); }) || voces.find(function (v) { return /^es[-_](419|MX|US)/i.test(v.lang); }) || voces.find(function (v) { return /^es/i.test(v.lang); }) || null;
   }
