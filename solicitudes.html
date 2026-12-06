@@ -227,6 +227,8 @@
       if (x.estado === 'pendiente') h += `<button class="btn peq" onclick="decidir('${x.id}','aprobada')">✓ Aprobar</button><button class="btn rojo peq" onclick="decidir('${x.id}','rechazada')">✕ Rechazar</button>`;
       if (x.tipo === 'incapacidad') h += `<label class="fis"><input type="checkbox" ${x.fisica_entregada ? 'checked' : ''} onchange="fisica('${x.id}', this.checked)"> Recibí la incapacidad física</label>`;
     } else if (x.estado === 'pendiente') h += `<button class="btn rojo peq" onclick="cancelar('${x.id}')">Cancelar solicitud</button>`;
+    // El administrador principal puede eliminar cualquier solicitud (por ejemplo, una de prueba)
+    if (yo().owner && (revisar || x.estado !== 'pendiente')) h += `<button class="btn rojo peq" onclick="eliminar('${x.id}')">🗑 Eliminar</button>`;
     return h + '</div></div>';
   }
   function pintarMias() {
@@ -254,6 +256,20 @@
   }
 
   // ── Acciones ──
+  async function eliminar(id) {
+    const x = mias.concat(equipo).find(y => y.id === id); if (!x) return;
+    if (!confirm('¿Eliminar del todo esta solicitud' + (x.nombre ? ' de ' + x.nombre : '') + '? También se quita de Vacaciones y ausencias y se borra la incapacidad adjunta.')) return;
+    try {
+      await api('DELETE', 'solicitudes?id=eq.' + id);
+      try {
+        const aus = JSON.parse(localStorage.getItem('gh_ausencias') || '[]') || [];
+        const quedan = aus.filter(a => a.solicitudId !== id);
+        if (quedan.length !== aus.length) { localStorage.setItem('gh_ausencias', JSON.stringify(quedan)); if (Nube.subirYa) Nube.subirYa(); }
+      } catch (e) {}
+      if (x.archivo) Nube.archivos.borrar(x.archivo).catch(() => {});
+      toast('🗑 Solicitud eliminada'); cargar();
+    } catch (e) { toast(mensajeError(e)); }
+  }
   async function cancelar(id) {
     if (!confirm('¿Cancelar esta solicitud?')) return;
     try { await api('DELETE', 'solicitudes?id=eq.' + id); toast('Solicitud cancelada'); cargar(); } catch (e) { toast(mensajeError(e)); }
