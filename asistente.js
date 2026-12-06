@@ -49,7 +49,7 @@
     '#leoia-boton .chispa{position:absolute;top:4px;right:6px;font-size:15px}',
     '#leoia-boton .etiqueta{position:absolute;right:72px;white-space:nowrap;background:#fff;color:#8a7444;font:600 13px Inter,Arial,sans-serif;padding:7px 12px;border-radius:20px;box-shadow:0 4px 14px rgba(0,0,0,.12);opacity:0;pointer-events:none;transition:opacity .2s}',
     '#leoia-boton:hover .etiqueta{opacity:1}',
-    '#leoia-panel{position:fixed;right:18px;bottom:80px;z-index:2147483000;width:320px;max-width:calc(100vw - 32px);height:440px;max-height:calc(100vh - 110px);',
+    '#leoia-panel{position:fixed;right:18px;bottom:80px;z-index:2147483000;width:290px;max-width:calc(100vw - 32px);height:390px;max-height:calc(100vh - 110px);',
     'background:#fff;border-radius:22px;box-shadow:0 18px 50px rgba(60,48,20,.28);display:none;flex-direction:column;overflow:hidden;font:13.5px/1.45 Inter,Arial,sans-serif;color:#2b2a26}',
     '#leoia-panel.abierto{display:flex}',
     '#leoia-panel .cab{padding:10px 12px;display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#fbf6ec,#f1e4cc);border-bottom:1px solid #eadcbf}',
@@ -76,7 +76,7 @@
     '@keyframes leoiaLatido{50%{opacity:.6}}',
     '#leoia-panel .cab .voz{font-size:15px;margin-left:auto}',
     '#leoia-panel .cab .voz + button{margin-left:6px}',
-    '#leoia-panel .hablar-grande{align-self:center;margin-top:auto;width:78px;height:78px;border-radius:50%;border:0;cursor:pointer;font-size:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;background:radial-gradient(circle at 30% 25%,#e6c97f,#b49a62);box-shadow:0 10px 26px rgba(180,154,98,.45)}',
+    '#leoia-panel .hablar-grande{align-self:center;margin-top:auto;width:62px;height:62px;border-radius:50%;border:0;cursor:pointer;font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;background:radial-gradient(circle at 30% 25%,#e6c97f,#b49a62);box-shadow:0 10px 26px rgba(180,154,98,.45)}',
     '#leoia-panel .hablar-grande span{font:600 10px Inter,Arial,sans-serif}',
     '#leoia-panel .pie{font-size:10px;color:#a5a094;text-align:center;padding:0 10px 7px;background:#fff}',
     '@media (max-width:520px){#leoia-panel{right:8px;left:8px;width:auto;max-width:none;bottom:84px;height:calc(100vh - 110px)}#leoia-boton{right:12px;bottom:12px}}'
