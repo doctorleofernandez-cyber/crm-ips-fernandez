@@ -89,6 +89,9 @@
       .kpis { grid-template-columns: 1fr 1fr; }
       table { min-width: 520px; }
     }
+    .emp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-top: 10px; }
+    .emp-mod { display: flex; align-items: center; gap: 10px; padding: 14px; border: 1px solid rgba(180,154,98,0.25); border-radius: 12px; background: #fffdf8; color: #2b2a26; text-decoration: none; font-weight: 600; font-size: 13.5px; }
+    .emp-mod span { font-size: 20px; } .emp-mod:hover { background: #fbf4e4; border-color: #d9b96f; }
   </style>
 <link rel="stylesheet" href="sidebar.css?v=7" />
 </head>
@@ -102,15 +105,26 @@
       <a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a>
       <div class="nav-divider"></div>
       <a href="gerencia.html" class="nav-item active"><span class="nav-icon">💼</span> Gerente general</a>
-      <div class="nav-section">Entrar a</div>
-      <a href="metas.html" class="nav-item"><span class="nav-icon">🎯</span> Clínica · Metas</a>
+      <a href="ajustes.html" class="nav-item"><span class="nav-icon">⚙️</span> Usuarios y permisos</a>
+      <div class="nav-section">🏥 IPS Fernández O&amp;M</div>
       <a href="auditoria-clinica.html?m=ger" class="nav-item"><span class="nav-icon">🏥</span> Gerencia clínica</a>
       <a href="auditoria-clinica.html" class="nav-item"><span class="nav-icon">🩺</span> Auditoría clínica</a>
-      <a href="laboratorio.html" class="nav-item"><span class="nav-icon">🦷</span> Laboratorio</a>
-      <a href="facturacion.html" class="nav-item"><span class="nav-icon">🧾</span> Facturación</a>
-      <a href="contabilidad.html" class="nav-item"><span class="nav-icon">📒</span> Contabilidad</a>
+      <a href="metas.html" class="nav-item"><span class="nav-icon">🎯</span> Metas</a>
+      <a href="facturacion.html?esp=ips" class="nav-item"><span class="nav-icon">🧾</span> Facturación</a>
       <a href="marketing.html" class="nav-item"><span class="nav-icon">📣</span> Marketing</a>
-      <a href="gestion-humana.html" class="nav-item"><span class="nav-icon">🧑‍💼</span> Gestión Humana</a>
+      <a href="gestion-humana.html?esp=ips" class="nav-item"><span class="nav-icon">🧑‍💼</span> Gestión Humana</a>
+      <a href="ajustes.html" class="nav-item"><span class="nav-icon">⚙️</span> Ajustes de la clínica</a>
+      <div class="nav-section">🦷 Laboratorio Fernández</div>
+      <a href="laboratorio.html" class="nav-item"><span class="nav-icon">🦷</span> Panel del laboratorio</a>
+      <a href="inventario-lab.html" class="nav-item"><span class="nav-icon">📦</span> Inventario</a>
+      <a href="equipos-lab.html" class="nav-item"><span class="nav-icon">🔧</span> Equipos y mantenimiento</a>
+      <a href="facturacion.html?esp=lab" class="nav-item"><span class="nav-icon">🧾</span> Facturación</a>
+      <a href="marketing.html?esp=lab" class="nav-item"><span class="nav-icon">📣</span> Marketing</a>
+      <a href="gestion-humana.html?esp=lab" class="nav-item"><span class="nav-icon">🧑‍💼</span> Gestión Humana</a>
+      <a href="ajustes.html?esp=lab" class="nav-item"><span class="nav-icon">⚙️</span> Ajustes del laboratorio</a>
+      <div class="nav-section">📒 Las dos empresas</div>
+      <a href="contabilidad.html" class="nav-item"><span class="nav-icon">📒</span> Contabilidad</a>
+      <a href="reglamento.html" class="nav-item"><span class="nav-icon">📘</span> Reglamento interno</a>
     </nav>
     <div class="sidebar-footer">
       <div class="user-info"><div class="user-avatar">G</div><div><div class="user-name" id="quienSoy">Gerencia</div><div class="user-role">Gerente general</div></div></div>
@@ -132,13 +146,15 @@
     </div>
 
     <div class="tabs">
-      <button class="tab on" data-v="tablero" onclick="vista('tablero')">📊 Tablero</button>
+      <button class="tab on" data-v="empresas" onclick="vista('empresas')">🏢 Empresas</button>
+      <button class="tab" data-v="tablero" onclick="vista('tablero')">📊 Tablero</button>
       <button class="tab" data-v="alertas" onclick="vista('alertas')">⚠️ Alertas <span class="n" id="nAl" style="display:none"></span></button>
       <button class="tab" data-v="obs" onclick="vista('obs')">📌 Observaciones y correcciones <span class="n" id="nObs" style="display:none"></span></button>
       <button class="tab" data-v="informe" onclick="vista('informe')">📄 Informe</button>
     </div>
 
-    <section id="v-tablero"></section>
+    <section id="v-empresas"><div id="dirEmp"></div><div class="panel"><h3>🏥 IPS Fernández O&amp;M</h3><div class="emp-grid"><a class="emp-mod" href="auditoria-clinica.html?m=ger"><span>🏥</span>Gerencia clínica</a><a class="emp-mod" href="auditoria-clinica.html"><span>🩺</span>Auditoría clínica</a><a class="emp-mod" href="metas.html"><span>🎯</span>Metas</a><a class="emp-mod" href="facturacion.html?esp=ips"><span>🧾</span>Facturación</a><a class="emp-mod" href="marketing.html"><span>📣</span>Marketing</a><a class="emp-mod" href="gestion-humana.html?esp=ips"><span>🧑‍💼</span>Gestión Humana</a><a class="emp-mod" href="ajustes.html"><span>⚙️</span>Ajustes de la clínica</a></div></div><div class="panel"><h3>🦷 Laboratorio Fernández</h3><div class="emp-grid"><a class="emp-mod" href="laboratorio.html"><span>🦷</span>Panel del laboratorio</a><a class="emp-mod" href="inventario-lab.html"><span>📦</span>Inventario</a><a class="emp-mod" href="equipos-lab.html"><span>🔧</span>Equipos y mantenimiento</a><a class="emp-mod" href="facturacion.html?esp=lab"><span>🧾</span>Facturación</a><a class="emp-mod" href="marketing.html?esp=lab"><span>📣</span>Marketing</a><a class="emp-mod" href="gestion-humana.html?esp=lab"><span>🧑‍💼</span>Gestión Humana</a><a class="emp-mod" href="ajustes.html?esp=lab"><span>⚙️</span>Ajustes del laboratorio</a></div></div><div class="panel"><h3>📒 Las dos empresas</h3><div class="emp-grid"><a class="emp-mod" href="contabilidad.html"><span>📒</span>Contabilidad</a><a class="emp-mod" href="reglamento.html"><span>📘</span>Reglamento interno</a></div></div></section>
+    <section id="v-tablero" style="display:none"></section>
     <section id="v-alertas" style="display:none"></section>
     <section id="v-obs" style="display:none"></section>
     <section id="v-informe" style="display:none"></section>
@@ -286,12 +302,13 @@ function alertas(I) {
 }
 
 /* ── Vistas ── */
-let vistaActual = 'tablero';
-function vista(v) { vistaActual = v; document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.v === v)); ['tablero', 'alertas', 'obs', 'informe'].forEach(k => $('v-' + k).style.display = k === v ? '' : 'none'); render(); }
+let vistaActual = 'empresas';
+function vista(v) { vistaActual = v; document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.v === v)); ['empresas', 'tablero', 'alertas', 'obs', 'informe'].forEach(k => $('v-' + k).style.display = k === v ? '' : 'none'); render(); }
 function render() {
   const I = indicadores(), AL = alertas(I);
   $('nAl').textContent = AL.length; $('nAl').style.display = AL.length ? '' : 'none';
   $('nObs').textContent = I.obs.abiertas; $('nObs').style.display = I.obs.abiertas ? '' : 'none';
+  if (vistaActual === 'empresas') $('dirEmp').innerHTML = panelDirectrices();
   if (vistaActual === 'tablero') pintarTablero(I, AL);
   if (vistaActual === 'alertas') pintarAlertas(AL);
   if (vistaActual === 'obs') pintarObs();
