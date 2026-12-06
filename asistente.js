@@ -14,10 +14,12 @@
     'contabilidad.html': 'con',
     'metas.html': 'ips', 'taller-metas.html': 'ips',
     'marketing.html': 'mkt',
-    'laboratorio.html': 'lab', 'inventario-lab.html': 'lab', 'equipos-lab.html': 'lab'
+    'laboratorio.html': 'lab', 'inventario-lab.html': 'lab', 'equipos-lab.html': 'lab',
+    'gestion-humana.html': 'gh'
   };
-  var NOMBRES = { todo: 'todas sus empresas', fac: 'Facturación', con: 'Contabilidad', ips: 'Metas de la clínica', mkt: 'Marketing', lab: 'Laboratorio' };
+  var NOMBRES = { todo: 'todas sus empresas', fac: 'Facturación', con: 'Contabilidad', ips: 'Metas de la clínica', mkt: 'Marketing', lab: 'Laboratorio', gh: 'Gestión Humana' };
   var SUGERENCIAS = {
+    gh: ['¿Qué contratos vencen pronto?', '¿Quién está de vacaciones?', '¿Quién cumple años este mes?'],
     todo: ['¿Cómo van las ventas del mes?', '¿Qué trabajos del laboratorio están pendientes?', 'Deme un resumen general'],
     fac: ['¿Cuánto vendimos este mes?', '¿Qué proveedores tienen más gasto?', '¿Cómo va la caja menor?'],
     con: ['¿Qué facturas tienen alertas?', '¿Qué meses están cerrados?', '¿Qué impuestos vienen pronto?'],

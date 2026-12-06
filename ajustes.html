@@ -1300,14 +1300,14 @@
             <textarea id="lia-memoria" rows="6" placeholder="Ej.: La clínica atiende de lunes a viernes de 8 a.m. a 6 p.m. y sábados hasta la 1 p.m. El diseño de sonrisa se hace en tres niveles: macro, mini y micro estética…"></textarea></div>
           <div class="form-group full" style="margin-top:12px"><label>Solo para un módulo</label>
             <select id="lia-mod-sel" onchange="liaPintarModulo()">
-              <option value="ips">🎯 Clínica — Metas</option><option value="lab">🦷 Laboratorio</option><option value="fac">🧾 Facturación</option><option value="con">📒 Contabilidad</option><option value="mkt">📣 Marketing</option>
+              <option value="ips">🎯 Clínica — Metas</option><option value="lab">🦷 Laboratorio</option><option value="fac">🧾 Facturación</option><option value="con">📒 Contabilidad</option><option value="mkt">📣 Marketing</option><option value="gh">🧑‍💼 Gestión Humana</option>
             </select>
             <textarea id="lia-memoria-mod" rows="5" style="margin-top:8px" oninput="liaGuardarModuloTemp()" placeholder="Ej. (Laboratorio): Los trabajos de zirconio tardan 5 días hábiles. Los pedidos urgentes los aprueba el Dr. Leo."></textarea></div>
         </div>
 
         <div class="config-card">
           <div class="config-card-title">🚫 Límites</div>
-          <p style="font-size:12.5px;color:#6b675e;margin-bottom:12px;line-height:1.5">Reglas que Leo IA cumple siempre, una por línea. Ya trae de fábrica: no inventa cifras, no borra ni cambia nada, no da diagnósticos y no ve Gestión Humana.</p>
+          <p style="font-size:12.5px;color:#6b675e;margin-bottom:12px;line-height:1.5">Reglas que Leo IA cumple siempre, una por línea. Ya trae de fábrica: no inventa cifras, no borra nada sin permiso, no da diagnósticos y trata con discreción los datos de Gestión Humana.</p>
           <textarea id="lia-limites" rows="5" placeholder="Ej.:&#10;No hables de salarios.&#10;Si preguntan por descuentos, di que los autoriza el Dr. Leo.&#10;No compartas los precios del laboratorio con el equipo de marketing."></textarea>
         </div>
 
@@ -2391,7 +2391,7 @@
        Se guarda en "apariencia_leoia.ajustes": para Supabase es un dato personal que solo el dueño
        puede leer o cambiar; la función de Leo IA lo lee con su llave de servidor. */
     const LIA_CLAVE = 'apariencia_leoia.ajustes';
-    const LIA_MODS = [['todo','🏠 Menú principal (asistente general)'],['ips','🎯 Clínica — Metas'],['lab','🦷 Laboratorio'],['fac','🧾 Facturación'],['con','📒 Contabilidad'],['mkt','📣 Marketing']];
+    const LIA_MODS = [['todo','🏠 Menú principal (asistente general)'],['ips','🎯 Clínica — Metas'],['lab','🦷 Laboratorio'],['fac','🧾 Facturación'],['con','📒 Contabilidad'],['mkt','📣 Marketing'],['gh','🧑‍💼 Gestión Humana']];
     let liaDatos = {};
     function liaCargar() {
       try { liaDatos = JSON.parse(localStorage.getItem(LIA_CLAVE) || '{}') || {}; } catch (e) { liaDatos = {}; }

@@ -25,6 +25,7 @@ const MODULOS: Record<string, string> = {
   fac: "Facturación de la clínica y del laboratorio: ventas, proveedores y caja menor",
   con: "Contabilidad: auditoría de facturas, cierres de mes e impuestos",
   mkt: "Marketing: parrilla de contenido, metas por canal y cursos",
+  gh: "Gestión Humana: empleados, contratos, vacaciones, permisos, novedades y cursos",
 };
 
 // Igual que public.modulo_de() y public.lectores_extra() en supabase/separar-datos.sql
@@ -44,8 +45,8 @@ const LECTORES_EXTRA: Record<string, string[]> = {
   lab_empresa: ["fac", "con"], lab_precios: ["fac"],
 };
 // Leo IA consulta TODOS los módulos que la persona tiene autorizados (las reglas de
-// Supabase ya quitan lo que no puede ver). Gestión Humana siempre queda fuera.
-const CODIGOS = ["ips", "lab", "fac", "con", "mkt"];
+// Supabase ya quitan lo que no puede ver; Gestión Humana solo llega a quien tiene ese permiso).
+const CODIGOS = ["ips", "lab", "fac", "con", "mkt", "gh"];
 const esDelSistema = (c: string) => CODIGOS.includes(moduloDe(c));
 
 // Ajustes de Leo IA (Ajustes → Leo IA). Solo el dueño los ve y los cambia:
@@ -172,6 +173,7 @@ Cómo trabajas:
 - Las cifras de dinero van en pesos colombianos con puntos de miles (ej.: $1.250.000). Cuando hagas cuentas, muestra el resultado y, si ayuda, cómo lo obtuviste en una línea.
 - Por ahora solo consultas: no puedes guardar, cambiar ni borrar nada. Si te piden hacerlo, explica qué pasos seguir en el sistema.
 - No das diagnósticos clínicos ni manejas historias clínicas.
+- Gestión Humana tiene datos personales (salarios, documentos, ausencias): úsalos solo para lo que te pregunten, con discreción, y nunca los menciones si la persona está consultando otro tema.
 - Tienes los datos de todos los módulos que esta persona tiene autorizados (no solo el que tiene abierto): si pregunta por otro, respóndele con gusto. Si algo no aparece, puede ser que no tenga permiso para verlo: díselo con amabilidad.
 - Tus respuestas muchas veces se escuchan en voz alta: empieza con la respuesta directa en una o dos frases, como si hablaras; agrega detalle solo si hace falta. Evita tablas salvo que te las pidan.`;
 
