@@ -11,6 +11,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
   <script>if (!(localStorage.getItem('crm_sesion') || sessionStorage.getItem('crm_sesion'))) (window.top || window).location.replace('index.html');</script>
   <style>
+    .reloj { margin-top: 6px; font-size: 12.5px; border-radius: 9px; padding: 6px 10px; display: inline-block; }
+    .reloj.ok { background: #e3f3e1; color: #2f7a2a; } .reloj.pronto { background: #fff1d6; color: #9a6b0c; } .reloj.vencido { background: #f6e1de; color: #a5372b; }
+    .reloj .pl { opacity: .75; }
+    .tiempos { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tiempos > div { background: #fff; border: 1px solid rgba(180,154,98,0.22); border-radius: 12px; padding: 10px 14px; min-width: 150px; }
+    .tiempos span { display: block; font-size: 10.5px; color: #8a867c; text-transform: uppercase; letter-spacing: .8px; } .tiempos b { font-size: 20px; font-family: 'Playfair Display', serif; }
+    .tiempos .nota { background: transparent; border: 0; font-size: 11.5px; color: #8a867c; align-self: center; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: #faf9f6; font-family: 'Inter', sans-serif; color: #2b2a26; min-height: 100vh; }
     .wrap { max-width: 980px; margin: 0 auto; padding: 26px 20px 120px; }
@@ -214,12 +221,43 @@
     ajustarForm();
   }
 
+  // ── Tiempo de respuesta (contador) ──
+  // Plazo para responder: incapacidades 24 horas; permisos, vacaciones y demás 48 horas
+  const PLAZO_H = t => t === 'incapacidad' ? 24 : 48;
+  function duracion(ms) {
+    ms = Math.max(0, ms); const d = Math.floor(ms / 86400000), h = Math.floor(ms % 86400000 / 3600000), m = Math.floor(ms % 3600000 / 60000), sg = Math.floor(ms % 60000 / 1000);
+    return (d ? d + ' d ' : '') + (d || h ? h + ' h ' : '') + m + ' min' + (d ? '' : ' ' + String(sg).padStart(2, '0') + ' s');
+  }
+  function contador(x) {
+    const ini = new Date(x.creado).getTime(), plazo = PLAZO_H(x.tipo) * 3600000;
+    if (x.estado === 'pendiente') {
+      const pas = Date.now() - ini, resta = plazo - pas, cls = resta < 0 ? 'vencido' : resta < plazo * 0.25 ? 'pronto' : 'ok';
+      return `<div class="reloj ${cls}" data-ini="${ini}" data-plazo="${plazo}">⏱ <b class="t">${duracion(pas)}</b> esperando respuesta · <span class="r">${resta < 0 ? 'plazo vencido hace ' + duracion(-resta) : 'quedan ' + duracion(resta)}</span> <span class="pl">(plazo ${PLAZO_H(x.tipo)} h)</span></div>`;
+    }
+    if (x.decidido) { const t = new Date(x.decidido).getTime() - ini, ok = t <= plazo; return `<div class="reloj ${ok ? 'ok' : 'vencido'} fin">⏱ Respondida en <b>${duracion(t)}</b> · ${ok ? '✔ dentro del plazo' : '✕ fuera del plazo'} de ${PLAZO_H(x.tipo)} h</div>`; }
+    return '';
+  }
+  setInterval(() => document.querySelectorAll('.reloj[data-ini]').forEach(el => {
+    const pas = Date.now() - Number(el.dataset.ini), resta = Number(el.dataset.plazo) - pas;
+    el.querySelector('.t').textContent = duracion(pas);
+    el.querySelector('.r').textContent = resta < 0 ? 'plazo vencido hace ' + duracion(-resta) : 'quedan ' + duracion(resta);
+    el.className = 'reloj ' + (resta < 0 ? 'vencido' : resta < Number(el.dataset.plazo) * 0.25 ? 'pronto' : 'ok');
+  }), 1000);
+  function resumenTiempos(l) {
+    const r = l.filter(x => x.decidido && x.creado), pend = l.filter(x => x.estado === 'pendiente'), venc = pend.filter(x => Date.now() - new Date(x.creado) > PLAZO_H(x.tipo) * 3600000).length;
+    if (!r.length && !pend.length) return '';
+    const prom = r.length ? r.reduce((s, x) => s + (new Date(x.decidido) - new Date(x.creado)), 0) / r.length : null;
+    const dentro = r.length ? Math.round(r.filter(x => new Date(x.decidido) - new Date(x.creado) <= PLAZO_H(x.tipo) * 3600000).length / r.length * 100) : null;
+    return `<div class="tiempos"><div><span>Tiempo promedio de respuesta</span><b>${prom == null ? '—' : duracion(prom).replace(/ \d+ s$/, '')}</b></div><div><span>Respondidas a tiempo</span><b style="color:${dentro == null ? '#6b675e' : dentro >= 90 ? '#2f7a2a' : dentro >= 75 ? '#9a6b0c' : '#a5372b'}">${dentro == null ? '—' : dentro + ' %'}</b></div><div><span>Pendientes</span><b>${pend.length}</b></div><div><span>Con plazo vencido</span><b style="color:${venc ? '#a5372b' : '#2f7a2a'}">${venc}</b></div><div class="nota">Plazo: incapacidades 24 h · permisos, vacaciones y demás 48 h</div></div>`;
+  }
+
   // ── Listas ──
   function tarjeta(x, revisar) {
     const dur = x.unidad === 'horas' ? x.cantidad + ' h' : x.cantidad + ' día' + (Number(x.cantidad) === 1 ? '' : 's');
     let h = `<div class="item"><div class="top"><div class="tit">${TIPOS[x.tipo] || x.tipo}${revisar ? ' · ' + esc(x.nombre || x.email) : ''}</div><span class="est ${x.estado}">${ESTADOS[x.estado]}</span></div>
       <div class="det">${EMPRESAS[x.empresa] || ''} · ${fecha(x.desde)}${x.hasta !== x.desde ? ' al ' + fecha(x.hasta) : ''} · ${dur}${x.tipo === 'permiso' && x.remunerado === 'no' ? ' · no remunerado' : ''}
       ${x.motivo ? '<br>📝 ' + esc(x.motivo) : ''}${x.respuesta ? '<br>💬 Respuesta: ' + esc(x.respuesta) : ''}${x.decidio ? '<br><span style="color:#9a917f">' + esc(x.decidio) + '</span>' : ''}
+      ${contador(x)}
       ${x.tipo === 'incapacidad' ? '<br>' + (x.fisica_entregada ? '📄 Incapacidad física <b>recibida</b>' : '📄 Incapacidad física: <b style="color:#a5372b">pendiente por entregar</b>') : ''}</div>
       <div class="acciones">`;
     if (x.archivo) h += `<button class="btn sec peq" onclick="verArchivo('${x.id}')">📎 Ver incapacidad</button>`;
@@ -237,7 +275,7 @@
   function pintarRevisar() {
     const e = $('fEstado').value, emp = $('fEmpresa').value, fis = $('fFisica').value;
     const l = equipo.filter(x => (!e || x.estado === e) && (!emp || x.empresa === emp) && (!fis || (x.tipo === 'incapacidad' && !x.fisica_entregada)));
-    $('listaRevisar').innerHTML = l.length ? l.map(x => tarjeta(x, true)).join('') : '<div class="vacio">No hay solicitudes con ese filtro.</div>';
+    $('listaRevisar').innerHTML = resumenTiempos(equipo) + (l.length ? l.map(x => tarjeta(x, true)).join('') : '<div class="vacio">No hay solicitudes con ese filtro.</div>');
     const n = equipo.filter(x => x.estado === 'pendiente').length;
     $('nPend').textContent = n; $('nPend').style.display = n ? '' : 'none';
   }

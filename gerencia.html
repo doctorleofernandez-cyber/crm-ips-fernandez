@@ -244,8 +244,8 @@ function cargarSolicitudes() {
   if (!window.Nube || !Nube.renovarSiHaceFalta) return;
   Nube.renovarSiHaceFalta(() => {
     const s = Nube.sesion(); if (!s || !s.access_token) return;
-    fetch(URL_SB + '/rest/v1/solicitudes?select=tipo,estado,fisica_entregada,empresa&or=(estado.eq.pendiente,and(tipo.eq.incapacidad,fisica_entregada.eq.false))', { headers: { apikey: CLAVE_PUBLICA, Authorization: 'Bearer ' + s.access_token } })
-      .then(r => r.ok ? r.json() : null).then(l => { if (!l) return; solicitudesPend = { pend: l.filter(x => x.estado === 'pendiente').length, fisica: l.filter(x => x.tipo === 'incapacidad' && !x.fisica_entregada).length }; render(); }).catch(() => {});
+    fetch(URL_SB + '/rest/v1/solicitudes?select=tipo,estado,fisica_entregada,empresa,creado&or=(estado.eq.pendiente,and(tipo.eq.incapacidad,fisica_entregada.eq.false))', { headers: { apikey: CLAVE_PUBLICA, Authorization: 'Bearer ' + s.access_token } })
+      .then(r => r.ok ? r.json() : null).then(l => { if (!l) return; solicitudesPend = { vencidas: l.filter(x => x.estado === 'pendiente' && Date.now() - new Date(x.creado) > (x.tipo === 'incapacidad' ? 24 : 48) * 3600000).length, pend: l.filter(x => x.estado === 'pendiente').length, fisica: l.filter(x => x.tipo === 'incapacidad' && !x.fisica_entregada).length }; render(); }).catch(() => {});
   });
 }
 
@@ -271,6 +271,7 @@ function alertas(I) {
   if (window.Habilitacion) { let v = 0, f = 0; Habilitacion.personal().forEach(e => { const r = Habilitacion.resumen(e); if (r) { v += r.vencido; f += r.falta; } }); const rv = Habilitacion.ultimaRevision(); if (Habilitacion.personal().length && (!rv || (Date.now() - new Date(rv.fecha)) / 86400000 > 31)) add('warn', '👔', 'gh', '<b>Habilitación: pendiente su revisión</b> de los soportes del personal de salud' + (rv ? ' (la última fue el ' + fechaTxt(rv.fecha.slice(0, 10)) + ')' : ''), 'Entre a Gestión Humana → 🏥 Habilitación (norma) y registre su revisión.'); if (v || f) add(v ? 'bad' : 'warn', '🏥', 'gh', `<b>Habilitación de la clínica:</b> ${v ? v + ' soporte' + (v > 1 ? 's' : '') + ' vencido' + (v > 1 ? 's' : '') : ''}${v && f ? ' y ' : ''}${f ? f + ' faltante' + (f > 1 ? 's' : '') : ''} del personal de salud`, 'Riesgo en la visita de verificación de la Secretaría de Salud (Res. 3100/2019).'); }
   if (I.gh.permisosPend) add('warn', '🙋', 'gh', `<b>${I.gh.permisosPend} permiso${I.gh.permisosPend > 1 ? 's' : ''} pendiente${I.gh.permisosPend > 1 ? 's' : ''}</b> de aprobar en Gestión Humana`, '');
   if (solicitudesPend && solicitudesPend.pend) add('warn', '🙋', 'gh', `<b>${solicitudesPend.pend} solicitud${solicitudesPend.pend > 1 ? 'es' : ''} del equipo</b> (permisos e incapacidades) esperando respuesta`, '');
+  if (solicitudesPend && solicitudesPend.vencidas) add('bad', '⏱', 'gh', `<b>${solicitudesPend.vencidas} solicitud${solicitudesPend.vencidas > 1 ? 'es' : ''} con el plazo de respuesta vencido</b> (incapacidades 24 h · permisos 48 h)`, 'Gestión Humana debe responder en Permisos e incapacidades.');
   if (solicitudesPend && solicitudesPend.fisica) add('warn', '🤒', 'gh', `<b>${solicitudesPend.fisica} incapacidad${solicitudesPend.fisica > 1 ? 'es' : ''} sin entregar en físico</b>`, 'La incapacidad original se debe entregar a Gestión Humana.');
   if (I.obs.vencidas) add('bad', '📌', null, `<b>${I.obs.vencidas} observación${I.obs.vencidas > 1 ? 'es' : ''} de gerencia vencida${I.obs.vencidas > 1 ? 's' : ''}</b> sin resolver`, '');
   return A.sort((a, b) => (a.nivel === 'bad' ? 0 : 1) - (b.nivel === 'bad' ? 0 : 1));
