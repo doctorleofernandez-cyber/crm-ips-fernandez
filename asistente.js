@@ -345,7 +345,8 @@
       boton.classList.add('saluda');
       setTimeout(function () { boton.classList.remove('saluda'); et.textContent = 'Pregúntele a Leo IA'; }, 9000);
       // Lo dice en voz alta (si el navegador lo permite sin tocar la pantalla)
-      setTimeout(saludarEnVoz, 900);
+      var yaHablo = false; try { yaHablo = sessionStorage.getItem('leoia_hablado') === '1'; } catch (e) {}
+      if (!yaHablo) setTimeout(saludarEnVoz, 900);   // si ya saludó en voz al entrar, no lo repite
     }
     if (!modulo) panel.classList.remove('abierto');
     sub.textContent = modulo ? 'Su asistente administrativo' : '';
