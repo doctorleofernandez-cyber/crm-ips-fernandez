@@ -37,6 +37,8 @@ language sql stable security definer set search_path = public as $$
                          else 'con' = any(public.mis_modulos('leer')) end
     when 'fac' then case when escribir then 'fac' = any(public.mis_modulos('editar'))
                          else public.mis_modulos('leer') && array['fac', 'con'] end
+    when 'ips' then case when escribir then 'ips' = any(public.mis_modulos('editar'))
+                         else 'ips' = any(public.mis_modulos('leer')) end
     when 'incapacidades' then split_part(ruta, '/', 2) = public.mi_carpeta()
                          or (case when escribir then 'gh' = any(public.mis_modulos('editar'))
                                   else 'gh' = any(public.mis_modulos('leer')) end)

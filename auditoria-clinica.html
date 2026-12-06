@@ -118,6 +118,7 @@
       <div class="nav-divider"></div>
       <div class="nav-section">IPS Fernández O&amp;M</div>
       <a href="auditoria-clinica.html" class="nav-item active"><span class="nav-icon">🩺</span> Auditoría clínica</a>
+      <a href="#" class="nav-item" onclick="vista('estandares');window.scrollTo(0,0);return false"><span class="nav-icon">📑</span> Subir estándares de la IPS</a>
       <div class="nav-divider"></div>
       <a href="ajustes.html" class="nav-item"><span class="nav-icon">⚙</span> Ajustes</a>
     </nav>
@@ -144,6 +145,7 @@
       <button class="tab" data-v="tablero" onclick="vista('tablero')">📊 Tablero</button>
       <button class="tab" data-v="profesionales" onclick="vista('profesionales')">👩‍⚕️ Profesionales</button>
       <button class="tab" data-v="auditorias" onclick="vista('auditorias')">📝 Auditorías</button>
+      <button class="tab" data-v="estandares" onclick="vista('estandares')">📑 Estándares de la IPS</button>
       <button class="tab" data-v="planes" onclick="vista('planes')">✅ Planes de mejoramiento <span class="n" id="nVenc" style="display:none"></span></button>
     </div>
 
@@ -152,6 +154,7 @@
     <section id="v-profesionales" style="display:none"></section>
     <section id="v-auditorias" style="display:none"></section>
     <section id="v-planes" style="display:none"></section>
+    <section id="v-estandares" style="display:none"></section>
   </main>
 
   <!-- Profesional -->
@@ -448,13 +451,13 @@ let vistaActual = 'lista';
 function vista(v) {
   vistaActual = v;
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.v === v));
-  ['lista', 'tablero', 'profesionales', 'auditorias', 'planes'].forEach(k => $('v-' + k).style.display = k === v ? '' : 'none');
+  ['lista', 'tablero', 'profesionales', 'auditorias', 'planes', 'estandares'].forEach(k => $('v-' + k).style.display = k === v ? '' : 'none');
   render();
 }
 function render() {
   const venc = acciones().filter(a => estadoAcc(a) === 'vencida').length;
   $('nVenc').textContent = venc; $('nVenc').style.display = venc ? '' : 'none';
-  ({ lista: pintarLista, tablero: pintarTablero, profesionales: pintarProfesionales, auditorias: pintarAuditorias, planes: pintarPlanes })[vistaActual]();
+  ({ estandares: () => window.EstandaresIPS && EstandaresIPS.pintar($('v-estandares')), lista: pintarLista, tablero: pintarTablero, profesionales: pintarProfesionales, auditorias: pintarAuditorias, planes: pintarPlanes })[vistaActual]();
 }
 
 /* ── Llenar lista de chequeo: el paso a paso, a la vista ── */
@@ -720,8 +723,10 @@ function descargar() {
 if (!profesionales().length && empleadosGH().length) traerDeGH(true);
 render();
 window.addEventListener('storage', e => { if (e.key && /^(audc_|gh_)/.test(e.key)) render(); });
+if (location.hash === '#estandares') setTimeout(() => vista('estandares'), 200);
 </script>
 <script src="habilitacion-gh.js?v=4"></script>
+<script src="estandares-ips.js?v=1"></script>
 <script src="sidebar.js?v=46"></script>
 <script src="animo.js?v=17"></script>
 </body>
