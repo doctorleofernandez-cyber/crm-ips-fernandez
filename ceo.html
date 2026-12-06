@@ -311,18 +311,23 @@ const plata = v => '$' + Math.round(Number(v) || 0).toLocaleString('es-CO');
 const plataC = v => { v = Number(v) || 0; const a = Math.abs(v); return (v < 0 ? '−' : '') + '$' + (a >= 1e6 ? (a / 1e6).toFixed(a >= 1e8 ? 0 : 1).replace('.', ',') + ' M' : a >= 1e3 ? Math.round(a / 1e3) + ' mil' : Math.round(a)); };
 function cifras(m) {
   const I = TableroEmpresas.indicadores(m), E = PE === 'ambas' ? ['ips', 'lab'] : [PE], sum = k => E.reduce((s, e) => s + (Number(I[e][k]) || 0), 0);
-  return { I, ventas: sum('ventasMes'), compras: sum('compras'), cartera: sum('cartera'), carVenc: sum('carteraVenc'), pend: sum('pendValor') };
+  // Publicidad: lo que Marketing registra en «Inversión por canal» (mkt_inversion / lab_mkt_inversion)
+  const pubL = E.flatMap(e => { let d = {}; try { d = JSON.parse(localStorage.getItem(e === 'ips' ? 'mkt_inversion' : 'lab_mkt_inversion')) || {}; } catch (x) {} return (d.lista || []).filter(x => x && String(x.fecha).slice(0, 7) === m).map(x => Object.assign({ emp: e }, x)); });
+  const porCanal = {}; pubL.forEach(x => { porCanal[x.canal || 'otro'] = (porCanal[x.canal || 'otro'] || 0) + (Number(x.valor) || 0); });
+  return { I, ventas: sum('ventasMes'), compras: sum('compras'), cartera: sum('cartera'), carVenc: sum('carteraVenc'), pend: sum('pendValor'),
+    pub: pubL.reduce((s, x) => s + (Number(x.valor) || 0), 0), pubN: pubL.length, pubSinFac: pubL.filter(x => !x.archivo).length, porCanal };
 }
+const CANAL_PUB = { meta: ['📱', 'Meta Ads (Facebook e Instagram)'], google: ['🔎', 'Google Ads'], tiktok: ['🎵', 'TikTok Ads'], youtube: ['▶️', 'YouTube'], influencer: ['🌟', 'Influenciadores'], agencia: ['🧑‍💻', 'Agencia / community manager'], foto: ['📸', 'Fotografía y video'], web: ['🌐', 'Página web y SEO'], impresos: ['🖨️', 'Impresos y publicidad física'], eventos: ['🎓', 'Eventos y patrocinios'], medios: ['📻', 'Radio, TV y prensa'], otro: ['📌', 'Otro'] };
 function variacion(a, b) { if (!(b > 0)) return ''; const p = Math.round((a - b) / Math.abs(b) * 100); return ` · <b class="${p >= 0 ? 'up' : 'down'}" style="white-space:nowrap">${p >= 0 ? '▲' : '▼'} ${Math.abs(p)}&nbsp;%</b> vs mes anterior`; }
 function pintarPanel() {
   const cont = $('v-panel');
   if (!window.TableroEmpresas) { cont.innerHTML = '<div class="panel"><div class="vacio">Cargando…</div></div>'; return; }
   const C = cifras(PM), P = cifras(mesMenos(PM, 1)), I = C.I, AL = TableroEmpresas.alertas(I), graves = AL.filter(a => a.nivel === 'bad');
-  const res = C.ventas - C.compras, resP = P.ventas - P.compras;
+  const res = C.ventas - C.compras - C.pub, resP = P.ventas - P.compras - P.pub;
   const pers = PE === 'ambas' ? I.gh.activos : I.gh[PE];
   const ops = []; for (let i = -1; i < 15; i++) ops.push(mesMenos(hoy().slice(0, 7), i));
   // Tendencia: 6 meses hasta el mes elegido
-  const serie = []; for (let i = 5; i >= 0; i--) { const m = mesMenos(PM, i), c = i === 0 ? C : cifras(m); serie.push({ m, v: c.ventas, c: c.compras }); }
+  const serie = []; for (let i = 5; i >= 0; i--) { const m = mesMenos(PM, i), c = i === 0 ? C : cifras(m); serie.push({ m, v: c.ventas, c: c.compras, p: c.pub }); }
   const max = Math.max(1, ...serie.map(x => Math.max(x.v, x.c))), W = 600, H = 230, base = 200, top = 16, col = W / serie.length, bw = Math.min(26, col / 3.2);
   const y = v => base - (v / max) * (base - top);
   const barra = (x, v, color) => { const h = base - y(v); if (h <= 0.5) return ''; const r = Math.min(4, h, bw / 2); return `<path d="M${x},${base} V${base - h + r} Q${x},${base - h} ${x + r},${base - h} H${x + bw - r} Q${x + bw},${base - h} ${x + bw},${base - h + r} V${base} Z" fill="${color}"/>`; };
@@ -343,7 +348,8 @@ function pintarPanel() {
     <div class="pn-kpis">
       <div class="pn-kpi"><div class="l">Ventas facturadas</div><div class="v">${plataC(C.ventas)}</div><div class="s">${mesTxt(PM)}${variacion(C.ventas, P.ventas)}</div></div>
       <div class="pn-kpi"><div class="l">Compras a proveedores</div><div class="v">${plataC(C.compras)}</div><div class="s">${I.ips.nCompras + I.lab.nCompras} facturas en el mes</div></div>
-      <div class="pn-kpi"><div class="l">Ventas − compras</div><div class="v" style="color:${res < 0 ? '#a5372b' : '#2b2a26'}">${plataC(res)}</div><div class="s">resultado del mes${variacion(res, resP)}</div></div>
+      <div class="pn-kpi"><div class="l">📣 Publicidad</div><div class="v">${plataC(C.pub)}</div><div class="s">${C.ventas && C.pub ? Math.round(C.pub / C.ventas * 100) + ' % de las ventas' : C.pubN + ' pagos'}${variacion(C.pub, P.pub)}</div></div>
+      <div class="pn-kpi"><div class="l">Resultado del mes</div><div class="v" style="color:${res < 0 ? '#a5372b' : '#2b2a26'}">${plataC(res)}</div><div class="s">ventas − compras − publicidad${variacion(res, resP)}</div></div>
       <div class="pn-kpi"><div class="l">Cartera por cobrar</div><div class="v">${plataC(C.cartera)}</div><div class="s">${C.carVenc ? '<b class="down">' + plataC(C.carVenc) + ' vencida</b>' : 'nada vencido'}</div></div>
       <div class="pn-kpi"><div class="l">Personal activo</div><div class="v">${pers}</div><div class="s">${PE === 'ambas' ? 'Clínica ' + I.gh.ips + ' · Laboratorio ' + I.gh.lab : PE === 'ips' ? 'en la clínica' : 'en el laboratorio'}</div></div>
       <div class="pn-kpi"><div class="l">Alertas graves</div><div class="v" style="color:${graves.length ? '#a5372b' : '#2f7a2a'}">${graves.length}</div><div class="s">${AL.length} alertas en total</div></div>
@@ -352,11 +358,21 @@ function pintarPanel() {
       <div class="panel"><h3>📊 Ventas y compras · últimos 6 meses</h3><div class="ph">${PE === 'ambas' ? 'Las dos empresas sumadas' : PE === 'ips' ? 'IPS Fernández O&amp;M' : 'Laboratorio Fernández'}. Pase el dedo o el ratón por un mes para ver las cifras; tóquelo para analizar ese mes.</div>
         <div class="pn-ley"><span><i style="background:#b08a3e"></i>Ventas</span><span><i style="background:#3f72a8"></i>Compras</span></div>
         <div class="pn-graf" id="pnGraf">${svg}<div class="pn-tip" id="pnTip"></div></div>
-        <details class="pn-tabla"><summary>Ver como tabla</summary><table><thead><tr><th>Mes</th><th class="num">Ventas</th><th class="num">Compras</th><th class="num">Diferencia</th></tr></thead><tbody>${serie.map(p => `<tr><td>${mesTxt(p.m)}</td><td>${plata(p.v)}</td><td>${plata(p.c)}</td><td>${plata(p.v - p.c)}</td></tr>`).join('')}</tbody></table></details>
+        <details class="pn-tabla"><summary>Ver como tabla</summary><table><thead><tr><th>Mes</th><th class="num">Ventas</th><th class="num">Compras</th><th class="num">Publicidad</th><th class="num">Resultado</th></tr></thead><tbody>${serie.map(p => `<tr><td>${mesTxt(p.m)}</td><td>${plata(p.v)}</td><td>${plata(p.c)}</td><td>${plata(p.p)}</td><td>${plata(p.v - p.c - p.p)}</td></tr>`).join('')}</tbody></table></details>
       </div>
       <div class="panel"><h3>🚦 Cómo va cada área</h3><div class="ph">Toque un área para entrar.</div>
         ${AREAS.map(a => { const e = estA(a[0]); return `<a class="pn-area" href="${a[3]}"><span class="ic">${a[1]}</span><span class="n">${a[2]}</span><span class="pn-est ${e[0]}">${e[1]}</span></a>`; }).join('')}
       </div>
+    </div>
+    <div class="panel"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3>📣 Inversión en publicidad · ${mesTxt(PM)}</h3><a class="btn sec" style="text-decoration:none;padding:6px 12px" href="marketing.html${PE === 'lab' ? '?esp=lab' : ''}#inversion">Ver los pagos y facturas ›</a></div>
+      <div class="ph">${PE === 'ambas' ? 'Las dos empresas sumadas' : PE === 'ips' ? 'IPS Fernández O&amp;M' : 'Laboratorio Fernández'}. Lo registra Marketing con su factura y lo revisa Contabilidad.</div>
+      <div class="pn-kpis" style="margin:4px 0 10px">
+        <div class="pn-kpi"><div class="l">Invertido en el mes</div><div class="v">${plata(C.pub)}</div><div class="s">${C.pubN} pagos${C.pubSinFac ? ' · <b class="down">' + C.pubSinFac + ' sin factura</b>' : ''}</div></div>
+        <div class="pn-kpi"><div class="l">Ventas por cada $1 de publicidad</div><div class="v">${C.pub ? '$' + (C.ventas / C.pub).toFixed(1).replace('.', ',') : '—'}</div><div class="s">${C.pub ? (C.ventas >= C.pub ? 'ventas del mes ÷ publicidad' : '<b class="down">se invirtió más de lo vendido</b>') : 'sin publicidad en el mes'}</div></div>
+        <div class="pn-kpi"><div class="l">Últimos 6 meses</div><div class="v">${plataC(serie.reduce((s, x) => s + x.p, 0))}</div><div class="s">${serie.map(x => mesCorto(x.m) + ' ' + plataC(x.p)).join(' · ')}</div></div>
+      </div>
+      ${(() => { const L = Object.keys(C.porCanal).map(k => [k, C.porCanal[k]]).sort((a, b) => b[1] - a[1]); if (!L.length) return '<div class="vacio">Marketing no ha registrado inversión en publicidad para este mes.</div>'; const mx = L[0][1] || 1;
+        return L.map(([k, v]) => { const c = CANAL_PUB[k] || CANAL_PUB.otro; return `<div style="display:grid;grid-template-columns:minmax(120px,230px) 1fr auto;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(180,154,98,.12)"><span style="font-size:13px">${c[0]} ${c[1]}</span><span style="height:14px;background:#f4eee0;border-radius:4px;overflow:hidden"><b style="display:block;height:100%;width:${v / mx * 100}%;background:#b08a3e;border-radius:0 4px 4px 0"></b></span><span style="font-size:13px;font-weight:700;white-space:nowrap">${plata(v)} <small style="color:#8a867c;font-weight:500">· ${Math.round(v / C.pub * 100)} %</small></span></div>`; }).join(''); })()}
     </div>
     <div class="panel"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3>⚠️ Lo más urgente</h3><a class="btn sec" style="text-decoration:none;padding:6px 12px" href="gerencia.html">Ver todo en el panel del gerente ›</a></div>
       ${AL.length ? AL.slice(0, 6).map(a => `<div class="pn-al"><span>${a.nivel === 'bad' ? '⛔' : '⚠️'}</span><div>${a.txt}${a.sub ? `<div class="t-peq">${a.sub}</div>` : ''}</div></div>`).join('') : '<div class="vacio">✔ Sin alertas. Todo en orden.</div>'}
@@ -366,7 +382,7 @@ function pintarPanel() {
   g.querySelectorAll('rect.hit').forEach(r => {
     const p = serie[Number(r.dataset.i)];
     const mostrar = ev => { const b = g.getBoundingClientRect(), x = (ev.touches ? ev.touches[0].clientX : ev.clientX) - b.left;
-      tip.innerHTML = `<b>${mesTxt(p.m)}</b><br><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#b08a3e"></i> Ventas: <b>${plata(p.v)}</b><br><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#3f72a8"></i> Compras: <b>${plata(p.c)}</b><br>Diferencia: <b>${plata(p.v - p.c)}</b>`;
+      tip.innerHTML = `<b>${mesTxt(p.m)}</b><br><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#b08a3e"></i> Ventas: <b>${plata(p.v)}</b><br><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#3f72a8"></i> Compras: <b>${plata(p.c)}</b><br>📣 Publicidad: <b>${plata(p.p)}</b><br>Resultado: <b>${plata(p.v - p.c - p.p)}</b>`;
       tip.style.display = 'block'; tip.style.left = Math.max(0, Math.min(b.width - tip.offsetWidth, x - tip.offsetWidth / 2)) + 'px'; tip.style.top = '4px'; };
     r.addEventListener('mousemove', mostrar); r.addEventListener('touchstart', mostrar, { passive: true });
     r.addEventListener('mouseleave', () => tip.style.display = 'none');
