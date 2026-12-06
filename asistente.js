@@ -164,7 +164,14 @@
   area.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit ? form.requestSubmit() : form.onsubmit(e); } });
   form.onsubmit = function (e) { e.preventDefault(); preguntar(area.value); };
 
-  function burbuja(clase, texto) { var d = document.createElement('div'); d.className = clase; d.textContent = texto; caja.appendChild(d); return d; }
+  function burbuja(clase, texto) {
+    var d = document.createElement('div'); d.className = clase;
+    if (/\bia\b/.test(clase)) {   // respuestas de Leo IA: negritas y viñetas sencillas
+      var seguro = texto.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      d.innerHTML = seguro.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^[-*] /gm, '• ').replace(/^#{1,4} (.+)$/gm, '<b>$1</b>');
+    } else d.textContent = texto;
+    caja.appendChild(d); return d;
+  }
 
   function pintar() {
     caja.innerHTML = '';
