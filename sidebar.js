@@ -694,6 +694,10 @@ if ('serviceWorker' in navigator) {
    Lo ya avisado se recuerda solo en este aparato ('nube_alarmas_vistas', no se sube). */
 (function () {
   if (typeof puedeAcceder !== 'function' || !puedeAcceder('con')) return;
+  // Solo aparece donde corresponde: Contabilidad, el Menú principal y los paneles del CEO y del Gerente general
+  // (no en Metas, Marketing, etc.). Fuera de esas páginas no se marca como visto, para que salga al entrar a una de ellas.
+  var pag = (location.pathname.split('/').pop() || 'inicio.html').toLowerCase();
+  if (['contabilidad.html', 'inicio.html', 'ceo.html', 'gerencia.html', ''].indexOf(pag) === -1) return;
   var EMP = { ips: 'Clínica Fernández', lab: 'Laboratorio Fernández' }, DEF = [15, 7, 3, 1, 0];
   function leerJ(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -742,7 +746,8 @@ if ('serviceWorker' in navigator) {
     var viejo = document.getElementById('alarmaTrib'); if (viejo) viejo.remove();
     var rojo = nuevas.some(function (x) { return x.d < 0; });
     var c = document.createElement('div'); c.id = 'alarmaTrib';
-    c.style.cssText = 'position:fixed;top:18px;right:18px;z-index:9500;width:340px;max-width:calc(100vw - 36px);background:#fffdf8;border:1px solid ' + (rojo ? 'rgba(192,57,43,0.4)' : 'rgba(212,168,90,0.5)') + ';border-left:5px solid ' + (rojo ? '#c0392b' : '#d4a85a') + ';border-radius:12px;box-shadow:0 14px 38px rgba(0,0,0,0.18);padding:14px 16px;font-family:Inter,sans-serif;color:#2b2a26';
+    var movil = window.matchMedia('(max-width: 760px)').matches;
+    c.style.cssText = 'position:fixed;' + (movil ? 'top:auto;bottom:86px;max-height:55vh;overflow-y:auto;' : 'top:18px;') + 'right:18px;z-index:9500;width:340px;max-width:calc(100vw - 36px);background:#fffdf8;border:1px solid ' + (rojo ? 'rgba(192,57,43,0.4)' : 'rgba(212,168,90,0.5)') + ';border-left:5px solid ' + (rojo ? '#c0392b' : '#d4a85a') + ';border-radius:12px;box-shadow:0 14px 38px rgba(0,0,0,0.18);padding:14px 16px;font-family:Inter,sans-serif;color:#2b2a26';
     var emps = {}; nuevas.forEach(function (x) { emps[x.o.empresa] = 1; });
     var soloEF = nuevas.every(function (x) { return x.ef; });
     var destino = 'contabilidad.html?' + (Object.keys(emps).length === 1 ? 'emp=' + Object.keys(emps)[0] + '&' : '') + 'tab=' + (soloEF ? 'estados' : 'impuestos');
