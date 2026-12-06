@@ -1,0 +1,191 @@
+/* ════════ DIRECTRICES con temporizador ════════
+   El dueño, el CEO y el gerente general dan directrices a CUALQUIER usuario, con fecha y hora límite,
+   correo a quien la recibe y copia a los usuarios que se escojan. Cada persona ve las suyas en
+   «Mis directrices» (directrices.html) y responde: en proceso o cumplida, con lo que hizo.
+   Tabla en la nube: directrices (supabase/directrices.sql). Correo: función directriz. */
+(function () {
+  var URL_SB = 'https://wqgzgauhwlneozeoiflt.supabase.co', CLAVE = 'sb_publishable_wUuqTGnHEIaE4y1ukLFmKQ_Ic-3uIpu';
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var PRIO = { alta: ['🔴', 'Alta'], media: ['🟡', 'Media'], baja: ['🟢', 'Baja'] };
+  var AREAS = ['General', 'Clínica', 'Laboratorio', 'Facturación', 'Contabilidad', 'Marketing', 'Gestión Humana', 'Gerencia clínica', 'Auditoría clínica'];
+
+  function aviso(t) {
+    var e = document.getElementById('dzToast');
+    if (!e) { e = document.createElement('div'); e.id = 'dzToast'; e.style.cssText = 'position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#2b2a26;color:#fff;padding:11px 18px;border-radius:22px;font:500 13.5px Inter,sans-serif;z-index:10000;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center'; document.body.appendChild(e); }
+    e.textContent = t; e.style.opacity = '1'; clearTimeout(e._t); e._t = setTimeout(function () { e.style.opacity = '0'; }, 3800);
+  }
+  function api(metodo, ruta, cuerpo, prefer) {
+    return new Promise(function (ok, mal) {
+      if (!window.Nube || !Nube.renovarSiHaceFalta) { mal(new Error('sesion')); return; }
+      Nube.renovarSiHaceFalta(function () {
+        var s = Nube.sesion && Nube.sesion(); if (!s || !s.access_token) { mal(new Error('sesion')); return; }
+        var h = { apikey: CLAVE, Authorization: 'Bearer ' + s.access_token, 'Content-Type': 'application/json' };
+        if (prefer) h.Prefer = prefer;
+        fetch(URL_SB + (ruta.indexOf('/functions/') === 0 ? ruta : '/rest/v1/' + ruta), { method: metodo, headers: h, body: cuerpo ? JSON.stringify(cuerpo) : undefined })
+          .then(function (r) { return r.ok ? (r.status === 204 ? null : r.json()) : r.text().then(function (t) { var e = new Error(t || r.status); e.status = r.status; throw e; }); })
+          .then(ok, mal);
+      });
+    });
+  }
+  function usuarios() { try { return (JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).filter(function (u) { return u && u.email && u.activo !== false; }); } catch (e) { return []; } }
+  function yo() { try { var uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario'); return usuarios().filter(function (u) { return u.id === uid; })[0] || {}; } catch (e) { return {}; } }
+  var ROL_TXT = { ceo: 'CEO', gerente: 'Gerente general', admin: 'Administrador', admin_lab: 'Admin. laboratorio', admin_fac: 'Facturación', auxiliar_fac: 'Aux. facturación', asistente_adm_fac: 'Asist. administrativa', admin_con: 'Contabilidad', auxiliar_con: 'Aux. contable', admin_mkt: 'Marketing', auxiliar_mkt: 'Aux. marketing', admin_gh: 'Gestión Humana', auxiliar_gh: 'Aux. Gestión Humana', auditor_clin: 'Auditoría clínica' };
+  function puedeDirigir() { var u = yo(); return !!(u.owner || u.rol === 'ceo' || u.rol === 'gerente'); }
+  var TIPO = { directriz: '🎯 Directriz', observacion: '📌 Observación' };
+  function nombreU(u) { return (u.owner ? 'Dr. ' : '') + (u.nombre || u.email) + (ROL_TXT[u.rol] ? ' · ' + ROL_TXT[u.rol] : u.owner ? ' · Administrador principal' : ''); }
+
+  /* Tiempo que queda: texto y color */
+  function reloj(d) {
+    if (d.estado === 'cumplida') return { t: '✔ Cumplida' + (d.cumplido ? ' el ' + new Date(d.cumplido).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }) : ''), c: 'ok' };
+    var ms = new Date(d.limite).getTime() - Date.now(), a = Math.abs(ms), dd = Math.floor(a / 864e5), hh = Math.floor(a % 864e5 / 36e5), mm = Math.floor(a % 36e5 / 6e4);
+    var txt = dd ? dd + ' d ' + hh + ' h' : hh ? hh + ' h ' + mm + ' min' : mm + ' min';
+    if (ms < 0) return { t: '⛔ Vencida hace ' + txt, c: 'bad' };
+    return { t: '⏱ Quedan ' + txt, c: ms < 864e5 ? 'bad' : ms < 3 * 864e5 ? 'warn' : 'ok' };
+  }
+  function css() {
+    if (document.getElementById('dzCss')) return;
+    var s = document.createElement('style'); s.id = 'dzCss';
+    s.textContent = '.dz-item{border:1px solid rgba(180,154,98,.22);border-radius:14px;padding:13px 15px;margin-bottom:10px;background:#fff}' +
+      '.dz-top{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}.dz-tit{font-weight:700;font-size:14.5px;color:#2b2a26}.dz-sub{font-size:12px;color:#8a867c;margin-top:3px}' +
+      '.dz-det{font-size:13px;color:#4a463e;margin-top:8px;white-space:pre-wrap;line-height:1.5}.dz-res{font-size:12.5px;background:#fbf6ea;border-radius:10px;padding:8px 10px;margin-top:8px;color:#5b4a26}' +
+      '.dz-reloj{font-weight:700;font-size:12.5px;border-radius:10px;padding:4px 10px;white-space:nowrap}.dz-reloj.ok{background:#e3f3e1;color:#2f7a2a}.dz-reloj.warn{background:#fff1d6;color:#9a6b0c}.dz-reloj.bad{background:#f6e1de;color:#a5372b}' +
+      '.dz-est{font-size:11.5px;font-weight:700;color:#6b5a2e;background:#f4eee0;border-radius:8px;padding:3px 8px;margin-left:6px}.dz-acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}' +
+      '.dz-b{border:1px solid rgba(180,154,98,.4);background:#fff;color:#6b5a2e;border-radius:10px;padding:7px 12px;font:600 12.5px Inter,sans-serif;cursor:pointer}.dz-b.p{background:linear-gradient(135deg,#d9b96f,#b49a62);color:#fff;border-color:transparent}.dz-b.r{color:#a5372b}' +
+      '.dz-fil{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px}.dz-fil button{border:1px solid rgba(180,154,98,.35);background:#fff;color:#6b5a2e;border-radius:18px;padding:6px 12px;font:600 12px Inter,sans-serif;cursor:pointer}.dz-fil button.on{background:#b49a62;color:#fff;border-color:transparent}' +
+      '.dz-ov{position:fixed;inset:0;background:rgba(40,30,12,.45);z-index:9800;display:flex;align-items:center;justify-content:center;padding:14px}.dz-mod{background:#fdfcfa;border:1px solid rgba(180,154,98,.35);border-radius:16px;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;padding:24px;font-family:Inter,sans-serif;position:relative}' +
+      '.dz-mod h3{font-family:"Playfair Display",serif;font-size:21px;margin:0 0 14px}.dz-mod label{display:block;font-size:12px;font-weight:600;color:#6b5a2e;margin:10px 0 4px}.dz-mod input,.dz-mod select,.dz-mod textarea{width:100%;box-sizing:border-box;border:1px solid rgba(180,154,98,.4);border-radius:10px;padding:9px 10px;font:14px Inter,sans-serif;background:#fff}' +
+      '.dz-g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dz-cc{max-height:150px;overflow-y:auto;border:1px solid rgba(180,154,98,.3);border-radius:10px;padding:6px 10px;background:#fff}.dz-cc label{display:flex;gap:8px;align-items:center;font-weight:500;color:#2b2a26;margin:5px 0}.dz-cc input{width:auto}' +
+      '.dz-x{position:absolute;top:12px;right:14px;border:0;background:none;font-size:18px;cursor:pointer;color:#8a867c}@media(max-width:560px){.dz-g2{grid-template-columns:1fr}}';
+    document.head.appendChild(s);
+  }
+  function modal(h) { css(); var o = document.createElement('div'); o.className = 'dz-ov'; o.innerHTML = '<div class="dz-mod"><button class="dz-x" aria-label="Cerrar">✕</button>' + h + '</div>'; o.onclick = function (e) { if (e.target === o || e.target.classList.contains('dz-x')) o.remove(); }; document.body.appendChild(o); return o; }
+
+  var cacheTodas = [], filtro = 'abiertas', contTodas = null, contMias = null;
+  function tarjeta(d, modo) {
+    var r = reloj(d), p = PRIO[d.prioridad] || PRIO.media, est = { pendiente: 'Pendiente', proceso: 'En proceso', cumplida: 'Cumplida' }[d.estado] || d.estado;
+    var lim = new Date(d.limite).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+    var h = '<div class="dz-item"><div class="dz-top"><div><div style="font-size:11px;font-weight:700;color:#9a8a68;letter-spacing:.5px;text-transform:uppercase;margin-bottom:3px">' + (TIPO[d.tipo] || TIPO.directriz) + '</div><div class="dz-tit">' + p[0] + ' ' + esc(d.titulo) + '<span class="dz-est">' + est + '</span></div>' +
+      '<div class="dz-sub">' + (modo === 'todas' ? 'Para <b>' + esc(d.para_nombre || d.para_email) + '</b> · ' : 'De <b>' + esc(d.de_nombre || d.de_email) + '</b> · ') + (d.area ? esc(d.area) + ' · ' : '') + 'límite ' + esc(lim) + (d.copia && d.copia.length ? ' · copia: ' + esc(d.copia.join(', ')) : '') + '</div></div>' +
+      '<span class="dz-reloj ' + r.c + '" data-dz-reloj="' + d.id + '">' + r.t + '</span></div>' +
+      (d.detalle ? '<div class="dz-det">' + esc(d.detalle) + '</div>' : '') +
+      (d.respuesta ? '<div class="dz-res"><b>Respuesta:</b> ' + esc(d.respuesta) + (d.respondido ? ' <span style="color:#8a867c">· ' + new Date(d.respondido).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) + '</span>' : '') + '</div>' : '');
+    if (modo === 'mias' && d.estado !== 'cumplida') h += '<div class="dz-acc"><button class="dz-b" onclick="Directrices.responder(\'' + d.id + '\',\'proceso\')">🔄 En proceso</button><button class="dz-b p" onclick="Directrices.responder(\'' + d.id + '\',\'cumplida\')">✔ Cumplida</button></div>';
+    if (modo === 'todas') h += '<div class="dz-acc">' + (d.estado !== 'cumplida' ? '<button class="dz-b" onclick="Directrices.plazo(\'' + d.id + '\')">⏱ Cambiar plazo</button><button class="dz-b" onclick="Directrices.cerrar(\'' + d.id + '\')">✔ Dar por cumplida</button>' : '') + '<button class="dz-b r" onclick="Directrices.borrar(\'' + d.id + '\')">Eliminar</button></div>';
+    return h + '</div>';
+  }
+  function pintarTodas() {
+    if (!contTodas) return;
+    var L = cacheTodas.filter(function (d) { var venc = d.estado !== 'cumplida' && new Date(d.limite) < new Date(); return filtro === 'todas' ? true : filtro === 'vencidas' ? venc : filtro === 'cumplidas' ? d.estado === 'cumplida' : d.estado !== 'cumplida'; });
+    var n = function (f) { return cacheTodas.filter(f).length; };
+    contTodas.innerHTML = '<div class="dz-fil">' + [['abiertas', 'Abiertas (' + n(function (d) { return d.estado !== 'cumplida'; }) + ')'], ['vencidas', 'Vencidas (' + n(function (d) { return d.estado !== 'cumplida' && new Date(d.limite) < new Date(); }) + ')'], ['cumplidas', 'Cumplidas'], ['todas', 'Todas']].map(function (f) { return '<button class="' + (filtro === f[0] ? 'on' : '') + '" onclick="Directrices.filtrar(\'' + f[0] + '\')">' + f[1] + '</button>'; }).join('') + '</div>' +
+      (L.length ? L.map(function (d) { return tarjeta(d, 'todas'); }).join('') : '<div style="color:#8a867c;font-size:13.5px;padding:18px;text-align:center">No hay nada en esta lista.</div>');
+  }
+  var soloYo = false;
+  function cargarTodas() { if (!contTodas) return; var me = yo(); api('GET', 'directrices?select=*' + (soloYo ? '&de_email=ilike.' + encodeURIComponent(me.email || '-') : '') + '&order=estado.asc,limite.asc').then(function (l) { cacheTodas = l || []; pintarTodas(); }, function () { contTodas.innerHTML = '<div style="color:#a5372b;font-size:13px">No se pudieron traer las directrices. Revise su internet.</div>'; }); }
+  function cargarMias() {
+    if (!contMias) return;
+    var u = yo(); if (!u.email) { contMias.innerHTML = '<div style="color:#8a867c">Entre con su usuario para ver sus directrices.</div>'; return; }
+    api('GET', 'directrices?select=*&para_email=ilike.' + encodeURIComponent(u.email) + '&order=estado.asc,limite.asc').then(function (l) {
+      l = l || [];
+      contMias.innerHTML = l.length ? l.map(function (d) { return tarjeta(d, 'mias'); }).join('') : '<div style="color:#8a867c;font-size:13.5px;padding:24px;text-align:center;background:#fff;border-radius:14px;border:1px solid rgba(180,154,98,.2)">✔ No tiene directrices ni observaciones pendientes.</div>';
+      l.filter(function (d) { return !d.visto; }).forEach(function (d) { api('PATCH', 'directrices?id=eq.' + d.id, { visto: new Date().toISOString() }).catch(function () {}); });
+    }, function () { contMias.innerHTML = '<div style="color:#a5372b;font-size:13px">No se pudieron traer sus directrices. Revise su internet.</div>'; });
+  }
+  // Los relojes avanzan solos
+  setInterval(function () {
+    document.querySelectorAll('[data-dz-reloj]').forEach(function (el) {
+      var d = cacheTodas.concat(window.Directrices._mias || []).filter(function (x) { return x.id === el.dataset.dzReloj; })[0];
+      if (!d) { var lim = el.dataset.lim; if (!lim) return; d = { limite: lim, estado: 'pendiente' }; }
+      var r = reloj(d); el.textContent = r.t; el.className = 'dz-reloj ' + r.c;
+    });
+  }, 30000);
+
+  window.Directrices = {
+    _mias: [],
+    puedeDirigir: puedeDirigir,
+    montarTodas: function (cont, solo) { css(); contTodas = cont; soloYo = !!solo; cont.innerHTML = '<div style="color:#8a867c;font-size:13px">Cargando…</div>'; cargarTodas(); },
+    montarMias: function (cont) { css(); contMias = cont; cont.innerHTML = '<div style="color:#8a867c;font-size:13px">Cargando…</div>'; cargarMias(); },
+    filtrar: function (f) { filtro = f; pintarTodas(); },
+    nueva: function (paraEmail, tipo) {
+      var dirige = puedeDirigir(); tipo = dirige ? (tipo || 'directriz') : 'observacion';
+      var U = usuarios().sort(function (a, b) { return (a.nombre || '') < (b.nombre || '') ? -1 : 1; }), me = yo();
+      var manana = new Date(Date.now() + 864e5); manana.setHours(17, 0, 0, 0);
+      var loc = function (d) { var z = new Date(d.getTime() - d.getTimezoneOffset() * 6e4); return z.toISOString().slice(0, 16); };
+      var o = modal('<h3 id="dzH">Nueva <span style="color:#b49a62">' + (tipo === 'directriz' ? 'directriz' : 'observación') + '</span></h3>' +
+        (dirige ? '<label>Tipo</label><select id="dzTipo"><option value="directriz"' + (tipo === 'directriz' ? ' selected' : '') + '>🎯 Directriz (una instrucción que debe cumplir)</option><option value="observacion"' + (tipo === 'observacion' ? ' selected' : '') + '>📌 Observación (algo que debe corregir o tener en cuenta)</option></select>' : '') +
+        '<label>Para</label><select id="dzPara"><option value="">Escoja la persona…</option>' + U.filter(function (u) { return u.email !== me.email; }).map(function (u) { return '<option value="' + esc(u.email) + '"' + (u.email === paraEmail ? ' selected' : '') + '>' + esc(nombreU(u)) + '</option>'; }).join('') + '</select>' +
+        '<label id="dzTitL">' + (tipo === 'directriz' ? 'Directriz' : 'Observación') + '</label><input id="dzTit" maxlength="140" placeholder="' + (tipo === 'directriz' ? 'Ej: Entregar el informe de cartera del laboratorio' : 'Ej: Falta adjuntar la factura del pedido 123') + '">' +
+        '<label>Detalle (opcional)</label><textarea id="dzDet" rows="3" placeholder="Qué se espera, cómo y cualquier indicación"></textarea>' +
+        '<div class="dz-g2"><div><label>Área</label><select id="dzArea">' + AREAS.map(function (a) { return '<option>' + a + '</option>'; }).join('') + '</select></div>' +
+        '<div><label>Prioridad</label><select id="dzPrio"><option value="alta">🔴 Alta</option><option value="media" selected>🟡 Media</option><option value="baja">🟢 Baja</option></select></div></div>' +
+        '<label>Fecha y hora límite para atenderla (temporizador)</label><input type="datetime-local" id="dzLim" value="' + loc(manana) + '">' +
+        '<div class="dz-fil" style="margin-top:6px">' + [['2 horas', 2 / 24], ['Hoy 6 p. m.', 'hoy'], ['1 día', 1], ['3 días', 3], ['1 semana', 7], ['1 mes', 30]].map(function (x) { return '<button type="button" data-dzr="' + x[1] + '">' + x[0] + '</button>'; }).join('') + '</div>' +
+        '<label>Con copia por correo a (opcional)</label><div class="dz-cc">' + U.map(function (u) { return '<label><input type="checkbox" value="' + esc(u.email) + '"> ' + esc(nombreU(u)) + '</label>'; }).join('') + '</div>' +
+        '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button class="dz-b" data-cancelar>Cancelar</button><button class="dz-b p" id="dzEnviar">Enviar</button></div>');
+      o.querySelector('[data-cancelar]').onclick = function () { o.remove(); };
+      var selT = o.querySelector('#dzTipo'); if (selT) selT.onchange = function () { tipo = selT.value; var t = tipo === 'directriz' ? 'directriz' : 'observación'; o.querySelector('#dzH').innerHTML = 'Nueva <span style="color:#b49a62">' + t + '</span>'; o.querySelector('#dzTitL').textContent = t.charAt(0).toUpperCase() + t.slice(1); };
+      o.querySelectorAll('[data-dzr]').forEach(function (b) { b.onclick = function () { var v = b.dataset.dzr, d; if (v === 'hoy') { d = new Date(); d.setHours(18, 0, 0, 0); } else d = new Date(Date.now() + Number(v) * 864e5); o.querySelector('#dzLim').value = loc(d); }; });
+      o.querySelector('#dzEnviar').onclick = function () {
+        var para = o.querySelector('#dzPara').value, tit = o.querySelector('#dzTit').value.trim(), lim = o.querySelector('#dzLim').value;
+        if (!para) { aviso('Escoja a quién va dirigida.'); return; }
+        if (!tit) { aviso('Escriba el texto.'); return; }
+        if (!lim || new Date(lim) < new Date()) { aviso('La fecha límite debe ser en el futuro.'); return; }
+        var pu = U.filter(function (u) { return u.email === para; })[0] || {};
+        var copia = Array.prototype.map.call(o.querySelectorAll('.dz-cc input:checked'), function (i) { return i.value; }).filter(function (e) { return e !== para; });
+        var b = this; b.disabled = true; b.textContent = 'Enviando…';
+        api('POST', 'directrices', { de_email: me.email, de_nombre: me.nombre || '', para_email: para, para_nombre: pu.nombre || '', titulo: tit, detalle: o.querySelector('#dzDet').value.trim(), area: o.querySelector('#dzArea').value, prioridad: o.querySelector('#dzPrio').value, limite: new Date(lim).toISOString(), copia: copia, tipo: tipo }, 'return=representation')
+          .then(function (r) {
+            o.remove(); cargarTodas();
+            var nom = tipo === 'directriz' ? '🎯 Directriz' : '📌 Observación';
+            var id = r && r[0] && r[0].id; if (!id) { aviso(nom + ' guardada'); return; }
+            return api('POST', '/functions/v1/directriz', { id: id }).then(function (x) { aviso(x && x.ok ? nom + ' enviada a ' + (pu.nombre || para) + (copia.length ? ' con copia a ' + copia.length : '') + ' · llegó al correo' : nom + ' guardada'); }, function (e) { aviso(/sin_clave/.test(String(e.message)) ? nom + ' guardada. El correo no salió: falta configurar la clave del correo del sistema.' : nom + ' guardada. No se pudo enviar el correo.'); });
+          }, function (e) { b.disabled = false; b.textContent = 'Enviar'; aviso(e.status === 403 || /row-level/.test(String(e.message)) ? 'Solo el CEO, el gerente general o el administrador principal pueden dar directrices; usted puede enviar observaciones.' : 'No se pudo guardar. Revise su internet.'); });
+      };
+    },
+    responder: function (id, estado) {
+      var o = modal('<h3>' + (estado === 'cumplida' ? '✔ Marcar como <span style="color:#b49a62">cumplida / atendida</span>' : '🔄 Marcar <span style="color:#b49a62">en proceso</span>') + '</h3><label>Cuente qué hizo (lo verá quien se la envió)</label><textarea id="dzResp" rows="4" placeholder="Ej: Ya envié el informe al correo del gerente"></textarea><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="dz-b" data-cancelar>Cancelar</button><button class="dz-b p" id="dzOk">Guardar</button></div>');
+      o.querySelector('[data-cancelar]').onclick = function () { o.remove(); };
+      o.querySelector('#dzOk').onclick = function () {
+        var t = o.querySelector('#dzResp').value.trim(); if (estado === 'cumplida' && !t) { aviso('Cuente brevemente qué hizo.'); return; }
+        api('PATCH', 'directrices?id=eq.' + id, { estado: estado, respuesta: t || null }).then(function () { o.remove(); aviso(estado === 'cumplida' ? '✔ Directriz cumplida' : '🔄 Marcada en proceso'); cargarMias(); actualizarInsignia(); }, function () { aviso('No se pudo guardar. Revise su internet.'); });
+      };
+    },
+    plazo: function (id) {
+      var d = cacheTodas.filter(function (x) { return x.id === id; })[0]; if (!d) return;
+      var z = new Date(new Date(d.limite).getTime() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+      var o = modal('<h3>⏱ Cambiar <span style="color:#b49a62">plazo</span></h3><label>Nueva fecha y hora límite</label><input type="datetime-local" id="dzNL" value="' + z + '"><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="dz-b" data-cancelar>Cancelar</button><button class="dz-b p" id="dzOk">Guardar</button></div>');
+      o.querySelector('[data-cancelar]').onclick = function () { o.remove(); };
+      o.querySelector('#dzOk').onclick = function () { var v = o.querySelector('#dzNL').value; if (!v) return; api('PATCH', 'directrices?id=eq.' + id, { limite: new Date(v).toISOString() }).then(function () { o.remove(); aviso('Plazo actualizado'); cargarTodas(); }, function () { aviso('No se pudo guardar.'); }); };
+    },
+    cerrar: function (id) { api('PATCH', 'directrices?id=eq.' + id, { estado: 'cumplida', cumplido: new Date().toISOString() }).then(function () { aviso('✔ Dada por cumplida'); cargarTodas(); }, function () { aviso('No se pudo guardar.'); }); },
+    borrar: function (id) { if (!confirm('¿Eliminar? La persona deja de verla.')) return; api('DELETE', 'directrices?id=eq.' + id).then(function () { aviso('Eliminada'); cargarTodas(); }, function () { aviso('No se pudo eliminar.'); }); }
+  };
+
+  /* Insignia en el menú: cuántas directrices tiene abiertas la persona */
+  function actualizarInsignia() {
+    var u = yo(); if (!u.email) return;
+    api('GET', 'directrices?select=id,tipo,titulo,limite,estado&estado=neq.cumplida&para_email=ilike.' + encodeURIComponent(u.email)).then(function (l) {
+      l = l || []; var venc = l.filter(function (d) { return new Date(d.limite) < new Date(); }).length;
+      document.querySelectorAll('[data-dz-insignia]').forEach(function (b) { b.textContent = l.length || ''; b.style.display = l.length ? '' : 'none'; b.style.background = venc ? '#c0392b' : '#b49a62'; });
+      alerta(l, venc);
+    }).catch(function () {});
+  }
+  /* Aviso de alerta al entrar: si la persona tiene directrices abiertas, aparece un aviso hasta que lo cierre
+     (vuelve a salir en la siguiente sesión, o antes si le llega una nueva o se le vence una). */
+  function alerta(l, venc) {
+    var viejo = document.getElementById('dzAlerta'); if (viejo) viejo.remove();
+    if (!l.length || /directrices\.html/.test(location.pathname)) return;
+    var firma = l.length + ':' + venc + ':' + l.map(function (d) { return d.id; }).sort().join(',');
+    if (sessionStorage.getItem('dz_alerta_cerrada') === firma) return;
+    var prox = l.slice().sort(function (a, b) { return new Date(a.limite) - new Date(b.limite); })[0], r = reloj(prox);
+    var e = document.createElement('div'); e.id = 'dzAlerta';
+    e.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:9700;width:min(440px,92vw);background:#fffdf7;border:1px solid ' + (venc ? '#e3a59c' : '#e6cf96') + ';border-left:5px solid ' + (venc ? '#c0392b' : '#b49a62') + ';border-radius:14px;box-shadow:0 14px 36px rgba(90,65,25,.22);padding:13px 15px;font:13.5px Inter,sans-serif;color:#2b2a26';
+    e.innerHTML = '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b style="font-size:14.5px">🔔 Tiene ' + (l.length === 1 ? '1 directriz u observación pendiente' : l.length + ' directrices u observaciones pendientes') + '</b><button aria-label="Cerrar" style="border:0;background:none;font-size:16px;cursor:pointer;color:#8a867c">✕</button></div>' +
+      (venc ? '<div style="color:#a5372b;font-weight:700;margin-top:4px">⛔ ' + venc + ' vencida' + (venc > 1 ? 's' : '') + '</div>' : '') +
+      '<div style="margin-top:6px;color:#5b5548">La más próxima (' + (TIPO[prox.tipo] || TIPO.directriz) + '): <b>' + esc(prox.titulo || '') + '</b> · ' + r.t + '</div>' +
+      '<a href="directrices.html" style="display:block;text-align:center;margin-top:10px;background:linear-gradient(135deg,#d9b96f,#b49a62);color:#fff;text-decoration:none;border-radius:10px;padding:9px;font-weight:700">Ver y responder</a>';
+    e.querySelector('button').onclick = function () { sessionStorage.setItem('dz_alerta_cerrada', firma); e.remove(); };
+    document.body.appendChild(e);
+  }
+  window.Directrices.insignia = actualizarInsignia;
+})();

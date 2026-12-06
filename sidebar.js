@@ -781,6 +781,14 @@ if ('serviceWorker' in navigator) {
     a.href = 'solicitudes.html?esp=' + esp; a.className = 'nav-item'; a.setAttribute('data-solicitudes', '1');
     a.innerHTML = '<span class="nav-icon">🙋</span> Permisos e incapacidades';
     nav.appendChild(d); nav.appendChild(a);
+    // Mis directrices: las que el CEO, el gerente general o el Dr. Leo le dieron a esta persona (con temporizador)
+    var dz = document.createElement('a');
+    dz.href = 'directrices.html?esp=' + esp; dz.className = 'nav-item'; dz.setAttribute('data-directrices', '1');
+    dz.innerHTML = '<span class="nav-icon">🎯</span> Directrices y observaciones <span data-dz-insignia style="display:none;margin-left:auto;color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;font-weight:700"></span>';
+    nav.appendChild(dz);
+    var pedir = function () { if (window.Directrices && Directrices.insignia) Directrices.insignia(); };
+    if (window.Directrices) pedir();
+    else { var sc = document.createElement('script'); sc.src = 'directrices.js?v=1'; sc.onload = pedir; document.head.appendChild(sc); }
     // Reglamento interno: lo ve todo el equipo (solo lectura; lo publica Gestión Humana)
     var r = document.createElement('a');
     r.href = 'reglamento.html?esp=' + esp; r.className = 'nav-item'; r.setAttribute('data-reglamento', '1');

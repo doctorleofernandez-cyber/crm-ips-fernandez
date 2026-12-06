@@ -157,6 +157,7 @@
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <select id="mes" onchange="render()"></select>
         <button class="btn sec" onclick="vista('informe')">📄 Informe gerencial</button>
+        <button class="btn sec" onclick="Directrices.nueva()">🎯 Directriz u observación</button>
         <button class="btn" onclick="abrirObs()">＋ Observación</button>
       </div>
     </div>
@@ -166,6 +167,7 @@
       <button class="tab" data-v="tablero" onclick="vista('tablero')">📊 Tablero</button>
       <button class="tab" data-v="alertas" onclick="vista('alertas')">⚠️ Alertas <span class="n" id="nAl" style="display:none"></span></button>
       <button class="tab" data-v="obs" onclick="vista('obs')">📌 Observaciones y correcciones <span class="n" id="nObs" style="display:none"></span></button>
+      <button class="tab" data-v="dzeq" onclick="vista('dzeq')">🎯 Directrices al equipo</button>
       <button class="tab" data-v="informe" onclick="vista('informe')">📄 Informe</button>
     </div>
 
@@ -174,6 +176,7 @@
     <section id="v-alertas" style="display:none"></section>
     <section id="v-obs" style="display:none"></section>
     <section id="v-informe" style="display:none"></section>
+    <section id="v-dzeq" style="display:none"><div class="panel"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start"><div><h3>🎯 Directrices y observaciones del equipo</h3><div class="ph">Directrices y observaciones a cualquier persona del sistema, con fecha y hora límite; también ve las observaciones que se hacen entre compañeros. Le llega por correo (y con copia a quien escoja), la ve en «Mis directrices» y responde qué hizo.</div></div><button class="btn" onclick="Directrices.nueva()">＋ Nueva</button></div><div id="dzLista" style="margin-top:12px"></div></div></section>
   </main>
 
   <div class="overlay" id="ovObs" onclick="if(event.target===this)cerrar('ovObs')"><div class="modal">
@@ -319,7 +322,7 @@ function alertas(I) {
 
 /* ── Vistas ── */
 let vistaActual = 'empresas';
-function vista(v) { vistaActual = v; document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.v === v)); ['empresas', 'tablero', 'alertas', 'obs', 'informe'].forEach(k => $('v-' + k).style.display = k === v ? '' : 'none'); render(); }
+function vista(v) { vistaActual = v; document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.v === v)); ['empresas', 'tablero', 'alertas', 'obs', 'informe', 'dzeq'].forEach(k => $('v-' + k).style.display = k === v ? '' : 'none'); if (v === 'dzeq') Directrices.montarTodas($('dzLista')); render(); }
 function render() {
   const I = indicadores(), AL = alertas(I);
   $('nAl').textContent = AL.length; $('nAl').style.display = AL.length ? '' : 'none';
@@ -484,7 +487,8 @@ render();
 cargarSolicitudes();
 window.addEventListener('storage', () => render());
 </script>
-<script src="sidebar.js?v=54"></script>
+<script src="directrices.js?v=1"></script>
+<script src="sidebar.js?v=55"></script>
 <script src="animo.js?v=17"></script>
 </body>
 </html>

@@ -183,6 +183,7 @@
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <a class="btn sec" href="gerencia.html" style="text-decoration:none">💼 Panel del gerente general</a>
+        <button class="btn sec" onclick="Directrices.nueva()">🎯 Directriz u observación</button>
         <button class="btn" onclick="abrirDir()">＋ Directriz al gerente</button>
       </div>
     </div>
@@ -191,6 +192,7 @@
       <button class="tab" data-v="empresas" onclick="vista('empresas')">🏢 Empresas</button>
       <button class="tab" data-v="resumen" onclick="vista('resumen')">🏛️ Resumen</button>
       <button class="tab" data-v="dir" onclick="vista('dir')">🧭 Directrices al gerente <span class="n" id="nDir" style="display:none"></span></button>
+      <button class="tab" data-v="dzeq" onclick="vista('dzeq')">🎯 Directrices al equipo</button>
       <button class="tab" data-v="aprob" onclick="vista('aprob')">✅ Aprobaciones <span class="n" id="nAp" style="display:none"></span></button>
       <button class="tab" data-v="equipo" onclick="vista('equipo')">👥 Equipo y permisos</button>
     </div>
@@ -199,6 +201,7 @@
     <section id="v-resumen" style="display:none"></section>
     <section id="v-dir" style="display:none"></section>
     <section id="v-aprob" style="display:none"></section>
+    <section id="v-dzeq" style="display:none"><div class="panel"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start"><div><h3>🎯 Directrices y observaciones del equipo</h3><div class="ph">Directrices y observaciones a cualquier persona del sistema, con fecha y hora límite; también ve las observaciones que se hacen entre compañeros. Le llega por correo (y con copia a quien escoja), la ve en «Mis directrices» y responde qué hizo.</div></div><button class="btn" onclick="Directrices.nueva()">＋ Nueva</button></div><div id="dzLista" style="margin-top:12px"></div></div></section>
     <section id="v-equipo" style="display:none"></section>
   </main>
   <div class="overlay" id="ov" onclick="if(event.target===this)this.classList.remove('open')"><div class="modal" id="modal"></div></div>
@@ -406,7 +409,7 @@ function pintarPanel() {
     r.addEventListener('click', () => { PM = p.m; pintarPanel(); });
   });
 }
-function vista(v) { document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.v === v)); ['panel', 'empresas', 'resumen', 'dir', 'aprob', 'equipo'].forEach(x => $('v-' + x).style.display = x === v ? '' : 'none'); }
+function vista(v) { document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.v === v)); ['panel', 'empresas', 'resumen', 'dir', 'aprob', 'equipo', 'dzeq'].forEach(x => $('v-' + x).style.display = x === v ? '' : 'none'); if (v === 'dzeq') Directrices.montarTodas($('dzLista')); }
 function render() {
   pintarPanel(); pintarResumen(); pintarDir(); pintarAprob(); pintarEquipo();
   const ab = dirs().filter(d => d.estado !== 'cumplida').length, ap = pendientesAprob().length;
@@ -418,7 +421,8 @@ window.addEventListener('storage', e => { if (e.key && /^(ceo_|ger_|usuarios_sis
 </script>
 <script src="habilitacion-gh.js?v=5"></script>
 <script src="tablero-empresas.js?v=1"></script>
-<script src="sidebar.js?v=54"></script>
+<script src="directrices.js?v=1"></script>
+<script src="sidebar.js?v=55"></script>
 <script src="animo.js?v=17"></script>
 </body>
 </html>
