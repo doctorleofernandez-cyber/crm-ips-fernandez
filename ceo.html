@@ -7,7 +7,7 @@
   <script src="descargas.js?v=4"></script>
   
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>CEO · Dirección general | Sistema de Gestión Empresas Fernández</title>
+  <title>CEO | Sistema de Gestión Empresas Fernández</title>
   <script src="tema.js?v=4"></script>
   <link rel="stylesheet" href="light-theme.css?v=3" />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
@@ -101,12 +101,12 @@
   <aside class="sidebar">
     <div class="sidebar-logo">
       <img src="assets/logo.png" alt="Logo" class="logo-icon" />
-      <div><div class="logo-text">Dirección <span>general</span></div><div class="logo-sub">CEO · Empresas Fernández</div></div>
+      <div><div class="logo-text"><span>CEO</span></div><div class="logo-sub">Empresas Fernández</div></div>
     </div>
     <nav class="nav">
       <a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a>
       <div class="nav-divider"></div>
-      <a href="ceo.html" class="nav-item active"><span class="nav-icon">🏛️</span> CEO · Dirección general</a>
+      <a href="ceo.html" class="nav-item active"><span class="nav-icon">🏛️</span> CEO</a>
       <a href="gerencia.html" class="nav-item"><span class="nav-icon">💼</span> Gerente general</a>
       <a href="ajustes.html" class="nav-item"><span class="nav-icon">⚙️</span> Usuarios y permisos</a>
       <div class="nav-section">Entrar a</div>
@@ -120,7 +120,7 @@
       <a href="gestion-humana.html" class="nav-item"><span class="nav-icon">🧑‍💼</span> Gestión Humana</a>
     </nav>
     <div class="sidebar-footer">
-      <div class="user-info"><div class="user-avatar">C</div><div><div class="user-name" id="quienSoy">CEO</div><div class="user-role">Dirección general</div></div></div>
+      <div class="user-info"><div class="user-avatar">C</div><div><div class="user-name" id="quienSoy">CEO</div><div class="user-role">CEO</div></div></div>
       <button class="logout-btn" onclick="cerrarSesion()">→ Cerrar sesión</button>
     </div>
   </aside>
@@ -128,7 +128,7 @@
   <main class="main">
     <div class="top">
       <div>
-        <div class="page-title">CEO · <span>Dirección general</span></div>
+        <div class="page-title"><span>CEO</span></div>
         <div class="page-sub">Por encima del gerente general · todos los permisos y modificaciones en las Empresas Fernández</div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
@@ -202,7 +202,7 @@ function pintarResumen() {
     </div>
     <div class="panel"><h3>💼 Gerente general</h3>${ger.length ? ger.map(g => `<div style="padding:6px 0"><b>${esc(g.nombre)}</b> <span class="t-peq">${esc(g.email || '')}</span></div>`).join('') : '<div class="vacio">Aún no hay gerente general. Créelo en Usuarios y permisos con el rol «Gerente general».</div>'}
       <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn sec" href="gerencia.html" style="text-decoration:none">Ver su tablero, alertas e informe</a><button class="btn sec" onclick="vista('dir')">Ver directrices</button></div></div>
-    <div class="panel"><h3>🏛️ Dirección general</h3><div class="ph">El CEO tiene todos los permisos y modificaciones en la Clínica, el Laboratorio y todos sus módulos (incluidos los Ajustes y los usuarios). Da directrices al gerente general, aprueba documentos y revisa el trabajo de todas las áreas.</div>
+    <div class="panel"><h3>🏛️ CEO</h3><div class="ph">El CEO tiene todos los permisos y modificaciones en la Clínica, el Laboratorio y todos sus módulos (incluidos los Ajustes y los usuarios). Da directrices al gerente general, aprueba documentos y revisa el trabajo de todas las áreas.</div>
       ${ceos.length ? ceos.map(c => `<div style="padding:4px 0">🏛️ <b>${esc(c.nombre)}</b> <span class="t-peq">${esc(c.email || '')}</span></div>`).join('') : '<div class="t-peq">Aún no hay CEO registrado. Solo el administrador principal lo nombra, en Ajustes → Usuarios con el rol «CEO».</div>'}</div>`;
 }
 
