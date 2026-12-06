@@ -733,6 +733,11 @@ if ('serviceWorker' in navigator) {
     a.href = 'solicitudes.html?esp=' + esp; a.className = 'nav-item'; a.setAttribute('data-solicitudes', '1');
     a.innerHTML = '<span class="nav-icon">🙋</span> Permisos e incapacidades';
     nav.appendChild(d); nav.appendChild(a);
+    // Reglamento interno: lo ve todo el equipo (solo lectura; lo publica Gestión Humana)
+    var r = document.createElement('a');
+    r.href = 'reglamento.html?esp=' + esp; r.className = 'nav-item'; r.setAttribute('data-reglamento', '1');
+    r.innerHTML = '<span class="nav-icon">📘</span> Reglamento interno';
+    nav.appendChild(r);
   }
   if (document.readyState === 'complete') setTimeout(poner, 300); else window.addEventListener('load', function () { setTimeout(poner, 300); });
   // Algunas páginas vuelven a armar el menú: revisar un par de veces más
