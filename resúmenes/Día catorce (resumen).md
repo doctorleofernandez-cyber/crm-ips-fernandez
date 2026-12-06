@@ -312,6 +312,6 @@ Todo lo de esta parte quedó **subido y publicado**.
 - Cuando el Dr. diga **«listo»**, Claude comprueba el dominio, lo conecta con https, actualiza el inicio de sesión (Supabase) y los enlaces de los correos automáticos. La dirección actual sigue sirviendo mientras tanto.
 
 ### Otros pendientes del Dr. Leo
-- Borrar las dos llaves temporales de Supabase que se usaron hoy.
+- Borrar las dos llaves temporales de Supabase **mañana, al terminar el dominio** (se dejan hasta entonces porque se necesitan).
 - Crear los usuarios reales: CEO, Gerente general y profesionales.
 - Revisar con el contador las declaraciones de la cuenta de cobro y las tarifas de retención.
