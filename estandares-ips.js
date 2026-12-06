@@ -6,6 +6,7 @@
 (function () {
   var K = 'audc_estandares';
   var CATS = [
+    ['tecadm', '🏛️ Condición 1 · Capacidad técnico-administrativa'], ['financiera', '💰 Condición 2 · Suficiencia patrimonial y financiera'],
     ['talento', '👥 Talento humano'], ['infra', '🏢 Infraestructura'], ['dotacion', '🦷 Dotación'],
     ['medicamentos', '💊 Medicamentos, dispositivos médicos e insumos'], ['procesos', '📋 Procesos prioritarios'],
     ['historia', '📁 Historia clínica y registros'], ['interdep', '🔗 Interdependencia'],
@@ -29,7 +30,7 @@
   function pintar(cont) {
     var D = (leer().docs || []).slice().sort(function (a, b) { return (a.nombre || '') < (b.nombre || '') ? -1 : 1; }), rw = puede(), ger = gerente();
     var viejos = D.filter(function (x) { return x.revisado && dias(x.revisado, hoy()) > 365; }).length, sinVisto = D.filter(function (x) { return !x.vistoGerencia; }).length;
-    var h = '<div class="panel"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start"><div><h3>📑 Estándares de gestión de IPS O&amp;M</h3><div class="ph">Suba aquí, en <b>Word</b>, la versión vigente de los documentos de los estándares de habilitación y calidad de la IPS (Res. 3100 de 2019 y Sistema Obligatorio de Garantía de Calidad): manuales, procesos prioritarios, guías y protocolos clínicos, seguridad del paciente, PAMEC e indicadores. Toque <b>Abrir</b> para verlo; con <b>Actualizar</b> sube la versión nueva y la anterior queda en el historial. Si pasa un año sin revisión se marca "revisar". El gerente da su visto bueno.</div></div>' +
+    var h = '<div class="panel"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start"><div><h3>📑 Estándares de gestión de IPS O&amp;M</h3><div class="ph">Suba aquí, en <b>Word</b>, la versión vigente de los documentos de los estándares de habilitación y calidad de la IPS (Res. 3100 de 2019, vigente: las condiciones de capacidad técnico-administrativa y suficiencia patrimonial y financiera, y los 7 estándares de capacidad tecnológica y científica; y el Sistema Obligatorio de Garantía de Calidad): manuales, procesos prioritarios, guías y protocolos clínicos, seguridad del paciente, PAMEC e indicadores. Toque <b>Abrir</b> para verlo; con <b>Actualizar</b> sube la versión nueva y la anterior queda en el historial. Si pasa un año sin revisión se marca "revisar". El gerente da su visto bueno.</div></div>' +
       (rw ? '<button class="btn accion" onclick="EstandaresIPS.form()">＋ Subir estándar (Word)</button>' : '') + '</div>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 4px;font-size:12.5px;color:#6b675e"><span>📄 <b>' + D.length + '</b> documentos</span>' + (viejos ? '<span style="color:#9a6b0c">⏰ <b>' + viejos + '</b> por revisar</span>' : '') + (sinVisto ? '<span style="color:#9a6b0c">💼 <b>' + sinVisto + '</b> sin visto bueno de gerencia</span>' : '') + '</div>';
     h += CATS.map(function (c) {

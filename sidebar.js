@@ -476,9 +476,15 @@ function avisoFlotante(msg) {
   var btn  = document.getElementById('sidebar-toggle');
   var main = document.querySelector('.main');
 
+  var ultimoExp = true;
   function setMargin(expanded) {
-    if (main) main.style.marginLeft = expanded ? '220px' : '68px';
+    ultimoExp = expanded;
+    if (!main) return;
+    // En celular (o si la página oculta el menú) el menú no ocupa espacio: el contenido usa todo el ancho y queda centrado
+    if (getComputedStyle(sidebar).display === 'none' || window.matchMedia('(max-width: 760px)').matches) { main.style.marginLeft = ''; return; }
+    main.style.marginLeft = expanded ? '220px' : '68px';
   }
+  window.addEventListener('resize', function () { setMargin(ultimoExp); });
 
   if (!btn) {
     // Páginas sin botón de anclar (menús cortos, p. ej. Facturación):

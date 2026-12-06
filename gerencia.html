@@ -83,7 +83,14 @@
     .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); background: #2b2a26; color: #fff; padding: 11px 18px; border-radius: 22px; font-size: 13.5px; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 300; }
     .toast.ver { opacity: 1; }
     @media (max-width: 860px) { .sidebar { display: none; } .main { margin-left: 0; padding: 20px 14px 110px; } }
+    @media (max-width: 860px) {
+      .main { min-width: 0; width: 100%; max-width: 100vw; }
+      .panel, .tabs { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .kpis { grid-template-columns: 1fr 1fr; }
+      table { min-width: 520px; }
+    }
   </style>
+<link rel="stylesheet" href="sidebar.css?v=7" />
 </head>
 <body>
   <aside class="sidebar">
@@ -444,7 +451,7 @@ render();
 cargarSolicitudes();
 window.addEventListener('storage', () => render());
 </script>
-<script src="sidebar.js?v=50"></script>
+<script src="sidebar.js?v=51"></script>
 <script src="animo.js?v=17"></script>
 </body>
 </html>
