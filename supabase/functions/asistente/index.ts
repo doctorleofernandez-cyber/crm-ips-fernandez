@@ -69,6 +69,23 @@ const encendido = (a: Ajustes, m: string) => a.modulos?.[m] !== false;
 
 const LIMITE_DATOS = 600_000; // caracteres de datos que se le pasan a Claude
 
+const VOZ = "es-CO-GonzaloNeural";
+async function voz(texto: string): Promise<Response> {
+  const llave = Deno.env.get("AZURE_SPEECH_KEY"), region = Deno.env.get("AZURE_SPEECH_REGION");
+  if (!llave || !region) return responder({ error: "sin_voz" }, 501);
+  const limpio = texto.replace(/[*#_`|>]/g, " ").replace(/\s+/g, " ").trim().slice(0, 2500);
+  if (!limpio) return responder({ error: "texto" }, 400);
+  const esc = limpio.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const ssml = `<speak version="1.0" xml:lang="es-CO"><voice name="${VOZ}"><prosody rate="+4%">${esc}</prosody></voice></speak>`;
+  const r = await fetch(`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+    method: "POST",
+    headers: { "Ocp-Apim-Subscription-Key": llave, "Content-Type": "application/ssml+xml", "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3", "User-Agent": "leo-ia" },
+    body: ssml,
+  });
+  if (!r.ok) { console.error("azure", r.status, await r.text()); return responder({ error: "voz" }, 502); }
+  return new Response(r.body, { headers: { ...CORS, "Content-Type": "audio/mpeg" } });
+}
+
 function responder(cuerpo: unknown, estado = 200) {
   return new Response(JSON.stringify(cuerpo), { status: estado, headers: { ...CORS, "Content-Type": "application/json" } });
 }
@@ -90,6 +107,8 @@ Deno.serve(async (req: Request) => {
   // 2) ¿Qué pregunta y desde qué módulo?
   let entrada: { accion?: string; modulo?: string; mensajes?: { rol: string; texto: string }[] };
   try { entrada = await req.json(); } catch { return responder({ error: "formato" }, 400); }
+  // Voz natural (Azure, "Gonzalo", colombiano): la página manda el texto y recibe el audio
+  if (entrada.accion === "voz") return await voz(String((entrada as { texto?: string }).texto ?? ""));
   const [ajustes, dueno] = await Promise.all([leerAjustes(), esDueno(token)]);
   const loVe = dueno || ajustes.equipo === true;
   // La página pregunta en qué módulos debe mostrar a Leo IA

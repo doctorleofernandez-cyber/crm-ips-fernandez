@@ -1,0 +1,76 @@
+/* ════════ Voz de Leo IA ════════
+   Habla con la voz natural "Gonzalo" (colombiano, Azure) a través de la función segura de
+   Supabase. Si la voz natural no está disponible, usa la voz del aparato (prefiere voces de
+   hombre y las "Premium/Naturales").
+   Uso: VozLeo.desbloquear() dentro de un toque; VozLeo.decir(texto, alTerminar); VozLeo.callar(). */
+(function () {
+  if (window.VozLeo) return;
+  var FUNCION = 'https://wqgzgauhwlneozeoiflt.supabase.co/functions/v1/asistente';
+  var CLAVE_PUBLICA = 'sb_publishable_wUuqTGnHEIaE4y1ukLFmKQ_Ic-3uIpu';
+  var SILENCIO = 'data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQxAADB8AhSmxhIIEVCSiJrDCQBTcu3UrAIwUdkRgQbFAZC1CQEwTJ9mjRvBA4UOLD8nKVOWfh+UlK3z/177OXrfOdKl7pyn3Xf//WreyTRUoAWgBgkOAGbZHBgG1OF6zM82DWbZaUmMBptgQhGjsyYqc9ae9XFz280948NMBWInljyzsNRFLPWdnZGWrddDsjK1unuSrVN9jJsK8KuQtQCtMBjCEtImISdNKJOopIpBFpNSMbIHCSRpRR5iakjTiyzLhchUUBwCgyKiweBv/7UsQbg8isVNoMPMjAAAA0gAAABEVFGmgqK////9bP/6XCykxBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq';
+  var audio = null, sinNube = false, turno = 0;
+
+  function sesion() { try { return window.Nube && Nube.sesion && Nube.sesion(); } catch (e) { return null; } }
+  function aparato() { return window.speechSynthesis || null; }
+
+  function vozDelAparato() {
+    var vs = (aparato() && speechSynthesis.getVoices()) || [], es = vs.filter(function (v) { return /^es/i.test(v.lang); });
+    var hombre = es.filter(function (v) { return /carlos|jorge|juan|diego|andr[eé]s|pablo|enrique|[aá]lvaro|gonzalo|jos[eé]|antonio|ra[uú]l|gerardo|federico|rodrigo|eddy|reed|rocko|male|hombre/i.test(v.name); });
+    var natural = hombre.filter(function (v) { return /premium|mejorada|enhanced|neural|natural|online/i.test(v.name); });
+    var l = natural.length ? natural : hombre.length ? hombre : es;
+    return l.filter(function (v) { return /^es[-_]CO/i.test(v.lang); })[0] || l.filter(function (v) { return /^es[-_](419|MX|US)/i.test(v.lang); })[0] || l[0] || null;
+  }
+  function limpiar(t) { return String(t || '').replace(/[*#_`|>]/g, ' ').replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, '').replace(/\s+/g, ' ').trim(); }
+
+  function decirConAparato(texto, fin) {
+    if (!aparato()) { fin(false); return; }
+    var u = new SpeechSynthesisUtterance(texto), v = vozDelAparato();
+    if (v) u.voice = v; u.lang = v ? v.lang : 'es-CO'; u.rate = 1.03;
+    var hecho = false, cerrar = function (ok) { if (!hecho) { hecho = true; fin(ok); } };
+    u.onend = function () { cerrar(true); }; u.onerror = function () { cerrar(false); };
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }
+
+  function decir(texto, alTerminar, alEmpezar) {
+    var fin = function (ok) { alTerminar && alTerminar(ok); };
+    texto = limpiar(texto); if (!texto) { fin(true); return; }
+    callar(); var mio = ++turno;
+    var s = sesion();
+    if (sinNube || !s || !s.access_token) { decirConAparato(texto, fin); alEmpezar && alEmpezar(); return; }
+    var pedir = function (tok) {
+      fetch(FUNCION, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CLAVE_PUBLICA, Authorization: 'Bearer ' + tok }, body: JSON.stringify({ accion: 'voz', texto: texto }) })
+        .then(function (r) {
+          if (r.status === 501) sinNube = true;   // todavía no hay llave de Azure
+          if (!r.ok) throw new Error('voz');
+          return r.blob();
+        })
+        .then(function (b) {
+          if (mio !== turno) return;   // ya se pidió otra cosa
+          audio = audio || new Audio();
+          audio.src = URL.createObjectURL(b);
+          audio.onended = function () { fin(true); };
+          audio.onerror = function () { fin(false); };
+          var p = audio.play();
+          if (p && p.then) p.then(function () { alEmpezar && alEmpezar(); }, function () { fin(false); });
+          else if (alEmpezar) alEmpezar();
+        })
+        .catch(function () { if (mio === turno) { decirConAparato(texto, fin); alEmpezar && alEmpezar(); } });
+    };
+    if (window.Nube && Nube.renovarSiHaceFalta) Nube.renovarSiHaceFalta(function () { var s2 = sesion(); pedir((s2 || s).access_token); });
+    else pedir(s.access_token);
+  }
+
+  function callar() {
+    turno++;
+    try { if (audio) { audio.pause(); audio.onended = null; } } catch (e) {}
+    try { aparato() && speechSynthesis.cancel(); } catch (e) {}
+  }
+
+  // Dentro de un toque: deja "abierto" el sonido para poder hablar después sin otro toque
+  function desbloquear() {
+    try { audio = audio || new Audio(); audio.src = SILENCIO; var p = audio.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    try { if (aparato()) { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) {}
+  }
+
+  window.VozLeo = { decir: decir, callar: callar, desbloquear: desbloquear };
+})();

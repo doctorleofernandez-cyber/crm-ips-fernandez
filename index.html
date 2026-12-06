@@ -3,7 +3,8 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8" />
-  <script src="nube.js?v=8"></script>
+  <script src="nube.js?v=9"></script>
+  <script src="voz-leo.js?v=1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Sistema de Gestión Empresas Fernández</title>
   <meta name="apple-mobile-web-app-title" content="Gestión Fernández" />
@@ -364,31 +365,20 @@
           /* Leo IA saluda en voz al entrar. Aquí sí se puede hablar porque la persona acaba de tocar
              "Ingresar"; se espera a que termine el saludo (máximo 6 s) antes de pasar al menú. */
           try { sessionStorage.removeItem('leoia_saludo'); sessionStorage.removeItem('leoia_hablado'); } catch (e) {}
-          function desbloquearVoz() { try { if (window.speechSynthesis) { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) {} }
-          function vozHombre() {
-            var vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [], es = vs.filter(function (v) { return /^es/i.test(v.lang); });
-            var h = es.filter(function (v) { return /carlos|jorge|juan|diego|andr[eé]s|pablo|enrique|[aá]lvaro|gonzalo|jos[eé]|antonio|ra[uú]l|gerardo|federico|rodrigo|eddy|reed|rocko|grandpa|male|hombre/i.test(v.name); });
-            var nat = h.filter(function (v) { return /premium|mejorada|enhanced|neural|natural|online/i.test(v.name); });
-            var l = nat.length ? nat : h.length ? h : es;
-            return l.filter(function (v) { return /^es[-_]CO/i.test(v.lang); })[0] || l.filter(function (v) { return /^es[-_](419|MX|US)/i.test(v.lang); })[0] || l[0] || null;
-          }
+          function desbloquearVoz() { try { window.VozLeo && VozLeo.desbloquear(); } catch (e) {} }
           function saludarYEntrar(u) {
-            var ir = function () { window.location.href = 'inicio.html'; }, listo = false;
-            var fin = function () { if (!listo) { listo = true; ir(); } };
+            var listo = false, fin = function () { if (!listo) { listo = true; window.location.href = 'inicio.html'; } };
             var conVoz = true; try { conVoz = localStorage.getItem('leoia_voz') !== '0'; } catch (e) {}
-            if (!conVoz || !window.speechSynthesis) { ir(); return; }
+            if (!conVoz || !window.VozLeo) { fin(); return; }
             var h = Number(new Date().toLocaleString('en-US', { timeZone: 'America/Bogota', hour: 'numeric', hour12: false })) % 24;
             var n = String(u.nombre || '').trim().split(/\s+/)[0] || '';
             if (u.owner && n && !/^dr/i.test(n)) n = 'Dr. ' + n;
             var texto = (h >= 5 && h < 12 ? 'Buenos días' : h >= 12 && h < 19 ? 'Buenas tardes' : 'Buenas noches') + (n ? ', ' + n : '') + '. ¿En qué le puedo ayudar hoy?';
-            try {
-              var t = new SpeechSynthesisUtterance(texto), v = vozHombre();
-              if (v) t.voice = v; t.lang = v ? v.lang : 'es-CO'; t.rate = 1.05;
-              t.onstart = function () { try { sessionStorage.setItem('leoia_hablado', '1'); } catch (e) {} };
-              t.onend = fin; t.onerror = fin;
-              speechSynthesis.cancel(); speechSynthesis.speak(t);
-              setTimeout(fin, 6000);
-            } catch (e) { ir(); }
+            var tope = setTimeout(fin, 4000);   // si la voz tarda en llegar, no lo hace esperar
+            VozLeo.decir(texto, fin, function () {
+              clearTimeout(tope); setTimeout(fin, 7000);
+              try { sessionStorage.setItem('leoia_hablado', '1'); } catch (e) {}
+            });
           }
 
           // Llega desde el enlace de "olvidé mi clave" (o de confirmar el correo)

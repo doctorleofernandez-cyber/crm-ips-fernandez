@@ -74,17 +74,11 @@
   // Saludo hablado al entrar. Los navegadores no dejan hablar hasta que la persona toca algo:
   // se intenta de una vez y, si lo bloquean, se dice con el primer toque o tecla en cualquier parte.
   function saludarEnVoz() {
-    if (!leerEnVoz || !window.speechSynthesis) return;
+    if (!leerEnVoz || !window.VozLeo) return;
     var dicho = false, pendiente = false;
     function decir() {
       if (dicho) return;
-      var u = new SpeechSynthesisUtterance(saludo());
-      var v = vozEspanol(); if (v) u.voice = v;
-      u.lang = v ? v.lang : 'es-CO'; u.rate = 1.05;
-      u.onstart = function () { dicho = true; quitar(); };
-      u.onerror = function () { esperarToque(); };
-      speechSynthesis.cancel(); speechSynthesis.speak(u);
-      setTimeout(function () { if (!dicho) { speechSynthesis.cancel(); esperarToque(); } }, 1500);
+      VozLeo.decir(saludo(), function (ok) { if (!ok && !dicho) esperarToque(); }, function () { dicho = true; quitar(); });
     }
     var docs = [];
     function alToque() { quitar(); pendiente = false; decir(); }
@@ -195,30 +189,10 @@
     try { localStorage.setItem('leoia_voz', leerEnVoz ? '1' : '0'); } catch (e) {}
     if (!leerEnVoz) callar();
   };
-  function callar() { try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} }
-  function vozEspanol() {
-    var voces = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
-    // Voz de hombre en español (Leo IA, asistente administrativo); si no hay, cualquier voz en español
-    var HOMBRE = /carlos|jorge|juan|diego|andr[eé]s|pablo|enrique|alvaro|[aá]lvaro|gonzalo|jos[eé]|antonio|ra[uú]l|gerardo|federico|rodrigo|eddy|reed|rocko|grandpa|male|hombre|masculin/i;
-    var es = voces.filter(function (v) { return /^es/i.test(v.lang); });
-    var hombre = es.filter(function (v) { return HOMBRE.test(v.name); });
-    var pref = function (lista) { return lista.find(function (v) { return /^es[-_]CO/i.test(v.lang); }) || lista.find(function (v) { return /^es[-_](419|MX|US)/i.test(v.lang); }) || lista[0]; };
-    // Primero las voces naturales (Premium / Mejorada / Neural / Online de Microsoft Edge)
-    var NATURAL = /premium|mejorada|enhanced|neural|natural|online/i;
-    var natH = hombre.filter(function (v) { return NATURAL.test(v.name); });
-    if (natH.length) return pref(natH);
-    if (hombre.length) return pref(hombre);
-    return voces.find(function (v) { return /^es[-_]CO/i.test(v.lang); }) || voces.find(function (v) { return /^es[-_](419|MX|US)/i.test(v.lang); }) || voces.find(function (v) { return /^es/i.test(v.lang); }) || null;
-  }
+  function callar() { try { window.VozLeo && VozLeo.callar(); } catch (e) {} }
   function hablar(texto, alTerminar) {
-    if (!leerEnVoz || !window.speechSynthesis) { alTerminar && alTerminar(); return; }
-    callar();
-    var limpio = texto.replace(/[*#_`|>]/g, ' ').replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, '').replace(/\s+/g, ' ').trim();
-    var u = new SpeechSynthesisUtterance(limpio);
-    var v = vozEspanol(); if (v) u.voice = v;
-    u.lang = v ? v.lang : 'es-CO'; u.rate = 1.05;
-    u.onend = function () { alTerminar && alTerminar(); };
-    speechSynthesis.speak(u);
+    if (!leerEnVoz || !window.VozLeo) { alTerminar && alTerminar(); return; }
+    VozLeo.decir(texto, function () { alTerminar && alTerminar(); });
   }
   if (!Reconocer) botonMic.style.display = 'none';
   botonMic.onclick = function () { escuchar(); };
