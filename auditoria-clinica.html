@@ -395,6 +395,7 @@ const acciones = () => leer(K_ACC, []) || [];
 const nombreRol = p => p ? (p.rol === 'especialista' && p.especialidad ? 'Especialista en ' + (ESPECIALIDADES[p.especialidad] || p.especialidad) : ROLES[p.rol] || p.rol) : '';
 function semaforo(v, criticos) {
   if (v == null) return ['s-sin', 'Sin auditar'];
+  v = Math.round(v);
   if (criticos > 0) return ['s-cri', 'Rojo · ' + criticos + ' crítico' + (criticos > 1 ? 's' : '') + ' incumplido' + (criticos > 1 ? 's' : '')];
   if (v >= 90) return ['s-exc', 'Verde']; if (v >= 75) return ['s-ace', 'Amarillo']; return ['s-cri', 'Rojo'];
 }
@@ -464,7 +465,7 @@ function pintarLista() {
       ${P.length ? `<select id="lProf" style="min-width:280px">${P.map(p => `<option value="${p.id}">${esc(p.nombre)} · ${esc(nombreRol(p))}</option>`).join('')}</select>` : '<span class="t-peq"><b>Aún no hay profesionales registrados.</b></span>'}
       <button class="btn sec" onclick="abrirProf(null, true)">＋ Agregar profesional</button>
       ${empleadosGH().length ? '<button class="btn sec" onclick="traerDeGH()">🔗 Traer de Gestión Humana</button>' : ''}
-    </div></div>
+    </div>${window.esDuenoActual && window.esDuenoActual() ? '<div class="t-peq" style="margin-top:10px">🧪 ¿Quiere ver cómo funciona con datos de prueba? <a href="ajustes.html#datos" style="color:#8a7444;font-weight:700">Ajustes → Copia y datos de prueba → Auditoría clínica → Poner ejemplos</a> (allí también se quitan).</div>' : ''}</div>
     <div class="panel"><h3>2. Llene la lista de chequeo casilla por casilla</h3><div class="ph">Se abre el formulario con los 42 criterios de historia clínica (A a I), la sección de la especialidad del profesional, una observación por casilla y las alertas de Dentalink. Al guardar se calcula la calificación y el semáforo, y lo que no cumple pasa a su plan de mejoramiento.</div>
       <button class="btn accion" ${P.length ? '' : 'disabled style="opacity:.5"'} onclick="nuevaAuditoria($('lProf').value)">📋 Llenar lista de chequeo</button></div>`;
   // Vista previa de los criterios
@@ -494,7 +495,7 @@ function pintarTablero() {
   h += `<div class="panel"><h3>Calificación por profesional</h3><div class="ph">Promedio de sus últimas 6 auditorías. Toque un profesional para ver su ficha, su historial, sus permisos e incapacidades y su plan de mejoramiento. Semáforo: 🟢 Verde 90 % o más · 🟡 Amarillo 75–89 % · 🔴 Rojo menos de 75 % o cualquier criterio crítico incumplido (consentimientos).</div>
     ${P.length ? `<table><thead><tr><th>Profesional</th><th>Rol</th><th>Última auditoría</th><th>Calificación</th><th class="num">Acciones abiertas</th></tr></thead><tbody>${P.map(p => {
       const ult = A.filter(a => a.profId === p.id).sort((a, b) => a.fecha < b.fecha ? 1 : -1)[0], ab = C.filter(c => c.profId === p.id && c.estado !== 'cumplida'), v = ab.filter(c => estadoAcc(c) === 'vencida').length;
-      return `<tr class="clic" onclick="verFicha('${p.id}')"><td><b>${esc(p.nombre)}</b></td><td>${esc(nombreRol(p))}</td><td>${ult ? fechaTxt(ult.fecha) + '<div class="t-peq">' + TIPOS[ult.tipo].nombre + '</div>' : '—'}</td><td>${chip(promedio(p.id))}</td><td class="num">${ab.length}${v ? ' <span class="est e-vencida">' + v + ' vencida' + (v > 1 ? 's' : '') + '</span>' : ''}</td></tr>`;
+      return `<tr class="clic" onclick="verFicha('${p.id}')"><td><b>${esc(p.nombre)}</b></td><td>${esc(nombreRol(p))}</td><td>${ult ? fechaTxt(ult.fecha) + '<div class="t-peq">' + TIPOS[ult.tipo].nombre + '</div>' : '—'}</td><td>${chip(promedio(p.id), ult && ult.criticos)}${ult && ult.criticos ? '<div class="t-peq" style="color:#a5372b">la última auditoría tiene un crítico incumplido</div>' : ''}</td><td class="num">${ab.length}${v ? ' <span class="est e-vencida">' + v + ' vencida' + (v > 1 ? 's' : '') + '</span>' : ''}</td></tr>`;
     }).join('')}</tbody></table>` : '<div class="vacio">Aún no hay profesionales.</div>'}</div>`;
   // Resumen por tipo de auditoría
   const porTipo = Object.keys(TIPOS).map(t => { const l = delAnio.filter(a => a.tipo === t); return [t, l.length, l.length ? l.reduce((s, a) => s + a.puntaje, 0) / l.length : null]; }).filter(x => x[1]);
@@ -654,7 +655,7 @@ function verFicha(id) {
   const ini = p.nombre.split(' ').map(x => x[0]).slice(0, 2).join('').toUpperCase();
   const ult = A.slice(-8);
   let h = `<div class="ficha-cab"><div class="avatar-g">${esc(ini)}</div><div><div class="modal-title" style="margin:0">${esc(p.nombre)}</div><div class="t-peq">${esc(nombreRol(p))}${p.registro ? ' · Registro ' + esc(p.registro) : ''}${e ? ' · 🔗 Gestión Humana: ' + esc(e.cargo || '') : ''}</div></div>
-    <div style="margin-left:auto;display:flex;gap:8px;align-items:center">${chip(promedio(id))}<button class="btn peq accion" onclick="cerrar('ovFicha');nuevaAuditoria('${id}')">＋ Auditar</button></div></div>`;
+    <div style="margin-left:auto;display:flex;gap:8px;align-items:center">${chip(promedio(id), (A[A.length - 1] || {}).criticos)}<button class="btn peq accion" onclick="cerrar('ovFicha');nuevaAuditoria('${id}')">＋ Auditar</button></div></div>`;
   h += `<div class="m-sec">Historial de calificaciones</div>` + (ult.length ? `<div class="barras">${ult.map(a => `<div style="height:${Math.max(4, a.puntaje * 0.9)}px" title="${TIPOS[a.tipo].nombre} · ${fechaTxt(a.fecha)}"><span>${Math.round(a.puntaje)}</span></div>`).join('')}</div><div class="t-peq">Últimas ${ult.length} auditorías, de la más antigua a la más reciente</div>
     <div class="lista-m" style="margin-top:8px">${A.slice().reverse().slice(0, 6).map(a => `<div style="cursor:pointer" onclick="cerrar('ovFicha');verAuditoria('${a.id}')">${fechaTxt(a.fecha)} · ${TIPOS[a.tipo].nombre}${a.caso ? ' · ' + esc(a.caso) : ''} · ${chip(a.puntaje, a.criticos)}</div>`).join('')}</div>` : '<div class="vacio">Todavía no tiene auditorías.</div>');
   const ab = C.filter(c => c.estado !== 'cumplida');

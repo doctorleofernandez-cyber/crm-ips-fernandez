@@ -1398,6 +1398,18 @@
           </div>
         </div>
 
+        <div class="config-card" data-esp="ips">
+          <div class="config-card-title">🩺 Auditoría clínica</div>
+          <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">
+            <b>📥 Poner ejemplos:</b> agrega 4 profesionales ficticios (odontóloga general, ortodoncista, higienista y auxiliar) con auditorías de historia clínica y bioseguridad ya calificadas casilla por casilla (una en verde, una en amarillo y una en rojo por un consentimiento sin firmar) y sus acciones de mejora.<br>
+            <b>🧹 Quitar ejemplos:</b> borra solo esos ejemplos. Los profesionales, auditorías y planes reales no se tocan.
+          </p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px">
+            <button class="btn-save" style="margin-top:0" onclick="cargarDemoAudClin()">📥 &nbsp;Poner ejemplos</button>
+            <button class="btn-danger" onclick="limpiarAudClin()">🧹 &nbsp;Quitar ejemplos</button>
+          </div>
+        </div>
+
         <div class="config-card" data-esp="mkt">
           <div class="config-card-title">📣 Marketing</div>
           <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">
@@ -2306,6 +2318,50 @@
       ['lab_ordenes', 'lab_inventario', 'lab_movimientos', 'lab_equipos', 'lab_mantenimientos', 'lab_facturas'].forEach(k => localStorage.setItem(k, '[]'));
       if (!localStorage.getItem('lab_metas')) localStorage.setItem('lab_metas', '{}');
       showToast('Ejemplos quitados: el laboratorio quedó listo para sus datos reales');
+    }
+
+
+    // ── Auditoría clínica: ejemplos marcados con demo: true ──
+    function cargarDemoAudClin() {
+      const L = k => { try { const v = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+      const P = L('audc_profesionales'), A = L('audc_auditorias'), C = L('audc_acciones');
+      if (P.some(p => p.demo)) { showToast('Los ejemplos de Auditoría clínica ya están cargados'); return; }
+      const hoy = new Date(), f = d => { const x = new Date(hoy); x.setDate(x.getDate() - d); return x.toISOString().slice(0, 10); }, r = () => Math.random().toString(36).slice(2, 7);
+      const pro = [
+        { id: 'pdemo1', nombre: 'Dra. Camila Ejemplo (prueba)', rol: 'odontologo', especialidad: '', registro: 'RM 000-PRUEBA', correo: '', estado: 'activo', demo: true },
+        { id: 'pdemo2', nombre: 'Dr. Andrés Ejemplo (prueba)', rol: 'especialista', especialidad: 'ortodoncia', registro: 'RM 001-PRUEBA', correo: '', estado: 'activo', demo: true },
+        { id: 'pdemo3', nombre: 'Laura Ejemplo · higienista (prueba)', rol: 'higienista', especialidad: '', registro: '', correo: '', estado: 'activo', demo: true },
+        { id: 'pdemo4', nombre: 'Sofía Ejemplo · auxiliar (prueba)', rol: 'auxiliar', especialidad: '', registro: '', correo: '', estado: 'activo', demo: true }];
+      const CRIT = ['h16', 'h17', 'h18', 'h19', 'h20', 'h21', 'h22'];
+      const hc = (extra, malos, na, notas) => { const R = {}; for (let i = 1; i <= 42; i++) R['h' + String(i).padStart(2, '0')] = 1; extra.forEach(id => R[id] = 1); malos.forEach(id => R[id] = 0); na.forEach(id => R[id] = 'na'); const v = Object.values(R).filter(x => x !== 'na'); return { respuestas: R, notas: notas || {}, puntaje: v.reduce((s, x) => s + x, 0) / v.length * 100, criticos: malos.filter(id => CRIT.includes(id)).length }; };
+      const esp = (k, n) => Array.from({ length: n }, (_, i) => 'x' + k + (i + 1));
+      const aud = [
+        Object.assign({ id: 'ademo1', profId: 'pdemo1', tipo: 'historia', fecha: f(20), caso: 'ID 101 (prueba)', alertas: [], obs: 'Historia completa y coherente. Felicitar.', por: 'Ejemplo', demo: true }, hc(esp('gen', 3), [], ['h02', 'h20', 'h21', 'h22'])),
+        Object.assign({ id: 'ademo2', profId: 'pdemo2', tipo: 'historia', fecha: f(12), caso: 'ID 299 (prueba)', alertas: ['al1', 'al7', 'al8', 'al10'], obs: 'Contrato de ortodoncia sin firma del acudiente; anamnesis desactualizada.', por: 'Ejemplo', demo: true },
+          hc(esp('ort', 7), ['h22', 'h06', 'h09', 'h11', 'h33', 'xort7'], [], { h22: 'Contrato #942 sin firma del acudiente (paciente menor)', h06: 'Motivo de consulta sigue siendo "limpieza"', h09: 'Anota mala higiene y no hay índice de placa', h11: 'Un solo archivo "Sin título"', h33: 'La edad no coincide con la ficha: texto copiado', xort7: 'Sin registro de higiene en controles' })),
+        Object.assign({ id: 'ademo3', profId: 'pdemo3', tipo: 'historia', fecha: f(6), caso: 'ID 154 (prueba)', alertas: ['al3'], obs: 'Evoluciones escritas al día siguiente.', por: 'Ejemplo', demo: true }, hc(esp('gen', 3), ['h24', 'h35', 'h09', 'xgen2'], ['h02', 'h20', 'h21', 'h22', 'h36', 'h37'], { h24: 'Evolución registrada 2 días después', xgen2: 'No queda registrada la técnica enseñada' })),
+        { id: 'ademo4', profId: 'pdemo4', tipo: 'bioseguridad', fecha: f(3), caso: 'Consultorio 2 (prueba)', respuestas: { bs1: 1, bs2: 1, bs3: 1, bs4: 0.5, bs5: 1, bs6: 1, bs7: 1, bs8: 1 }, notas: { bs4: 'Dos paquetes sin indicador químico' }, alertas: [], criticos: 0, puntaje: 93.75, obs: 'Buen cumplimiento.', por: 'Ejemplo', demo: true }];
+      const lim = d => { const x = new Date(hoy); x.setDate(x.getDate() + d); return x.toISOString().slice(0, 10); };
+      const acc = [
+        { id: 'cdemo1', profId: 'pdemo2', audId: 'ademo2', hallazgo: '⚠ CRÍTICO · Contratos (p. ej. ortodoncia) firmados por ambas partes (no cumple) · ID 299 (prueba)', accion: 'Conseguir la firma del acudiente y subir el contrato firmado a Dentalink.', limite: lim(-2), estado: 'pendiente', seguimiento: '', demo: true },
+        { id: 'cdemo2', profId: 'pdemo2', audId: 'ademo2', hallazgo: 'Anamnesis actualizada en los últimos 12 meses (no cumple) · ID 299 (prueba)', accion: 'Actualizar motivo de consulta y anamnesis al iniciar ortodoncia.', limite: lim(18), estado: 'curso', seguimiento: 'Se citó a la paciente', demo: true },
+        { id: 'cdemo3', profId: 'pdemo3', audId: 'ademo3', hallazgo: 'Evolución escrita el mismo día de la atención (no cumple) · ID 154 (prueba)', accion: 'Reinducción: evolucionar al terminar cada cita.', limite: lim(24), estado: 'pendiente', seguimiento: '', demo: true },
+        { id: 'cdemo4', profId: 'pdemo1', audId: 'ademo1', hallazgo: 'Reconocimiento por historia clínica en verde (prueba)', accion: 'Compartir su historia como modelo en la reunión de equipo.', limite: lim(-5), estado: 'cumplida', seguimiento: 'Presentado en la reunión', demo: true }];
+      const t = new Date().toISOString(); aud.forEach(a => a.creado = t); acc.forEach(a => a.creado = t);
+      localStorage.setItem('audc_profesionales', JSON.stringify(P.concat(pro)));
+      localStorage.setItem('audc_auditorias', JSON.stringify(A.concat(aud)));
+      localStorage.setItem('audc_acciones', JSON.stringify(C.concat(acc)));
+      if (window.Nube && Nube.subirYa) Nube.subirYa();
+      showToast('Auditoría clínica: 4 profesionales y 4 auditorías de ejemplo');
+    }
+    function limpiarAudClin() {
+      const L = k => { try { const v = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+      const n = L('audc_profesionales').filter(p => p.demo).length;
+      if (!n) { showToast('No había ejemplos en Auditoría clínica'); return; }
+      if (!confirm('¿Quitar los ejemplos de Auditoría clínica?\n\nSolo se borran los profesionales, auditorías y acciones de prueba. Lo real se conserva.')) return;
+      ['audc_profesionales', 'audc_auditorias', 'audc_acciones'].forEach(k => localStorage.setItem(k, JSON.stringify(L(k).filter(x => !x.demo && !String(x.profId || '').startsWith('pdemo')))));
+      if (window.Nube && Nube.subirYa) Nube.subirYa();
+      showToast('Ejemplos de Auditoría clínica quitados');
     }
 
     function limpiarMetas() {
