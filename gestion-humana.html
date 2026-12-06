@@ -1510,7 +1510,7 @@
   // Saludo del día: cumpleaños o aniversario de hoy
   (function () { const hoy = eventos(0); if (hoy.length && ghAbierto()) setTimeout(() => Animo.celebrar({ emoji: hoy[0].tipo === 'cumple' ? '🎂' : '🎉', titulo: hoy[0].tipo === 'cumple' ? '¡Feliz cumpleaños!' : '¡Feliz aniversario!', sub: hoy.map(x => x.e.nombre).join(', '), grande: true }), 700); })();
   </script>
-<script src="habilitacion-gh.js?v=2"></script>
+<script src="habilitacion-gh.js?v=3"></script>
 <script>try { renderAlertas(); renderKPIs(); } catch (e) {}</script>
 </body>
 </html>

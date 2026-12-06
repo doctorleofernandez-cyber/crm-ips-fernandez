@@ -95,13 +95,13 @@
   var ref = tabs.querySelector('[data-tab="cursos"]'); tabs.insertBefore(btn, ref || null);
   var sec = document.createElement('div'); sec.className = 'gh-sec'; sec.id = 'tab-habilitacion';
   document.getElementById('tab-cursos').parentNode.insertBefore(sec, document.getElementById('tab-cursos'));
-  var btn2 = document.createElement('button'); btn2.className = 'gh-tab'; btn2.dataset.tab = 'estandares'; btn2.innerHTML = '📑 Estándares de gestión';
+  var btn2 = document.createElement('button'); btn2.className = 'gh-tab'; btn2.dataset.tab = 'estandares'; btn2.innerHTML = '📑 Subir estándares de gestión';
   btn2.onclick = function () { verTab('estandares'); pintarEstandares(); }; tabs.insertBefore(btn2, ref || null);
   var sec2 = document.createElement('div'); sec2.className = 'gh-sec'; sec2.id = 'tab-estandares';
   document.getElementById('tab-cursos').parentNode.insertBefore(sec2, document.getElementById('tab-cursos'));
   (function () {
     var nav = document.querySelector('.sidebar .nav'), aj = nav && nav.querySelector('a[href^="ajustes.html"]'); if (!aj) return;
-    var a = document.createElement('a'); a.href = '#estandares'; a.className = 'nav-item'; a.innerHTML = '<span class="nav-icon">📑</span> Estándares de gestión';
+    var a = document.createElement('a'); a.href = '#estandares'; a.className = 'nav-item'; a.innerHTML = '<span class="nav-icon">📑</span> Subir estándares de gestión';
     a.onclick = function (e) { e.preventDefault(); H.ui.irEstandares(); };
     var b = document.createElement('a'); b.href = '#habilitacion'; b.className = 'nav-item'; b.innerHTML = '<span class="nav-icon">🏥</span> Habilitación del personal';
     b.onclick = function (e) { e.preventDefault(); verTab('habilitacion'); pintar(); window.scrollTo(0, 0); };
