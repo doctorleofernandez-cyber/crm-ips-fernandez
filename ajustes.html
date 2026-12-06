@@ -1725,12 +1725,14 @@
       ceramista:     { label: 'Ceramista dental', badge: 'ceramista', color: '196,106,28' },
       disenador:     { label: 'Diseñador digital', badge: 'disenador', color: '47,111,176' },
       odontologo:    { label: 'Odontólogo', badge: 'odontologo', color: '138,116,68' },
+      auditor_clin:  { label: 'Auditor(a) clínico', badge: 'admin', color: '120,90,160' },
     };
     // Módulos (secciones) que se pueden prender/apagar por usuario
     // Módulos de cada espacio (los permisos de un espacio no se mezclan con el otro)
     const MODULOS_POR_ESP = {
       ips: [
         { id: 'metas',        label: 'Metas (objetivos y bonos)' },
+        { id: 'audclin',      label: 'Auditoría clínica y gerencia en salud (calificación de profesionales y planes de mejoramiento)' },
         { id: 'ajustes_ips',  label: 'Ajustes de la IPS' },
       ],
       lab: [
@@ -1756,7 +1758,7 @@
     };
     const MODULOS = MODULOS_POR_ESP[ESP];
     const ROLES_POR_ESP = {
-      ips: [['admin', 'Administrador / gerente de la clínica — edita toda la clínica y entrega la caja menor'], ['asistente', 'Asistente — metas y bonos del equipo'], ['recepcionista', 'Recepcionista — metas y bonos del equipo']],
+      ips: [['admin', 'Administrador / gerente de la clínica — edita toda la clínica y entrega la caja menor'], ['auditor_clin', 'Auditor(a) clínico / coordinador(a) de calidad — auditorías de los profesionales y planes de mejoramiento'], ['asistente', 'Asistente — metas y bonos del equipo'], ['recepcionista', 'Recepcionista — metas y bonos del equipo']],
       fac: [['admin_fac', 'Encargado de facturación — edita todo y sus ajustes'], ['auxiliar_fac', 'Auxiliar de facturación — registra facturas y pagos'], ['asistente_adm_fac', 'Asistente administrativa y de facturación — registra facturas y pagos'], ['consulta_fac', 'Consulta (contador) — solo ve la información']],
       con: [['admin_con', 'Contador / encargado de contabilidad — audita, cierra meses y edita sus ajustes'], ['auxiliar_con', 'Auxiliar contable — revisa facturas e impuestos'], ['consulta_con', 'Consulta contable — solo ve la información']],
       mkt: [['admin_mkt', 'Encargado de marketing — edita todo y sus ajustes'], ['auxiliar_mkt', 'Auxiliar de marketing — edita la parrilla de contenido'], ['consulta_mkt', 'Consulta — solo ve la información']],
@@ -2563,7 +2565,7 @@
       setTimeout(() => t.classList.remove('show'), 2800);
     }
   </script>
-  <script src="sidebar.js?v=43"></script>
+  <script src="sidebar.js?v=44"></script>
   <script>cargarCorreos();</script>
   <script src="animo.js?v=17"></script>
 </body>

@@ -35,7 +35,7 @@ language sql immutable as $$
     when c like 'con\_%'                                   then 'con'
     when c in ('facturas_ips', 'lab_facturas') or c like 'fac\_%' then 'fac'
     when c like 'lab\_%'                                   then 'lab'
-    when c like 'metas\_%' or c like 'taller\_%'           then 'ips'
+    when c like 'metas\_%' or c like 'taller\_%' or c like 'audc\_%' then 'ips'
     when c like 'apariencia\_%'                            then 'personal'
     when c in ('usuarios_sistema', 'permisos_roles', 'correos_sistema', 'config_clinica') then 'sistema'
     else 'comun'

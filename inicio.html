@@ -159,6 +159,12 @@
           <div class="modulo-sub">IPS Fernández O&amp;M</div>
           <div class="modulo-desc">Personal, contratos, permisos, novedades y cursos.</div>
         </a>
+        <a class="modulo" id="moduloAudClin" href="modulo.html?p=auditoria-clinica.html">
+          <div class="modulo-icon">🩺</div>
+          <div class="modulo-nombre">Auditoría clínica</div>
+          <div class="modulo-sub">IPS Fernández O&amp;M</div>
+          <div class="modulo-desc">Calificación de profesionales de salud y planes de mejoramiento.</div>
+        </a>
         <a class="modulo" id="moduloSolIPS" href="modulo.html?p=solicitudes.html%3Fesp%3Dips">
           <div class="modulo-icon">🙋</div>
           <div class="modulo-nombre">Permisos e incapacidades</div>
@@ -225,7 +231,7 @@
   ponerFondo(localStorage.getItem('fondo_inicio') || 'seda');
   document.addEventListener('click', e => { const p = document.getElementById('fondoPop'); if (p.classList.contains('open') && !p.contains(e.target) && !e.target.classList.contains('fondo-btn')) p.classList.remove('open'); });
   </script>
-  <script src="sidebar.js?v=43"></script>
+  <script src="sidebar.js?v=44"></script>
   <script src="animo.js?v=17"></script>
   <script>
     // Exige sesión (si no hay, sidebar.js ya redirige; reforzamos por si acaso)
@@ -253,6 +259,7 @@
           if (ips.length) document.getElementById('moduloIPS').href = 'modulo.html?p=' + ips[0][1];
           else document.getElementById('moduloIPS').style.display = 'none';
           if (!u.permisos.laboratorio) document.getElementById('moduloLab').style.display = 'none';
+          if (!u.owner && !u.permisos.audclin) document.getElementById('moduloAudClin').style.display = 'none';
         }
       } catch (e) {}
 
@@ -292,6 +299,6 @@
     })();
   </script>
 <script src="voz-leo.js?v=1"></script>
-<script src="asistente.js?v=17"></script>
+<script src="asistente.js?v=18"></script>
 </body>
 </html>

@@ -33,7 +33,7 @@ window.hashClave = function (uid, clave) {
    NU SAS: Laboratorio). Cada espacio tiene sus Ajustes, su administrador, sus
    usuarios y sus roles. El dueño (Dr. Leo) administra los dos. */
 var MODULOS_ESPACIO = {
-  ips: ['metas', 'ajustes_ips'],
+  ips: ['metas', 'audclin', 'ajustes_ips'],
   lab: ['laboratorio', 'ajustes_lab'],
   gh:  ['talento', 'ajustes_gh'],
   mkt: ['mkt', 'ajustes_mkt'],
@@ -45,7 +45,8 @@ var TODOS_MODULOS = MODULOS_ESPACIO.ips.concat(MODULOS_ESPACIO.lab, MODULOS_ESPA
    Lo que no aparece = sin acceso. Ajustes → Usuarios permite cambiarlo por persona. */
 var NIVELES_ROL = {
   // IPS
-  admin:         { metas:'editar', ajustes_ips:'editar' },
+  admin:         { metas:'editar', audclin:'editar', ajustes_ips:'editar' },
+  auditor_clin:  { audclin:'editar' },
   asistente:     { metas:'ver' },
   recepcionista: { metas:'ver' },
   // Laboratorio
@@ -196,7 +197,7 @@ function permisosActuales() {
 var PAGINA_MODULO = {
   'facturacion.html':'fac', 'reportes-facturacion.html':'fac', 'facturacion-lab.html':'fac',
   'contabilidad.html':'con',
-  'metas.html':'metas', 'taller-metas.html':'metas',
+  'metas.html':'metas', 'taller-metas.html':'metas', 'auditoria-clinica.html':'audclin',
   'marketing.html':'mkt',
   'laboratorio.html':'laboratorio', 'inventario-lab.html':'laboratorio', 'equipos-lab.html':'laboratorio',
   'ajustes.html':'ajustes_ips'
@@ -253,7 +254,7 @@ window.esDuenoActual = function () {
 };
 /* Página de entrada del módulo de cada usuario (la primera que puede ver) */
 window.paginaDeEntrada = function () {
-  var orden = [['metas', 'metas.html'], ['fac', 'facturacion.html'], ['laboratorio', 'laboratorio.html'], ['mkt', 'marketing.html'], ['talento', 'gestion-humana.html'], ['con', 'contabilidad.html'], ['ajustes_ips', 'ajustes.html'], ['ajustes_lab', 'ajustes.html?esp=lab'], ['ajustes_gh', 'ajustes.html?esp=gh'], ['ajustes_mkt', 'ajustes.html?esp=mkt'], ['ajustes_fac', 'ajustes.html?esp=fac'], ['ajustes_con', 'ajustes.html?esp=con']];
+  var orden = [['metas', 'metas.html'], ['audclin', 'auditoria-clinica.html'], ['fac', 'facturacion.html'], ['laboratorio', 'laboratorio.html'], ['mkt', 'marketing.html'], ['talento', 'gestion-humana.html'], ['con', 'contabilidad.html'], ['ajustes_ips', 'ajustes.html'], ['ajustes_lab', 'ajustes.html?esp=lab'], ['ajustes_gh', 'ajustes.html?esp=gh'], ['ajustes_mkt', 'ajustes.html?esp=mkt'], ['ajustes_fac', 'ajustes.html?esp=fac'], ['ajustes_con', 'ajustes.html?esp=con']];
   for (var i = 0; i < orden.length; i++) if (puedeAcceder(orden[i][0])) return orden[i][1];
   return null;
 };
@@ -267,7 +268,7 @@ if (!window.esDuenoActual()) {
    'correos_sistema' = { principal, ips, lab, gh, mkt, fac, con } (se configura en Ajustes).
    Cada módulo usa su correo; si no tiene, usa el principal. */
 var ESPACIO_PAGINA = {
-  'metas.html':'ips', 'taller-metas.html':'ips', 'laboratorio.html':'lab', 'inventario-lab.html':'lab', 'equipos-lab.html':'lab',
+  'metas.html':'ips', 'taller-metas.html':'ips', 'auditoria-clinica.html':'ips', 'laboratorio.html':'lab', 'inventario-lab.html':'lab', 'equipos-lab.html':'lab',
   'facturacion.html':'fac', 'facturacion-lab.html':'fac', 'marketing.html':'mkt', 'gestion-humana.html':'gh',
   'contabilidad.html':'con'
 };
@@ -299,6 +300,7 @@ window.conCorreoModulo = function (url) {
 
 function puedeAcceder(modulo) {
   if (!modulo) return true;
+  var yo = usuarioActual(); if (yo && yo.owner) return true;   // el administrador principal entra a todo
   return permisosActuales().indexOf(modulo) !== -1;
 }
 

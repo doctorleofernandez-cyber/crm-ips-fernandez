@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+  <meta charset="UTF-8" />
+  <script src="nube.js?v=9"></script>
+  <script src="descargas.js?v=4"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Auditoría clínica | IPS Fernández O&M</title>
+  <script src="tema.js?v=4"></script>
+  <link rel="stylesheet" href="light-theme.css?v=3" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root { --dorado: #b49a62; --dorado-claro: #d4c39a; --blanco: #2b2a26; --gris: #6b675e; }
+    body { background: #faf9f6; font-family: 'Inter', sans-serif; color: #2b2a26; display: flex; min-height: 100vh; }
+    .sidebar { width: 220px; background: #f3efe6; border-right: 1px solid rgba(180,154,98,0.15); position: fixed; top: 0; bottom: 0; left: 0; display: flex; flex-direction: column; z-index: 10; }
+    .sidebar-logo { padding: 22px 18px; border-bottom: 1px solid rgba(180,154,98,0.12); display: flex; align-items: center; gap: 10px; }
+    .logo-icon { width: 40px; height: auto; flex-shrink: 0; }
+    .logo-text { font-family: 'Playfair Display', serif; font-size: 13px; font-weight: 700; line-height: 1.3; }
+    .logo-text span { color: var(--dorado); }
+    .logo-sub { font-size: 9px; color: #8a867c; letter-spacing: 1.5px; text-transform: uppercase; margin-top: 1px; }
+    .nav { flex: 1; padding: 14px 10px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+    .nav-section { font-size: 9px; color: #8a867c; letter-spacing: 2px; text-transform: uppercase; padding: 8px 10px 3px; margin-top: 4px; }
+    .nav-item { display: flex; align-items: center; gap: 9px; padding: 9px 10px; border-radius: 7px; cursor: pointer; font-size: 12.5px; color: var(--gris); text-decoration: none; }
+    .nav-item:hover { background: rgba(180,154,98,0.06); }
+    .nav-item.active { background: rgba(180,154,98,0.12); color: #8a7444; font-weight: 600; }
+    .nav-icon { font-size: 14px; width: 18px; text-align: center; flex-shrink: 0; }
+    .nav-divider { height: 1px; background: rgba(180,154,98,0.12); margin: 8px 10px; }
+    .sidebar-footer { padding: 14px 18px; border-top: 1px solid rgba(180,154,98,0.12); }
+    .user-info { display: flex; align-items: center; gap: 9px; }
+    .user-avatar { width: 32px; height: 32px; background: rgba(180,154,98,0.15); border: 1px solid rgba(180,154,98,0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #8a7444; font-weight: 700; }
+    .user-name { font-size: 12px; font-weight: 500; } .user-role { font-size: 10px; color: #8a867c; }
+    .logout-btn { width: 100%; margin-top: 10px; background: transparent; border: 1px solid rgba(180,154,98,0.3); color: #8a7444; border-radius: 8px; padding: 8px; font-size: 12px; cursor: pointer; }
+    .main { margin-left: 220px; flex: 1; padding: 30px 34px 120px; min-height: 100vh; max-width: 1300px; }
+    .page-title { font-family: 'Playfair Display', serif; font-size: 27px; } .page-title span { color: var(--dorado); }
+    .page-sub { color: #8a867c; font-size: 13px; margin-top: 4px; }
+    .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
+    .btn { border: 0; border-radius: 10px; padding: 10px 16px; font: 700 13px Inter, sans-serif; cursor: pointer; background: linear-gradient(135deg,#d9b96f,#b49a62); color: #fff; box-shadow: 0 6px 16px rgba(180,154,98,0.28); }
+    .btn.sec { background: #fff; color: #8a7444; border: 1px solid rgba(180,154,98,0.4); box-shadow: none; }
+    .btn.rojo { background: #f6e1de; color: #a5372b; box-shadow: none; }
+    .btn.peq { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+    .tabs { display: flex; gap: 6px; margin: 20px 0 16px; flex-wrap: wrap; background: #fff; border: 1px solid rgba(180,154,98,0.2); border-radius: 12px; padding: 5px; width: fit-content; }
+    .tab { border: 0; background: transparent; color: #6b675e; border-radius: 8px; padding: 9px 14px; font: 600 13px Inter, sans-serif; cursor: pointer; }
+    .tab.on { background: rgba(180,154,98,0.16); color: #6b5428; }
+    .tab .n { background: #c0392b; color: #fff; border-radius: 10px; padding: 0 6px; font-size: 10.5px; margin-left: 3px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi { background: #fff; border: 1px solid rgba(180,154,98,0.2); border-radius: 14px; padding: 16px 18px; }
+    .kpi .l { font-size: 10.5px; letter-spacing: 1.2px; text-transform: uppercase; color: #9a8a68; font-weight: 700; }
+    .kpi .v { font-family: 'Playfair Display', serif; font-size: 28px; margin-top: 6px; color: #6b5428; }
+    .kpi .s { font-size: 11.5px; color: #8a867c; margin-top: 2px; }
+    .panel { background: #fff; border: 1px solid rgba(180,154,98,0.2); border-radius: 16px; padding: 18px 20px; margin-bottom: 16px; }
+    .panel h3 { font-size: 14.5px; color: #6b5428; margin-bottom: 4px; } .panel .ph { font-size: 12.5px; color: #8a867c; margin-bottom: 12px; line-height: 1.5; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: .8px; color: #9a8a68; padding: 9px 8px; border-bottom: 1px solid rgba(180,154,98,0.25); }
+    td { padding: 10px 8px; border-bottom: 1px solid rgba(180,154,98,0.12); vertical-align: middle; }
+    tr.clic { cursor: pointer; } tr.clic:hover td { background: #fdfaf2; }
+    .num { text-align: right; }
+    .t-peq { font-size: 11.5px; color: #8a867c; margin-top: 2px; }
+    .sem { display: inline-block; border-radius: 12px; padding: 3px 10px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+    .s-exc { background: #e3f3e1; color: #2f7a2a; } .s-bue { background: #eaf3d9; color: #5a7a1c; } .s-ace { background: #fff1d6; color: #9a6b0c; } .s-cri { background: #f6e1de; color: #a5372b; } .s-sin { background: #f0ede6; color: #8a867c; }
+    .est { border-radius: 10px; padding: 2px 9px; font-size: 11px; font-weight: 700; }
+    .e-pendiente { background: #fff1d6; color: #9a6b0c; } .e-curso { background: #e3ecf8; color: #3a6aa8; } .e-cumplida { background: #e3f3e1; color: #2f7a2a; } .e-vencida { background: #f6e1de; color: #a5372b; }
+    .vacio { color: #8a867c; font-size: 13px; text-align: center; padding: 22px; }
+    .filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    select, input, textarea { border: 1px solid rgba(180,154,98,0.35); border-radius: 9px; padding: 9px 11px; font: 13.5px Inter, sans-serif; background: #fffdf8; color: #2b2a26; }
+    textarea { width: 100%; resize: vertical; min-height: 64px; }
+    .aviso { background: #fff6e0; border: 1px solid #ecd59a; color: #7a5a14; border-radius: 12px; padding: 10px 14px; font-size: 13px; line-height: 1.5; margin-bottom: 12px; }
+    .overlay { position: fixed; inset: 0; background: rgba(40,34,20,0.35); display: none; align-items: flex-start; justify-content: center; z-index: 100; overflow-y: auto; padding: 30px 14px; }
+    .overlay.open { display: flex; }
+    .modal { background: #fff; border-radius: 18px; width: 100%; max-width: 760px; padding: 24px 26px; position: relative; box-shadow: 0 30px 70px rgba(60,45,20,0.25); }
+    .modal-close { position: absolute; top: 14px; right: 16px; border: 0; background: transparent; font-size: 18px; cursor: pointer; color: #8a867c; }
+    .modal-title { font-family: 'Playfair Display', serif; font-size: 21px; margin-bottom: 14px; } .modal-title span { color: var(--dorado); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 12px; }
+    .grid label, .lbl { display: block; font-size: 10.5px; letter-spacing: .8px; text-transform: uppercase; color: #9a8a68; font-weight: 700; margin-bottom: 4px; }
+    .grid input, .grid select { width: 100%; }
+    .full { grid-column: 1 / -1; }
+    .m-sec { font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: #8a7444; font-weight: 700; margin: 18px 0 8px; }
+    .crit { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid rgba(180,154,98,0.12); font-size: 13px; }
+    .crit .norma { font-size: 11px; color: #9a917f; }
+    .opc { display: flex; gap: 4px; }
+    .opc label { border: 1px solid rgba(180,154,98,0.35); border-radius: 8px; padding: 5px 8px; font-size: 11.5px; cursor: pointer; white-space: nowrap; color: #6b675e; }
+    .opc input { display: none; }
+    .opc input:checked + span { font-weight: 700; }
+    .opc label.on-1 { background: #e3f3e1; border-color: #9cc79a; color: #2f7a2a; } .opc label.on-05 { background: #fff1d6; border-color: #e5c27a; color: #9a6b0c; } .opc label.on-0 { background: #f6e1de; border-color: #e0a59c; color: #a5372b; } .opc label.on-na { background: #f0ede6; color: #6b675e; }
+    .puntaje { position: sticky; bottom: -24px; background: #fff; padding: 12px 0 4px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(180,154,98,0.25); margin-top: 10px; gap: 10px; flex-wrap: wrap; }
+    .puntaje b { font-size: 20px; color: #6b5428; }
+    .footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .barras { display: flex; align-items: flex-end; gap: 6px; height: 90px; margin: 6px 0 2px; }
+    .barras div { flex: 1; max-width: 46px; border-radius: 6px 6px 0 0; background: linear-gradient(180deg,#d9b96f,#b49a62); position: relative; min-height: 3px; }
+    .barras span { position: absolute; top: -16px; left: 0; right: 0; text-align: center; font-size: 10.5px; color: #6b5428; font-weight: 700; }
+    .ficha-cab { display: flex; gap: 14px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+    .avatar-g { width: 52px; height: 52px; border-radius: 50%; background: rgba(180,154,98,0.16); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #8a7444; font-size: 17px; }
+    .lista-m { font-size: 13px; line-height: 1.6; }
+    .lista-m div { padding: 6px 0; border-bottom: 1px dashed rgba(180,154,98,0.2); }
+    .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); background: #2b2a26; color: #fff; padding: 11px 18px; border-radius: 22px; font-size: 13.5px; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 300; }
+    .toast.ver { opacity: 1; }
+    .solo-lectura .accion { display: none !important; }
+    @media (max-width: 860px) { .sidebar { display: none; } .main { margin-left: 0; padding: 20px 14px 110px; } .crit { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <img src="assets/logo.png" alt="Logo" class="logo-icon" />
+      <div><div class="logo-text">IPS Fernández <span>O&M</span></div><div class="logo-sub">Auditoría clínica</div></div>
+    </div>
+    <nav class="nav">
+      <a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a>
+      <div class="nav-divider"></div>
+      <div class="nav-section">IPS Fernández O&amp;M</div>
+      <a href="taller-metas.html" class="nav-item"><span class="nav-icon">🧭</span> Recopilación de datos para metas</a>
+      <a href="metas.html" class="nav-item"><span class="nav-icon">🎯</span> Metas</a>
+      <a href="auditoria-clinica.html" class="nav-item active"><span class="nav-icon">🩺</span> Auditoría clínica</a>
+      <div class="nav-divider"></div>
+      <a href="ajustes.html" class="nav-item"><span class="nav-icon">⚙</span> Ajustes</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info"><div class="user-avatar">LF</div><div><div class="user-name">IPS Fernández O & M</div><div class="user-role">Auditoría clínica</div></div></div>
+      <button class="logout-btn" onclick="cerrarSesion()">→ Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <div>
+        <div class="page-title">Auditoría clínica y <span>gerencia en salud</span></div>
+        <div class="page-sub">Calificación de los profesionales de salud, sus auditorías y planes de mejoramiento · conectado con Gestión Humana</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn sec" onclick="descargar()">⬇ Descargar Excel</button>
+        <button class="btn accion" onclick="nuevaAuditoria()">＋ Nueva auditoría</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab on" data-v="tablero" onclick="vista('tablero')">📊 Tablero</button>
+      <button class="tab" data-v="profesionales" onclick="vista('profesionales')">👩‍⚕️ Profesionales</button>
+      <button class="tab" data-v="auditorias" onclick="vista('auditorias')">📝 Auditorías</button>
+      <button class="tab" data-v="planes" onclick="vista('planes')">✅ Planes de mejoramiento <span class="n" id="nVenc" style="display:none"></span></button>
+    </div>
+
+    <section id="v-tablero"></section>
+    <section id="v-profesionales" style="display:none"></section>
+    <section id="v-auditorias" style="display:none"></section>
+    <section id="v-planes" style="display:none"></section>
+  </main>
+
+  <!-- Profesional -->
+  <div class="overlay" id="ovProf" onclick="if(event.target===this)cerrar('ovProf')"><div class="modal" style="max-width:620px">
+    <button class="modal-close" onclick="cerrar('ovProf')">✕</button>
+    <div class="modal-title" id="profTit">Nuevo <span>profesional</span></div>
+    <form onsubmit="guardarProf(event)">
+      <input type="hidden" id="pId">
+      <div class="grid">
+        <div class="full"><label>Nombre completo</label><input id="pNombre" required></div>
+        <div><label>Rol</label><select id="pRol" onchange="pintarEsp()"></select></div>
+        <div id="grpEsp"><label>Especialidad</label><select id="pEsp"></select></div>
+        <div><label>Registro profesional (RETHUS)</label><input id="pReg" placeholder="Opcional"></div>
+        <div><label>Correo (el de su usuario)</label><input id="pCorreo" type="email" placeholder="Para conectar permisos e incapacidades"></div>
+        <div><label>Estado</label><select id="pEstado"><option value="activo">Activo</option><option value="inactivo">Inactivo</option></select></div>
+      </div>
+      <div class="footer"><button type="button" class="btn sec" onclick="cerrar('ovProf')">Cancelar</button><button class="btn">Guardar</button></div>
+    </form>
+  </div></div>
+
+  <!-- Auditoría -->
+  <div class="overlay" id="ovAud" onclick="if(event.target===this)cerrar('ovAud')"><div class="modal">
+    <button class="modal-close" onclick="cerrar('ovAud')">✕</button>
+    <div class="modal-title" id="audTit">Nueva <span>auditoría</span></div>
+    <div class="grid">
+      <div><label>Profesional</label><select id="aProf" onchange="pintarCriterios()"></select></div>
+      <div><label>Tipo de auditoría</label><select id="aTipo" onchange="pintarCriterios()"></select></div>
+      <div><label>Fecha</label><input type="date" id="aFecha"></div>
+      <div><label>N° de historia o caso auditado</label><input id="aCaso" placeholder="Ej: HC 1234 (sin nombre del paciente)"></div>
+    </div>
+    <div class="m-sec" id="aCritTit">Criterios</div>
+    <div id="aCrit"></div>
+    <div class="m-sec">Hallazgos y observaciones</div>
+    <textarea id="aObs" placeholder="Qué encontró, fortalezas y oportunidades de mejora"></textarea>
+    <div class="puntaje"><div>Calificación: <b id="aPuntaje">—</b> <span id="aSem"></span></div>
+      <div style="display:flex;gap:8px"><button type="button" class="btn sec" onclick="cerrar('ovAud')">Cancelar</button><button type="button" class="btn accion" id="aGuardar" onclick="guardarAuditoria()">Guardar auditoría</button></div></div>
+  </div></div>
+
+  <!-- Ficha del profesional -->
+  <div class="overlay" id="ovFicha" onclick="if(event.target===this)cerrar('ovFicha')"><div class="modal" style="max-width:820px">
+    <button class="modal-close" onclick="cerrar('ovFicha')">✕</button>
+    <div id="fichaCuerpo"></div>
+  </div></div>
+
+  <!-- Acción de mejora -->
+  <div class="overlay" id="ovAcc" onclick="if(event.target===this)cerrar('ovAcc')"><div class="modal" style="max-width:600px">
+    <button class="modal-close" onclick="cerrar('ovAcc')">✕</button>
+    <div class="modal-title" id="accTit">Acción de <span>mejora</span></div>
+    <form onsubmit="guardarAccion(event)">
+      <input type="hidden" id="cId">
+      <div class="grid">
+        <div class="full"><label>Profesional</label><select id="cProf"></select></div>
+        <div class="full"><label>Hallazgo (qué se debe mejorar)</label><input id="cHallazgo" required></div>
+        <div class="full"><label>Acción de mejora</label><textarea id="cAccion" required></textarea></div>
+        <div><label>Fecha límite</label><input type="date" id="cLimite" required></div>
+        <div><label>Estado</label><select id="cEstado"><option value="pendiente">Pendiente</option><option value="curso">En curso</option><option value="cumplida">Cumplida</option></select></div>
+        <div class="full"><label>Seguimiento y evidencia</label><textarea id="cSeg" placeholder="Ej: asistió a la capacitación el 10/02; la próxima auditoría lo verifica"></textarea></div>
+      </div>
+      <div class="footer"><button type="button" class="btn rojo accion" id="cBorrar" onclick="borrarAccion()">Eliminar</button><span style="flex:1"></span><button type="button" class="btn sec" onclick="cerrar('ovAcc')">Cancelar</button><button class="btn accion">Guardar</button></div>
+    </form>
+  </div></div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+/* ════════ AUDITORÍA CLÍNICA Y GERENCIA EN SALUD (IPS) ════════
+   Datos (compartidos en la nube, módulo de la clínica):
+     'audc_profesionales' = [ { id, nombre, rol, especialidad, registro, correo, estado, ghId } ]
+     'audc_auditorias'    = [ { id, profId, tipo, fecha, caso, respuestas: { critId: 1 | 0.5 | 0 | 'na' }, puntaje, obs, por, creado } ]
+     'audc_acciones'      = [ { id, profId, audId, hallazgo, accion, limite, estado, seguimiento, creado } ]
+   Conexión con Gestión Humana:
+     • Lee el personal ('gh_empleados') para traer a los profesionales de salud.
+     • Muestra en la ficha sus ausencias ('gh_ausencias') y sus permisos e incapacidades (tabla "solicitudes").
+     • Cada auditoría queda como novedad en la hoja de vida ('gh_novedades', tipo 'auditoria').
+   Marco: Sistema Obligatorio de Garantía de Calidad (Decreto 1011 de 2006, compilado en el Decreto 780 de 2016),
+   habilitación (Resolución 3100 de 2019), historia clínica (Resolución 1995 de 1999) y PAMEC. */
+const K_PROF = 'audc_profesionales', K_AUD = 'audc_auditorias', K_ACC = 'audc_acciones';
+const URL_SB = 'https://wqgzgauhwlneozeoiflt.supabase.co', CLAVE_PUBLICA = 'sb_publishable_wUuqTGnHEIaE4y1ukLFmKQ_Ic-3uIpu';
+const PUEDE = typeof window.puedeEditar === 'function' ? window.puedeEditar('audclin') : true;
+if (!PUEDE) document.body.classList.add('solo-lectura');
+
+const ROLES = { odontologo: 'Odontólogo(a) general', especialista: 'Odontólogo(a) especialista', higienista: 'Higienista oral', auxiliar: 'Auxiliar en salud oral' };
+const ESPECIALIDADES = { ortodoncia: 'Ortodoncia', endodoncia: 'Endodoncia', periodoncia: 'Periodoncia', rehabilitacion: 'Rehabilitación oral', cirugia: 'Cirugía oral y maxilofacial', odontopediatria: 'Odontopediatría', implantologia: 'Implantología oral', estetica: 'Odontología estética', patologia: 'Patología oral', radiologia: 'Radiología oral' };
+const PROFESIONALES_DE = ['odontologo', 'especialista', 'higienista'];   // quienes atienden y registran historia clínica
+
+// Criterios: [id, texto, norma o referencia, a quién aplica]
+const TIPOS = {
+  historia: { nombre: 'Historia clínica', roles: PROFESIONALES_DE, criterios: [
+    ['hc1', 'Identificación completa del paciente', 'Res. 1995/1999'],
+    ['hc2', 'Motivo de consulta y enfermedad actual', 'Res. 1995/1999'],
+    ['hc3', 'Antecedentes médicos y odontológicos (alergias, medicamentos, enfermedades)', 'Res. 1995/1999'],
+    ['hc4', 'Examen extraoral e intraoral (estomatológico) registrado', 'Res. 1995/1999'],
+    ['hc5', 'Odontograma inicial completo y actualizado', 'Res. 1995/1999'],
+    ['hc6', 'Diagnóstico con código CIE-10', 'Res. 1995/1999'],
+    ['hc7', 'Plan de tratamiento registrado y aceptado por el paciente', 'Res. 1995/1999'],
+    ['hc8', 'Consentimiento informado firmado para el procedimiento', 'Res. 1995/1999 · Ley 23/1981'],
+    ['hc9', 'Evolución de cada cita (fecha, procedimiento, materiales, anestesia)', 'Res. 1995/1999'],
+    ['hc10', 'Ayudas diagnósticas (radiografías) registradas e interpretadas', 'Res. 1995/1999'],
+    ['hc11', 'Registro legible, sin enmendaduras, con firma y registro del profesional', 'Res. 1995/1999'],
+    ['hc12', 'Indicaciones y recomendaciones dadas al paciente', 'Res. 1995/1999'],
+    ['hc13', 'Remisiones e interconsultas registradas cuando aplican', 'Res. 1995/1999']] },
+  guias: { nombre: 'Adherencia a guías y protocolos clínicos', roles: ['odontologo', 'especialista', 'higienista', 'auxiliar'], criterios: [
+    ['gp1', 'Sigue el protocolo o guía de práctica clínica de la IPS para el procedimiento', 'Res. 3100/2019 · procesos prioritarios', ['odontologo', 'especialista', 'higienista']],
+    ['gp2', 'Técnica y dosis de anestesia registradas', 'Protocolo IPS', ['odontologo', 'especialista']],
+    ['gp3', 'Radiografía pre y posoperatoria cuando el procedimiento lo requiere', 'Protocolo IPS', ['odontologo', 'especialista']],
+    ['gp4', 'Formulación pertinente y registrada (antibióticos y analgésicos)', 'Protocolo IPS', ['odontologo', 'especialista']],
+    ['gp5', 'Orden al laboratorio completa (color, fotos, especificaciones)', 'Protocolo IPS', ['odontologo', 'especialista']],
+    // Higienista oral
+    ['hi1', 'Índice de placa (O\'Leary) registrado al inicio y en controles', 'Protocolo de promoción y prevención', ['higienista']],
+    ['hi2', 'Educación en higiene oral al paciente y registro de la técnica enseñada', 'Res. 3280/2018 (RIAS)', ['higienista']],
+    ['hi3', 'Aplicación de flúor y sellantes según el riesgo', 'Res. 3280/2018 (RIAS)', ['higienista']],
+    ['hi4', 'Detartraje y profilaxis registrados por cuadrante', 'Protocolo IPS', ['higienista']],
+    // Auxiliar
+    ['au1', 'Prepara la unidad, el instrumental y los insumos antes de cada paciente', 'Protocolo IPS', ['auxiliar']],
+    ['au2', 'Asiste a cuatro manos y anticipa los pasos del procedimiento', 'Protocolo IPS', ['auxiliar']],
+    ['au3', 'Esterilización con registro de ciclos e indicadores (físico, químico y biológico)', 'Res. 3100/2019 · Manual de esterilización', ['auxiliar']],
+    ['au4', 'Control de inventario y fechas de vencimiento de insumos clínicos', 'Res. 3100/2019 · dotación', ['auxiliar']],
+    ['au5', 'Apoya el diligenciamiento de consentimientos y la atención al paciente', 'Protocolo IPS', ['auxiliar']]] },
+  bioseguridad: { nombre: 'Bioseguridad', roles: ['odontologo', 'especialista', 'higienista', 'auxiliar'], criterios: [
+    ['bs1', 'Higiene de manos en los cinco momentos', 'OMS · Res. 3100/2019'],
+    ['bs2', 'Uso completo de elementos de protección (gorro, tapabocas, gafas o careta, guantes, bata)', 'Manual de bioseguridad'],
+    ['bs3', 'Limpieza y desinfección de la unidad entre pacientes', 'Manual de bioseguridad'],
+    ['bs4', 'Instrumental estéril, empacado y con indicador (trazabilidad)', 'Res. 3100/2019'],
+    ['bs5', 'Barreras de protección desechables', 'Manual de bioseguridad'],
+    ['bs6', 'Separación correcta de residuos según el plan de gestión de residuos (PGIRASA)', 'Decreto 780/2016 · Res. 591/2024'],
+    ['bs7', 'Cortopunzantes en guardián, sin reencapuchar', 'Manual de bioseguridad'],
+    ['bs8', 'Esquema de vacunación al día (hepatitis B, tétanos)', 'SG-SST · Decreto 1072/2015']] },
+  seguridad: { nombre: 'Seguridad del paciente', roles: ['odontologo', 'especialista', 'higienista', 'auxiliar'], criterios: [
+    ['sp1', 'Verifica la identidad del paciente con dos identificadores', 'Política de seguridad del paciente'],
+    ['sp2', 'Pregunta y registra alergias antes de cada procedimiento', 'Política de seguridad del paciente'],
+    ['sp3', 'Lista de chequeo de procedimiento seguro en cirugías', 'Política de seguridad del paciente'],
+    ['sp4', 'Reporta incidentes y eventos adversos', 'Política de seguridad del paciente'],
+    ['sp5', 'Prevención de caídas y acompañamiento de pacientes vulnerables', 'Política de seguridad del paciente'],
+    ['sp6', 'Manejo seguro de medicamentos y anestésicos (fecha de vencimiento, rotulado)', 'Política de seguridad del paciente']] },
+  humanizacion: { nombre: 'Humanización y experiencia del paciente', roles: ['odontologo', 'especialista', 'higienista', 'auxiliar'], criterios: [
+    ['hu1', 'Trato amable, respetuoso y explicación en lenguaje claro', 'Política de humanización'],
+    ['hu2', 'Puntualidad en la atención', 'Indicadores de calidad (oportunidad)'],
+    ['hu3', 'Respeta la privacidad y la confidencialidad del paciente', 'Ley 1581/2012'],
+    ['hu4', 'Encuesta de satisfacción del paciente igual o mayor a 90 %', 'Indicadores de calidad (satisfacción)'],
+    ['hu5', 'Sin quejas o reclamos (PQRS) atribuibles en el período', 'Sistema de información al usuario']] },
+  especialidad: { nombre: 'Criterios de la especialidad', roles: ['especialista'], criterios: [] }
+};
+// Criterios propios de cada especialidad
+const CRIT_ESP = {
+  ortodoncia: [['or1', 'Registros iniciales completos (modelos o escaneo, fotos y radiografías con cefalometría)'], ['or2', 'Controles periódicos registrados con la activación realizada'], ['or3', 'Plan de retención o contención definido y explicado'], ['or4', 'Consentimiento con riesgos (reabsorción, recidiva) firmado']],
+  endodoncia: [['en1', 'Aislamiento absoluto con dique de goma'], ['en2', 'Conductometría radiográfica registrada'], ['en3', 'Radiografía final de obturación'], ['en4', 'Diagnóstico pulpar y periapical registrado']],
+  periodoncia: [['pe1', 'Periodontograma completo (profundidad, inserción, sangrado, movilidad)'], ['pe2', 'Control de placa e instrucción de higiene'], ['pe3', 'Fase de mantenimiento programada'], ['pe4', 'Reevaluación posterior a la fase higiénica']],
+  rehabilitacion: [['re1', 'Registro de color y fotografías'], ['re2', 'Prueba en boca antes de la cementación'], ['re3', 'Ajuste oclusal registrado'], ['re4', 'Orden al laboratorio completa y control de calidad del trabajo recibido']],
+  cirugia: [['ci1', 'Valoración preoperatoria y signos vitales'], ['ci2', 'Lista de chequeo de cirugía segura'], ['ci3', 'Indicaciones posoperatorias escritas entregadas'], ['ci4', 'Control posoperatorio registrado']],
+  odontopediatria: [['op1', 'Consentimiento firmado por el acudiente'], ['op2', 'Técnica de manejo de conducta registrada'], ['op3', 'Riesgo de caries valorado y flúor o sellantes según riesgo'], ['op4', 'Educación al acudiente registrada']],
+  implantologia: [['im1', 'Planeación con tomografía'], ['im2', 'Trazabilidad del implante (marca, referencia y lote)'], ['im3', 'Protocolo quirúrgico y de asepsia completo'], ['im4', 'Controles de oseointegración registrados']],
+  estetica: [['es1', 'Diseño de sonrisa (DSD o mock-up) aprobado por el paciente'], ['es2', 'Fotografías antes y después con autorización de uso'], ['es3', 'Análisis facial y dentolabial registrado'], ['es4', 'Expectativas del paciente y alternativas registradas en el consentimiento']],
+  patologia: [['pa1', 'Descripción de la lesión (tamaño, color, localización, evolución)'], ['pa2', 'Toma de biopsia y remisión cuando aplica'], ['pa3', 'Seguimiento del resultado registrado']],
+  radiologia: [['ra1', 'Protección radiológica al paciente (chaleco plomado)'], ['ra2', 'Informe radiológico completo'], ['ra3', 'Calidad de la imagen y repeticiones registradas']]
+};
+// Formación sugerida por rol (para el plan de desarrollo)
+const FORMACION = {
+  odontologo: ['Auditoría y diligenciamiento de historia clínica (Res. 1995/1999)', 'Comunicación y presentación de planes de tratamiento', 'Actualización en estética (macro, mini y micro estética; DSD)', 'Seguridad del paciente y reporte de eventos adversos'],
+  especialista: ['Actualización en su especialidad (congresos y cursos con certificado)', 'Guías de práctica clínica de la especialidad', 'Comunicación con el odontólogo remitente y con el laboratorio', 'Seguridad del paciente en procedimientos de su especialidad'],
+  higienista: ['Promoción y prevención en salud oral (Resolución 3280/2018, RIAS)', 'Técnicas de educación en higiene oral', 'Bioseguridad y control de infecciones', 'Registro de índices y actividades en la historia clínica'],
+  auxiliar: ['Esterilización y trazabilidad del instrumental', 'Odontología a cuatro manos', 'Bioseguridad y manejo de residuos (PGIRASA)', 'Atención al paciente y apoyo administrativo']
+};
+
+const $ = id => document.getElementById(id);
+const leer = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+const escribir = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const hoy = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Bogota' });
+const fechaTxt = f => f ? new Date(f + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+const nuevoId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('ver'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('ver'), 3200); }
+function cerrar(id) { $(id).classList.remove('open'); }
+function quien() { try { const uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario'); const u = (JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).find(x => x.id === uid); return u ? u.nombre : 'Auditor'; } catch (e) { return 'Auditor'; } }
+
+const profesionales = () => leer(K_PROF, []) || [];
+const auditorias = () => leer(K_AUD, []) || [];
+const acciones = () => leer(K_ACC, []) || [];
+const nombreRol = p => p ? (p.rol === 'especialista' && p.especialidad ? 'Especialista en ' + (ESPECIALIDADES[p.especialidad] || p.especialidad) : ROLES[p.rol] || p.rol) : '';
+function semaforo(v) {
+  if (v == null) return ['s-sin', 'Sin auditar'];
+  if (v >= 90) return ['s-exc', 'Excelente']; if (v >= 80) return ['s-bue', 'Bueno']; if (v >= 70) return ['s-ace', 'Aceptable']; return ['s-cri', 'Crítico'];
+}
+const chip = v => { const s = semaforo(v); return `<span class="sem ${s[0]}">${v == null ? '' : Math.round(v) + ' % · '}${s[1]}</span>`; };
+const estadoAcc = a => a.estado !== 'cumplida' && a.limite && a.limite < hoy() ? 'vencida' : a.estado;
+const EST_ACC = { pendiente: 'Pendiente', curso: 'En curso', cumplida: 'Cumplida', vencida: 'Vencida' };
+function promedio(profId, n) {
+  const l = auditorias().filter(a => a.profId === profId).sort((a, b) => a.fecha < b.fecha ? 1 : -1).slice(0, n || 6);
+  return l.length ? l.reduce((s, a) => s + a.puntaje, 0) / l.length : null;
+}
+
+/* ── Conexión con Gestión Humana ── */
+const CARGOS_SALUD = [[/higienist/, 'higienista'], [/auxiliar/, 'auxiliar'], [/especialist|ortodon|endodon|periodon|rehabilit|cirujan|cirug|odontopediat|implant/, 'especialista'], [/odont/, 'odontologo']];
+function rolDeCargo(c) { const n = norm(c); for (const [re, r] of CARGOS_SALUD) if (re.test(n)) return r; return null; }
+function espDeCargo(c) { const n = norm(c); return Object.keys(ESPECIALIDADES).find(k => n.includes(k.slice(0, 6))) || ''; }
+function empleadosGH() { return (leer('gh_empleados', []) || []).filter(e => e && (e.espacio || 'ips') === 'ips' && e.estado !== 'retirado'); }
+function traerDeGH(silencioso) {
+  const P = profesionales(); let n = 0;
+  empleadosGH().forEach(e => {
+    const rol = rolDeCargo(e.cargo); if (!rol) return;
+    const ya = P.find(p => p.ghId === e.id || (e.correo && p.correo && p.correo.toLowerCase() === String(e.correo).toLowerCase()) || norm(p.nombre) === norm(e.nombre));
+    if (ya) { if (!ya.ghId) ya.ghId = e.id; if (!ya.correo && e.correo) ya.correo = e.correo; return; }
+    P.push({ id: nuevoId('p'), nombre: e.nombre, rol, especialidad: rol === 'especialista' ? espDeCargo(e.cargo) : '', registro: '', correo: e.correo || '', estado: 'activo', ghId: e.id }); n++;
+  });
+  escribir(K_PROF, P);
+  if (!silencioso) toast(n ? `Se trajeron ${n} profesional${n > 1 ? 'es' : ''} de salud desde Gestión Humana` : (empleadosGH().length ? 'No hay profesionales de salud nuevos en Gestión Humana' : 'No hay personal de la clínica en Gestión Humana (o no tiene permiso para verlo)'));
+  render();
+}
+function empGH(p) { const E = leer('gh_empleados', []) || []; return E.find(e => e.id === p.ghId) || E.find(e => p.correo && e.correo && String(e.correo).toLowerCase() === p.correo.toLowerCase()); }
+function novedadGH(p, a) {
+  const e = empGH(p); if (!e) return false;
+  try {
+    const N = leer('gh_novedades', []) || [], s = semaforo(a.puntaje)[1], nAcc = acciones().filter(x => x.audId === a.id).length;
+    N.push({ id: 'n' + Date.now().toString(36), empId: e.id, tipo: 'auditoria', fecha: a.fecha, cant: 0, valor: 0, det: `${TIPOS[a.tipo].nombre}: ${Math.round(a.puntaje)} % (${s})${nAcc ? ' · ' + nAcc + ' acción' + (nAcc > 1 ? 'es' : '') + ' de mejora' : ''}`, audId: a.id });
+    escribir('gh_novedades', N); return true;
+  } catch (err) { return false; }
+}
+// Permisos e incapacidades (tabla "solicitudes"; Supabase solo deja ver todas a Gestión Humana y al dueño)
+function solicitudesDe(p) {
+  if (!p.correo || !window.Nube || !Nube.sesion) return Promise.resolve(null);
+  return new Promise(ok => Nube.renovarSiHaceFalta(() => {
+    const s = Nube.sesion(); if (!s || !s.access_token) { ok(null); return; }
+    fetch(URL_SB + '/rest/v1/solicitudes?select=tipo,desde,hasta,cantidad,unidad,estado,fisica_entregada&order=desde.desc&limit=20&email=eq.' + encodeURIComponent(p.correo.toLowerCase()), { headers: { apikey: CLAVE_PUBLICA, Authorization: 'Bearer ' + s.access_token } })
+      .then(r => r.ok ? r.json() : null).then(ok, () => ok(null));
+  }));
+}
+
+/* ── Vistas ── */
+let vistaActual = 'tablero';
+function vista(v) {
+  vistaActual = v;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.v === v));
+  ['tablero', 'profesionales', 'auditorias', 'planes'].forEach(k => $('v-' + k).style.display = k === v ? '' : 'none');
+  render();
+}
+function render() {
+  const venc = acciones().filter(a => estadoAcc(a) === 'vencida').length;
+  $('nVenc').textContent = venc; $('nVenc').style.display = venc ? '' : 'none';
+  ({ tablero: pintarTablero, profesionales: pintarProfesionales, auditorias: pintarAuditorias, planes: pintarPlanes })[vistaActual]();
+}
+
+function pintarTablero() {
+  const P = profesionales().filter(p => p.estado !== 'inactivo'), A = auditorias(), C = acciones();
+  const anio = hoy().slice(0, 4), mes = hoy().slice(0, 7);
+  const delAnio = A.filter(a => a.fecha.slice(0, 4) === anio), prom = delAnio.length ? delAnio.reduce((s, a) => s + a.puntaje, 0) / delAnio.length : null;
+  const abiertas = C.filter(a => a.estado !== 'cumplida').length, venc = C.filter(a => estadoAcc(a) === 'vencida').length;
+  const cumpl = C.length ? Math.round(C.filter(a => a.estado === 'cumplida').length / C.length * 100) : null;
+  const sinAud = P.filter(p => !A.some(a => a.profId === p.id && a.fecha.slice(0, 4) === anio)).length;
+  let h = `<div class="kpis">
+    <div class="kpi"><div class="l">Calificación promedio ${anio}</div><div class="v">${prom == null ? '—' : Math.round(prom) + ' %'}</div><div class="s">${prom == null ? 'sin auditorías' : semaforo(prom)[1]}</div></div>
+    <div class="kpi"><div class="l">Auditorías</div><div class="v">${A.filter(a => a.fecha.slice(0, 7) === mes).length}</div><div class="s">este mes · ${delAnio.length} en el año</div></div>
+    <div class="kpi"><div class="l">Acciones de mejora abiertas</div><div class="v">${abiertas}</div><div class="s">${venc ? '<b style="color:#a5372b">' + venc + ' vencida' + (venc > 1 ? 's' : '') + '</b>' : 'ninguna vencida'}</div></div>
+    <div class="kpi"><div class="l">Cumplimiento del plan</div><div class="v">${cumpl == null ? '—' : cumpl + ' %'}</div><div class="s">acciones cumplidas</div></div>
+    <div class="kpi"><div class="l">Profesionales</div><div class="v">${P.length}</div><div class="s">${sinAud ? sinAud + ' sin auditar en ' + anio : 'todos auditados en ' + anio}</div></div>
+  </div>`;
+  if (!P.length) h += `<div class="aviso">👋 Empiece trayendo a los profesionales de salud desde Gestión Humana o agregándolos a mano en la pestaña <b>Profesionales</b>. Luego haga la primera auditoría con <b>＋ Nueva auditoría</b>.</div>`;
+  h += `<div class="panel"><h3>Calificación por profesional</h3><div class="ph">Promedio de sus últimas 6 auditorías. Toque un profesional para ver su ficha, su historial, sus permisos e incapacidades y su plan de mejoramiento. Semáforo: 90 % o más excelente · 80–89 bueno · 70–79 aceptable · menos de 70 crítico.</div>
+    ${P.length ? `<table><thead><tr><th>Profesional</th><th>Rol</th><th>Última auditoría</th><th>Calificación</th><th class="num">Acciones abiertas</th></tr></thead><tbody>${P.map(p => {
+      const ult = A.filter(a => a.profId === p.id).sort((a, b) => a.fecha < b.fecha ? 1 : -1)[0], ab = C.filter(c => c.profId === p.id && c.estado !== 'cumplida'), v = ab.filter(c => estadoAcc(c) === 'vencida').length;
+      return `<tr class="clic" onclick="verFicha('${p.id}')"><td><b>${esc(p.nombre)}</b></td><td>${esc(nombreRol(p))}</td><td>${ult ? fechaTxt(ult.fecha) + '<div class="t-peq">' + TIPOS[ult.tipo].nombre + '</div>' : '—'}</td><td>${chip(promedio(p.id))}</td><td class="num">${ab.length}${v ? ' <span class="est e-vencida">' + v + ' vencida' + (v > 1 ? 's' : '') + '</span>' : ''}</td></tr>`;
+    }).join('')}</tbody></table>` : '<div class="vacio">Aún no hay profesionales.</div>'}</div>`;
+  // Resumen por tipo de auditoría
+  const porTipo = Object.keys(TIPOS).map(t => { const l = delAnio.filter(a => a.tipo === t); return [t, l.length, l.length ? l.reduce((s, a) => s + a.puntaje, 0) / l.length : null]; }).filter(x => x[1]);
+  if (porTipo.length) h += `<div class="panel"><h3>Resultados por tipo de auditoría (${anio})</h3><table><thead><tr><th>Tipo</th><th class="num">Auditorías</th><th>Promedio</th></tr></thead><tbody>${porTipo.map(([t, n, p]) => `<tr><td>${TIPOS[t].nombre}</td><td class="num">${n}</td><td>${chip(p)}</td></tr>`).join('')}</tbody></table></div>`;
+  $('v-tablero').innerHTML = h;
+}
+
+function pintarProfesionales() {
+  const P = profesionales(), A = auditorias();
+  $('v-profesionales').innerHTML = `<div class="panel"><div class="top"><div><h3>Profesionales de salud</h3><div class="ph">Odontólogos generales, especialistas, higienistas orales y auxiliares. Se pueden traer del personal de la clínica registrado en Gestión Humana (según su cargo).</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec accion" onclick="traerDeGH()">🔗 Traer de Gestión Humana</button><button class="btn accion" onclick="abrirProf()">＋ Agregar profesional</button></div></div>
+    ${P.length ? `<table><thead><tr><th>Nombre</th><th>Rol</th><th>Registro</th><th>Gestión Humana</th><th class="num">Auditorías</th><th>Calificación</th><th></th></tr></thead><tbody>${P.map(p => `<tr class="clic" onclick="verFicha('${p.id}')">
+      <td><b>${esc(p.nombre)}</b>${p.estado === 'inactivo' ? ' <span class="sem s-sin">inactivo</span>' : ''}<div class="t-peq">${esc(p.correo) || 'sin correo'}</div></td><td>${esc(nombreRol(p))}</td><td>${esc(p.registro) || '—'}</td>
+      <td>${empGH(p) ? '🔗 conectado' : '<span class="t-peq">no encontrado</span>'}</td><td class="num">${A.filter(a => a.profId === p.id).length}</td><td>${chip(promedio(p.id))}</td>
+      <td class="num" onclick="event.stopPropagation()"><button class="btn sec peq accion" onclick="abrirProf('${p.id}')">✎</button></td></tr>`).join('')}</tbody></table>` : '<div class="vacio">Aún no hay profesionales. Tráigalos de Gestión Humana o agréguelos.</div>'}</div>`;
+}
+
+function pintarAuditorias() {
+  const P = profesionales(), A = auditorias().slice().sort((a, b) => a.fecha < b.fecha ? 1 : -1);
+  const fp = ($('fAudProf') || {}).value || '', ft = ($('fAudTipo') || {}).value || '';
+  const l = A.filter(a => (!fp || a.profId === fp) && (!ft || a.tipo === ft));
+  $('v-auditorias').innerHTML = `<div class="panel"><h3>Auditorías realizadas</h3><div class="ph">Cada auditoría califica criterios con Cumple, Cumple parcialmente o No cumple. Los criterios que no se cumplen generan acciones del plan de mejoramiento.</div>
+    <div class="filtros"><select id="fAudProf" onchange="pintarAuditorias()"><option value="">Todos los profesionales</option>${P.map(p => `<option value="${p.id}"${p.id === fp ? ' selected' : ''}>${esc(p.nombre)}</option>`).join('')}</select>
+    <select id="fAudTipo" onchange="pintarAuditorias()"><option value="">Todos los tipos</option>${Object.keys(TIPOS).map(t => `<option value="${t}"${t === ft ? ' selected' : ''}>${TIPOS[t].nombre}</option>`).join('')}</select></div>
+    ${l.length ? `<table><thead><tr><th>Fecha</th><th>Profesional</th><th>Tipo</th><th>Caso</th><th>Calificación</th><th>Auditó</th></tr></thead><tbody>${l.map(a => { const p = P.find(x => x.id === a.profId);
+      return `<tr class="clic" onclick="verAuditoria('${a.id}')"><td>${fechaTxt(a.fecha)}</td><td><b>${esc(p ? p.nombre : '—')}</b><div class="t-peq">${esc(nombreRol(p))}</div></td><td>${TIPOS[a.tipo].nombre}</td><td>${esc(a.caso) || '—'}</td><td>${chip(a.puntaje)}</td><td>${esc(a.por)}</td></tr>`; }).join('')}</tbody></table>` : '<div class="vacio">No hay auditorías con ese filtro.</div>'}</div>`;
+}
+
+function pintarPlanes() {
+  const P = profesionales(), C = acciones();
+  const fp = ($('fAccProf') || {}).value || '', fe = ($('fAccEst') || {}).value || 'abiertas';
+  const l = C.filter(a => (!fp || a.profId === fp) && (fe === 'todas' || (fe === 'abiertas' ? a.estado !== 'cumplida' : estadoAcc(a) === fe))).sort((a, b) => (a.limite || '') < (b.limite || '') ? -1 : 1);
+  $('v-planes').innerHTML = `<div class="panel"><div class="top"><div><h3>Planes de mejoramiento</h3><div class="ph">Acciones para cerrar las brechas encontradas en las auditorías (ciclo PHVA del PAMEC). Se verifican en la siguiente auditoría.</div></div><button class="btn accion" onclick="abrirAccion()">＋ Agregar acción</button></div>
+    <div class="filtros"><select id="fAccProf" onchange="pintarPlanes()"><option value="">Todos los profesionales</option>${P.map(p => `<option value="${p.id}"${p.id === fp ? ' selected' : ''}>${esc(p.nombre)}</option>`).join('')}</select>
+    <select id="fAccEst" onchange="pintarPlanes()">${[['abiertas', 'Abiertas'], ['vencida', 'Vencidas'], ['pendiente', 'Pendientes'], ['curso', 'En curso'], ['cumplida', 'Cumplidas'], ['todas', 'Todas']].map(o => `<option value="${o[0]}"${o[0] === fe ? ' selected' : ''}>${o[1]}</option>`).join('')}</select></div>
+    ${l.length ? `<table><thead><tr><th>Profesional</th><th>Hallazgo</th><th>Acción</th><th>Fecha límite</th><th>Estado</th></tr></thead><tbody>${l.map(a => { const p = P.find(x => x.id === a.profId), e = estadoAcc(a);
+      return `<tr class="clic" onclick="abrirAccion('${a.id}')"><td><b>${esc(p ? p.nombre : '—')}</b></td><td>${esc(a.hallazgo)}</td><td>${esc(a.accion)}${a.seguimiento ? '<div class="t-peq">📌 ' + esc(a.seguimiento) + '</div>' : ''}</td><td>${fechaTxt(a.limite)}</td><td><span class="est e-${e}">${EST_ACC[e]}</span></td></tr>`; }).join('')}</tbody></table>` : '<div class="vacio">No hay acciones con ese filtro.</div>'}</div>`;
+}
+
+/* ── Profesionales ── */
+function pintarEsp() { $('grpEsp').style.display = $('pRol').value === 'especialista' ? '' : 'none'; }
+function abrirProf(id) {
+  const p = profesionales().find(x => x.id === id) || { rol: 'odontologo', estado: 'activo' };
+  $('profTit').innerHTML = id ? 'Editar <span>profesional</span>' : 'Nuevo <span>profesional</span>';
+  $('pRol').innerHTML = Object.keys(ROLES).map(k => `<option value="${k}">${ROLES[k]}</option>`).join('');
+  $('pEsp').innerHTML = Object.keys(ESPECIALIDADES).map(k => `<option value="${k}">${ESPECIALIDADES[k]}</option>`).join('');
+  $('pId').value = id || ''; $('pNombre').value = p.nombre || ''; $('pRol').value = p.rol; $('pEsp').value = p.especialidad || 'ortodoncia';
+  $('pReg').value = p.registro || ''; $('pCorreo').value = p.correo || ''; $('pEstado').value = p.estado || 'activo';
+  pintarEsp(); $('ovProf').classList.add('open');
+}
+function guardarProf(ev) {
+  ev.preventDefault();
+  const P = profesionales(), id = $('pId').value, d = { nombre: $('pNombre').value.trim(), rol: $('pRol').value, especialidad: $('pRol').value === 'especialista' ? $('pEsp').value : '', registro: $('pReg').value.trim(), correo: $('pCorreo').value.trim().toLowerCase(), estado: $('pEstado').value };
+  if (id) Object.assign(P.find(x => x.id === id), d); else { const e = (leer('gh_empleados', []) || []).find(x => norm(x.nombre) === norm(d.nombre)); P.push(Object.assign({ id: nuevoId('p'), ghId: e ? e.id : '' }, d)); }
+  escribir(K_PROF, P); cerrar('ovProf'); toast('Profesional guardado'); render();
+}
+
+/* ── Auditoría ── */
+let audEditando = null;
+function criteriosDe(tipo, p) {
+  if (!p) return [];
+  if (tipo === 'especialidad') return (CRIT_ESP[p.especialidad] || []).map(c => [c[0], c[1], 'Guía de ' + (ESPECIALIDADES[p.especialidad] || 'la especialidad')]);
+  return TIPOS[tipo].criterios.filter(c => !c[3] || c[3].includes(p.rol));
+}
+function nuevaAuditoria(profId) {
+  const P = profesionales().filter(p => p.estado !== 'inactivo');
+  if (!P.length) { toast('Primero agregue o traiga a los profesionales de salud'); vista('profesionales'); return; }
+  audEditando = null;
+  $('audTit').innerHTML = 'Nueva <span>auditoría</span>';
+  $('aProf').innerHTML = P.map(p => `<option value="${p.id}">${esc(p.nombre)} · ${esc(nombreRol(p))}</option>`).join('');
+  if (profId) $('aProf').value = profId;
+  $('aFecha').value = hoy(); $('aCaso').value = ''; $('aObs').value = '';
+  [$('aProf'), $('aTipo'), $('aFecha'), $('aCaso'), $('aObs')].forEach(e => e.disabled = false); $('aGuardar').style.display = '';
+  pintarTipos(); pintarCriterios(); $('ovAud').classList.add('open');
+}
+function pintarTipos() {
+  const p = profesionales().find(x => x.id === $('aProf').value), ant = $('aTipo').value;
+  const tipos = Object.keys(TIPOS).filter(t => p && TIPOS[t].roles.includes(p.rol) && (t !== 'especialidad' || CRIT_ESP[p.especialidad]));
+  $('aTipo').innerHTML = tipos.map(t => `<option value="${t}">${t === 'especialidad' && p ? 'Criterios de ' + ESPECIALIDADES[p.especialidad] : TIPOS[t].nombre}</option>`).join('');
+  if (tipos.includes(ant)) $('aTipo').value = ant;
+}
+function pintarCriterios(resp, bloq) {
+  if (!resp) pintarTipos();
+  const p = profesionales().find(x => x.id === $('aProf').value), tipo = $('aTipo').value, cr = criteriosDe(tipo, p), R = resp || {};
+  $('aCritTit').textContent = 'Criterios · ' + (TIPOS[tipo] ? TIPOS[tipo].nombre : '') + ' (' + cr.length + ')';
+  const opc = (id, v, l) => `<label class="${R[id] === undefined ? '' : (String(R[id]) === String(v) ? 'on-' + String(v).replace('.', '') : '')}"><input type="radio" name="c_${id}" value="${v}" ${String(R[id]) === String(v) ? 'checked' : ''} ${bloq ? 'disabled' : ''} onchange="marcar(this)"><span>${l}</span></label>`;
+  $('aCrit').innerHTML = cr.map(c => `<div class="crit"><div>${esc(c[1])}<div class="norma">${esc(c[2] || '')}</div></div><div class="opc" data-id="${c[0]}">${opc(c[0], 1, '✓ Cumple')}${opc(c[0], 0.5, '◐ Parcial')}${opc(c[0], 0, '✕ No cumple')}${opc(c[0], 'na', 'N/A')}</div></div>`).join('') || '<div class="vacio">No hay criterios para este tipo y rol.</div>';
+  calcularPuntaje();
+}
+function marcar(inp) {
+  inp.closest('.opc').querySelectorAll('label').forEach(l => l.className = '');
+  inp.closest('label').className = 'on-' + inp.value.replace('.', '');
+  calcularPuntaje();
+}
+function respuestas() { const R = {}; document.querySelectorAll('#aCrit .opc').forEach(o => { const c = o.querySelector('input:checked'); if (c) R[o.dataset.id] = c.value === 'na' ? 'na' : Number(c.value); }); return R; }
+function puntajeDe(R) { const v = Object.values(R).filter(x => x !== 'na'); return v.length ? v.reduce((s, x) => s + x, 0) / v.length * 100 : null; }
+function calcularPuntaje() { const p = puntajeDe(respuestas()); $('aPuntaje').textContent = p == null ? '—' : Math.round(p) + ' %'; $('aSem').innerHTML = p == null ? '' : chip(p); }
+function guardarAuditoria() {
+  const p = profesionales().find(x => x.id === $('aProf').value), tipo = $('aTipo').value, cr = criteriosDe(tipo, p), R = respuestas();
+  if (Object.keys(R).length < cr.length) { toast(`Falta calificar ${cr.length - Object.keys(R).length} criterio(s)`); return; }
+  const puntaje = puntajeDe(R); if (puntaje == null) { toast('Todos los criterios quedaron como "No aplica"'); return; }
+  const a = { id: nuevoId('a'), profId: p.id, tipo, fecha: $('aFecha').value || hoy(), caso: $('aCaso').value.trim(), respuestas: R, puntaje, obs: $('aObs').value.trim(), por: quien(), creado: new Date().toISOString() };
+  const A = auditorias(); A.push(a); escribir(K_AUD, A);
+  // Plan de mejoramiento: una acción por cada criterio que no se cumple o se cumple parcialmente
+  const brechas = cr.filter(c => R[c[0]] === 0 || R[c[0]] === 0.5);
+  let n = 0;
+  if (brechas.length && confirm(`Hay ${brechas.length} criterio(s) por mejorar. ¿Crear las acciones del plan de mejoramiento para ${p.nombre}?`)) {
+    const C = acciones(), lim = new Date(a.fecha + 'T12:00:00'); lim.setDate(lim.getDate() + 30);
+    brechas.forEach(c => { C.push({ id: nuevoId('c'), profId: p.id, audId: a.id, hallazgo: c[1] + (R[c[0]] === 0.5 ? ' (cumple parcialmente)' : ' (no cumple)'), accion: 'Reinducción y capacitación en: ' + c[1].toLowerCase() + '. Se verifica en la próxima auditoría de ' + TIPOS[tipo].nombre.toLowerCase() + '.', limite: lim.toISOString().slice(0, 10), estado: 'pendiente', seguimiento: '', creado: new Date().toISOString() }); n++; });
+    escribir(K_ACC, C);
+  }
+  const enGH = novedadGH(p, a);
+  if (window.Nube && Nube.subirYa) Nube.subirYa();
+  cerrar('ovAud');
+  if (window.Animo && puntaje >= 90) Animo.celebrar({ emoji: '🩺', titulo: '¡Excelente resultado!', sub: p.nombre + ' · ' + Math.round(puntaje) + ' %' });
+  toast(`Auditoría guardada: ${Math.round(puntaje)} %${n ? ' · ' + n + ' acciones de mejora' : ''}${enGH ? ' · anotada en Gestión Humana' : ''}`);
+  render();
+}
+function verAuditoria(id) {
+  const a = auditorias().find(x => x.id === id); if (!a) return;
+  const P = profesionales(), p = P.find(x => x.id === a.profId);
+  $('audTit').innerHTML = TIPOS[a.tipo].nombre + ' · <span>' + Math.round(a.puntaje) + ' %</span>';
+  $('aProf').innerHTML = p ? `<option value="${p.id}">${esc(p.nombre)} · ${esc(nombreRol(p))}</option>` : '<option>—</option>';
+  $('aTipo').innerHTML = `<option value="${a.tipo}">${TIPOS[a.tipo].nombre}</option>`;
+  $('aFecha').value = a.fecha; $('aCaso').value = a.caso || ''; $('aObs').value = (a.obs || '') + (a.por ? '\n— Auditó: ' + a.por : '');
+  [$('aProf'), $('aTipo'), $('aFecha'), $('aCaso'), $('aObs')].forEach(e => e.disabled = true); $('aGuardar').style.display = 'none';
+  pintarCriterios(a.respuestas, true); $('ovAud').classList.add('open');
+}
+
+/* ── Ficha del profesional (con Gestión Humana) ── */
+function verFicha(id) {
+  const p = profesionales().find(x => x.id === id); if (!p) return;
+  const A = auditorias().filter(a => a.profId === id).sort((a, b) => a.fecha < b.fecha ? -1 : 1), C = acciones().filter(a => a.profId === id), e = empGH(p);
+  const aus = e ? (leer('gh_ausencias', []) || []).filter(x => x.empId === e.id).sort((a, b) => a.desde < b.desde ? 1 : -1).slice(0, 8) : [];
+  const ini = p.nombre.split(' ').map(x => x[0]).slice(0, 2).join('').toUpperCase();
+  const ult = A.slice(-8);
+  let h = `<div class="ficha-cab"><div class="avatar-g">${esc(ini)}</div><div><div class="modal-title" style="margin:0">${esc(p.nombre)}</div><div class="t-peq">${esc(nombreRol(p))}${p.registro ? ' · Registro ' + esc(p.registro) : ''}${e ? ' · 🔗 Gestión Humana: ' + esc(e.cargo || '') : ''}</div></div>
+    <div style="margin-left:auto;display:flex;gap:8px;align-items:center">${chip(promedio(id))}<button class="btn peq accion" onclick="cerrar('ovFicha');nuevaAuditoria('${id}')">＋ Auditar</button></div></div>`;
+  h += `<div class="m-sec">Historial de calificaciones</div>` + (ult.length ? `<div class="barras">${ult.map(a => `<div style="height:${Math.max(4, a.puntaje * 0.9)}px" title="${TIPOS[a.tipo].nombre} · ${fechaTxt(a.fecha)}"><span>${Math.round(a.puntaje)}</span></div>`).join('')}</div><div class="t-peq">Últimas ${ult.length} auditorías, de la más antigua a la más reciente</div>
+    <div class="lista-m" style="margin-top:8px">${A.slice().reverse().slice(0, 6).map(a => `<div style="cursor:pointer" onclick="cerrar('ovFicha');verAuditoria('${a.id}')">${fechaTxt(a.fecha)} · ${TIPOS[a.tipo].nombre} · ${chip(a.puntaje)}</div>`).join('')}</div>` : '<div class="vacio">Todavía no tiene auditorías.</div>');
+  const ab = C.filter(c => c.estado !== 'cumplida');
+  h += `<div class="m-sec">Plan de mejoramiento (${ab.length} abierta${ab.length !== 1 ? 's' : ''} de ${C.length})</div>` + (C.length ? `<div class="lista-m">${C.sort((a, b) => a.estado === 'cumplida' ? 1 : -1).map(c => { const s = estadoAcc(c); return `<div style="cursor:pointer" onclick="cerrar('ovFicha');abrirAccion('${c.id}')"><span class="est e-${s}">${EST_ACC[s]}</span> ${esc(c.hallazgo)} · <span class="t-peq">límite ${fechaTxt(c.limite)}</span></div>`; }).join('')}</div>` : '<div class="vacio">Sin acciones de mejora.</div>');
+  h += `<div class="m-sec">Formación sugerida para su rol</div><div class="lista-m">${(FORMACION[p.rol] || []).map(f => `<div>🎓 ${esc(f)}</div>`).join('')}</div>`;
+  h += `<div class="m-sec">Gestión Humana: ausencias</div>` + (!e ? '<div class="t-peq">No está conectado con Gestión Humana. Registre al profesional allá con el mismo nombre o correo.</div>' : aus.length ? `<div class="lista-m">${aus.map(x => `<div>${fechaTxt(x.desde)} al ${fechaTxt(x.hasta)} · ${esc(x.tipo)} · ${x.dias} día(s)${x.notas ? ' · ' + esc(x.notas) : ''}</div>`).join('')}</div>` : '<div class="t-peq">Sin ausencias registradas.</div>');
+  h += `<div class="m-sec">Permisos e incapacidades</div><div id="fichaSolic" class="t-peq">${p.correo ? 'Cargando…' : 'Agregue el correo del profesional (el de su usuario) para ver sus solicitudes.'}</div>`;
+  $('fichaCuerpo').innerHTML = h; $('ovFicha').classList.add('open');
+  if (p.correo) solicitudesDe(p).then(l => {
+    const el = $('fichaSolic'); if (!el) return;
+    if (l === null) { el.textContent = 'Solo Gestión Humana y el administrador principal pueden ver los permisos e incapacidades.'; return; }
+    const T = { permiso: '🙋 Permiso', incapacidad: '🤒 Incapacidad', vacaciones: '🏖️ Vacaciones', calamidad: '⚠️ Calamidad', luto: '🕊️ Luto', otro: '📌 Otro' };
+    el.className = 'lista-m';
+    el.innerHTML = l.length ? l.map(s => `<div>${T[s.tipo] || s.tipo} · ${fechaTxt(s.desde)}${s.hasta !== s.desde ? ' al ' + fechaTxt(s.hasta) : ''} · ${s.cantidad} ${s.unidad === 'horas' ? 'h' : 'día(s)'} · <b>${s.estado}</b>${s.tipo === 'incapacidad' ? (s.fisica_entregada ? ' · física recibida' : ' · <span style="color:#a5372b">física pendiente</span>') : ''}</div>`).join('') : '<div>Sin solicitudes.</div>';
+  });
+}
+
+/* ── Acciones de mejora ── */
+function abrirAccion(id) {
+  const c = acciones().find(x => x.id === id) || { estado: 'pendiente' }, P = profesionales();
+  $('accTit').innerHTML = id ? 'Acción de <span>mejora</span>' : 'Nueva acción de <span>mejora</span>';
+  $('cProf').innerHTML = P.map(p => `<option value="${p.id}">${esc(p.nombre)}</option>`).join('');
+  $('cId').value = id || ''; if (c.profId) $('cProf').value = c.profId;
+  $('cHallazgo').value = c.hallazgo || ''; $('cAccion').value = c.accion || ''; $('cEstado').value = c.estado; $('cSeg').value = c.seguimiento || '';
+  if (!c.limite) { const d = new Date(); d.setDate(d.getDate() + 30); c.limite = d.toISOString().slice(0, 10); }
+  $('cLimite').value = c.limite; $('cBorrar').style.display = id ? '' : 'none';
+  $('ovAcc').querySelectorAll('input,select,textarea').forEach(e => e.disabled = !PUEDE);
+  $('ovAcc').classList.add('open');
+}
+function guardarAccion(ev) {
+  ev.preventDefault(); if (!PUEDE) return;
+  const C = acciones(), id = $('cId').value, d = { profId: $('cProf').value, hallazgo: $('cHallazgo').value.trim(), accion: $('cAccion').value.trim(), limite: $('cLimite').value, estado: $('cEstado').value, seguimiento: $('cSeg').value.trim() };
+  if (id) { const c = C.find(x => x.id === id); if (d.estado === 'cumplida' && c.estado !== 'cumplida') d.cumplida = hoy(); Object.assign(c, d); }
+  else C.push(Object.assign({ id: nuevoId('c'), creado: new Date().toISOString() }, d));
+  escribir(K_ACC, C); cerrar('ovAcc'); toast(d.estado === 'cumplida' ? '✅ Acción cumplida' : 'Acción guardada'); render();
+}
+function borrarAccion() {
+  if (!confirm('¿Eliminar esta acción de mejora?')) return;
+  escribir(K_ACC, acciones().filter(x => x.id !== $('cId').value)); cerrar('ovAcc'); render();
+}
+
+/* ── Excel ── */
+function descargar() {
+  if (!window.Descargas) { toast('No se pudo preparar el archivo'); return; }
+  const P = profesionales(), nom = id => (P.find(p => p.id === id) || {}).nombre || '';
+  Descargas.excel('Auditoría clínica ' + hoy(), [
+    { nombre: 'Profesionales', columnas: ['Nombre', 'Rol', 'Registro', 'Correo', 'Estado', 'Auditorías', 'Calificación (promedio %)', 'Semáforo', 'Acciones abiertas'],
+      filas: P.map(p => { const v = promedio(p.id); return [p.nombre, nombreRol(p), p.registro || '', p.correo || '', p.estado, auditorias().filter(a => a.profId === p.id).length, v == null ? '' : Math.round(v), semaforo(v)[1], acciones().filter(c => c.profId === p.id && c.estado !== 'cumplida').length]; }) },
+    { nombre: 'Auditorías', columnas: ['Fecha', 'Profesional', 'Tipo', 'Caso', 'Calificación %', 'Semáforo', 'Observaciones', 'Auditó'],
+      filas: auditorias().map(a => [a.fecha, nom(a.profId), TIPOS[a.tipo].nombre, a.caso || '', Math.round(a.puntaje), semaforo(a.puntaje)[1], a.obs || '', a.por || '']) },
+    { nombre: 'Plan de mejoramiento', columnas: ['Profesional', 'Hallazgo', 'Acción', 'Fecha límite', 'Estado', 'Seguimiento'],
+      filas: acciones().map(c => [nom(c.profId), c.hallazgo, c.accion, c.limite, EST_ACC[estadoAcc(c)], c.seguimiento || '']) }
+  ]);
+}
+
+/* ── Inicio ── */
+if (!profesionales().length && empleadosGH().length) traerDeGH(true);
+render();
+window.addEventListener('storage', e => { if (e.key && /^(audc_|gh_)/.test(e.key)) render(); });
+</script>
+<script src="sidebar.js?v=44"></script>
+<script src="animo.js?v=17"></script>
+</body>
+</html>

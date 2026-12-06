@@ -335,4 +335,14 @@ RETENCIONES (Contabilidad)
 - ReteIVA: 15 % del IVA, solo si la empresa es agente retenedor de IVA. ReteICA: solo si el proveedor opera en Bogotá, con la tarifa por mil de su actividad.
 - Bases mínimas en UVT: si la base no las alcanza, no hay retención. Los parámetros (UVT de cada año, si la empresa es agente retenedor, tabla de tarifas) se cambian en "⚙ Parámetros de retención"; los valores por defecto son del Decreto 572 de 2025 y la UVT 2026 ($52.374) y el contador debe verificarlos.
 - La pestaña "🧾 Retenciones" suma lo retenido del período por concepto, para la declaración de retención en la fuente (Formulario 350) y la de ICA de Bogotá; también sale en "Descargar Excel". En Facturación, cada factura liquidada muestra el valor a pagar neto de retenciones.
+
+
+AUDITORÍA CLÍNICA Y GERENCIA EN SALUD (Clínica → 🩺 Auditoría clínica)
+- Califica a los profesionales de salud: odontólogos generales, especialistas (ortodoncia, endodoncia, periodoncia, rehabilitación oral, cirugía, odontopediatría, implantología, estética, patología, radiología), higienistas orales y auxiliares en salud oral.
+- Pestaña "Profesionales": "🔗 Traer de Gestión Humana" toma al personal de la clínica según su cargo; también se agregan a mano. Conviene poner el correo de su usuario para ver sus permisos e incapacidades.
+- "＋ Nueva auditoría": se escoge el profesional y el tipo (Historia clínica según Res. 1995/1999; Adherencia a guías y protocolos; Bioseguridad; Seguridad del paciente; Humanización; Criterios de la especialidad). Cada criterio: Cumple, Parcial, No cumple o N/A. La calificación es el % de cumplimiento; semáforo: 90 % o más excelente, 80–89 bueno, 70–79 aceptable, menos de 70 crítico.
+- Al guardar, los criterios no cumplidos o parciales se vuelven acciones del plan de mejoramiento (límite a 30 días), y la auditoría queda anotada como novedad "🩺 Auditoría clínica" en la hoja de vida del empleado en Gestión Humana.
+- "Planes de mejoramiento": acciones con estado pendiente, en curso, cumplida o vencida, y su seguimiento (ciclo PHVA del PAMEC).
+- La ficha de cada profesional muestra su historial de calificaciones, su plan, la formación sugerida para su rol, sus ausencias de Gestión Humana y sus permisos e incapacidades.
+- Permisos: el administrador de la clínica y el rol "Auditor(a) clínico" lo editan (Ajustes → Usuarios).
 `;
