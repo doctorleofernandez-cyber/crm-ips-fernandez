@@ -31,7 +31,7 @@
     <div id="mias"></div>
     <div class="card" id="dar" style="display:none"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start"><div><h3 id="darT">Lo que he enviado</h3><div class="ph" id="darP">Observaciones a cualquier compañero, con temporizador y aviso por correo.</div></div><button class="btn" id="darB" onclick="Directrices.nueva()">＋ Nueva observación</button></div><div id="todas"></div></div>
   </div>
-<script src="directrices.js?v=1"></script>
+<script src="directrices.js?v=2"></script>
 <script>
   function yo() { try { const uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario'); return (JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).find(x => x.id === uid) || {}; } catch (e) { return {}; } }
   function volver() { if (!document.referrer || !/\.html/.test(document.referrer)) (window.top || window).location.href = 'inicio.html'; else history.back(); }

@@ -73,11 +73,36 @@
     if (modo === 'todas') h += '<div class="dz-acc">' + (d.estado !== 'cumplida' ? '<button class="dz-b" onclick="Directrices.plazo(\'' + d.id + '\')">⏱ Cambiar plazo</button><button class="dz-b" onclick="Directrices.cerrar(\'' + d.id + '\')">✔ Dar por cumplida</button>' : '') + '<button class="dz-b r" onclick="Directrices.borrar(\'' + d.id + '\')">Eliminar</button></div>';
     return h + '</div>';
   }
+  /* Eficiencia por persona (solo CEO, gerente y dueño): qué tanto cumplen a tiempo y qué tan rápido responden */
+  function horas(ms) { var h = ms / 36e5; return h < 1 ? Math.max(1, Math.round(h * 60)) + ' min' : h < 48 ? (Math.round(h * 10) / 10) + ' h' : (Math.round(h / 24 * 10) / 10) + ' días'; }
+  function eficiencia() {
+    var P = {}, ahora = Date.now();
+    cacheTodas.forEach(function (d) {
+      var k = String(d.para_email || '').toLowerCase(); if (!k) return;
+      var p = P[k] || (P[k] = { nombre: d.para_nombre || d.para_email, n: 0, cumplidas: 0, aTiempo: 0, tarde: 0, vencAb: 0, abiertas: 0, tCum: [], tResp: [] });
+      p.n++;
+      var lim = new Date(d.limite).getTime(), cre = new Date(d.creado).getTime();
+      if (d.estado === 'cumplida') { p.cumplidas++; var c = d.cumplido ? new Date(d.cumplido).getTime() : ahora; if (c <= lim) p.aTiempo++; else p.tarde++; if (d.cumplido) p.tCum.push(c - cre); }
+      else { p.abiertas++; if (lim < ahora) p.vencAb++; }
+      if (d.respondido) p.tResp.push(new Date(d.respondido).getTime() - cre);
+    });
+    var L = Object.keys(P).map(function (k) { var p = P[k], base = p.aTiempo + p.tarde + p.vencAb; p.pct = base ? Math.round(p.aTiempo / base * 100) : null; return p; })
+      .sort(function (a, b) { return (a.pct == null ? 101 : a.pct) - (b.pct == null ? 101 : b.pct); });
+    if (!L.length) return '';
+    var prom = function (v) { return v.length ? horas(v.reduce(function (x, y) { return x + y; }, 0) / v.length) : '—'; };
+    var col = function (p) { return p == null ? '#8a867c' : p >= 85 ? '#2f7a2a' : p >= 60 ? '#9a6b0c' : '#a5372b'; };
+    var sem = function (p) { return p == null ? '⚪' : p >= 85 ? '🟢' : p >= 60 ? '🟡' : '🔴'; };
+    return '<div style="border:1px solid rgba(180,154,98,.25);border-radius:14px;background:#fffdf7;padding:14px;margin-bottom:14px"><div style="font-weight:700;font-size:14.5px;color:#6b5428">📊 Eficiencia de respuesta por persona</div>' +
+      '<div style="font-size:12px;color:#8a867c;margin:3px 0 10px">«A tiempo» = cumplidas antes del límite sobre todas las que ya debían estar listas. Primero aparecen las personas que más se atrasan.</div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px"><thead><tr style="color:#9a8a68;text-align:left">' +
+      ['Persona', 'Recibidas', 'Cumplidas', 'A tiempo', 'Vencidas sin cumplir', 'Responde en', 'Cumple en'].map(function (h) { return '<th style="padding:6px 8px;border-bottom:1px solid rgba(180,154,98,.25);font-weight:600">' + h + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      L.map(function (p) { return '<tr><td style="padding:7px 8px;border-bottom:1px solid rgba(180,154,98,.12)"><b>' + esc(p.nombre) + '</b></td><td style="padding:7px 8px;border-bottom:1px solid rgba(180,154,98,.12)">' + p.n + '</td><td style="padding:7px 8px;border-bottom:1px solid rgba(180,154,98,.12)">' + p.cumplidas + '</td><td style="padding:7px 8px;border-bottom:1px solid rgba(180,154,98,.12);font-weight:700;color:' + col(p.pct) + '">' + sem(p.pct) + ' ' + (p.pct == null ? 'sin datos aún' : p.pct + '%') + '</td><td style="padding:7px 8px;border-bottom:1px solid rgba(180,154,98,.12);' + (p.vencAb ? 'color:#a5372b;font-weight:700' : '') + '">' + p.vencAb + '</td><td style="padding:7px 8px;border-bottom:1px solid rgba(180,154,98,.12)">' + prom(p.tResp) + '</td><td style="padding:7px 8px;border-bottom:1px solid rgba(180,154,98,.12)">' + prom(p.tCum) + '</td></tr>'; }).join('') +
+      '</tbody></table></div></div>';
+  }
   function pintarTodas() {
     if (!contTodas) return;
     var L = cacheTodas.filter(function (d) { var venc = d.estado !== 'cumplida' && new Date(d.limite) < new Date(); return filtro === 'todas' ? true : filtro === 'vencidas' ? venc : filtro === 'cumplidas' ? d.estado === 'cumplida' : d.estado !== 'cumplida'; });
     var n = function (f) { return cacheTodas.filter(f).length; };
-    contTodas.innerHTML = '<div class="dz-fil">' + [['abiertas', 'Abiertas (' + n(function (d) { return d.estado !== 'cumplida'; }) + ')'], ['vencidas', 'Vencidas (' + n(function (d) { return d.estado !== 'cumplida' && new Date(d.limite) < new Date(); }) + ')'], ['cumplidas', 'Cumplidas'], ['todas', 'Todas']].map(function (f) { return '<button class="' + (filtro === f[0] ? 'on' : '') + '" onclick="Directrices.filtrar(\'' + f[0] + '\')">' + f[1] + '</button>'; }).join('') + '</div>' +
+    contTodas.innerHTML = (!soloYo && puedeDirigir() ? eficiencia() : '') + '<div class="dz-fil">' + [['abiertas', 'Abiertas (' + n(function (d) { return d.estado !== 'cumplida'; }) + ')'], ['vencidas', 'Vencidas (' + n(function (d) { return d.estado !== 'cumplida' && new Date(d.limite) < new Date(); }) + ')'], ['cumplidas', 'Cumplidas'], ['todas', 'Todas']].map(function (f) { return '<button class="' + (filtro === f[0] ? 'on' : '') + '" onclick="Directrices.filtrar(\'' + f[0] + '\')">' + f[1] + '</button>'; }).join('') + '</div>' +
       (L.length ? L.map(function (d) { return tarjeta(d, 'todas'); }).join('') : '<div style="color:#8a867c;font-size:13.5px;padding:18px;text-align:center">No hay nada en esta lista.</div>');
   }
   var soloYo = false;
