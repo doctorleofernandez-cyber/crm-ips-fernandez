@@ -81,8 +81,10 @@
     '#leoia-panel .hablar-grande span{font:600 10px Inter,Arial,sans-serif}',
     '#leoia-panel .pie{font-size:10px;color:#a5a094;text-align:center;padding:0 10px 7px;background:#fff}',
     '@media (max-width:520px){#leoia-panel{right:8px;left:8px;width:auto;max-width:none;bottom:84px;height:calc(100vh - 110px)}#leoia-boton{right:12px;bottom:12px}}'
+    ,'body.leoia-menu #leoia-boton{bottom:66px}body.leoia-menu #leoia-panel{bottom:128px;max-height:calc(100vh - 150px)}'
   ].join('');
   document.head.appendChild(css);
+  if (!document.getElementById('marco') && /(^|\/)inicio\.html$/.test(location.pathname)) document.body.classList.add('leoia-menu');   // encima del botón «🎨 Fondo»
 
   /* ── Botón y panel ── */
   var boton = document.createElement('button');
