@@ -70,11 +70,28 @@ const encendido = (a: Ajustes, m: string) => a.modulos?.[m] !== false;
 const LIMITE_DATOS = 600_000; // caracteres de datos que se le pasan a Claude
 
 const VOZ = "es-CO-GonzaloNeural";
+// Voz natural: ElevenLabs (voz clonada del Dr. Leo o la que él escoja) y, si no está, Azure.
 async function voz(texto: string): Promise<Response> {
-  const llave = Deno.env.get("AZURE_SPEECH_KEY"), region = Deno.env.get("AZURE_SPEECH_REGION");
-  if (!llave || !region) return responder({ error: "sin_voz" }, 501);
   const limpio = texto.replace(/[*#_`|>]/g, " ").replace(/\s+/g, " ").trim().slice(0, 2500);
   if (!limpio) return responder({ error: "texto" }, 400);
+  const xi = Deno.env.get("ELEVENLABS_API_KEY"), idVoz = Deno.env.get("ELEVENLABS_VOICE_ID");
+  if (xi && idVoz) {
+    const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(idVoz)}?output_format=mp3_44100_128`, {
+      method: "POST",
+      headers: { "xi-api-key": xi, "Content-Type": "application/json", Accept: "audio/mpeg" },
+      body: JSON.stringify({
+        text: limpio,
+        model_id: Deno.env.get("ELEVENLABS_MODEL") ?? "eleven_multilingual_v2",
+        language_code: "es",
+        voice_settings: { stability: 0.45, similarity_boost: 0.8, style: 0.15, use_speaker_boost: true },
+      }),
+    });
+    if (r.ok) return new Response(r.body, { headers: { ...CORS, "Content-Type": "audio/mpeg" } });
+    console.error("elevenlabs", r.status, await r.text());
+    return responder({ error: r.status === 401 ? "voz_llave" : r.status === 429 || r.status === 402 ? "voz_saldo" : "voz" }, 502);
+  }
+  const llave = Deno.env.get("AZURE_SPEECH_KEY"), region = Deno.env.get("AZURE_SPEECH_REGION");
+  if (!llave || !region) return responder({ error: "sin_voz" }, 501);
   const esc = limpio.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const ssml = `<speak version="1.0" xml:lang="es-CO"><voice name="${VOZ}"><prosody rate="+4%">${esc}</prosody></voice></speak>`;
   const r = await fetch(`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`, {
