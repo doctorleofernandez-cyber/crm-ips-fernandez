@@ -74,6 +74,13 @@
     '#leoia-boton .chispa{position:absolute;top:4px;right:6px;font-size:15px}',
     '#leoia-boton .etiqueta{position:absolute;right:72px;white-space:nowrap;background:#fff;color:#8a7444;font:600 13px Inter,Arial,sans-serif;padding:7px 12px;border-radius:20px;box-shadow:0 4px 14px rgba(0,0,0,.12);opacity:0;pointer-events:none;transition:opacity .2s}',
     '#leoia-boton:hover .etiqueta,#leoia-boton.saluda .etiqueta{opacity:1}',
+    /* Estrellitas que salen del círculo y un brillo que late: invitan a hablar */
+    '#leoia-boton{overflow:visible;animation:leoia-late 2.8s ease-in-out infinite}',
+    '@keyframes leoia-late{0%,100%{box-shadow:0 6px 18px rgba(138,116,68,.35),0 0 0 0 rgba(212,176,106,.45)}50%{box-shadow:0 6px 18px rgba(138,116,68,.35),0 0 0 10px rgba(212,176,106,0)}}',
+    '#leoia-boton .estrella{position:absolute;left:50%;top:50%;font-size:14px;color:#c99a3c;pointer-events:none;opacity:0;text-shadow:0 0 6px rgba(239,212,154,.9);animation:leoia-estrella 3s ease-out infinite}',
+    '@keyframes leoia-estrella{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}15%{opacity:1}100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.1) rotate(160deg);opacity:0}}',
+    '#leoia-boton.abierto-ya .estrella{display:none}#leoia-boton.abierto-ya{animation:none}',
+    '@media (prefers-reduced-motion:reduce){#leoia-boton,#leoia-boton .estrella{animation:none}#leoia-boton .estrella{display:none}}',
     '#leoia-panel{position:fixed;right:18px;bottom:80px;z-index:2147483000;width:290px;max-width:calc(100vw - 32px);height:390px;max-height:calc(100vh - 110px);',
     'background:#fff;border-radius:22px;box-shadow:0 18px 50px rgba(60,48,20,.28);display:none;flex-direction:column;overflow:hidden;font:13.5px/1.45 Inter,Arial,sans-serif;color:#2b2a26}',
     '#leoia-panel.abierto{display:flex}',
@@ -113,7 +120,8 @@
   /* ── Botón y panel ── */
   var boton = document.createElement('button');
   boton.id = 'leoia-boton'; boton.type = 'button'; boton.setAttribute('aria-label', 'Abrir Leo IA');
-  boton.innerHTML = '<img src="assets/logo-correo.png" alt=""><span class="chispa">✨</span><span class="etiqueta">Pregúntele a Leo IA</span>';
+  boton.innerHTML = '<img src="assets/logo-correo.png" alt=""><span class="chispa">✨</span>' + [['-30px','-38px','0s'],['30px','-36px','.6s'],['-42px','-6px','1.2s'],['8px','-48px','1.8s'],['40px','-12px','2.4s'],['-14px','-46px','.9s']].map(function (e) {
+    return '<span class="estrella" style="--x:' + e[0] + ';--y:' + e[1] + ';animation-delay:' + e[2] + '">✦</span>'; }).join('') + '<span class="etiqueta">Pregúntele a Leo IA</span>';
   var panel = document.createElement('div');
   panel.id = 'leoia-panel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Leo IA');
   panel.innerHTML =
@@ -300,5 +308,7 @@
   pedirEstado();
   window.addEventListener('leoia-ajustes', pedirEstado);
 
+  // Mientras el cuadro está abierto, las estrellitas descansan
+  new MutationObserver(function () { boton.classList.toggle('abierto-ya', panel.classList.contains('abierto')); }).observe(panel, { attributes: true, attributeFilter: ['class'] });
   window.LeoIA = { abrir: function () { if (modulo) { panel.classList.add('abierto'); pintar(); } } };
 })();
