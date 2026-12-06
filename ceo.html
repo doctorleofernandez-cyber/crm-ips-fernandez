@@ -111,6 +111,27 @@
     .em-ambas { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 18px; padding: 14px 18px; background: #fff; border: 1px solid rgba(180,154,98,0.22); border-radius: 16px; }
     .em-ambas span { font-weight: 700; color: #6b5428; font-size: 13.5px; margin-right: 6px; }
     .em-ambas a { padding: 8px 14px; border-radius: 20px; background: #f6efdf; color: #6b5428; text-decoration: none; font-size: 13px; font-weight: 600; } .em-ambas a:hover { background: #ecdcb6; }
+    .pn-filtros { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+    .pn-seg { display: inline-flex; background: #fff; border: 1px solid rgba(180,154,98,0.3); border-radius: 22px; padding: 3px; }
+    .pn-seg button { border: 0; background: transparent; padding: 7px 14px; border-radius: 18px; font: 600 12.5px Inter, sans-serif; color: #6b5a2e; cursor: pointer; }
+    .pn-seg button.on { background: linear-gradient(135deg,#d9b96f,#b49a62); color: #fff; }
+    .pn-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .pn-kpi { background: #fff; border: 1px solid rgba(180,154,98,0.2); border-radius: 16px; padding: 14px 16px; }
+    .pn-kpi .l { font-size: 10.5px; text-transform: uppercase; letter-spacing: .8px; color: #9a8a68; font-weight: 700; }
+    .pn-kpi .v { font-family: 'Playfair Display', serif; font-size: 25px; margin: 5px 0 2px; color: #2b2a26; } .pn-kpi .s { font-size: 11.5px; color: #8a867c; }
+    .pn-kpi .s b.up { color: #2f7a2a; } .pn-kpi .s b.down { color: #a5372b; }
+    .pn-dos { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; }
+    @media (max-width: 980px) { .pn-dos { grid-template-columns: 1fr; } }
+    .pn-ley { display: flex; gap: 14px; font-size: 12px; color: #6b675e; margin: 2px 0 8px; } .pn-ley i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+    .pn-graf { position: relative; } .pn-graf svg { width: 100%; height: 230px; display: block; }
+    .pn-graf rect.hit { fill: transparent; cursor: pointer; } .pn-graf rect.hit:hover { fill: rgba(180,154,98,0.08); }
+    .pn-tip { position: absolute; pointer-events: none; background: #fff; border: 1px solid rgba(180,154,98,0.35); border-radius: 10px; padding: 8px 11px; font-size: 12px; box-shadow: 0 8px 20px rgba(60,45,20,0.15); display: none; white-space: nowrap; z-index: 5; }
+    .pn-area { display: flex; align-items: center; gap: 11px; padding: 10px 6px; border-bottom: 1px solid rgba(180,154,98,0.12); text-decoration: none; color: #2b2a26; border-radius: 10px; }
+    .pn-area:hover { background: #fbf5e6; } .pn-area .ic { font-size: 18px; width: 26px; text-align: center; } .pn-area .n { flex: 1; font-weight: 600; font-size: 13.5px; }
+    .pn-est { font-size: 11.5px; font-weight: 700; border-radius: 10px; padding: 3px 9px; white-space: nowrap; }
+    .pn-est.ok { background: #e3f3e1; color: #2f7a2a; } .pn-est.warn { background: #fff1d6; color: #9a6b0c; } .pn-est.bad { background: #f6e1de; color: #a5372b; }
+    .pn-al { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(180,154,98,0.12); font-size: 13px; } .pn-al .t-peq { margin-top: 2px; }
+    details.pn-tabla summary { cursor: pointer; font-size: 12px; color: #8a7444; margin-top: 8px; } details.pn-tabla table { margin-top: 8px; }
   </style>
 <link rel="stylesheet" href="sidebar.css?v=7" />
 </head>
@@ -164,13 +185,15 @@
       </div>
     </div>
     <div class="tabs">
-      <button class="tab on" data-v="empresas" onclick="vista('empresas')">🏢 Empresas</button>
+      <button class="tab on" data-v="panel" onclick="vista('panel')">📈 Panel</button>
+      <button class="tab" data-v="empresas" onclick="vista('empresas')">🏢 Empresas</button>
       <button class="tab" data-v="resumen" onclick="vista('resumen')">🏛️ Resumen</button>
       <button class="tab" data-v="dir" onclick="vista('dir')">🧭 Directrices al gerente <span class="n" id="nDir" style="display:none"></span></button>
       <button class="tab" data-v="aprob" onclick="vista('aprob')">✅ Aprobaciones <span class="n" id="nAp" style="display:none"></span></button>
       <button class="tab" data-v="equipo" onclick="vista('equipo')">👥 Equipo y permisos</button>
     </div>
-    <section id="v-empresas"><div class="em-wrap"><div class="em-card ips"><div class="em-cab"><span class="em-logo">🏥</span><div><div class="em-nom">IPS Fernández O&amp;M</div><div class="em-sub">Odontología y Medicina</div></div></div><div class="em-mods"><a class="em-mod" href="auditoria-clinica.html?m=ger"><span class="em-ic">🏥</span><span><b>Gerencia clínica</b><small>Calidad y estándares</small></span><span class="em-fl">›</span></a><a class="em-mod" href="auditoria-clinica.html"><span class="em-ic">🩺</span><span><b>Auditoría clínica</b><small>Calificación de profesionales</small></span><span class="em-fl">›</span></a><a class="em-mod" href="metas.html"><span class="em-ic">🎯</span><span><b>Metas</b><small>Objetivos y bonos</small></span><span class="em-fl">›</span></a><a class="em-mod" href="facturacion.html?esp=ips"><span class="em-ic">🧾</span><span><b>Facturación</b><small>Compras, ventas y cartera</small></span><span class="em-fl">›</span></a><a class="em-mod" href="marketing.html"><span class="em-ic">📣</span><span><b>Marketing</b><small>Contenido y campañas</small></span><span class="em-fl">›</span></a><a class="em-mod" href="gestion-humana.html?esp=ips"><span class="em-ic">🧑‍💼</span><span><b>Gestión Humana</b><small>Personal y documentos</small></span><span class="em-fl">›</span></a></div><a class="em-aj" href="ajustes.html">⚙️ Ajustes de la clínica ›</a></div><div class="em-card lab"><div class="em-cab"><span class="em-logo">🦷</span><div><div class="em-nom">Laboratorio Fernández</div><div class="em-sub">Leo Fernández NU SAS</div></div></div><div class="em-mods"><a class="em-mod" href="laboratorio.html"><span class="em-ic">🦷</span><span><b>Panel del laboratorio</b><small>Trabajos y entregas</small></span><span class="em-fl">›</span></a><a class="em-mod" href="inventario-lab.html"><span class="em-ic">📦</span><span><b>Inventario</b><small>Materiales y stock</small></span><span class="em-fl">›</span></a><a class="em-mod" href="equipos-lab.html"><span class="em-ic">🔧</span><span><b>Equipos</b><small>Mantenimiento</small></span><span class="em-fl">›</span></a><a class="em-mod" href="facturacion.html?esp=lab"><span class="em-ic">🧾</span><span><b>Facturación</b><small>Compras, ventas y cartera</small></span><span class="em-fl">›</span></a><a class="em-mod" href="marketing.html?esp=lab"><span class="em-ic">📣</span><span><b>Marketing</b><small>Contenido y campañas</small></span><span class="em-fl">›</span></a><a class="em-mod" href="gestion-humana.html?esp=lab"><span class="em-ic">🧑‍💼</span><span><b>Gestión Humana</b><small>Personal y documentos</small></span><span class="em-fl">›</span></a></div><a class="em-aj" href="ajustes.html?esp=lab">⚙️ Ajustes del laboratorio ›</a></div></div><div class="em-ambas"><span>📒 Las dos empresas</span><a href="contabilidad.html">📒 Contabilidad ›</a><a href="reglamento.html">📘 Reglamento interno ›</a></div></section>
+    <section id="v-panel"></section>
+    <section id="v-empresas" style="display:none"><div class="em-wrap"><div class="em-card ips"><div class="em-cab"><span class="em-logo">🏥</span><div><div class="em-nom">IPS Fernández O&amp;M</div><div class="em-sub">Odontología y Medicina</div></div></div><div class="em-mods"><a class="em-mod" href="auditoria-clinica.html?m=ger"><span class="em-ic">🏥</span><span><b>Gerencia clínica</b><small>Calidad y estándares</small></span><span class="em-fl">›</span></a><a class="em-mod" href="auditoria-clinica.html"><span class="em-ic">🩺</span><span><b>Auditoría clínica</b><small>Calificación de profesionales</small></span><span class="em-fl">›</span></a><a class="em-mod" href="metas.html"><span class="em-ic">🎯</span><span><b>Metas</b><small>Objetivos y bonos</small></span><span class="em-fl">›</span></a><a class="em-mod" href="facturacion.html?esp=ips"><span class="em-ic">🧾</span><span><b>Facturación</b><small>Compras, ventas y cartera</small></span><span class="em-fl">›</span></a><a class="em-mod" href="marketing.html"><span class="em-ic">📣</span><span><b>Marketing</b><small>Contenido y campañas</small></span><span class="em-fl">›</span></a><a class="em-mod" href="gestion-humana.html?esp=ips"><span class="em-ic">🧑‍💼</span><span><b>Gestión Humana</b><small>Personal y documentos</small></span><span class="em-fl">›</span></a></div><a class="em-aj" href="ajustes.html">⚙️ Ajustes de la clínica ›</a></div><div class="em-card lab"><div class="em-cab"><span class="em-logo">🦷</span><div><div class="em-nom">Laboratorio Fernández</div><div class="em-sub">Leo Fernández NU SAS</div></div></div><div class="em-mods"><a class="em-mod" href="laboratorio.html"><span class="em-ic">🦷</span><span><b>Panel del laboratorio</b><small>Trabajos y entregas</small></span><span class="em-fl">›</span></a><a class="em-mod" href="inventario-lab.html"><span class="em-ic">📦</span><span><b>Inventario</b><small>Materiales y stock</small></span><span class="em-fl">›</span></a><a class="em-mod" href="equipos-lab.html"><span class="em-ic">🔧</span><span><b>Equipos</b><small>Mantenimiento</small></span><span class="em-fl">›</span></a><a class="em-mod" href="facturacion.html?esp=lab"><span class="em-ic">🧾</span><span><b>Facturación</b><small>Compras, ventas y cartera</small></span><span class="em-fl">›</span></a><a class="em-mod" href="marketing.html?esp=lab"><span class="em-ic">📣</span><span><b>Marketing</b><small>Contenido y campañas</small></span><span class="em-fl">›</span></a><a class="em-mod" href="gestion-humana.html?esp=lab"><span class="em-ic">🧑‍💼</span><span><b>Gestión Humana</b><small>Personal y documentos</small></span><span class="em-fl">›</span></a></div><a class="em-aj" href="ajustes.html?esp=lab">⚙️ Ajustes del laboratorio ›</a></div></div><div class="em-ambas"><span>📒 Las dos empresas</span><a href="contabilidad.html">📒 Contabilidad ›</a><a href="reglamento.html">📘 Reglamento interno ›</a></div></section>
     <section id="v-resumen" style="display:none"></section>
     <section id="v-dir" style="display:none"></section>
     <section id="v-aprob" style="display:none"></section>
@@ -275,15 +298,93 @@ function pintarEquipo() {
   $('v-equipo').innerHTML = `<div class="panel"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h3>👥 Equipo y permisos</h3><div class="ph">Todas las personas con acceso al sistema, en orden de jerarquía. Para crear usuarios, cambiar roles o permisos, entre a Usuarios y permisos.</div></div><a class="btn" style="text-decoration:none" href="ajustes.html">⚙️ Usuarios y permisos</a></div>
     ${U.length ? `<table><thead><tr><th>Persona</th><th>Rol</th><th>Empresa</th><th>Acceso</th></tr></thead><tbody>${U.map(u => { const acc = u.owner || u.rol === 'ceo' ? 'Todo (modifica)' : u.rol === 'gerente' ? 'Todas las empresas (Ajustes solo ver)' : Object.keys(u.niveles || {}).filter(k => u.niveles[k]).length + ' sección(es)'; return `<tr><td><b>${esc(u.nombre)}</b><div class="t-peq">${esc(u.email || '')}</div></td><td>${u.owner ? '⭐ Administrador principal' : ROL_TXT[u.rol] || esc(u.rol || '')}</td><td>${EMP_TXT[u.owner ? 'ambos' : u.espacio || 'ips'] || esc(u.espacio)}</td><td>${acc}</td></tr>`; }).join('')}</tbody></table>` : '<div class="vacio">Sin usuarios registrados.</div>'}</div>`;
 }
-function vista(v) { document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.v === v)); ['empresas', 'resumen', 'dir', 'aprob', 'equipo'].forEach(x => $('v-' + x).style.display = x === v ? '' : 'none'); }
+
+/* ════════ PANEL INTERACTIVO DEL CEO ════════
+   Cómo van las empresas: ventas, compras, resultado, cartera, personal y alertas, por mes y por empresa.
+   Usa el mismo motor de cálculos del Gerente general (tablero-empresas.js). */
+const MESES_N = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+let PM = hoy().slice(0, 7), PE = 'ambas';
+const mesTxt = m => MESES_N[Number(m.slice(5, 7)) - 1] + ' ' + m.slice(0, 4);
+const mesCorto = m => MESES_N[Number(m.slice(5, 7)) - 1].slice(0, 3);
+const mesMenos = (m, n) => { const d = new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)) - 1 - n, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+const plata = v => '$' + Math.round(Number(v) || 0).toLocaleString('es-CO');
+const plataC = v => { v = Number(v) || 0; const a = Math.abs(v); return (v < 0 ? '−' : '') + '$' + (a >= 1e6 ? (a / 1e6).toFixed(a >= 1e8 ? 0 : 1).replace('.', ',') + ' M' : a >= 1e3 ? Math.round(a / 1e3) + ' mil' : Math.round(a)); };
+function cifras(m) {
+  const I = TableroEmpresas.indicadores(m), E = PE === 'ambas' ? ['ips', 'lab'] : [PE], sum = k => E.reduce((s, e) => s + (Number(I[e][k]) || 0), 0);
+  return { I, ventas: sum('ventasMes'), compras: sum('compras'), cartera: sum('cartera'), carVenc: sum('carteraVenc'), pend: sum('pendValor') };
+}
+function variacion(a, b) { if (!(b > 0)) return ''; const p = Math.round((a - b) / Math.abs(b) * 100); return ` · <b class="${p >= 0 ? 'up' : 'down'}" style="white-space:nowrap">${p >= 0 ? '▲' : '▼'} ${Math.abs(p)}&nbsp;%</b> vs mes anterior`; }
+function pintarPanel() {
+  const cont = $('v-panel');
+  if (!window.TableroEmpresas) { cont.innerHTML = '<div class="panel"><div class="vacio">Cargando…</div></div>'; return; }
+  const C = cifras(PM), P = cifras(mesMenos(PM, 1)), I = C.I, AL = TableroEmpresas.alertas(I), graves = AL.filter(a => a.nivel === 'bad');
+  const res = C.ventas - C.compras, resP = P.ventas - P.compras;
+  const pers = PE === 'ambas' ? I.gh.activos : I.gh[PE];
+  const ops = []; for (let i = -1; i < 15; i++) ops.push(mesMenos(hoy().slice(0, 7), i));
+  // Tendencia: 6 meses hasta el mes elegido
+  const serie = []; for (let i = 5; i >= 0; i--) { const m = mesMenos(PM, i), c = i === 0 ? C : cifras(m); serie.push({ m, v: c.ventas, c: c.compras }); }
+  const max = Math.max(1, ...serie.map(x => Math.max(x.v, x.c))), W = 600, H = 230, base = 200, top = 16, col = W / serie.length, bw = Math.min(26, col / 3.2);
+  const y = v => base - (v / max) * (base - top);
+  const barra = (x, v, color) => { const h = base - y(v); if (h <= 0.5) return ''; const r = Math.min(4, h, bw / 2); return `<path d="M${x},${base} V${base - h + r} Q${x},${base - h} ${x + r},${base - h} H${x + bw - r} Q${x + bw},${base - h} ${x + bw},${base - h + r} V${base} Z" fill="${color}"/>`; };
+  let svg = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Ventas y compras de los últimos 6 meses">`;
+  [0.25, 0.5, 0.75, 1].forEach(f => { const yy = y(max * f); svg += `<line x1="0" x2="${W}" y1="${yy}" y2="${yy}" stroke="rgba(180,154,98,0.15)" stroke-width="1"/>`; });
+  svg += `<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="rgba(120,100,60,0.35)" stroke-width="1"/>`;
+  serie.forEach((p, i) => { const cx = i * col + col / 2, x1 = cx - bw - 1, x2 = cx + 1;
+    svg += barra(x1, p.v, '#b08a3e') + barra(x2, p.c, '#3f72a8');
+    svg += `<text x="${cx}" y="${base + 20}" text-anchor="middle" font-size="12" fill="${p.m === PM ? '#6b5428' : '#8a867c'}" font-weight="${p.m === PM ? 700 : 400}" font-family="Inter">${mesCorto(p.m)}</text>`;
+    svg += `<rect class="hit" x="${i * col}" y="0" width="${col}" height="${H}" data-i="${i}"/>`; });
+  svg += '</svg>';
+  const AREAS = [['fac', '🧾', 'Facturación', 'facturacion.html'], ['con', '📒', 'Contabilidad', 'contabilidad.html'], ['ips', '🩺', 'Clínica · auditoría y metas', 'auditoria-clinica.html?m=ger'], ['lab', '🦷', 'Laboratorio · producción', 'laboratorio.html'], ['mkt', '📣', 'Marketing', 'marketing.html'], ['gh', '🧑‍💼', 'Gestión Humana', 'gestion-humana.html']];
+  const estA = k => { const l = AL.filter(a => a.mod === k); return l.some(a => a.nivel === 'bad') ? ['bad', '⛔ ' + l.length + ' alerta' + (l.length > 1 ? 's' : '')] : l.length ? ['warn', '⚠️ ' + l.length + ' por revisar'] : ['ok', '✔ En orden']; };
+  cont.innerHTML = `<div class="pn-filtros">
+      <select onchange="PM=this.value;pintarPanel()">${ops.map(m => `<option value="${m}"${m === PM ? ' selected' : ''}>${mesTxt(m)}</option>`).join('')}</select>
+      <div class="pn-seg">${[['ambas', 'Las dos empresas'], ['ips', '🏥 IPS O&M'], ['lab', '🦷 Laboratorio']].map(o => `<button class="${PE === o[0] ? 'on' : ''}" onclick="PE='${o[0]}';pintarPanel()">${o[1]}</button>`).join('')}</div>
+    </div>
+    <div class="pn-kpis">
+      <div class="pn-kpi"><div class="l">Ventas facturadas</div><div class="v">${plataC(C.ventas)}</div><div class="s">${mesTxt(PM)}${variacion(C.ventas, P.ventas)}</div></div>
+      <div class="pn-kpi"><div class="l">Compras a proveedores</div><div class="v">${plataC(C.compras)}</div><div class="s">${I.ips.nCompras + I.lab.nCompras} facturas en el mes</div></div>
+      <div class="pn-kpi"><div class="l">Ventas − compras</div><div class="v" style="color:${res < 0 ? '#a5372b' : '#2b2a26'}">${plataC(res)}</div><div class="s">resultado del mes${variacion(res, resP)}</div></div>
+      <div class="pn-kpi"><div class="l">Cartera por cobrar</div><div class="v">${plataC(C.cartera)}</div><div class="s">${C.carVenc ? '<b class="down">' + plataC(C.carVenc) + ' vencida</b>' : 'nada vencido'}</div></div>
+      <div class="pn-kpi"><div class="l">Personal activo</div><div class="v">${pers}</div><div class="s">${PE === 'ambas' ? 'Clínica ' + I.gh.ips + ' · Laboratorio ' + I.gh.lab : PE === 'ips' ? 'en la clínica' : 'en el laboratorio'}</div></div>
+      <div class="pn-kpi"><div class="l">Alertas graves</div><div class="v" style="color:${graves.length ? '#a5372b' : '#2f7a2a'}">${graves.length}</div><div class="s">${AL.length} alertas en total</div></div>
+    </div>
+    <div class="pn-dos">
+      <div class="panel"><h3>📊 Ventas y compras · últimos 6 meses</h3><div class="ph">${PE === 'ambas' ? 'Las dos empresas sumadas' : PE === 'ips' ? 'IPS Fernández O&amp;M' : 'Laboratorio Fernández'}. Pase el dedo o el ratón por un mes para ver las cifras; tóquelo para analizar ese mes.</div>
+        <div class="pn-ley"><span><i style="background:#b08a3e"></i>Ventas</span><span><i style="background:#3f72a8"></i>Compras</span></div>
+        <div class="pn-graf" id="pnGraf">${svg}<div class="pn-tip" id="pnTip"></div></div>
+        <details class="pn-tabla"><summary>Ver como tabla</summary><table><thead><tr><th>Mes</th><th class="num">Ventas</th><th class="num">Compras</th><th class="num">Diferencia</th></tr></thead><tbody>${serie.map(p => `<tr><td>${mesTxt(p.m)}</td><td>${plata(p.v)}</td><td>${plata(p.c)}</td><td>${plata(p.v - p.c)}</td></tr>`).join('')}</tbody></table></details>
+      </div>
+      <div class="panel"><h3>🚦 Cómo va cada área</h3><div class="ph">Toque un área para entrar.</div>
+        ${AREAS.map(a => { const e = estA(a[0]); return `<a class="pn-area" href="${a[3]}"><span class="ic">${a[1]}</span><span class="n">${a[2]}</span><span class="pn-est ${e[0]}">${e[1]}</span></a>`; }).join('')}
+      </div>
+    </div>
+    <div class="panel"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3>⚠️ Lo más urgente</h3><a class="btn sec" style="text-decoration:none;padding:6px 12px" href="gerencia.html">Ver todo en el panel del gerente ›</a></div>
+      ${AL.length ? AL.slice(0, 6).map(a => `<div class="pn-al"><span>${a.nivel === 'bad' ? '⛔' : '⚠️'}</span><div>${a.txt}${a.sub ? `<div class="t-peq">${a.sub}</div>` : ''}</div></div>`).join('') : '<div class="vacio">✔ Sin alertas. Todo en orden.</div>'}
+    </div>`;
+  // Interacción de la gráfica
+  const g = $('pnGraf'), tip = $('pnTip');
+  g.querySelectorAll('rect.hit').forEach(r => {
+    const p = serie[Number(r.dataset.i)];
+    const mostrar = ev => { const b = g.getBoundingClientRect(), x = (ev.touches ? ev.touches[0].clientX : ev.clientX) - b.left;
+      tip.innerHTML = `<b>${mesTxt(p.m)}</b><br><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#b08a3e"></i> Ventas: <b>${plata(p.v)}</b><br><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#3f72a8"></i> Compras: <b>${plata(p.c)}</b><br>Diferencia: <b>${plata(p.v - p.c)}</b>`;
+      tip.style.display = 'block'; tip.style.left = Math.max(0, Math.min(b.width - tip.offsetWidth, x - tip.offsetWidth / 2)) + 'px'; tip.style.top = '4px'; };
+    r.addEventListener('mousemove', mostrar); r.addEventListener('touchstart', mostrar, { passive: true });
+    r.addEventListener('mouseleave', () => tip.style.display = 'none');
+    r.addEventListener('click', () => { PM = p.m; pintarPanel(); });
+  });
+}
+function vista(v) { document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.v === v)); ['panel', 'empresas', 'resumen', 'dir', 'aprob', 'equipo'].forEach(x => $('v-' + x).style.display = x === v ? '' : 'none'); }
 function render() {
-  pintarResumen(); pintarDir(); pintarAprob(); pintarEquipo();
+  pintarPanel(); pintarResumen(); pintarDir(); pintarAprob(); pintarEquipo();
   const ab = dirs().filter(d => d.estado !== 'cumplida').length, ap = pendientesAprob().length;
   $('nDir').style.display = ab ? '' : 'none'; $('nDir').textContent = ab; $('nAp').style.display = ap ? '' : 'none'; $('nAp').textContent = ap;
 }
 render();
+window.addEventListener('load', () => { render(); if (window.TableroEmpresas) TableroEmpresas.cargarSolicitudes(render); });
 window.addEventListener('storage', e => { if (e.key && /^(ceo_|ger_|usuarios_sistema|audc_|gh_)/.test(e.key)) render(); });
 </script>
+<script src="habilitacion-gh.js?v=5"></script>
+<script src="tablero-empresas.js?v=1"></script>
 <script src="sidebar.js?v=51"></script>
 <script src="animo.js?v=17"></script>
 </body>
