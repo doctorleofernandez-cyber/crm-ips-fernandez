@@ -661,7 +661,7 @@
            menu: [['facturacion.html', '🧾', 'Facturación'], ['metas.html', '🎯', 'Metas'], ['marketing.html', '📣', 'Marketing'], ['gestion-humana.html', '🧑‍💼', 'Gestión humana']],
            cargos: ['Odontólogo general', 'Odontólogo especialista', 'Médico general', 'Auxiliar de odontología', 'Higienista oral', 'Recepcionista', 'Auxiliar administrativa', 'Coordinador(a) administrativo', 'Community manager', 'Servicios generales', 'Contador(a)'] },
     lab: { nombre: 'Laboratorio Fernández', marca: 'Laboratorio <span style="white-space:nowrap">Fernández</span>', usuario: 'Laboratorio Fernández',
-           menu: [['laboratorio.html', '🦷', 'Panel del laboratorio'], ['inventario-lab.html', '📦', 'Inventario'], ['equipos-lab.html', '🔧', 'Equipos y mantenimiento'], ['facturacion.html?esp=lab', '🧾', 'Facturación del laboratorio'], ['gestion-humana.html?esp=lab', '🧑‍💼', 'Gestión humana']],
+           menu: [['laboratorio.html', '🦷', 'Panel del laboratorio'], ['taller-metas.html?esp=lab', '🧭', 'Recopilación de datos para metas'], ['metas.html?esp=lab', '🎯', 'Metas'], ['inventario-lab.html', '📦', 'Inventario'], ['equipos-lab.html', '🔧', 'Equipos y mantenimiento'], ['facturacion.html?esp=lab', '🧾', 'Facturación del laboratorio'], ['gestion-humana.html?esp=lab', '🧑‍💼', 'Gestión humana']],
            cargos: ['Técnico dental', 'Ceramista dental', 'Diseñador digital CAD/CAM', 'Operador de fresadora', 'Operador de impresión 3D', 'Auxiliar de laboratorio', 'Mensajero', 'Coordinador(a) de laboratorio', 'Auxiliar administrativa'] },
   };
   (function prepararEspacio() {
@@ -684,7 +684,7 @@
       (GH_CLAVE_ACTIVA ? '<a href="#" class="nav-item" onclick="cerrarGH();return false"><span class="nav-icon">🔒</span> Cerrar Gestión humana</a>' : '');
   })();
   </script>
-  <script src="sidebar.js?v=53"></script>
+  <script src="sidebar.js?v=54"></script>
   <script>
     // Cuántas solicitudes del equipo (permisos e incapacidades) esperan respuesta
     (function contarSolicitudes() {

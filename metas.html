@@ -493,7 +493,7 @@
     </div>
   </div>
 
-  <script src="sidebar.js?v=53"></script>
+  <script src="sidebar.js?v=54"></script>
   <script src="animo.js?v=17"></script>
   <script src="taller-calculos.js?v=4"></script>
   <script>
@@ -501,7 +501,21 @@
      Metas personalizables (las crea el usuario) con carga manual mes a mes.
      Todo se guarda en localStorage bajo la clave 'metas_ips'. */
 
-  const METAS_KEY = 'metas_ips';
+  /* Laboratorio Fernández (metas.html?esp=lab): mismas metas, datos aparte (claves lab_*, módulo del laboratorio) */
+  const LAB = new URLSearchParams(location.search).get('esp') === 'lab';
+  const PREF_TALLER = LAB ? 'lab_taller_metas_' : 'taller_metas_';
+  const METAS_KEY = LAB ? 'lab_metas_emp' : 'metas_ips';
+  if (LAB) {
+    document.title = 'Metas | Laboratorio Fernández';
+    const lt = document.querySelector('.logo-text'); if (lt) lt.innerHTML = 'Laboratorio <span>Fernández</span>'; const ls = document.querySelector('.logo-sub'); if (ls) ls.textContent = 'Leo Fernández NU SAS';
+    const nv = document.querySelector('.sidebar .nav');
+    if (nv) nv.innerHTML = '<a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a><div class="nav-divider"></div><div class="nav-section">Laboratorio Fernández</div>' +
+      '<a href="laboratorio.html" class="nav-item"><span class="nav-icon">🦷</span> Panel del laboratorio</a><a href="taller-metas.html?esp=lab" class="nav-item"><span class="nav-icon">🧭</span> Recopilación de datos para metas</a>' +
+      '<a href="metas.html?esp=lab" class="nav-item active"><span class="nav-icon">🎯</span> Metas</a><a href="inventario-lab.html" class="nav-item"><span class="nav-icon">📦</span> Inventario</a><a href="equipos-lab.html" class="nav-item"><span class="nav-icon">🔧</span> Equipos y mantenimiento</a>' +
+      '<div class="nav-divider"></div><a href="ajustes.html?esp=lab" class="nav-item"><span class="nav-icon">⚙</span> Ajustes</a>';
+    const tt = document.querySelector('.page-title'); if (tt) tt.innerHTML = 'Metas · <span>Laboratorio Fernández</span>';
+    document.querySelectorAll('a[href="taller-metas.html"]').forEach(x => x.setAttribute('href', 'taller-metas.html?esp=lab'));
+  }
   const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
   const MESES_LARGO = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   const COLORES = ['#b49a62','#6f93bd','#7ab648','#d4a85a','#d07070','#9b59b6','#16a085','#e67e22'];
@@ -557,12 +571,12 @@
     if (!TC) return;
     const anios = [];
     for (let k = 0; k < localStorage.length; k++) {
-      const c = localStorage.key(k), mt = /^taller_metas_(\d{4})$/.exec(c || '');
+      const c = localStorage.key(k), mt = (LAB ? /^lab_taller_metas_(\d{4})$/ : /^taller_metas_(\d{4})$/).exec(c || '');
       if (mt) anios.push(Number(mt[1]));
     }
     anios.forEach(a => {
       let crudo = null;
-      try { crudo = JSON.parse(localStorage.getItem('taller_metas_' + a) || 'null'); } catch (e) { crudo = null; }
+      try { crudo = JSON.parse(localStorage.getItem(PREF_TALLER + a) || 'null'); } catch (e) { crudo = null; }
       if (!crudo || typeof crudo !== 'object') return;
       try { const est = TC.normalizar(crudo, a); recop[a] = { estado: est, r: TC.calcular(est, a) }; } catch (e) {}
     });
@@ -592,7 +606,7 @@
     if (m && m.vinculado === 1) return;
     metas = [{ id: RECAUDO_ID, nombre: (m && m.nombre) || 'Recaudo', tipo: 'dinero', unidad: '$', color: (m && m.color) || '#b49a62', vinculado: 1, anios: {} }];
     guardarMetas();
-    localStorage.setItem('metas_recaudo_vinculado', '1');
+    localStorage.setItem(LAB ? 'lab_metas_recaudo_vinculado' : 'metas_recaudo_vinculado', '1');
   }
 
   /* Panel de la Recopilación (solo en Recaudo): resumen del año o aviso si no hay datos. */
@@ -601,7 +615,7 @@
     if (!esRecaudo(meta)) { box.style.display = 'none'; return; }
     box.style.display = 'block';
     const a = anioActual, dato = recop[a];
-    const ir = '<a class="recop-ir" href="taller-metas.html?anio=' + a + '">🧭 Ir a Recopilación de datos' + (dato ? '' : ' de ' + a) + ' →</a>';
+    const ir = '<a class="recop-ir" href="taller-metas.html?' + (LAB ? 'esp=lab&' : '') + 'anio=' + a + '">🧭 Ir a Recopilación de datos' + (dato ? '' : ' de ' + a) + ' →</a>';
     if (!dato) {
       box.classList.add('vacia');
       box.innerHTML = '<div class="panel-head"><div class="ph-title">🧭 Recaudo ' + a + ' — sin datos todavía</div></div>' +
@@ -808,8 +822,8 @@
     // Marketing de la clínica (Marketing · Inversión por canal) frente a las ventas y al tope de la Recopilación
     try {
       const k = anioActual + '-' + String(mesSel + 1).padStart(2, '0');
-      const inv = (JSON.parse(localStorage.getItem('mkt_inversion') || '{}').lista || []).filter(x => x && String(x.fecha).slice(0, 7) === k).reduce((a, x) => a + (Number(x.valor) || 0), 0);
-      const pct = Number((JSON.parse(localStorage.getItem('metas_mkt_tope') || '{}') || {})[String(anioActual)]) || 0;
+      const inv = (JSON.parse(localStorage.getItem(LAB ? 'lab_mkt_inversion' : 'mkt_inversion') || '{}').lista || []).filter(x => x && String(x.fecha).slice(0, 7) === k).reduce((a, x) => a + (Number(x.valor) || 0), 0);
+      const pct = LAB ? (Number((JSON.parse(localStorage.getItem('lab_mkt_proy') || '{}') || {}).topePct) || 0) : (Number((JSON.parse(localStorage.getItem('metas_mkt_tope') || '{}') || {})[String(anioActual)]) || 0);
       const ven = Number(dr.meses[mesSel]) || 0, obj = Number(dr.objetivos[mesSel]) || 0, tope = pct && obj ? obj * pct / 100 : 0;
       const $f = v => '$' + Math.round(v).toLocaleString('es-CO');
       document.getElementById('lblKMkt').textContent = '📣 Marketing de ' + MESES_LARGO[mesSel].toLowerCase();
@@ -925,7 +939,7 @@
     { id: 'rtri', icono: '🏆', titulo: 'Cumplir la meta del trimestre',     alcance: 'trimestre', pct: 100, premio: '¡Bono trimestral! 🏆' },
     { id: 'ranio',icono: '👑', titulo: 'Cumplir la meta del año',           alcance: 'anio',      pct: 100, premio: '¡Gran bono anual! 👑' },
   ];
-  const PREMIOS_KEY = 'metas_premios';
+  const PREMIOS_KEY = LAB ? 'lab_metas_premios' : 'metas_premios';
   function premiosGuardados() { try { return JSON.parse(localStorage.getItem(PREMIOS_KEY)) || {}; } catch (e) { return {}; } }
   function premioDe(meta, reto) { const p = premiosGuardados(); return (p[meta.id] && p[meta.id][reto.id]) || reto.premio; }
   function setPremio(metaId, retoId, texto) {
@@ -989,7 +1003,7 @@
      En las metas de dinero: si se cumple la meta del mes, el equipo gana un bono
      del 1 % (editable) de lo recaudado ese mes. Puede entregarse en dinero o como
      salida/actividad del equipo. Configuración por meta en 'metas_bono'. */
-  const BONO_KEY = 'metas_bono';
+  const BONO_KEY = LAB ? 'lab_metas_bono' : 'metas_bono';
   const MODALIDADES = {
     economico: '💵 Económico (dinero)',
     salida:    '🎉 Salida o actividad del equipo',

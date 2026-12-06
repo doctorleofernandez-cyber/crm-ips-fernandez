@@ -247,6 +247,7 @@ function moduloDePagina(pagina, query) {
   if (pagina === 'ajustes.html') return cn ? 'ajustes_con' : fc ? 'ajustes_fac' : (mk ? 'ajustes_mkt' : (gh ? 'ajustes_gh' : (lab ? 'ajustes_lab' : 'ajustes_ips')));
   if (pagina === 'auditoria-clinica.html' && /(^|[?&])m=ger/.test(query || '')) return 'gerclin';   // Gerencia clínica
   if (pagina === 'marketing.html') return 'mkt';   // Marketing de las dos empresas
+  if (lab && (pagina === 'metas.html' || pagina === 'taller-metas.html')) return 'laboratorio';   // Metas y Recopilación del laboratorio
   if (pagina === 'gestion-humana.html') return 'talento';
    // y, si está activada, además pide su propia clave
   return PAGINA_MODULO[pagina] || null;
@@ -322,6 +323,7 @@ window.correosSistema = function () {
 window.espacioDePagina = function () {
   var pag = location.pathname.split('/').pop() || '';
   if (pag === 'ajustes.html') return ({ lab: 'lab', gh: 'gh', mkt: 'mkt', fac: 'fac', con: 'con' })[new URLSearchParams(location.search).get('esp')] || 'ips';
+  if (/metas/.test(pag) && /(^|[?&])esp=lab/.test(location.search)) return 'lab';
   return ESPACIO_PAGINA[pag] || null;
 };
 window.correoDelModulo = function (esp) {
@@ -807,6 +809,7 @@ if ('serviceWorker' in navigator) {
   var MOD_PAG = { 'metas.html': 'ips', 'taller-metas.html': 'ips', 'auditoria-clinica.html': 'ips', 'laboratorio.html': 'lab', 'inventario-lab.html': 'lab', 'equipos-lab.html': 'lab',
     'facturacion.html': 'fac', 'facturacion-lab.html': 'fac', 'reportes-facturacion.html': 'fac', 'contabilidad.html': 'con', 'marketing.html': 'mkt', 'gestion-humana.html': 'gh' };
   var mod = MOD_PAG[pag]; if (!mod) return;
+  if (mod === 'ips' && /(^|[?&])esp=lab/.test(location.search) && /metas/.test(pag)) mod = 'lab';
   function leerObs() { try { var l = JSON.parse(localStorage.getItem('ger_observaciones') || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
   function abiertas() { return leerObs().filter(function (o) { return o && o.modulo === mod && o.estado !== 'resuelta'; }); }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }

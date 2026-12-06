@@ -198,6 +198,12 @@
           <div class="modulo-sub">Leo Fernández NU SAS</div>
           <div class="modulo-desc">Trabajos, inventario y equipos.</div>
         </a>
+        <a class="modulo" id="moduloMetasLab" href="modulo.html?p=metas.html%3Fesp%3Dlab">
+          <div class="modulo-icon">🎯</div>
+          <div class="modulo-nombre">Metas del laboratorio</div>
+          <div class="modulo-sub">Leo Fernández NU SAS</div>
+          <div class="modulo-desc">Recopilación de datos, metas, retos y bonos del equipo del laboratorio.</div>
+        </a>
         <a class="modulo" id="moduloFACLab" href="modulo.html?p=facturacion.html%3Fesp%3Dlab">
           <div class="modulo-icon">🧾</div>
           <div class="modulo-nombre">Facturación</div>
@@ -249,7 +255,7 @@
   ponerFondo(localStorage.getItem('fondo_inicio') || 'seda');
   document.addEventListener('click', e => { const p = document.getElementById('fondoPop'); if (p.classList.contains('open') && !p.contains(e.target) && !e.target.classList.contains('fondo-btn')) p.classList.remove('open'); });
   </script>
-  <script src="sidebar.js?v=53"></script>
+  <script src="sidebar.js?v=54"></script>
   <script src="animo.js?v=17"></script>
   <script>
     // Exige sesión (si no hay, sidebar.js ya redirige; reforzamos por si acaso)
@@ -278,7 +284,7 @@
           var ips = [['metas', 'metas.html']].filter(function (x) { return u.permisos[x[0]]; });
           if (ips.length) document.getElementById('moduloIPS').href = 'modulo.html?p=' + ips[0][1];
           else document.getElementById('moduloIPS').style.display = 'none';
-          if (!u.permisos.laboratorio) document.getElementById('moduloLab').style.display = 'none';
+          if (!u.permisos.laboratorio) { document.getElementById('moduloLab').style.display = 'none'; document.getElementById('moduloMetasLab').style.display = 'none'; }
           if (!u.owner && !u.permisos.audclin) document.getElementById('moduloAudClin').style.display = 'none';
           if (!u.owner && !u.permisos.gerclin) document.getElementById('moduloGerClin').style.display = 'none';
         }
