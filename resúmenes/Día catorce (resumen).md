@@ -9,7 +9,7 @@ Hoy hubo **31 cambios**, todos subidos y publicados. Dos logros grandes:
    - Tienen un diseño crema y dorado con el logo.
 2. **Nació Leo IA ✨, su asistente administrativo.**
    - Funciona con la inteligencia artificial de Claude (Opus 5.5) y conversa por voz.
-   - Está en todos los módulos y en el menú principal, y saluda a cada persona por su nombre según la hora.
+   - Está en todos los módulos (incluida Gestión Humana) y en el menú principal, y saluda a cada persona por su nombre según la hora.
    - Usted lo controla desde **Ajustes → 🧠 Leo IA**.
 
 ---
