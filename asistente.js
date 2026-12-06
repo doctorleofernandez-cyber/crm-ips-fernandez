@@ -16,8 +16,9 @@
     'marketing.html': 'mkt',
     'laboratorio.html': 'lab', 'inventario-lab.html': 'lab', 'equipos-lab.html': 'lab'
   };
-  var NOMBRES = { fac: 'Facturación', con: 'Contabilidad', ips: 'Metas de la clínica', mkt: 'Marketing', lab: 'Laboratorio' };
+  var NOMBRES = { todo: 'todas sus empresas', fac: 'Facturación', con: 'Contabilidad', ips: 'Metas de la clínica', mkt: 'Marketing', lab: 'Laboratorio' };
   var SUGERENCIAS = {
+    todo: ['¿Cómo van las ventas del mes?', '¿Qué trabajos del laboratorio están pendientes?', 'Deme un resumen general'],
     fac: ['¿Cuánto vendimos este mes?', '¿Qué proveedores tienen más gasto?', '¿Cómo va la caja menor?'],
     con: ['¿Qué facturas tienen alertas?', '¿Qué meses están cerrados?', '¿Qué impuestos vienen pronto?'],
     ips: ['¿Cómo vamos con la meta del mes?', '¿Cuánto falta para la meta?', '¿Qué retos están activos?'],
@@ -244,18 +245,20 @@
   /* ── ¿En qué módulo está el usuario? (página dentro del marco) ── */
   function revisarModulo() {
     var marco = document.getElementById('marco'), pagina = '';
-    try { pagina = marco.contentWindow.location.pathname.split('/').pop(); } catch (e) {}
-    var nuevo = (SOLO_DUENO && !esDueno()) ? null : (PAGINAS[pagina] || null);
+    if (marco) { try { pagina = marco.contentWindow.location.pathname.split('/').pop(); } catch (e) {} }
+    var enMenu = !marco && /(^|\/)inicio\.html$/.test(location.pathname);   // menú principal: todos los módulos
+    var nuevo = (SOLO_DUENO && !esDueno()) ? null : (enMenu ? 'todo' : (PAGINAS[pagina] || null));
     if (nuevo === modulo) return;
     if (modulo) conversaciones[modulo] = mensajes;
     modulo = nuevo; mensajes = conversaciones[modulo] || [];
     boton.style.display = modulo ? 'flex' : 'none';
     if (!modulo) panel.classList.remove('abierto');
-    sub.textContent = modulo ? 'Asistente de ' + NOMBRES[modulo] : '';
+    sub.textContent = modulo === 'todo' ? 'Asistente general' : (modulo ? 'Asistente de ' + NOMBRES[modulo] : '');
     if (panel.classList.contains('abierto')) pintar();
   }
   var marco = document.getElementById('marco');
   if (marco) { marco.addEventListener('load', revisarModulo); setInterval(revisarModulo, 1500); }
+  else revisarModulo();
 
   window.LeoIA = { abrir: function () { if (modulo) { panel.classList.add('abierto'); pintar(); } } };
 })();

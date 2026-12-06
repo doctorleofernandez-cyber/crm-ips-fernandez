@@ -19,6 +19,7 @@ const CORS = {
 
 // Módulos donde vive Leo IA (Gestión Humana queda fuera: datos personales del equipo)
 const MODULOS: Record<string, string> = {
+  todo: "Menú principal: todas las empresas (clínica, laboratorio, facturación, contabilidad y marketing)",
   ips: "Clínica — Metas (IPS Fernández Odontología y Medicina)",
   lab: "Laboratorio (Leo Fernández NU SAS): trabajos, inventario y equipos",
   fac: "Facturación de la clínica y del laboratorio: ventas, proveedores y caja menor",
@@ -42,7 +43,8 @@ const LECTORES_EXTRA: Record<string, string[]> = {
   con_auditoria: ["fac"], con_cierres: ["fac"], lab_ordenes: ["fac", "mkt"], lab_procs: ["fac"],
   lab_empresa: ["fac", "con"], lab_precios: ["fac"],
 };
-const tocaAlModulo = (c: string, m: string) => moduloDe(c) === m || (LECTORES_EXTRA[c] ?? []).includes(m);
+const tocaAlModulo = (c: string, m: string) =>
+  m === "todo" ? ["ips", "lab", "fac", "con", "mkt"].includes(moduloDe(c)) : moduloDe(c) === m || (LECTORES_EXTRA[c] ?? []).includes(m);
 
 const LIMITE_DATOS = 600_000; // caracteres de datos que se le pasan a Claude
 
