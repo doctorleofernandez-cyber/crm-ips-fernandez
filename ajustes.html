@@ -1489,6 +1489,16 @@
         </select>
         <div style="font-size:11px;color:#8a867c;margin-top:6px">El rol define los permisos por defecto. Puedes personalizarlos abajo: <b>Solo ver</b> deja mirar sin modificar; <b>Puede editar</b> deja crear, cambiar y borrar.</div>
       </div>
+      <div class="form-group" id="uEspWrap" style="display:none">
+        <label>Especialidad / profesión</label>
+        <input type="text" id="uEsp" list="listaEsp" placeholder="Ej: Ortodoncia · Dermatología · Medicina estética · Pediatría" />
+        <datalist id="listaEsp">
+          <option>Odontología general</option><option>Ortodoncia</option><option>Endodoncia</option><option>Periodoncia</option><option>Rehabilitación oral</option><option>Cirugía oral y maxilofacial</option><option>Odontopediatría</option><option>Implantología</option><option>Estética dental</option>
+          <option>Medicina general</option><option>Medicina estética</option><option>Dermatología</option><option>Medicina interna</option><option>Pediatría</option><option>Ginecología y obstetricia</option><option>Medicina familiar</option><option>Cirugía plástica</option><option>Otorrinolaringología</option><option>Anestesiología</option><option>Cardiología</option><option>Psiquiatría</option>
+          <option>Enfermería</option><option>Psicología</option><option>Nutrición y dietética</option><option>Fisioterapia</option><option>Fonoaudiología</option><option>Bacteriología</option>
+        </datalist>
+        <div style="font-size:11px;color:#8a867c;margin-top:6px">Para profesionales de la salud. La clínica es de <b>Odontología y Medicina</b>: escriba o escoja la especialidad.</div>
+      </div>
       <div class="form-group">
         <label>Permisos — qué puede ver y usar</label>
         <div id="uPermisos" class="perm-list"></div>
@@ -1729,6 +1739,15 @@
       consulta_mkt:  { label: 'Consulta de marketing', badge: 'asistente', color: '168,137,63' },
       auxiliar:      { label: 'Auxiliar administrativa', badge: 'auxiliar', color: '76,143,202' },
       asistente:     { label: 'Asistente',     badge: 'asistente', color: '168,137,63' },
+      odontologo_ips: { label: 'Odontólogo(a) general', badge: 'asistente', color: '168,137,63' },
+      odontologo_esp: { label: 'Odontólogo(a) especialista', badge: 'asistente', color: '168,137,63' },
+      higienista: { label: 'Higienista oral', badge: 'asistente', color: '168,137,63' },
+      aux_odonto: { label: 'Auxiliar de odontología', badge: 'asistente', color: '168,137,63' },
+      medico_general: { label: 'Médico(a) general', badge: 'asistente', color: '90,140,160' },
+      medico_esp: { label: 'Médico(a) especialista', badge: 'asistente', color: '90,140,160' },
+      enfermero: { label: 'Enfermero(a) profesional', badge: 'asistente', color: '90,140,160' },
+      aux_enfermeria: { label: 'Auxiliar de enfermería', badge: 'asistente', color: '90,140,160' },
+      otro_salud: { label: 'Otro profesional de la salud', badge: 'asistente', color: '168,137,63' },
       recepcionista: { label: 'Recepcionista', badge: 'recep',     color: '155,89,182' },
       tecnico:       { label: 'Técnico dental', badge: 'tecnico', color: '22,160,133' },
       admin_gh:      { label: 'Administrador de Gestión Humana', badge: 'admin', color: '201,168,76' },
@@ -1773,7 +1792,7 @@
     };
     const MODULOS = MODULOS_POR_ESP[ESP];
     const ROLES_POR_ESP = {
-      ips: [['ceo', 'CEO de las Empresas Fernández — por encima del gerente general; todos los permisos y modificaciones (solo lo asigna el administrador principal)'], ['gerente', 'Gerente general — entra a todas las empresas y módulos para revisar, analizar, observar, corregir e informar'], ['admin', 'Administrador / gerente de la clínica — edita toda la clínica y entrega la caja menor'], ['auditor_clin', 'Auditor(a) clínico / coordinador(a) de calidad — auditorías de los profesionales y planes de mejoramiento'], ['asistente', 'Asistente — metas y bonos del equipo'], ['recepcionista', 'Recepcionista — metas y bonos del equipo']],
+      ips: [['ceo', 'CEO de las Empresas Fernández — por encima del gerente general; todos los permisos y modificaciones (solo lo asigna el administrador principal)'], ['gerente', 'Gerente general — entra a todas las empresas y módulos para revisar, analizar, observar, corregir e informar'], ['admin', 'Administrador / gerente de la clínica — edita toda la clínica y entrega la caja menor'], ['auditor_clin', 'Auditor(a) clínico / coordinador(a) de calidad — auditorías de los profesionales y planes de mejoramiento'], ['asistente', 'Asistente — metas y bonos del equipo'], ['recepcionista', 'Recepcionista — metas y bonos del equipo'], ['odontologo_ips', '🦷 Odontólogo(a) general — ve las metas y bonos del equipo'], ['odontologo_esp', '🦷 Odontólogo(a) especialista (ortodoncia, endodoncia, periodoncia, rehabilitación, cirugía oral…) — ve las metas y bonos del equipo'], ['higienista', '🦷 Higienista oral — ve las metas y bonos del equipo'], ['aux_odonto', '🦷 Auxiliar de odontología — ve las metas y bonos del equipo'], ['medico_general', '🩺 Médico(a) general — ve las metas y bonos del equipo'], ['medico_esp', '🩺 Médico(a) especialista (dermatología, medicina estética, pediatría, ginecología, medicina interna…) — ve las metas y bonos del equipo'], ['enfermero', '💉 Enfermero(a) profesional — ve las metas y bonos del equipo'], ['aux_enfermeria', '💉 Auxiliar de enfermería — ve las metas y bonos del equipo'], ['otro_salud', '➕ Otro profesional de la salud (psicología, nutrición, fisioterapia, fonoaudiología…) — ve las metas y bonos del equipo']],
       fac: [['admin_fac', 'Encargado de facturación — edita todo y sus ajustes'], ['auxiliar_fac', 'Auxiliar de facturación — registra facturas y pagos'], ['asistente_adm_fac', 'Asistente administrativa y de facturación — registra facturas y pagos'], ['consulta_fac', 'Consulta (contador) — solo ve la información']],
       con: [['admin_con', 'Contador / encargado de contabilidad — audita, cierra meses y edita sus ajustes'], ['auxiliar_con', 'Auxiliar contable — revisa facturas e impuestos'], ['consulta_con', 'Consulta contable — solo ve la información']],
       mkt: [['admin_mkt', 'Encargado de marketing — edita todo y sus ajustes'], ['auxiliar_mkt', 'Auxiliar de marketing — edita la parrilla de contenido'], ['consulta_mkt', 'Consulta — solo ve la información']],
@@ -1792,6 +1811,15 @@
       auditor_clin:  { audclin:'editar' },
       asistente:     { metas:'ver' },
       recepcionista: { metas:'ver' },
+      odontologo_ips: { metas:'ver' },
+      odontologo_esp: { metas:'ver' },
+      higienista: { metas:'ver' },
+      aux_odonto: { metas:'ver' },
+      medico_general: { metas:'ver' },
+      medico_esp: { metas:'ver' },
+      enfermero: { metas:'ver' },
+      aux_enfermeria: { metas:'ver' },
+      otro_salud: { metas:'ver' },
       admin_lab:     { laboratorio:'editar', ajustes_lab:'editar' },
       disenador:     { laboratorio:'editar' },
       tecnico:       { laboratorio:'editar' },
@@ -1882,8 +1910,11 @@
       document.querySelectorAll('#' + contId + ' select[data-mod]').forEach(sel => n[sel.dataset.mod] = sel.value);
       return n;
     }
+    const ROLES_SALUD = ['odontologo_ips', 'odontologo_esp', 'higienista', 'aux_odonto', 'medico_general', 'medico_esp', 'enfermero', 'aux_enfermeria', 'otro_salud'];
+    function mostrarEsp() { const w = document.getElementById('uEspWrap'); if (w) w.style.display = ROLES_SALUD.indexOf(document.getElementById('uRol').value) !== -1 ? '' : 'none'; }
     function rolCambioUsuario() {
       // Al cambiar el rol, repuebla los niveles con los de ese rol
+      mostrarEsp();
       renderPermisosToggles('uPermisos', nivelesDeRol(document.getElementById('uRol').value), false);
     }
 
@@ -1953,7 +1984,7 @@
             <div class="u-name">${escapeHtmlU(x.nombre)}</div>
             <div class="u-email">${escapeHtmlU(x.email)}</div>
           </div>
-          <span class="u-role-badge ${r.badge}">${r.label}</span>
+          <span class="u-role-badge ${r.badge}">${r.label}${x.especialidad ? " · " + x.especialidad : ""}</span>
           <span class="u-niveles">${resumenNiveles(x)} · ${(x.owner || x.nube || x.claveHash) ? '🔒 puede entrar' : '<b style="color:#b07a1f">⏳ falta crear su clave</b>'}</span>
           <div class="u-actions">
             ${!x.owner && puedoAutorizar() && x.email ? `<button class="btn-sm" title="Copiar las instrucciones para entrar y crear su propia clave" onclick="copiarInvitacion('${x.id}')">📋 Invitación</button>` : ''}
@@ -1978,6 +2009,7 @@
         : '✅ Recomendado: déjela en blanco. La persona escoge su propia clave al entrar por primera vez («¿Primera vez? Crear mi clave»). Después de guardar, toque «📋 Invitación» para enviarle las instrucciones.';
       document.getElementById('uRol').value    = (x && !x.owner) ? x.rol : (x ? ROLES_POR_ESP[ESP][0][0] : ROL_INICIAL[ESP]);
       document.getElementById('uRol').disabled = !!(x && x.owner);   // el admin principal no cambia de rol
+      document.getElementById('uEsp').value = (x && x.especialidad) || ''; mostrarEsp();
       const niveles = x ? nivelesDeUsuario(x) : nivelesDeRol(ROL_INICIAL[ESP]);
       renderPermisosToggles('uPermisos', niveles, !!(x && x.owner));   // el admin principal tiene acceso total fijo
       const ec = (x && x.entregaCaja) || [], dueno = !!(window.esDuenoActual && window.esDuenoActual());
@@ -1998,6 +2030,7 @@
       const nombre = document.getElementById('uNombre').value.trim();
       const email  = document.getElementById('uEmail').value.trim();
       const rol    = document.getElementById('uRol').value;
+      const especialidad = ROLES_SALUD.indexOf(rol) !== -1 ? document.getElementById('uEsp').value.trim() : '';
       if (!nombre) { showToast('Escribe el nombre'); return; }
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showToast('Escribe el correo completo: con él entra al sistema'); return; }
       // Recoger los niveles (sin acceso / solo ver / puede editar)
@@ -2010,7 +2043,7 @@
       if (usuarioEditando) {
         const i = u.findIndex(y => y.id === usuarioEditando);
         if (i !== -1) {
-          u[i].nombre = nombre; u[i].email = email;
+          u[i].nombre = nombre; u[i].email = email; u[i].especialidad = especialidad;
           if (u[i].owner) { /* el dueño mantiene acceso total a los dos espacios */ }
           else { if (rol === 'gerente' || rol === 'ceo') u[i].espacio = 'ambos'; u[i].rol = rol; u[i].niveles = Object.assign({}, u[i].niveles, niveles); u[i].permisos = Object.assign({}, u[i].permisos, permisos); }
           if (clave) u[i].claveHash = window.hashClave(u[i].id, clave);
@@ -2018,7 +2051,7 @@
         }
       } else {
         const id = 'u_' + Date.now() + Math.random().toString(36).slice(2, 6);
-        u.push(Object.assign({ id, nombre, email, rol, niveles, permisos, espacio: (rol === 'gerente' || rol === 'ceo') ? 'ambos' : ESP }, clave ? { claveHash: window.hashClave(id, clave) } : {}, puedeCaja && entregaCaja.length ? { entregaCaja } : {}));
+        u.push(Object.assign({ id, nombre, email, rol, niveles, permisos, especialidad, espacio: (rol === 'gerente' || rol === 'ceo') ? 'ambos' : ESP }, clave ? { claveHash: window.hashClave(id, clave) } : {}, puedeCaja && entregaCaja.length ? { entregaCaja } : {}));
       }
       guardarUsuarios(u);
       renderUsuarios();
@@ -2626,7 +2659,7 @@
       setTimeout(() => t.classList.remove('show'), 2800);
     }
   </script>
-  <script src="sidebar.js?v=48"></script>
+  <script src="sidebar.js?v=49"></script>
   <script>cargarCorreos();</script>
   <script src="animo.js?v=17"></script>
 </body>

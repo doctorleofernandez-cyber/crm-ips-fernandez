@@ -48,6 +48,16 @@ var NIVELES_ROL = {
   admin:         { metas:'editar', audclin:'editar', gerclin:'editar', ajustes_ips:'editar' },
   auditor_clin:  { audclin:'editar' },
   asistente:     { metas:'ver' },
+  // Profesionales de la salud de la clínica (Odontología y Medicina; los médicos quedan listos para el futuro)
+  odontologo_ips: { metas:'ver' },
+  odontologo_esp: { metas:'ver' },
+  higienista: { metas:'ver' },
+  aux_odonto: { metas:'ver' },
+  medico_general: { metas:'ver' },
+  medico_esp: { metas:'ver' },
+  enfermero: { metas:'ver' },
+  aux_enfermeria: { metas:'ver' },
+  otro_salud: { metas:'ver' },
   recepcionista: { metas:'ver' },
   // Laboratorio
   admin_lab:     { laboratorio:'editar', ajustes_lab:'editar' },
