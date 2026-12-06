@@ -60,6 +60,13 @@
     '#leoia-panel textarea:focus{border-color:#b49a62}',
     '#leoia-panel form button{border:0;border-radius:14px;padding:0 16px;background:linear-gradient(135deg,#d9b96f,#b49a62);color:#fff;font-weight:600;cursor:pointer}',
     '#leoia-panel form button:disabled{opacity:.5;cursor:default}',
+    '#leoia-panel form .mic{background:#fbf6ec;color:#8a7444;border:1px solid #e3d2a8;padding:0 12px;font-size:18px}',
+    '#leoia-panel form .mic.oyendo{background:#c97878;color:#fff;border-color:#c97878;animation:leoiaLatido 1s infinite}',
+    '@keyframes leoiaLatido{50%{opacity:.6}}',
+    '#leoia-panel .cab .voz{font-size:18px;margin-left:auto}',
+    '#leoia-panel .cab .voz + button{margin-left:6px}',
+    '#leoia-panel .hablar-grande{align-self:center;margin-top:auto;width:110px;height:110px;border-radius:50%;border:0;cursor:pointer;font-size:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;background:radial-gradient(circle at 30% 25%,#e6c97f,#b49a62);box-shadow:0 10px 26px rgba(180,154,98,.45)}',
+    '#leoia-panel .hablar-grande span{font:600 12px Inter,Arial,sans-serif}',
     '#leoia-panel .pie{font-size:11px;color:#a5a094;text-align:center;padding:0 12px 10px;background:#fff}',
     '@media (max-width:520px){#leoia-panel{right:8px;left:8px;width:auto;max-width:none;bottom:84px;height:calc(100vh - 110px)}#leoia-boton{right:12px;bottom:12px}}'
   ].join('');
@@ -74,17 +81,74 @@
   panel.innerHTML =
     '<div class="cab"><div class="avatar"><img src="assets/logo-correo.png" alt=""></div>' +
     '<div><div class="nombre">Leo IA ✨</div><div class="sub" id="leoia-sub"></div></div>' +
-    '<button type="button" aria-label="Cerrar">×</button></div>' +
+    '<button type="button" class="voz" aria-label="Leer respuestas en voz alta" title="Leer respuestas en voz alta">🔇</button>' +
+    '<button type="button" class="cerrar" aria-label="Cerrar">×</button></div>' +
     '<div class="msjs" id="leoia-msjs"></div>' +
-    '<form><textarea rows="1" placeholder="Escriba su pregunta…" aria-label="Pregunta"></textarea><button type="submit">Enviar</button></form>' +
+    '<form><textarea rows="1" placeholder="Escriba o hable…" aria-label="Pregunta"></textarea>' +
+    '<button type="button" class="mic" aria-label="Hablar" title="Hablar">🎤</button><button type="submit">Enviar</button></form>' +
     '<div class="pie">Leo IA consulta los datos de este módulo. Puede equivocarse: verifique las cifras importantes.</div>';
   document.body.appendChild(boton); document.body.appendChild(panel);
 
   var caja = panel.querySelector('#leoia-msjs'), sub = panel.querySelector('#leoia-sub');
-  var form = panel.querySelector('form'), area = form.querySelector('textarea'), enviar = form.querySelector('button');
+  var form = panel.querySelector('form'), area = form.querySelector('textarea'), enviar = form.querySelector('button[type=submit]');
+  var botonMic = form.querySelector('.mic'), botonVoz = panel.querySelector('.voz');
 
-  boton.onclick = function () { panel.classList.toggle('abierto'); if (panel.classList.contains('abierto')) { pintar(); area.focus(); } };
-  panel.querySelector('.cab button').onclick = function () { panel.classList.remove('abierto'); };
+  boton.onclick = function () { panel.classList.toggle('abierto'); if (panel.classList.contains('abierto')) { pintar(); area.focus(); } else callar(); };
+  panel.querySelector('.cerrar').onclick = function () { panel.classList.remove('abierto'); callar(); };
+
+  /* ── Voz: dictar la pregunta (micrófono) y escuchar la respuesta ── */
+  var Reconocer = window.SpeechRecognition || window.webkitSpeechRecognition, oyente = null;
+  var leerEnVoz = true, porVoz = false;   // voz encendida por defecto; porVoz = la última pregunta fue hablada
+  try { leerEnVoz = localStorage.getItem('leoia_voz') !== '0'; } catch (e) {}
+  function pintarVoz() { botonVoz.textContent = leerEnVoz ? '🔊' : '🔇'; botonVoz.title = leerEnVoz ? 'Dejar de leer en voz alta' : 'Leer respuestas en voz alta'; }
+  if (!window.speechSynthesis) botonVoz.style.display = 'none';
+  pintarVoz();
+  botonVoz.onclick = function () {
+    leerEnVoz = !leerEnVoz; pintarVoz();
+    try { localStorage.setItem('leoia_voz', leerEnVoz ? '1' : '0'); } catch (e) {}
+    if (!leerEnVoz) callar();
+  };
+  function callar() { try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} }
+  function vozEspanol() {
+    var voces = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
+    return voces.find(function (v) { return /^es[-_]CO/i.test(v.lang); }) || voces.find(function (v) { return /^es[-_](419|MX|US)/i.test(v.lang); }) || voces.find(function (v) { return /^es/i.test(v.lang); }) || null;
+  }
+  function hablar(texto, alTerminar) {
+    if (!leerEnVoz || !window.speechSynthesis) { alTerminar && alTerminar(); return; }
+    callar();
+    var limpio = texto.replace(/[*#_`|>]/g, ' ').replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, '').replace(/\s+/g, ' ').trim();
+    var u = new SpeechSynthesisUtterance(limpio);
+    var v = vozEspanol(); if (v) u.voice = v;
+    u.lang = v ? v.lang : 'es-CO'; u.rate = 1.05;
+    u.onend = function () { alTerminar && alTerminar(); };
+    speechSynthesis.speak(u);
+  }
+  if (!Reconocer) botonMic.style.display = 'none';
+  botonMic.onclick = function () { escuchar(); };
+  function escuchar() {
+    if (oyente) { oyente.stop(); return; }
+    if (!Reconocer || ocupado) return;
+    callar();
+    oyente = new Reconocer();
+    oyente.lang = 'es-CO'; oyente.interimResults = true; oyente.continuous = false;
+    var base = area.value ? area.value.replace(/\s*$/, ' ') : '', final = '';
+    oyente.onresult = function (e) {
+      var parcial = '';
+      for (var i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) final += e.results[i][0].transcript; else parcial += e.results[i][0].transcript;
+      }
+      area.value = base + final + parcial;
+    };
+    oyente.onerror = function (e) {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') burbuja('m ia error', 'Para hablarle a Leo IA, permita el uso del micrófono en el navegador.');
+    };
+    oyente.onend = function () {
+      oyente = null; botonMic.classList.remove('oyendo');
+      if (final.trim()) { porVoz = true; preguntar(area.value); }   // al terminar de hablar, envía la pregunta
+    };
+    botonMic.classList.add('oyendo');
+    try { oyente.start(); } catch (e) { oyente = null; botonMic.classList.remove('oyendo'); }
+  }
   area.addEventListener('input', function () { area.style.height = 'auto'; area.style.height = Math.min(area.scrollHeight, 110) + 'px'; });
   area.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit ? form.requestSubmit() : form.onsubmit(e); } });
   form.onsubmit = function (e) { e.preventDefault(); preguntar(area.value); };
@@ -95,12 +159,17 @@
     caja.innerHTML = '';
     var u = (window.Nube && Nube.sesion && Nube.sesion()) || {};
     if (!mensajes.length) {
-      burbuja('m ia', '¡Hola! Soy Leo IA ✨\nPregúnteme lo que necesite sobre ' + (NOMBRES[modulo] || 'este módulo') + '. Reviso los datos y le respondo.');
+      burbuja('m ia', '¡Hola! Soy Leo IA ✨\nPregúnteme lo que necesite sobre ' + (NOMBRES[modulo] || 'este módulo') + ', escribiendo o hablando. Reviso los datos y le respondo en voz alta.');
       var s = document.createElement('div'); s.className = 'sug';
       (SUGERENCIAS[modulo] || []).forEach(function (t) {
         var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = function () { preguntar(t); }; s.appendChild(b);
       });
       caja.appendChild(s);
+      if (Reconocer) {
+        var g = document.createElement('button'); g.type = 'button'; g.className = 'hablar-grande';
+        g.innerHTML = '🎤<span>Toque y hable</span>'; g.onclick = function () { escuchar(); };
+        caja.appendChild(g);
+      }
     }
     mensajes.forEach(function (m) { burbuja('m ' + (m.rol === 'usuario' ? 'yo' : 'ia') + (m.error ? ' error' : ''), m.texto); });
     if (ocupado) burbuja('pensando', 'Leo IA está revisando los datos…');
@@ -139,8 +208,16 @@
   }
 
   function terminar(lista, texto, error) {
-    if (texto) lista.push({ rol: 'asistente', texto: texto });
-    else lista.push({ rol: 'asistente', texto: ERRORES[error] || 'No pude responder en este momento. Intente de nuevo.', error: true });
+    if (texto) {
+      lista.push({ rol: 'asistente', texto: texto });
+      // Conversación por voz: lee la respuesta y, si la pregunta fue hablada, vuelve a escuchar
+      if (lista === mensajes) { var seguir = porVoz && leerEnVoz; hablar(texto, function () { if (seguir && panel.classList.contains('abierto')) escuchar(); }); }
+    } else {
+      var aviso = ERRORES[error] || 'No pude responder en este momento. Intente de nuevo.';
+      lista.push({ rol: 'asistente', texto: aviso, error: true });
+      if (lista === mensajes) hablar(aviso);
+    }
+    porVoz = false;
     ocupado = false;
     if (lista === mensajes) pintar();
   }

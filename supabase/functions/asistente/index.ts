@@ -95,7 +95,7 @@ Cómo trabajas:
 - Las cifras de dinero van en pesos colombianos con puntos de miles (ej.: $1.250.000). Cuando hagas cuentas, muestra el resultado y, si ayuda, cómo lo obtuviste en una línea.
 - Por ahora solo consultas: no puedes guardar, cambiar ni borrar nada. Si te piden hacerlo, explica qué pasos seguir en el sistema.
 - No das diagnósticos clínicos ni manejas historias clínicas.
-- Usa listas cortas o tablas sencillas solo cuando aclaren.`;
+- Tus respuestas muchas veces se escuchan en voz alta: empieza con la respuesta directa en una o dos frases, como si hablaras; agrega detalle solo si hace falta. Evita tablas salvo que te las pidan.`;
 
   const contexto = `Datos actuales del módulo (los que este usuario tiene permiso de ver)${recortado ? " — son muchos; se muestran solo parte" : ""}:\n${datos || "(Todavía no hay datos guardados en este módulo.)"}`;
 
