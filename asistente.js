@@ -12,7 +12,7 @@
   var PAGINAS = {
     'facturacion.html': 'fac', 'reportes-facturacion.html': 'fac', 'facturacion-lab.html': 'fac',
     'contabilidad.html': 'con',
-    'metas.html': 'ips', 'taller-metas.html': 'ips', 'auditoria-clinica.html': 'ips', 'gerencia.html': 'todo',
+    'metas.html': 'ips', 'taller-metas.html': 'ips', 'auditoria-clinica.html': 'ips', 'gerencia.html': 'todo', 'ceo.html': 'todo',
     'marketing.html': 'mkt',
     'laboratorio.html': 'lab', 'inventario-lab.html': 'lab', 'equipos-lab.html': 'lab',
     'gestion-humana.html': 'gh'

@@ -69,6 +69,11 @@ async function esDueno(token: string): Promise<boolean> {
   const r = await fetch(`${URL_SB}/rest/v1/rpc/es_dueno`, { method: "POST", headers: { apikey: CLAVE_PUBLICA, Authorization: token, "Content-Type": "application/json" }, body: "{}" });
   return r.ok ? (await r.json()) === true : false;
 }
+// El gerente general (todos los módulos con permiso de editar) también lo ve siempre
+async function esGerenteGeneral(token: string): Promise<boolean> {
+  const r = await fetch(`${URL_SB}/rest/v1/rpc/es_gerente_general`, { method: "POST", headers: { apikey: CLAVE_PUBLICA, Authorization: token, "Content-Type": "application/json" }, body: "{}" });
+  return r.ok ? (await r.json()) === true : false;
+}
 const encendido = (a: Ajustes, m: string) => a.modulos?.[m] !== false;
 
 const LIMITE_DATOS = 600_000; // caracteres de datos que se le pasan a Claude
@@ -130,8 +135,10 @@ Deno.serve(async (req: Request) => {
   try { entrada = await req.json(); } catch { return responder({ error: "formato" }, 400); }
   // Voz natural (Azure, "Gonzalo", colombiano): la página manda el texto y recibe el audio
   if (entrada.accion === "voz") return await voz(String((entrada as { texto?: string }).texto ?? ""));
-  const [ajustes, dueno] = await Promise.all([leerAjustes(), esDueno(token)]);
-  const loVe = dueno || ajustes.equipo !== false;   // encendido para el equipo salvo que el Dr. lo apague
+  const [ajustes, dueno, gerente] = await Promise.all([leerAjustes(), esDueno(token), esGerenteGeneral(token)]);
+  // El dueño, el CEO (es_dueno incluye a los directores) y el gerente general lo ven siempre;
+  // el resto del equipo, salvo que el Dr. lo apague en Ajustes → Leo IA
+  const loVe = dueno || gerente || ajustes.equipo !== false;
   // La página pregunta en qué módulos debe mostrar a Leo IA
   if (entrada.accion === "estado") {
     const modulos: Record<string, boolean> = {};
