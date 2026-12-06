@@ -192,7 +192,7 @@
       <button class="tab" data-v="empresas" onclick="vista('empresas')">🏢 Empresas</button>
       <button class="tab" data-v="resumen" onclick="vista('resumen')">🏛️ Resumen</button>
       <button class="tab" data-v="dir" onclick="vista('dir')">🧭 Directrices al gerente <span class="n" id="nDir" style="display:none"></span></button>
-      <button class="tab" data-v="dzeq" onclick="vista('dzeq')">🎯 Directrices al equipo</button>
+      <button class="tab" data-v="dzeq" onclick="vista('dzeq')">🎯 Directrices y observaciones</button>
       <button class="tab" data-v="aprob" onclick="vista('aprob')">✅ Aprobaciones <span class="n" id="nAp" style="display:none"></span></button>
       <button class="tab" data-v="equipo" onclick="vista('equipo')">👥 Equipo y permisos</button>
     </div>
@@ -362,8 +362,8 @@ function pintarPanel() {
   const estA = k => { const l = AL.filter(a => a.mod === k); return l.some(a => a.nivel === 'bad') ? ['bad', '⛔ ' + l.length + ' alerta' + (l.length > 1 ? 's' : '')] : l.length ? ['warn', '⚠️ ' + l.length + ' por revisar'] : ['ok', '✔ En orden']; };
   cont.innerHTML = `<div class="pn-filtros">
       <select onchange="PM=this.value;pintarPanel()">${ops.map(m => `<option value="${m}"${m === PM ? ' selected' : ''}>${mesTxt(m)}</option>`).join('')}</select>
-      <button class="btn sec" style="margin-left:auto" onclick="enviarResumen(this)" title="Cada lunes a las 7 a. m. llega solo al CEO y al Gerente general">📧 Enviar el resumen semanal ahora</button>
       <div class="pn-seg">${[['ambas', 'Las dos empresas'], ['ips', '🏥 IPS O&M'], ['lab', '🦷 Laboratorio']].map(o => `<button class="${PE === o[0] ? 'on' : ''}" onclick="PE='${o[0]}';pintarPanel()">${o[1]}</button>`).join('')}</div>
+      <button class="btn sec" onclick="enviarResumen(this)" title="Cada lunes a las 7 a. m. llega solo al CEO y al Gerente general">📧 Enviar el resumen semanal ahora</button>
     </div>
     <div class="pn-kpis">
       <div class="pn-kpi"><div class="l">Ventas facturadas</div><div class="v">${plataC(C.ventas)}</div><div class="s">${mesTxt(PM)}${variacion(C.ventas, P.ventas)}</div></div>
