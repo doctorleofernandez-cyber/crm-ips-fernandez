@@ -705,7 +705,7 @@
   const MESES_LARGO = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   const CONTRATO_LBL = { indefinido: 'Término indefinido', fijo: 'Término fijo', obra: 'Obra o labor', servicios: 'Prestación de servicios', aprendizaje: 'Aprendizaje' };
   const DOCUMENTOS = [
-    ['hv', 'Hoja de vida'], ['cedula', 'Copia del documento'], ['contrato', 'Contrato firmado'], ['titulos', 'Títulos y certificados'],
+    ['hv', 'Hoja de vida'], ['cedula', 'Copia del documento'], ['contrato', 'Contrato firmado'], ['titulos', 'Diplomas y títulos académicos'],
     ['eps', 'Afiliación EPS'], ['afp', 'Afiliación pensión'], ['arl', 'Afiliación ARL'], ['caja', 'Afiliación caja de compensación'],
     ['examen', 'Examen médico de ingreso'], ['referencias', 'Referencias laborales'], ['rethus', 'Tarjeta profesional / RETHUS'], ['datos', 'Autorización de datos personales'],
   ];
@@ -990,7 +990,7 @@
           <div class="canal-num">${dp.n} / ${dp.total}</div></div>
         <div class="canal-bar"><div class="canal-bar-fill" style="width:${pct}%;background:${col}"></div></div>
         <div class="canal-meta"><span>${(e.docs || {}).hv ? '✅ Hoja de vida entregada' : '⬜ Falta la hoja de vida'}</span><span style="color:#8a7444;font-weight:600">Abrir ›</span></div>
-      </div>`; }).join('') : '<div class="empty">Todavía no hay empleados. Agréguelos con “＋ Nuevo empleado” y aquí aparecerá la carpeta de cada uno.</div>';
+      </div>`; }).join('') : '<div class="empty" style="grid-column:1/-1">Todavía no hay empleados. Para subir una hoja de vida, primero agregue a la persona: se abre su carpeta para subir la hoja de vida, los diplomas y los cursos.<br><br><button class="btn-primary" onclick="abrirModalEmpleado();abrirCarpetaTras=true">＋ Agregar empleado y subir su hoja de vida</button></div>';
   }
 
   function render() { renderKPIs(); renderEmpleados(); renderHojas(); renderAlertas(); renderAusencias(); renderPermisos(); renderNovedades(); renderCursos(); renderCumples(); }
@@ -1098,7 +1098,8 @@
   const CAMPOS = { eNombre: 'nombre', eTipoDoc: 'tipoDoc', eDoc: 'doc', eNac: 'nac', eTel: 'tel', eCorreo: 'correo', eDir: 'dir', eEmerg: 'emergencia', eCargo: 'cargo', eArea: 'area', eContrato: 'contrato', eIngreso: 'ingreso', eFin: 'fin', eSalario: 'salario', eEstado: 'estado', eRetiro: 'retiro', eEps: 'eps', eAfp: 'afp', eArl: 'arl', eCaja: 'caja', eBanco: 'banco', eExamen: 'examen', eExamenProx: 'examenProx', eObs: 'obs', eVacPrev: 'vacPrev' };
   function pintarDocs(d) { document.getElementById('eDocs').innerHTML = DOCUMENTOS.map(x => `<label><input type="checkbox" data-doc="${x[0]}" ${d && d[x[0]] ? 'checked' : ''} /> ${x[1]}</label>`).join(''); }
   function mostrarFin() { document.getElementById('grpFin').style.display = ['fijo', 'obra', 'servicios', 'aprendizaje'].includes(document.getElementById('eContrato').value) ? '' : 'none'; }
-  function abrirModalEmpleado() {
+  let abrirCarpetaTras = false;   // desde Hojas de vida: al crear el empleado se abre su carpeta para subir la hoja de vida
+  function abrirModalEmpleado() { abrirCarpetaTras = false;
     document.getElementById('empForm').reset(); document.getElementById('eId').value = '';
     document.getElementById('listaCargos').innerHTML = ESPACIOS[ESP].cargos.map(c => `<option value="${c}">`).join('');
     document.getElementById('tituloEmp').innerHTML = 'Nuevo <span>empleado</span>';
@@ -1122,8 +1123,10 @@
     document.querySelectorAll('#eDocs input[data-doc]').forEach(c => d.docs[c.dataset.doc] = c.checked);
     if (d.estado === 'retirado' && !d.retiro) d.retiro = isoHoy();
     if (id) { Object.assign(empleados.find(x => x.id === id), d); Animo.clic(); }
-    else { empleados.push(Object.assign({ id: nuevoId('h'), espacio: ESP }, d)); Animo.celebrar({ emoji: '👋', titulo: '¡Bienvenido al equipo!', sub: d.nombre + ' · ' + d.cargo, grande: true, premio: ESPACIOS[ESP].nombre }); }
+    let nuevoEmp = null;
+    if (id) {} else { nuevoEmp = nuevoId('h'); empleados.push(Object.assign({ id: nuevoEmp, espacio: ESP }, d)); Animo.celebrar({ emoji: '👋', titulo: '¡Bienvenido al equipo!', sub: d.nombre + ' · ' + d.cargo, grande: true, premio: ESPACIOS[ESP].nombre }); }
     guardar(); cerrar('ovEmp'); render();
+    if (nuevoEmp && abrirCarpetaTras) { abrirCarpetaTras = false; setTimeout(() => { verTab('hojas'); abrirCarpeta(nuevoEmp); }, 400); }
   }
   function eliminarEmpleado(id) {
     const e = empleados.find(x => x.id === id); if (!e) return;
@@ -1189,7 +1192,8 @@
   }
   function tx(modo) { return abrirDB().then(db => db.transaction('archivos', modo).objectStore('archivos')); }
   const pedir = (req) => new Promise((ok, mal) => { req.onsuccess = () => ok(req.result); req.onerror = () => mal(req.error); });
-  const idbDe = (empId) => tx('readonly').then(st => pedir(st.index('empId').getAll(empId))).catch(() => []);
+  // Si la memoria del aparato no responde (pasa en algunos celulares), se sigue sin ella para que la carpeta siempre se vea
+  const idbDe = (empId) => Promise.race([tx('readonly').then(st => pedir(st.index('empId').getAll(empId))).catch(() => []), new Promise(r => setTimeout(() => r([]), 1500))]);
   const hayNube = () => !!(window.Nube && Nube.archivos && Nube.sesion && Nube.sesion());
   /* Todos los archivos de un empleado: los de la nube, los diplomas de Marketing y los que quedaron en este aparato */
   function archivosDe(empId) {
@@ -1252,15 +1256,15 @@
   function pintarCarpeta() {
     const e = carEmp, rw = !soloVer();
     archivosDe(e.id).catch(() => []).then(arch => {
-      const slots = DOCUMENTOS.concat([['otro', 'Otros documentos']]);
+      const slots = DOCUMENTOS.slice(0, 4).concat([['cursos', 'Cursos, diplomados y certificados de capacitación (puede subir varios)']], DOCUMENTOS.slice(4), [['otro', 'Otros documentos']]);
       const dp = docsPct(e);
       document.getElementById('carDocs').innerHTML =
         `<div style="font-size:12.5px;color:#6b675e;margin-bottom:8px">Documentos completos: <b class="${dp.n === dp.total ? 'verde' : 'ambar'}">${dp.n}/${dp.total}</b> · Suba el archivo (PDF, foto o Word, hasta ${MAX_MB} MB) y queda marcado como entregado.</div>` +
         slots.map(([k, lbl]) => {
-          const fs = arch.filter(a => a.docKey === k), ok = k !== 'otro' && docsDe(e)[k];
-          return `<div class="doc-slot"><span class="estado">${k === 'otro' ? '📎' : (ok ? '✅' : '⬜')}</span>
+          const fs = arch.filter(a => a.docKey === k), ok = k !== 'otro' && k !== 'cursos' && docsDe(e)[k];
+          return `<div class="doc-slot"><span class="estado">${k === 'otro' ? '📎' : k === 'cursos' ? (fs.length ? '🎓' : '⬜') : (ok ? '✅' : '⬜')}</span>
             <span class="nom"><b>${lbl}</b>${fs.map(a => `<span class="arch">📄 <a href="#" onclick="verArchivo('${esc(a.id)}');return false">${esc(a.nombre)}</a>${a.tamano ? ' · ' + tam(a.tamano) : ''} · ${fechaTxt(a.fecha)}${a.deMarketing ? ' · <span title="Diploma subido desde Marketing (Congresos y cursos)">🎓 desde Marketing</span>' : ''}${a.local ? ' · <span title="Todavía no está en la nube; se pasa sola cuando haya internet">📱 solo en este aparato</span>' : ''}${rw && !a.deMarketing ? ` <a href="#" title="Eliminar archivo" onclick="borrarArchivo('${a.id}');return false" style="color:#c0392b;margin-left:4px">✕</a>` : ''}</span>`).join('') || (ok ? '<span class="arch">Entregado (sin archivo digital)</span>' : '')}</span>
-            ${rw && k !== 'otro' ? `<button class="btn-mini" title="${ok ? 'Marcar como pendiente' : 'Marcar como entregado'}" onclick="marcarDoc('${k}')">${ok ? '↩︎' : '✔'}</button>` : ''}
+            ${rw && k !== 'otro' && k !== 'cursos' ? `<button class="btn-mini" title="${ok ? 'Marcar como pendiente' : 'Marcar como entregado'}" onclick="marcarDoc('${k}')">${ok ? '↩︎' : '✔'}</button>` : ''}
             ${rw ? `<button class="btn-mini" onclick="elegirArchivo('${k}')">⬆️ Subir</button>` : ''}</div>`;
         }).join('');
       pintarHojaVida(); pintarHistorial(); renderHojas();
@@ -1274,7 +1278,7 @@
     const emp = carEmp, k = carDocKey;
     avisoFlotante('⏳ Subiendo ' + f.name + '…');
     guardarArchivo(emp.id, k, f.name, f).then(donde => {
-      if (k !== 'otro') { emp.docs = emp.docs || {}; emp.docs[k] = true; guardar(); render(); }
+      if (k !== 'otro' && k !== 'cursos') { emp.docs = emp.docs || {}; emp.docs[k] = true; guardar(); render(); }
       pintarCarpeta();
       if (donde === 'aparato') avisoFlotante('Sin conexión: el archivo quedó en este aparato y se pasará a la nube cuando vuelva internet.');
       const dp = docsPct(emp);
