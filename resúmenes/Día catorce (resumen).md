@@ -1,0 +1,197 @@
+# Día catorce — 6 de diciembre de 2026
+
+## 🗂️ Resumen rápido
+
+Hoy hubo **31 cambios**, todos subidos y publicados. Dos logros grandes:
+
+1. **Correos del sistema funcionando.**
+   - Los correos de bienvenida y de cambio de clave salen desde **gerencia@drleofernandez.com**, con el nombre **"Sistema de Gestión Empresas Fernández"**.
+   - Tienen un diseño crema y dorado con el logo.
+2. **Nació Leo IA ✨, su asistente administrativo.**
+   - Funciona con la inteligencia artificial de Claude (Opus 5.5) y conversa por voz.
+   - Está en todos los módulos y en el menú principal, y saluda a cada persona por su nombre según la hora.
+   - Usted lo controla desde **Ajustes → 🧠 Leo IA**.
+
+---
+
+## ✅ Lo que se hizo
+
+### 1. Correos automáticos (mañana)
+- **De dónde salen:** se conectó el correo empresarial **gerencia@drleofernandez.com** (Google Workspace) con una contraseña de aplicación.
+- **Plantillas en español con diseño cálido** (crema y dorado, con logo):
+  - **Bienvenida:** "Bienvenido(a) al Sistema de Gestión Empresas Fernández".
+  - **Cambio de clave:** "Cambio de clave – Sistema de Gestión Empresas Fernández".
+- **Confirmación de correo encendida:** cada persona nueva recibe la bienvenida y activa su cuenta con un botón.
+- **Enlaces vencidos:** si un enlace del correo ya se usó o venció, el sistema muestra un aviso claro en español.
+
+### 2. Leo IA — el asistente con inteligencia artificial
+**Cómo funciona por dentro**
+- Una **función segura en Supabase** guarda la llave de Claude, que nunca queda en la página.
+- Esa función lee **solo los datos que la persona tiene permiso de ver**.
+- La cuenta de Claude es **"Empresas Fernández"**, con saldo cargado.
+
+**Lo que hace**
+- Responde preguntas con los datos del sistema, sin inventar cifras. Usa pesos colombianos y trata de "usted".
+- **Consulta todos los módulos que la persona tiene autorizados**, no solo el que tiene abierto. **Gestión Humana queda siempre fuera.**
+- Aparece en cada módulo y en el **menú principal**, donde funciona como asistente general.
+
+**Personalidad**
+- Es un **asistente administrativo**, en masculino ("estoy listo"), proactivo: avisa si ve algo vencido, atrasado o lejos de la meta.
+- Sabe que se llama Leo **en honor a usted, su creador**.
+
+**Voz**
+- **Usted habla y él escucha:** botón 🎤 y escucha continua.
+- **Él responde en voz alta**, se puede apagar con 🔊.
+- Prefiere **voz de hombre**.
+
+**Saludo**
+- Al entrar dice *"Buenos días / Buenas tardes / Buenas noches, Dr. Leo. ¿En qué le puedo ayudar hoy?"*, con la hora de Colombia.
+- **Lo dice en voz alta al tocar "Ingresar".**
+- A cada empleado lo saluda por su nombre.
+
+**Diseño**
+- Círculo dorado con el logo, **estrellitas que salen flotando** y un brillo que late para invitar a hablar.
+- Cuadro de conversación compacto, con negritas y viñetas.
+
+**Ajustes → 🧠 Leo IA** (solo usted la ve)
+- 📚 **Lo que debe saber:** su "memoria", una general y otra por módulo.
+- 🚫 **Límites:** reglas que debe cumplir siempre.
+- 🎛️ **Dónde aparece:** un interruptor por módulo y otro que dice **"Mostrarlo también a mi equipo"**. Este viene **apagado**, así que por ahora solo usted lo ve.
+
+### 3. Menú principal
+- El botón **🎨 Fondo** pasó a la **esquina izquierda**, y Leo IA quedó en la derecha.
+- **Fondos:** se quedó **Seda champán**. Se quitaron Oro líquido y Mármol, y se agregó **Perlas sobre seda**, una foto realista creada con Canva.
+- El título saluda según la hora: *"Buenas tardes, Dr. Leo Fernández 👋"*.
+
+### 4. Voz natural (en preparación)
+- Las voces del navegador suenan robóticas. Ya quedó conectado el código para dos voces naturales:
+  - **Azure, "Gonzalo"**, hombre colombiano. **Es la recomendada:** gratis para el uso normal.
+  - **ElevenLabs.** Se descartó por costosa.
+- Mientras no esté la llave, Leo IA usa la voz del aparato.
+- La voz de la app de Claude **no se puede usar** en otros sistemas: Claude solo produce texto.
+
+---
+
+## ⏳ Pendientes
+
+1. **Voz de Gonzalo (Azure):**
+   - Crear la cuenta en azure.microsoft.com con gerencia@drleofernandez.com.
+   - Crear el servicio **Voz** con plan **Free F0** en la región **East US**.
+   - En los **Secrets** de Supabase, guardar `AZURE_SPEECH_KEY` (la CLAVE 1) y `AZURE_SPEECH_REGION` = `eastus`.
+2. **Leo IA ejecuta procesos (etapa 2), en construcción.** Usted pidió **todos los procesos**:
+   - Laboratorio: crear trabajos, cambiar su estado y registrar salidas de inventario.
+   - Facturación: registrar facturas y pagos.
+   - Metas: anotar las ventas del mes.
+   - Marketing: crear piezas y marcarlas como publicadas.
+   - Contabilidad: auditar facturas.
+   - **Reglas:** siempre pregunta antes de guardar, nunca borra y respeta los permisos de cada persona.
+   - Ya está listo el mapa de cómo guarda cada módulo (informe abajo).
+3. **Limpieza de seguridad:**
+   - En Supabase → Account → Access Tokens, borrar las llaves temporales **"Claude Leo IA"** y **"Claude correos"**.
+   - En Authentication → Users, borrar las cuentas de prueba `doctorleofernandez+…@gmail.com`: bienvenida, bienvenida2 a bienvenida6, prueba, equipo, activar y leoia.
+4. **Cuando le guste Leo IA:** encender **"Mostrarlo también a mi equipo"** en Ajustes → 🧠 Leo IA.
+5. **Opcional:**
+   - Agregar Google al registro SPF de drleofernandez.com en Hostinger, para que los correos no caigan en spam.
+   - Decidir si se sigue pagando el Workspace de ipsleofernandez.com.
+
+---
+
+## 📋 Informe del agente: mapa de datos por módulo (para la etapa 2 de Leo IA)
+
+> Informe completo del agente de exploración, que revisó cómo guarda cada pantalla sus datos.
+
+**Reglas que valen para todos los datos**
+- **Un renglón por dato.** Cada dato es un renglón en la tabla `datos(clave, valor, actualizado, actualizado_por)` de Supabase, y `valor` es todo el JSON. Para agregar o cambiar un registro hay que leer la lista completa, cambiarla y escribirla completa de nuevo.
+- **Cómo suben las páginas.** nube.js intercepta `localStorage.setItem` y sube el dato a Supabase con `{clave, valor, actualizado, actualizado_por}`.
+- **Permisos.** El módulo se decide por el comienzo del nombre:
+
+  | Comienza con | Módulo |
+  |---|---|
+  | `mkt_` / `lab_mkt_` | Marketing |
+  | `con_` | Contabilidad |
+  | `facturas_ips` / `lab_facturas` / `fac_` | Facturación |
+  | otros `lab_` | Laboratorio |
+  | `metas_` / `taller_` | Clínica |
+
+  Facturación también puede escribir `lab_ordenes`, `lab_empresa` y `lab_precios`.
+- **Fechas** en formato `"AAAA-MM-DD"`. Todos los módulos toman las fechas anteriores a 2027 como 2027-01-01.
+
+### 1. Laboratorio — `lab_ordenes` (lista), en laboratorio.html
+- **Crear:**
+  - El id es `'o' + Date.now() + 3 letras al azar` y el trabajo se agrega al final de la lista.
+  - Campos:
+    - `proc`: el procedimiento, de `lab_procs` o de la lista base: carilla_feld, carilla_disi, corona_zirc, corona_disi, corona_feld, incrust_imp.
+    - `unidades`, `fecha`, `ref`, `cliente`, `clienteEmail`, `obs`.
+    - `odontologoId`, `disenadorId`, `tecnicoId`, `ceramistaId`: vacíos si no hay nadie asignado.
+    - `estado`.
+    - Opcionales: `envios` y `facturaId`.
+- **Estados:** recibido, diseno, fabricacion, terminado, entregado. Cambiar el estado solo cambia `estado`; no se guarda fecha de entrega.
+
+**Inventario — `lab_inventario` (materiales) y `lab_movimientos`, en inventario-lab.html**
+- **Materiales:**
+  - Campos: id `'m…'`, `nombre`, `cat`, `unidad`, `prov`, `provEmail`, `ubic`, `lote`, `obs`, `vence`, `stock`, `min`, `costo`.
+  - Categorías (`cat`): disilicato, circonio, feldespato, impresion, maquillaje, modelos, fresas, otros.
+- **Movimientos:**
+  - Se guardan como `{id 'v…', fecha, matId, tipo: entrada|salida|ajuste, cant, nota, ordenId, quien}`.
+  - El `stock` del material se cambia a mano:
+    - entrada: suma.
+    - salida: resta, sin bajar de 0.
+    - ajuste: pone el conteo.
+  - Nada recalcula el stock a partir de los movimientos, así que hay que guardar las dos listas juntas.
+
+### 2. Facturación — facturacion.html y fac-ventas.js
+**Facturas de proveedores** (`facturas_ips` para la clínica, `fac_proveedores_lab` para el laboratorio)
+- Campos:
+  - id `Date.now()` como texto, `numero`, `fecha`, `vencimiento`.
+  - `proveedor`, y `paciente` con el mismo valor.
+  - `documento`, `telefono`, `concepto`.
+  - `valor` (guardado como texto) y `estado`.
+- **Estados:** pendiente, pagado, vencido. Las nuevas van **al principio** de la lista.
+- **Pagar:** `estado: 'pagado'`, sin fecha de pago.
+
+**Facturas de venta** (`fac_ventas_ips` con números FV-, `lab_facturas` con números LAB-)
+- **Crear:**
+  - Se guarda `{id 'f…', estado: 'activa', pagos: [], numero, fecha, cliente, email, doc, vence (+30 días), descuento %, iva %, notas, items: [{desc, cant, precio, ordenId?}]}`, al final de la lista.
+  - El número siguiente es el mayor que exista + 1, con 4 cifras (ej.: LAB-0007).
+- **Laboratorio:** los trabajos incluidos reciben `facturaId`.
+- **Totales y estado de pago no se guardan, se calculan:**
+  - Total = subtotal − descuento + IVA.
+  - Queda "pagada" cuando lo pagado alcanza el total.
+- **Pagar:** se agrega `{fecha, valor, medio}` a `pagos`, sin pasar del saldo.
+  - Medios: Transferencia, Efectivo, Tarjeta, Consignación, Otro.
+- **Meses cerrados** en `con_cierres` bloquean los cambios.
+
+### 3. Metas — taller-metas.html, `taller_metas_<AÑO>`
+- **Ventas del mes:**
+  - Se guardan en `tablero.ventas[0-11]`, como número o vacío.
+  - Solo hay registro **mensual**: una venta del día se suma al total del mes.
+- Hay que escribir el objeto completo o mezclarlo con el que existe.
+- `metas_ips`:
+  - La meta de Recaudo se calcula a partir de `taller_metas_*`.
+  - **Nunca escribir los números del Recaudo en `metas_ips`.**
+
+### 4. Marketing — marketing.html, `mkt_contenido` o `lab_mkt_contenido`
+- **Crear:**
+  - Se guarda `{id 'c'+Date.now(), titulo, canal, tipo, fecha, responsableId, estado, enlace}`, al final de la lista.
+  - Canales de la clínica: instagram2, instagram, youtube, google_ads, tiktok, blogs, noticias.
+  - Canales del laboratorio: instagram, whatsapp, visitas, eventos, correo.
+- **Estados:** planeado, proceso, publicado. Publicar solo cambia `estado`.
+- Las publicaciones sin enlace muestran "Falta el enlace".
+
+### 5. Contabilidad — `con_auditoria`
+- Es un mapa con llaves `'<ips|lab>:<id de la factura>'`.
+- Cada llave guarda:
+  - `estado`: aprobada, observada o rechazada.
+  - `checks`: {soporte, datos, valores, retencion, fechas}.
+  - `comentario`: obligatorio si no se aprueba.
+  - `por`, `fecha`, `historial`.
+- Los meses cerrados lo bloquean.
+
+### Cuidados
+1. **Gana la última escritura.** Una página abierta con una copia vieja puede borrar un registro nuevo al guardar. Por eso, después de que Leo IA guarde algo, hay que **recargar la pantalla del módulo**.
+2. No hay contadores de id: se usan la fecha y letras al azar, con los mismos prefijos.
+3. El stock no se recalcula: guardar inventario y movimientos juntos.
+4. Los totales de venta se calculan, así que el pago va en `pagos` y no en un estado.
+5. Al facturar trabajos del laboratorio, marcar `facturaId` en esos trabajos.
+6. Datos derivados (`mkt_cursos` y el Recaudo): escribir su origen.
+7. Nunca borrar `lab_ordenes` ni `lab_inventario`: escribir `[]`, para que no se llenen con datos de ejemplo.
