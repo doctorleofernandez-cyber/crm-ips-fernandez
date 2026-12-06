@@ -326,4 +326,13 @@ FACTURACIÓN ↔ CONTABILIDAD (flujo de revisión de facturas)
 - Paso 2, Contabilidad → Auditoría de facturas: arriba sale "📥 N facturas de Facturación esperando su revisión" (de todos los meses); al tocarlo muestra todas las pendientes. "Revisar" abre la lista de chequeo y la decisión: Aprobada, Con observaciones o Rechazada (el comentario es obligatorio si no se aprueba).
 - Paso 3, Facturación: las devueltas muestran "◐ Contabilidad: observada" o "✕ rechazada" con el comentario, y un aviso arriba "Contabilidad devolvió N facturas". Se corrige la factura (editarla la marca sola como corregida) o se toca "✔ Ya corregí".
 - Paso 4, Contabilidad: la factura vuelve a la bandeja como "🔁 Corregida · revisar de nuevo" y cuenta en "Por revisar". Cuando todo el mes está aprobado, se cierra el mes en "Cierre de mes" (con el mes cerrado, Facturación ya no puede cambiar esas facturas).
+
+
+RETENCIONES (Contabilidad)
+- Al revisar una factura de proveedor en Contabilidad → Auditoría → "Revisar", la sección "🧮 Retenciones" calcula retención en la fuente, ReteIVA y ReteICA, y el valor a pagar al proveedor.
+- Se escribe la base (valor antes de IVA) y el IVA; los botones "El valor incluye IVA 19 %", "5 %" o "Sin IVA" lo separan solos. Se escoge el concepto (compras, servicios, honorarios, salud, arrendamientos, etc.).
+- Ficha del proveedor según su RUT (casilla 53): tipo de persona, si declara renta (05), si es autorretenedor (15: no se le practica retención en la fuente), responsable de IVA (48), gran contribuyente (13) y si opera en Bogotá. Se recuerda para sus próximas facturas.
+- ReteIVA: 15 % del IVA, solo si la empresa es agente retenedor de IVA. ReteICA: solo si el proveedor opera en Bogotá, con la tarifa por mil de su actividad.
+- Bases mínimas en UVT: si la base no las alcanza, no hay retención. Los parámetros (UVT de cada año, si la empresa es agente retenedor, tabla de tarifas) se cambian en "⚙ Parámetros de retención"; los valores por defecto son del Decreto 572 de 2025 y la UVT 2026 ($52.374) y el contador debe verificarlos.
+- La pestaña "🧾 Retenciones" suma lo retenido del período por concepto, para la declaración de retención en la fuente (Formulario 350) y la de ICA de Bogotá; también sale en "Descargar Excel". En Facturación, cada factura liquidada muestra el valor a pagar neto de retenciones.
 `;

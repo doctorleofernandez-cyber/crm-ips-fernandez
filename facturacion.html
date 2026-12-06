@@ -1014,6 +1014,7 @@
     function conChips(f) {
       const a = conLeer('con_auditoria')[EMP + ':' + f.id], t = { aprobada: '✓ Contabilidad: aprobada', observada: '◐ Contabilidad: observada', rechazada: '✕ Contabilidad: rechazada' }[a && a.estado];
       let h = '';
+      if (a && a.ret && a.ret.total) h += `<div class="aud-obs" title="Liquidado por Contabilidad">🧾 Retenciones ${'$' + Math.round(a.ret.total).toLocaleString('es-CO')} · <b>a pagar ${'$' + Math.round(a.ret.neto).toLocaleString('es-CO')}</b></div>`;
       if (!a || !t) h += '<span class="aud-chip aud-sin" title="Contabilidad todavía no la revisa">⏳ Por revisar en Contabilidad</span> ';
       else if (f.corregida && f.corregida > a.fecha) h += '<span class="aud-chip aud-sin" title="Corregida, Contabilidad la revisa de nuevo">🔁 Corregida · en revisión</span> ';
       else {

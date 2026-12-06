@@ -5,6 +5,7 @@
   <meta charset="UTF-8" />
   <script src="nube.js?v=8"></script>
   <script src="descargas.js?v=4"></script>
+  <script src="retenciones.js?v=1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Contabilidad | IPS Fernández O&M</title>
   <script src="tema.js?v=4"></script>
@@ -112,6 +113,27 @@
     /* Chips de estado */
     .est { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 11px; white-space: nowrap; }
     .a-sin  { background: rgba(0,0,0,0.06); color: #6b675e; }
+    .ret-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 12px; }
+    .ret-grid label { display: block; font-size: 10.5px; letter-spacing: .6px; text-transform: uppercase; color: #9a8a68; font-weight: 700; margin-bottom: 4px; }
+    .ret-grid input, .ret-grid select, .ret-tr input { width: 100%; border: 1px solid rgba(180,154,98,0.35); border-radius: 8px; padding: 8px 10px; font-size: 13px; background: #fffdf8; color: #2b2a26; }
+    .ret-full { grid-column: 1 / -1; }
+    .ret-sub { font-size: 12px; color: #8a7444; border-top: 1px dashed rgba(180,154,98,0.35); padding-top: 8px; margin-top: 2px; }
+    .ret-mini { border: 1px solid rgba(180,154,98,0.45); background: #fffaf0; color: #8a7444; border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; margin: 0 4px 4px 0; }
+    .ret-res { margin-top: 12px; background: #fdfaf2; border: 1px solid rgba(180,154,98,0.25); border-radius: 12px; padding: 10px 14px; }
+    .ret-fila { display: flex; justify-content: space-between; padding: 5px 0; font-size: 13.5px; color: #2b2a26; }
+    .ret-tot { border-top: 1px solid rgba(180,154,98,0.3); margin-top: 4px; padding-top: 8px; }
+    .ret-neto { font-size: 15px; color: #6b5428; }
+    .ret-notas { margin-top: 8px; font-size: 12px; color: #8a6420; line-height: 1.5; }
+    .ret-uvt, .ret-pie { font-size: 11.5px; color: #9a917f; margin-top: 6px; }
+    .ret-pie a { color: #8a7444; font-weight: 600; }
+    .ret-nota { background: #fff6e0; border: 1px solid #ecd59a; color: #7a5a14; border-radius: 10px; padding: 9px 12px; font-size: 12.5px; line-height: 1.5; }
+    .ret-tabla { display: flex; flex-direction: column; gap: 6px; }
+    .ret-th, .ret-tr { display: grid; grid-template-columns: 2.2fr 1fr 1fr 1fr; gap: 8px; align-items: center; font-size: 12.5px; }
+    .ret-th { font-size: 10.5px; text-transform: uppercase; letter-spacing: .5px; color: #9a8a68; font-weight: 700; }
+    .ret-rep { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 8px; }
+    .ret-rep th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: .6px; color: #9a8a68; padding: 8px 6px; border-bottom: 1px solid rgba(180,154,98,0.25); }
+    .ret-rep td { padding: 8px 6px; border-bottom: 1px solid rgba(180,154,98,0.12); }
+    .ret-rep .num { text-align: right; }
     .a-corregida { background: rgba(70,120,190,0.12); color: #3a6aa8; }
     .aviso-pend { background: #fff6e0; border: 1px solid #ecd59a; color: #7a5a14; border-radius: 12px; padding: 11px 14px; font-size: 13px; margin: 0 0 12px; cursor: pointer; }
     .a-aprobada  { background: rgba(79,157,79,0.12); color: #3f8a3f; }
@@ -387,6 +409,7 @@
       <button class="fac-tab active" data-tab="bandeja" onclick="verTab('bandeja')">📥 Auditoría</button>
       <button class="fac-tab" data-tab="alertas" onclick="verTab('alertas')">⚠️ Alertas <span class="tab-n" id="nAlertas"></span></button>
       <button class="fac-tab" data-tab="cierre" onclick="verTab('cierre')">🔒 Cierre de mes</button>
+      <button class="fac-tab" data-tab="retenciones" onclick="verTab('retenciones')">🧾 Retenciones</button>
       <button class="fac-tab" data-tab="impuestos" onclick="verTab('impuestos')">📅 Impuestos <span class="tab-n" id="nImp"></span></button>
       <button class="fac-tab" data-tab="estados" onclick="verTab('estados')">📊 Estados financieros <span class="tab-n" id="nEeff"></span></button>
     </div>
@@ -456,6 +479,15 @@
     </section>
 
     <!-- ═══ IMPUESTOS (calendario tributario) ═══ -->
+    <section id="tabRetenciones" style="display:none">
+      <div class="panel">
+        <div class="panel-head"><div>
+          <div class="ph-title" id="retTit">🧾 Retenciones practicadas</div>
+          <div class="ph-sub">Lo retenido a proveedores en el período, para declarar la <b>retención en la fuente (Formulario 350 de la DIAN)</b> y la <b>retención de ICA de Bogotá</b>. Se llena solo al revisar cada factura en Auditoría.</div>
+        </div><button class="btn-sec libre" onclick="Retenciones.abrirParametros(emp)">⚙ Parámetros de retención</button></div>
+        <div id="retCuerpo"></div>
+      </div>
+    </section>
     <section id="tabImpuestos" style="display:none">
       <div class="aviso-dian">
         <span>ℹ️</span>
@@ -608,6 +640,8 @@
       <div id="revAlertas"></div>
       <div class="m-sec">Lista de chequeo</div>
       <div id="revChecks"></div>
+      <div class="m-sec">🧮 Retenciones (en la fuente, IVA e ICA)</div>
+      <div id="revRet"></div>
       <div class="m-sec">Decisión</div>
       <div class="decision" id="revDecision">
         <label data-v="aprobada"><input type="radio" name="dec" value="aprobada" onchange="pintarDecision()">✓ Aprobada</label>
@@ -694,7 +728,7 @@
     const item = (tab, ic, nom) => `<a href="${enlace(tab)}" class="nav-item${t === tab ? ' active' : ''}" data-tab-nav="${tab || 'bandeja'}"><span class="nav-icon">${ic}</span> ${nom}</a>`;
     document.querySelector('.sidebar .nav').innerHTML =
       '<a href="inicio.html" class="nav-item"><span class="nav-icon">🏠</span> Menú principal</a><div class="nav-divider"></div><div class="nav-section">' + (e === 'ips' ? 'Contabilidad · Clínica' : e === 'lab' ? 'Contabilidad · Laboratorio' : 'Contabilidad') + '</div>' +
-      item('', '📥', 'Auditoría de facturas') + item('alertas', '⚠️', 'Alertas') + item('cierre', '🔒', 'Cierre de mes') + item('impuestos', '📅', 'Impuestos') + item('estados', '📊', 'Estados financieros') +
+      item('', '📥', 'Auditoría de facturas') + item('alertas', '⚠️', 'Alertas') + item('cierre', '🔒', 'Cierre de mes') + item('retenciones', '🧾', 'Retenciones') + item('impuestos', '📅', 'Impuestos') + item('estados', '📊', 'Estados financieros') +
       '<div class="nav-divider"></div><a href="ajustes.html?esp=con" class="nav-item"><span class="nav-icon">⚙</span> Ajustes</a>';
   })();
   </script>
@@ -760,7 +794,7 @@
       : 'Leo Fernández NU SAS · facturas de venta, cierre de mes e impuestos';
     document.title = 'Contabilidad ' + (emp === 'ips' ? 'Clínica' : 'Laboratorio') + ' | Fernández';
   }
-  let tab = ['alertas', 'cierre', 'impuestos', 'estados'].includes(qs.get('tab')) ? qs.get('tab') : 'bandeja';
+  let tab = ['alertas', 'cierre', 'retenciones', 'impuestos', 'estados'].includes(qs.get('tab')) ? qs.get('tab') : 'bandeja';
   let anio = new Date().getFullYear(), mes = new Date().getMonth();   // mes = -1 → todo el año
   { const y = new Date().getFullYear(), ip = document.getElementById('iPeriodo'); if (ip) ip.placeholder = 'Ej: Bimestre 1 ' + y + ' · Año gravable ' + (y - 1); }
   let filtroAud = '', filtroAlerta = '';
@@ -971,6 +1005,7 @@
     document.getElementById('revAlertas').innerHTML = als.length ? '<div class="m-sec">Alertas de esta factura</div><div class="m-alertas">' + als.map(x => `<div>${TIPO_IC[x.tipo]} <b>${x.titulo}:</b> ${esc(x.texto)}</div>`).join('') + '</div>' : '';
     const ch = a.checks || {};
     document.getElementById('revChecks').innerHTML = CHECKS.map(([k, l]) => `<label class="check-row"><input type="checkbox" data-check="${k}" ${ch[k] ? 'checked' : ''} ${bloq ? 'disabled' : ''}> ${l}</label>`).join('');
+    if (window.Retenciones) Retenciones.montar(document.getElementById('revRet'), f, a.ret, bloq);
     document.querySelectorAll('#revDecision input').forEach(i => { i.checked = i.value === a.estado; i.disabled = bloq; });
     const com = document.getElementById('revComentario'); com.value = a.comentario || ''; com.disabled = bloq;
     pintarDecision();
@@ -992,11 +1027,13 @@
     if (!sel) { aviso('Escoja la decisión: Aprobada, Con observaciones o Rechazada.'); return; }
     const estado = sel.value, comentario = document.getElementById('revComentario').value.trim();
     if (estado !== 'aprobada' && !comentario) { aviso('Escriba un comentario: es obligatorio cuando la factura no queda aprobada.'); document.getElementById('revComentario').focus(); return; }
+    const ret = window.Retenciones ? Retenciones.resultado() : null;
+    if (ret) { const c = document.querySelector('#revChecks input[data-check="retencion"]'); if (c) c.checked = true; }
     const checks = {}; document.querySelectorAll('#revChecks input').forEach(i => checks[i.dataset.check] = i.checked);
     const marcados = Object.values(checks).filter(Boolean).length;
     if (estado === 'aprobada' && marcados < CHECKS.length && !confirm(`Solo marcó ${marcados} de ${CHECKS.length} puntos de la lista. ¿Aprobar la factura de todas formas?`)) return;
     const A = auditorias(), antes = A[revKey] || {}, ahora = new Date().toISOString(), por = quien();
-    A[revKey] = { estado, checks, comentario, por, fecha: ahora, historial: (antes.historial || []).concat([{ estado, comentario, por, fecha: ahora, checks: marcados }]) };
+    A[revKey] = { estado, checks, comentario, por, fecha: ahora, ret: ret || antes.ret, historial: (antes.historial || []).concat([{ estado, comentario, por, fecha: ahora, checks: marcados }]) };
     escribir(K_AUD, A);
     cerrar('ovRev'); render();
     const pend = facturasDe(f.emp).filter(x => !x.anulada && enPeriodo(x) && porRevisar(estadoAud(x, A))).length;
@@ -1281,6 +1318,22 @@
     aviso(n ? `Se agregaron ${n} obligaciones sin fecha. Complete las fechas con el calendario de la DIAN y de su municipio.` : 'Esas obligaciones ya estaban en el calendario.');
   }
 
+  /* ── Retenciones practicadas en el período ── */
+  function renderRetenciones() {
+    const R = Retenciones.resumen(facturasDe(emp).filter(f => f.tipo === 'prov' && enPeriodo(f)), auditorias()), t = R.total;
+    document.getElementById('retTit').textContent = '🧾 Retenciones practicadas — ' + EMPRESA[emp] + ' · ' + etiquetaPeriodo();
+    const sinLiq = facturasDe(emp).filter(f => f.tipo === 'prov' && enPeriodo(f) && !(auditorias()[f.key] || {}).ret).length;
+    const caja = (l, v, sub) => `<div class="stat-card"><div class="stat-label">${l}</div><div class="stat-value" style="font-size:22px">${money(v)}</div><div class="stat-count">${sub}</div></div>`;
+    let h = `<div class="stats-grid" style="margin:4px 0 16px">${caja('Retención en la fuente', t.rf, 'renglones del Formulario 350')}${caja('Retención de IVA', t.riva, '15 % del IVA')}${caja('Retención de ICA Bogotá', t.rica, 'declaración de ICA')}${caja('Total retenido', t.rf + t.riva + t.rica, t.n + ' factura' + (t.n !== 1 ? 's' : '') + ' liquidada' + (t.n !== 1 ? 's' : ''))}</div>`;
+    if (sinLiq) h += `<div class="aviso-pend" onclick="verTab('bandeja')">⚠️ ${sinLiq} factura${sinLiq > 1 ? 's' : ''} de proveedor del período todavía sin liquidar retenciones. Revíselas en Auditoría.</div>`;
+    const pc = Object.keys(R.porConcepto);
+    h += '<div class="m-sec">Retención en la fuente por concepto</div>' + (pc.length ? '<table class="ret-rep"><thead><tr><th>Concepto</th><th class="num">Facturas</th><th class="num">Base</th><th class="num">Retenido</th></tr></thead><tbody>' +
+      pc.map(k => `<tr><td>${esc(k)}</td><td class="num">${R.porConcepto[k].n}</td><td class="num">${money(R.porConcepto[k].base)}</td><td class="num"><b>${money(R.porConcepto[k].rf)}</b></td></tr>`).join('') + '</tbody></table>' : '<div class="empty" style="padding:14px">No hay retenciones en la fuente en este período.</div>');
+    h += '<div class="m-sec">Detalle por factura</div>' + (R.filas.length ? '<table class="ret-rep"><thead><tr><th>Factura</th><th>Proveedor</th><th class="num">Base</th><th class="num">ReteFuente</th><th class="num">ReteIVA</th><th class="num">ReteICA</th><th class="num">A pagar</th></tr></thead><tbody>' +
+      R.filas.map(({ f, r }) => `<tr class="clic" onclick="verFactura('${f.key}')"><td>${esc(f.numero) || '—'}<div class="t-peq">${fechaTxt(f.fecha)}</div></td><td>${esc(f.tercero)}<div class="t-peq">${esc(f.doc) || 'sin NIT'}${r.autorretenedor ? ' · autorretenedor' : ''}</div></td><td class="num">${money(r.base)}</td><td class="num">${money(r.rf)}</td><td class="num">${money(r.riva)}</td><td class="num">${money(r.rica)}</td><td class="num"><b>${money(r.neto)}</b></td></tr>`).join('') + '</tbody></table>' : '<div class="empty" style="padding:14px">Aún no hay facturas con retenciones liquidadas en este período.</div>');
+    document.getElementById('retCuerpo').innerHTML = h;
+  }
+
   /* ── Descargar (Excel, Word o Google Drive) ── */
   function descargarExcel() {
     const A = auditorias(), C = cierres();
@@ -1301,7 +1354,9 @@
     const imps = obligaciones().filter(o => Number(o.anio) === anio).sort((a, b) => a.empresa < b.empresa ? -1 : a.empresa > b.empresa ? 1 : (a.fecha || '9999') < (b.fecha || '9999') ? -1 : 1);
     const hojaImp = { nombre: 'Calendario tributario ' + anio, columnas: ['Empresa', 'Impuesto', 'Período', 'Fecha límite', 'Entidad', 'Estado', 'Valor pagado', 'Nota', 'Marcó', 'Actualizado'],
       filas: imps.map(o => [EMPRESA[o.empresa] || o.empresa, o.impuesto, o.periodo, o.fecha || 'Falta fecha', o.entidad || '', IMP_LBL[o.estado] || '', Number(o.valor) || 0, o.nota || '', o.por || '', o.actualizado ? String(o.actualizado).slice(0, 10) : '']), moneda: [6] };
-    Descargas.excel('Contabilidad ' + etiquetaPeriodo(), [hojaAud, hojaAl, hojaCie, hojaImp]);
+    const hojaRet = { nombre: 'Retenciones ' + etiquetaPeriodo(), columnas: ['Empresa', 'Factura', 'Fecha', 'Proveedor', 'NIT', 'Concepto', 'Base', 'IVA', 'Tarifa ReteFuente %', 'ReteFuente', 'ReteIVA', 'Tarifa ICA ‰', 'ReteICA', 'Total retenido', 'Valor a pagar', 'Autorretenedor'],
+      filas: facts.filter(f => f.tipo === 'prov' && (A[f.key] || {}).ret).map(f => { const r = A[f.key].ret; return [EMPRESA[f.emp], f.numero, f.fecha, f.tercero, f.doc, r.conceptoNombre || r.concepto, r.base, r.iva, r.tarifaRF, r.rf, r.riva, r.tarifaICA || 0, r.rica, r.total, r.neto, r.autorretenedor ? 'Sí' : 'No']; }), moneda: [6, 7, 9, 10, 12, 13, 14] };
+    Descargas.excel('Contabilidad ' + etiquetaPeriodo(), [hojaAud, hojaRet, hojaAl, hojaCie, hojaImp]);
   }
 
   /* ── Pintar todo ── */
@@ -1430,11 +1485,12 @@
     document.querySelectorAll('#empTabs .fac-tab').forEach(b => b.classList.toggle('active', b.dataset.emp === emp));
     document.querySelectorAll('#secTabs .fac-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     document.querySelectorAll('[data-tab-nav]').forEach(a => a.classList.toggle('active', a.dataset.tabNav === tab));
-    ['bandeja', 'alertas', 'cierre', 'impuestos', 'estados'].forEach(t => document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).style.display = t === tab ? '' : 'none');
+    ['bandeja', 'alertas', 'cierre', 'retenciones', 'impuestos', 'estados'].forEach(t => document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).style.display = t === tab ? '' : 'none');
     document.getElementById('kpis').style.display = (tab === 'impuestos' || tab === 'estados') ? 'none' : '';
     document.getElementById('mesSelect').style.visibility = tab === 'estados' ? 'hidden' : '';
     pintarSelectores(); renderVencimientos(); renderKPIs(); renderAlertas();
     if (tab === 'bandeja') renderBandeja();
+    if (tab === 'retenciones') renderRetenciones();
     if (tab === 'cierre') renderCierre();
     if (tab === 'impuestos') { renderImpuestos(); renderAlarmas(); renderCalendario(); }
     renderEstados();
