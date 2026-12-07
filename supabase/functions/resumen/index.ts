@@ -137,7 +137,7 @@ async function destinatarios(D: Obj): Promise<string[]> {
   const set = new Set<string>();
   try { const l = await (await srv("/rest/v1/directores?select=email")).json(); if (Array.isArray(l)) for (const x of l) if (x.email) set.add(String(x.email).toLowerCase()); } catch (_) { /* sin tabla */ }
   arr(D.usuarios_sistema).forEach((u) => { if ((u.rol === "gerente" || u.rol === "ceo") && u.email && u.activo !== false) set.add(String(u.email).toLowerCase()); });
-  if (!set.size) set.add(DUENO);   // si todavía no hay CEO ni gerente, le llega al dueño
+  set.add(DUENO);   // el CEO (Dr. Leo) siempre lo recibe en su correo (7 dic 2026)
   return [...set];
 }
 
