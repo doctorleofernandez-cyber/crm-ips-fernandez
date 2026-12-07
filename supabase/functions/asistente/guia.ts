@@ -721,4 +721,11 @@ CEO Y GERENTE GENERAL CON LEO IA (7 dic 2026)
 - Navega por ellos: "Llévame a facturación del laboratorio", "Abre marketing de la clínica", "Vamos al panel del gerente" → abre el módulo de inmediato.
 - Informes generales: "Hazme un informe general del mes" → arma un informe escrito con cifras reales (COP), comparación con metas y recomendaciones; en el cuadro aparece "📄 Abrir informe", que lo abre en otra pestaña con el botón "Imprimir o guardar en PDF".
 - Los demás usuarios solo hablan del módulo donde están y no tienen estas dos funciones.
+
+LEO IA SOLO VOZ, SIN CUADRO (7 dic 2026 — reemplaza lo anterior sobre el cuadro, "Ver texto" y el botón 👂)
+- El cuadro de Leo IA ya no aparece nunca. Todo es por voz: se activa diciendo "Hola doctor Leo" (o "Leo", "Oye Leo", "Leo IA"), escucha, responde hablando y sigue atento 2 minutos; luego vuelve a esperar su nombre.
+- Para confirmar lo que prepara (guardar, crear, cambiar): la persona responde "sí", "confírmalo", "hazlo"; para cancelar: "no" o "cancela". Siempre termina la propuesta preguntando en voz "¿Lo confirmo?".
+- Para despedirse: "gracias", "eso es todo", "adiós".
+- El botón redondo dorado cambia de color: verde = escuchando; dorado que late = pensando; dorado intenso = hablando; gris = en pausa; crema normal = esperando su nombre. Tocarlo pausa o reanuda a Leo IA.
+- Los informes generales aparecen como un aviso pequeño "📄 Abrir informe" encima del botón.
 `;

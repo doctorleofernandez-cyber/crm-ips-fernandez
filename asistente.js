@@ -117,6 +117,18 @@
     '#leoia-boton .estrella{position:absolute;left:50%;top:50%;font-size:14px;color:#c99a3c;pointer-events:none;opacity:0;text-shadow:0 0 6px rgba(239,212,154,.9);animation:leoia-estrella 3s ease-out infinite}',
     '@keyframes leoia-estrella{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}15%{opacity:1}100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.1) rotate(160deg);opacity:0}}',
     '#leoia-boton.abierto-ya .estrella{display:none}#leoia-boton.abierto-ya{animation:none}',
+    /* SOLO VOZ: el cuadro de Leo IA nunca aparece (la clase "abierto" solo indica que hay conversación) */
+    '#leoia-panel,#leoia-panel.abierto{display:none !important}',
+    /* Colores del botón según lo que hace Leo IA */
+    '#leoia-boton.e-oye{background:radial-gradient(circle at 30% 25%,#f2fbf3,#bfe3c4 70%);box-shadow:0 0 0 3px #5fae6b,0 8px 24px rgba(63,140,77,.45);animation:leoia-oye 1.1s ease-in-out infinite}',
+    '@keyframes leoia-oye{0%,100%{box-shadow:0 0 0 3px #5fae6b,0 0 0 0 rgba(95,174,107,.55)}50%{box-shadow:0 0 0 3px #5fae6b,0 0 0 12px rgba(95,174,107,0)}}',
+    '#leoia-boton.e-piensa{background:radial-gradient(circle at 30% 25%,#fff8e6,#f2d48f 70%);box-shadow:0 0 0 3px #d9a93a,0 8px 24px rgba(217,169,58,.45);animation:leoia-piensa .8s ease-in-out infinite alternate}',
+    '@keyframes leoia-piensa{from{transform:scale(1)}to{transform:scale(1.08)}}',
+    '#leoia-boton.e-habla{background:radial-gradient(circle at 30% 25%,#fff3d6,#e3b864 70%);box-shadow:0 0 0 3px #b8892c,0 8px 26px rgba(184,137,44,.55);animation:leoia-habla .5s ease-in-out infinite alternate}',
+    '@keyframes leoia-habla{from{box-shadow:0 0 0 3px #b8892c,0 0 0 0 rgba(184,137,44,.5)}to{box-shadow:0 0 0 3px #b8892c,0 0 0 9px rgba(184,137,44,.15)}}',
+    '#leoia-boton.e-pausa{background:radial-gradient(circle at 30% 25%,#f4f3f0,#d9d6cf 70%);box-shadow:0 0 0 2px #b9b5ab,0 6px 16px rgba(0,0,0,.18);animation:none;filter:grayscale(1)}',
+    '#leoia-boton.e-pausa .estrella,#leoia-boton.e-oye .estrella,#leoia-boton.e-piensa .estrella,#leoia-boton.e-habla .estrella{display:none}',
+    '#leoia-informe{position:fixed;right:18px;bottom:82px;z-index:2147483000;display:none;align-items:center;gap:8px;background:#fffaf0;border:1px solid #e3d2a8;border-radius:22px;padding:6px 8px 6px 14px;box-shadow:0 6px 18px rgba(138,116,68,.25);font:600 13px Inter,Arial,sans-serif;color:#6b5428;max-width:calc(100vw - 36px)}',
     '@media (prefers-reduced-motion:reduce){#leoia-boton,#leoia-boton .estrella{animation:none}#leoia-boton .estrella{display:none}}',
     '#leoia-panel{position:fixed;right:18px;bottom:80px;z-index:2147483000;width:290px;max-width:calc(100vw - 32px);height:390px;max-height:calc(100vh - 110px);',
     'background:#fff;border-radius:22px;box-shadow:0 18px 50px rgba(60,48,20,.28);display:none;flex-direction:column;overflow:hidden;font:13.5px/1.45 Inter,Arial,sans-serif;color:#2b2a26}',
@@ -202,9 +214,16 @@
   var form = panel.querySelector('form'), area = form.querySelector('textarea'), enviar = form.querySelector('button[type=submit]');
   var botonMic = form.querySelector('.mic'), botonVoz = panel.querySelector('.voz');
 
+  /* Toque en el botón: pausa o reanuda a Leo IA (en pausa queda gris y no escucha) */
   boton.onclick = function () {
-    panel.classList.toggle('abierto');
-    if (panel.classList.contains('abierto')) { pintar(); area.focus(); escuchaSola(); } else { callar(); dejarDeOir(); }
+    if (vigiaOn) {
+      vigiaOn = false; try { localStorage.setItem('leoia_nombre', '0'); } catch (e) {}
+      terminarConversacion(); pararVigia(); callar();
+    } else {
+      vigiaOn = true; try { localStorage.setItem('leoia_nombre', '1'); } catch (e) {}
+      primerToque(); hablar('Estoy atento. Llámeme por mi nombre.'); setTimeout(vigilar, 2500);
+    }
+    pintarEstado();
   };
   panel.querySelector('.cerrar').onclick = function () { panel.classList.remove('abierto'); callar(); dejarDeOir(); };
 
@@ -252,12 +271,13 @@
       area.value = base + final + parcial;
     };
     oyente.onerror = function (e) {
-      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { manosLibres = false; burbuja('m ia error', 'Para hablarle a Leo IA, permita el uso del micrófono en el navegador.'); }
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { manosLibres = false; hablar('Para hablarme, permita el uso del micrófono en el navegador.'); }
     };
     oyente.onend = function () {
       oyente = null; botonMic.classList.remove('oyendo'); if (!verTexto && !final.trim()) pintar();
       if (final.trim()) { porVoz = true; preguntar(area.value); }   // al terminar de hablar, envía la pregunta
       else if (manosLibres && Date.now() < atentoHasta && panel.classList.contains('abierto') && !ocupado) setTimeout(function () { if (manosLibres && !oyente) escuchar(); }, 250);   // silencio: sigue atento
+      else if (panel.classList.contains('abierto') && !ocupado) terminarConversacion();   // pasó el tiempo en silencio: vuelve a esperar su nombre
     };
     botonMic.classList.add('oyendo'); if (!verTexto) pintar();
     try { oyente.start(); } catch (e) { oyente = null; botonMic.classList.remove('oyendo'); }
@@ -358,12 +378,12 @@
     m.propuestas.forEach(function (p) { ops = ops.concat(p.acciones || []); if (p.correo) correos.push(p.correo); });
     var total = ops.length;
     var listo = function (err) {
-      if (err) { m.estadoProp = 'error'; mensajes.push({ rol: 'asistente', texto: '⚠️ No pude guardar: ' + err, error: true }); pintar(); return; }
+      if (err) { m.estadoProp = 'error'; mensajes.push({ rol: 'asistente', texto: '⚠️ No pude guardar: ' + err, error: true }); pintar(); hablar('No pude guardar. ' + err); return; }
       m.estadoProp = 'hecho';
       correos.forEach(abrirCorreo);
       var t = (total ? '✅ Listo, quedó guardado: ' : '📧 Le abrí el correo listo para enviar: ') + m.propuestas.map(function (p) { return p.resumen; }).join(' ');
       mensajes.push({ rol: 'asistente', texto: t });
-      pintar(); hablar(total ? 'Listo, quedó guardado.' : 'Le abrí el correo. Solo toque enviar.');
+      pintar(); hablar(total ? 'Listo, quedó guardado.' : 'Le abrí el correo. Solo toque enviar.', function () { if (manosLibres && panel.classList.contains('abierto')) { atentoHasta = Date.now() + 120000; escuchar(); } });
       // La pantalla del módulo se recarga para mostrar el cambio (y no guardar encima una copia vieja)
       var marco = document.getElementById('marco');
       if (total && marco) setTimeout(function () { try { marco.contentWindow.location.reload(); } catch (e) {} }, 400);
@@ -416,6 +436,19 @@
   function preguntar(texto) {
     texto = (texto || '').trim();
     if (!texto || ocupado || !modulo) return;
+    // Solo voz: confirmar o cancelar lo preparado, o despedirse, con palabras
+    var pend = null; for (var k = mensajes.length - 1; k >= 0; k--) { if (mensajes[k].rol === 'asistente') { if (mensajes[k].propuestas && mensajes[k].estadoProp === 'pendiente') pend = mensajes[k]; break; } }
+    var t = texto.toLowerCase().replace(/[¡!¿?.,]/g, '').trim();
+    if (pend && /^(s[ií]|sí señor|claro|dale|hazlo|h[aá]galo|confirm[ao]|confírmalo|de acuerdo|ok|okey|listo|gu[aá]rdalo|adelante|correcto|perfecto)\b/.test(t)) {
+      area.value = ''; mensajes.push({ rol: 'usuario', texto: texto }); confirmar(pend); return;
+    }
+    if (pend && /^(no|cancela|cancelar|d[eé]jalo|mejor no|todav[ií]a no|espera)\b/.test(t)) {
+      area.value = ''; mensajes.push({ rol: 'usuario', texto: texto }); pend.estadoProp = 'cancelado';
+      mensajes.push({ rol: 'asistente', texto: 'Listo, no guardé nada.' }); hablar('Listo, no guardé nada. ¿Le ayudo con otra cosa?', function () { if (manosLibres) { atentoHasta = Date.now() + 120000; escuchar(); } }); return;
+    }
+    if (/^(gracias|muchas gracias|eso es todo|eso era todo|nada m[aá]s|adi[oó]s|chao|hasta luego|hasta ma[nñ]ana|listo gracias)\b/.test(t)) {
+      area.value = ''; hablar('Con gusto. Aquí estoy cuando me necesite.'); terminarConversacion(); return;
+    }
     area.value = ''; area.style.height = 'auto';
     mensajes.push({ rol: 'usuario', texto: texto });
     ocupado = true; pintar();
@@ -463,9 +496,9 @@
   }
   /* ── Informe general: botón en el cuadro para abrirlo en otra pestaña (leer, imprimir o guardar en PDF) ── */
   var ultimoInforme = null, cajaInforme = document.createElement('div');
-  cajaInforme.className = 'informe-listo'; cajaInforme.style.cssText = 'display:none;margin:8px 12px 0;padding:10px 12px;border:1px solid #e3d2a8;background:#fffaf0;border-radius:12px;font:600 13px Inter,Arial,sans-serif;color:#6b5428;align-items:center;gap:8px';
+  cajaInforme.id = 'leoia-informe'; cajaInforme.className = 'informe-listo';
   cajaInforme.innerHTML = '<span style="flex:1" class="inf-tit"></span><button type="button" class="libre" style="border:0;background:linear-gradient(135deg,#d9b96f,#b49a62);color:#fff;border-radius:10px;padding:8px 12px;font:700 12.5px Inter,Arial,sans-serif;cursor:pointer">📄 Abrir informe</button><button type="button" class="libre" aria-label="Quitar" style="border:0;background:none;color:#8a867c;cursor:pointer;font-size:15px">✕</button>';
-  form.parentNode.insertBefore(cajaInforme, form);
+  document.body.appendChild(cajaInforme);
   var bInf = cajaInforme.querySelectorAll('button');
   bInf[0].onclick = function () { abrirInforme(ultimoInforme); };
   bInf[1].onclick = function () { cajaInforme.style.display = 'none'; };
@@ -590,7 +623,7 @@
   function despertar(pregunta) {
     pararVigia();
     if (!modulo) return;
-    panel.classList.add('abierto'); pintar();
+    panel.classList.add('abierto');
     if (pregunta.replace(/[^a-záéíóúñ0-9]/gi, '').length >= 3) { porVoz = true; manosLibres = true; atentoHasta = Date.now() + 120000; preguntar(pregunta); }
     else hablar('¿Sí? Dígame.', function () { escuchaSola(); });
   }
@@ -608,6 +641,21 @@
   new MutationObserver(function () { if (panel.classList.contains('abierto')) pararVigia(); else setTimeout(vigilar, 900); }).observe(panel, { attributes: true, attributeFilter: ['class'] });
   document.addEventListener('visibilitychange', function () { if (document.hidden) pararVigia(); else setTimeout(vigilar, 600); });
   setInterval(function () { if (!vigia) vigilar(); }, 5000);
+
+  function terminarConversacion() {
+    manosLibres = false; if (oyente) { try { oyente.abort(); } catch (e) {} }
+    panel.classList.remove('abierto');
+  }
+  function pintarEstado() {
+    var e = !vigiaOn && !panel.classList.contains('abierto') ? 'e-pausa'
+      : (window.VozLeo && VozLeo.hablando && VozLeo.hablando()) ? 'e-habla'
+      : ocupado ? 'e-piensa'
+      : oyente ? 'e-oye' : '';
+    ['e-pausa', 'e-habla', 'e-piensa', 'e-oye'].forEach(function (c) { boton.classList.toggle(c, c === e); });
+    var tt = { 'e-pausa': 'Leo IA en pausa · toque para activarlo', 'e-habla': 'Leo IA está hablando', 'e-piensa': 'Leo IA está pensando', 'e-oye': 'Leo IA lo está escuchando' }[e] || 'Diga «Hola doctor Leo» para hablarle · toque para pausar';
+    boton.title = tt; boton.setAttribute('aria-label', tt);
+  }
+  setInterval(pintarEstado, 250);
 
   window.LeoIA = { abrir: function () { if (modulo) { panel.classList.add('abierto'); pintar(); } } };
 })();
