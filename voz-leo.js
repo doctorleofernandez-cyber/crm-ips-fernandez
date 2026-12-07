@@ -72,5 +72,9 @@
     try { if (aparato()) { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) {}
   }
 
-  window.VozLeo = { decir: decir, callar: callar, desbloquear: desbloquear };
+  function hablando() {
+    try { if (audio && !audio.paused && !audio.ended && audio.src !== SILENCIO) return true; } catch (e) {}
+    try { return !!(aparato() && speechSynthesis.speaking); } catch (e) { return false; }
+  }
+  window.VozLeo = { decir: decir, callar: callar, desbloquear: desbloquear, hablando: hablando };
 })();

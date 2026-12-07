@@ -161,6 +161,7 @@
     '@keyframes leoiaLatido{50%{opacity:.6}}',
     '#leoia-panel .cab .voz{font-size:15px;margin-left:auto}',
     '#leoia-panel .cab .voz + button{margin-left:6px}',
+    '#leoia-panel .cab .nombre-leo{font-size:15px;opacity:1}#leoia-panel .cab .nombre-leo.apagado{opacity:.35;filter:grayscale(1)}',
     '#leoia-panel .hablar-grande{align-self:center;margin-top:auto;flex:none;width:76px;height:76px;min-height:76px;padding:0;border-radius:50%;border:0;cursor:pointer;font-size:24px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#fff;background:radial-gradient(circle at 30% 25%,#e6c97f,#b49a62);box-shadow:0 10px 26px rgba(180,154,98,.45)}',
     '#leoia-panel .hablar-grande span{font:600 11px/1 Inter,Arial,sans-serif;letter-spacing:.2px}',
     '#leoia-panel .pie{font-size:10px;color:#a5a094;text-align:center;padding:0 10px 7px;background:#fff}',
@@ -182,6 +183,7 @@
     '<div><div class="nombre">Leo IA ✨</div><div class="sub" id="leoia-sub"></div></div>' +
     '<button type="button" class="vertexto" title="Mostrar u ocultar lo escrito">📝 Ver texto</button>' +
     '<button type="button" class="voz" aria-label="Leer respuestas en voz alta" title="Leer respuestas en voz alta">🔇</button>' +
+    '<button type="button" class="nombre-leo" aria-label="Activar con la voz" title="">👂</button>' +
     '<button type="button" class="cerrar" aria-label="Cerrar">×</button></div>' +
     '<div class="msjs" id="leoia-msjs"></div>' +
     '<form><textarea rows="1" placeholder="Escriba o hable…" aria-label="Pregunta"></textarea>' +
@@ -484,5 +486,64 @@
 
   // Mientras el cuadro está abierto, las estrellitas descansan
   new MutationObserver(function () { boton.classList.toggle('abierto-ya', panel.classList.contains('abierto')); }).observe(panel, { attributes: true, attributeFilter: ['class'] });
+  /* ════════ «LEO»: SE ACTIVA CUANDO LO LLAMAN POR SU NOMBRE ════════
+     Con el cuadro cerrado, el micrófono queda atento solo a su nombre: «Leo», «Oye Leo», «Hola Leo»
+     o «Leo IA». Al oírlo abre el cuadro y escucha; si después del nombre ya viene la pregunta
+     («Leo, ¿cuánto facturamos este mes?») la responde de una vez. Arranca después del primer toque
+     en la pantalla (los navegadores lo exigen) y se apaga con el botón 👂 del cuadro. */
+  var vigia = null, vigiaOn = true, vigiaListo = false;
+  try { vigiaOn = localStorage.getItem('leoia_nombre') !== '0'; } catch (e) {}
+  var botonNombre = panel.querySelector('.nombre-leo');
+  function pintarNombre() {
+    botonNombre.classList.toggle('apagado', !vigiaOn);
+    botonNombre.title = vigiaOn ? 'Atento a su nombre: diga «Leo» para llamarlo (toque para apagar)' : 'Toque para que Leo IA se active al decir «Leo»';
+  }
+  if (!Reconocer) botonNombre.style.display = 'none';
+  pintarNombre();
+  botonNombre.onclick = function () {
+    vigiaOn = !vigiaOn; try { localStorage.setItem('leoia_nombre', vigiaOn ? '1' : '0'); } catch (e) {}
+    pintarNombre(); if (!vigiaOn) pararVigia();
+  };
+  var LLAMADO = /^\s*(?:(?:oye|hola|hey|ey|ok|okey|buenas|buenos días)[\s,]+)?leo(?:\s*(?:ia|i\.?\s?a))?\b[\s,.:!¡¿?]*(.*)$/i;
+  function puedeVigilar() { return vigiaOn && vigiaListo && Reconocer && modulo && !panel.classList.contains('abierto') && !oyente && !ocupado && !document.hidden; }
+  function pararVigia() { if (vigia) { var v = vigia; vigia = null; try { v.abort(); } catch (e) {} } }
+  function vigilar() {
+    if (vigia || !puedeVigilar()) return;
+    var v = new Reconocer(); vigia = v;
+    v.lang = 'es-CO'; v.continuous = true; v.interimResults = false;
+    v.onresult = function (e) {
+      if (window.VozLeo && VozLeo.hablando && VozLeo.hablando()) return;   // no se llama a sí mismo
+      for (var i = e.resultIndex; i < e.results.length; i++) {
+        if (!e.results[i].isFinal) continue;
+        var m = LLAMADO.exec(String(e.results[i][0].transcript || ''));
+        if (m) { despertar((m[1] || '').trim()); return; }
+      }
+    };
+    v.onerror = function (e) { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { vigiaListo = false; } };
+    v.onend = function () { if (vigia === v) vigia = null; setTimeout(vigilar, 600); };   // los navegadores lo cortan cada rato: se reanuda
+    try { v.start(); } catch (e) { vigia = null; }
+  }
+  function despertar(pregunta) {
+    pararVigia();
+    if (!modulo) return;
+    panel.classList.add('abierto'); pintar();
+    if (pregunta.replace(/[^a-záéíóúñ0-9]/gi, '').length >= 3) { porVoz = true; manosLibres = true; atentoHasta = Date.now() + 120000; preguntar(pregunta); }
+    else hablar('¿Sí? Dígame.', function () { escuchaSola(); });
+  }
+  // Primer toque en cualquier parte: habilita el micrófono y el sonido, y empieza a estar atento
+  function primerToque() {
+    if (vigiaListo) return; vigiaListo = true;
+    try { window.VozLeo && VozLeo.desbloquear(); } catch (e) {}
+    setTimeout(vigilar, 800);
+  }
+  ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, primerToque, { once: true, capture: true }); });
+  var marcoV = document.getElementById('marco');
+  function escucharMarco() { try { var d = marcoV.contentWindow.document; ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { d.addEventListener(ev, primerToque, { once: true, capture: true }); }); } catch (e) {} }
+  if (marcoV) { marcoV.addEventListener('load', escucharMarco); escucharMarco(); }
+  // Mientras el cuadro está abierto o Leo IA está ocupado, el vigía descansa; al cerrar, vuelve
+  new MutationObserver(function () { if (panel.classList.contains('abierto')) pararVigia(); else setTimeout(vigilar, 900); }).observe(panel, { attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) pararVigia(); else setTimeout(vigilar, 600); });
+  setInterval(function () { if (!vigia) vigilar(); }, 5000);
+
   window.LeoIA = { abrir: function () { if (modulo) { panel.classList.add('abierto'); pintar(); } } };
 })();
