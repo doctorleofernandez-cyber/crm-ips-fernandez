@@ -183,8 +183,11 @@
   var form = panel.querySelector('form'), area = form.querySelector('textarea'), enviar = form.querySelector('button[type=submit]');
   var botonMic = form.querySelector('.mic'), botonVoz = panel.querySelector('.voz');
 
-  boton.onclick = function () { panel.classList.toggle('abierto'); if (panel.classList.contains('abierto')) { pintar(); area.focus(); } else callar(); };
-  panel.querySelector('.cerrar').onclick = function () { panel.classList.remove('abierto'); callar(); };
+  boton.onclick = function () {
+    panel.classList.toggle('abierto');
+    if (panel.classList.contains('abierto')) { pintar(); area.focus(); escuchaSola(); } else { callar(); dejarDeOir(); }
+  };
+  panel.querySelector('.cerrar').onclick = function () { panel.classList.remove('abierto'); callar(); dejarDeOir(); };
 
   /* ── Voz: dictar la pregunta (micrófono) y escuchar la respuesta ── */
   var Reconocer = window.SpeechRecognition || window.webkitSpeechRecognition, oyente = null;
@@ -204,7 +207,17 @@
     VozLeo.decir(texto, function () { alTerminar && alTerminar(); });
   }
   if (!Reconocer) botonMic.style.display = 'none';
-  botonMic.onclick = function () { escuchar(); };
+  /* Escucha automática: al abrir el cuadro el micrófono se activa solo y queda atento a la voz
+     (hasta 2 minutos en silencio). Se apaga al escribir, al tocar el micrófono o al cerrar el cuadro. */
+  var manosLibres = false, atentoHasta = 0;
+  function escuchaSola() {
+    if (!Reconocer) return;
+    manosLibres = true; atentoHasta = Date.now() + 120000;
+    setTimeout(function () { if (manosLibres && !oyente && !ocupado && panel.classList.contains('abierto')) escuchar(); }, 350);
+  }
+  function dejarDeOir() { manosLibres = false; if (oyente) { try { oyente.abort(); } catch (e) {} } }
+  area.addEventListener('keydown', function (e) { if (e.key !== 'Enter' && manosLibres) dejarDeOir(); });
+  botonMic.onclick = function () { if (oyente) { dejarDeOir(); return; } escuchaSola(); escuchar(); };
   function escuchar() {
     if (oyente) { oyente.stop(); return; }
     if (!Reconocer || ocupado) return;
@@ -220,11 +233,12 @@
       area.value = base + final + parcial;
     };
     oyente.onerror = function (e) {
-      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') burbuja('m ia error', 'Para hablarle a Leo IA, permita el uso del micrófono en el navegador.');
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { manosLibres = false; burbuja('m ia error', 'Para hablarle a Leo IA, permita el uso del micrófono en el navegador.'); }
     };
     oyente.onend = function () {
       oyente = null; botonMic.classList.remove('oyendo');
       if (final.trim()) { porVoz = true; preguntar(area.value); }   // al terminar de hablar, envía la pregunta
+      else if (manosLibres && Date.now() < atentoHasta && panel.classList.contains('abierto') && !ocupado) setTimeout(function () { if (manosLibres && !oyente) escuchar(); }, 250);   // silencio: sigue atento
     };
     botonMic.classList.add('oyendo');
     try { oyente.start(); } catch (e) { oyente = null; botonMic.classList.remove('oyendo'); }
@@ -403,7 +417,7 @@
       if (propuestas && propuestas.length) { msj.propuestas = propuestas; msj.estadoProp = 'pendiente'; }
       lista.push(msj);
       // Conversación por voz: lee la respuesta y, si la pregunta fue hablada, vuelve a escuchar
-      if (lista === mensajes) { var seguir = porVoz && leerEnVoz; hablar(texto, function () { if (seguir && panel.classList.contains('abierto')) escuchar(); }); }
+      if (lista === mensajes) { var seguir = (porVoz && leerEnVoz) || manosLibres; hablar(texto, function () { if (seguir && panel.classList.contains('abierto') && !oyente) { if (manosLibres) atentoHasta = Date.now() + 120000; escuchar(); } }); }
     } else {
       var aviso = ERRORES[error] || 'No pude responder en este momento. Intente de nuevo.';
       lista.push({ rol: 'asistente', texto: aviso, error: true });
