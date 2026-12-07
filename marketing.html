@@ -320,8 +320,8 @@
             <option value="post">Post</option><option value="blog">Blog</option><option value="noticia">Noticia</option>
             <option value="visita">Visita comercial</option><option value="evento">Evento / congreso</option><option value="correo">Correo / boletín</option>
           </select></div>
-          <div class="form-group" id="grupoFormato" style="display:none"><label>Formato</label><select id="pFormato"></select></div>
-          <div class="form-group"><label>Fecha</label><input type="date" id="pFecha" required /></div>
+          <div class="form-group" id="grupoFormato" style="display:none"><label>Formato</label><select id="pFormato" onchange="pintarMetaFormato()"></select><div id="metaFormato" class="enlace-ayuda" style="margin-top:6px"></div></div>
+          <div class="form-group"><label>Fecha</label><input type="date" id="pFecha" required onchange="pintarMetaFormato()" /></div>
           <div class="form-group"><label>Responsable</label><select id="pResp"></select></div>
           <div class="form-group full"><label>Estado</label><select id="pEstado" onchange="pintarDiplomas()">
             <option value="planeado">Planeado</option><option value="proceso">En proceso</option><option value="publicado">Publicado</option>
@@ -1039,6 +1039,19 @@
     document.getElementById('grupoFormato').style.display = ops.length ? '' : 'none';
     sel.innerHTML = ops.map(f => `<option value="${f.id}">${f.icon} ${f.label}</option>`).join('');
     if (ops.some(f => f.id === prev)) sel.value = prev;
+    pintarMetaFormato();
+  }
+  /* Debajo del formato: la meta del mes de ese formato, lo publicado y lo que falta */
+  function pintarMetaFormato() {
+    const el = document.getElementById('metaFormato'), id = document.getElementById('pFormato').value;
+    const f = FORMATOS.find(x => x.id === id); if (!f) { el.innerHTML = ''; return; }
+    const fecha = document.getElementById('pFecha').value || hoyRef().toISOString().slice(0, 10);
+    const [y, m] = fecha.split('-').map(Number);
+    const meta = Number(metasCanal['f_' + id]) || 0;
+    const pub = contenido.filter(p => p.estado === 'publicado' && p.formato === id && redDe(p.canal) === f.red && String(p.fecha || '').slice(0, 7) === fecha.slice(0, 7)).length;
+    el.innerHTML = meta
+      ? `🎯 Meta de ${MESES_LARGO[m - 1].toLowerCase()}: <b>${meta} ${f.label}</b> · publicados <b>${pub}</b> · ${pub >= meta ? '<b style="color:#2e8b57">¡meta cumplida!</b>' : 'faltan <b>' + (meta - pub) + '</b>'}`
+      : `Sin meta para ${f.label}. Póngala en <b>Metas por canal y formato</b>.`;
   }
   function abrirModalPieza() {
     llenarSelectsPieza();
