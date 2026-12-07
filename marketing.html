@@ -382,7 +382,7 @@
     <div class="modal">
       <button class="modal-close" onclick="cerrar('ovMetas')">✕</button>
       <div class="modal-title">Metas <span>por canal y formato</span></div>
-      <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">Escriba el <b>nombre</b> de cada canal como es en la realidad (por ejemplo, el @ de la cuenta) y cuántas piezas quiere publicar <b>al mes</b>. La meta de la semana y del año se calculan solas.</p>
+      <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">Escriba el <b>nombre</b> de cada canal como es en la realidad (por ejemplo, el @ de la cuenta) y cuántas piezas quiere publicar <b>al mes</b>. La meta de la semana y del año se calculan solas. En <b>Instagram, TikTok y YouTube</b> la meta es la <b>suma de sus formatos</b> (Reels, Historias, Carruseles, Post, Videos, Shorts), que se escriben abajo.</p>
       <div class="aviso-dueno">🔒 Solo el administrador principal puede cambiar estas metas. Usted puede verlas.</div>
       <div id="metasCanalCont"></div>
       <div class="modal-footer">
@@ -576,8 +576,14 @@
     if (vista === 'mensual') return true;
     return Math.floor((f.getDate() - 1) / 7) === semSel;
   }
+  // En Instagram, TikTok y YouTube la meta del canal es la suma de sus formatos (si se pusieron)
+  function sumaFormatos(canalId) { return formatosDe(canalId).reduce((a, f) => a + (Number(metasCanal[claveFmt(canalId, f.id)]) || 0), 0); }
+  function metaMes(canalId) {
+    if (CANALES.some(c => c.id === canalId) && redDe(canalId)) { const s = sumaFormatos(canalId); if (s > 0) return s; }
+    return Number(metasCanal[canalId]) || 0;
+  }
   function metaPeriodo(canalId) {
-    const mm = Number(metasCanal[canalId]) || 0;
+    const mm = metaMes(canalId);
     if (vista === 'anual') return mm * 12;
     if (vista === 'mensual') return mm;
     return Math.max(1, Math.round(mm / semanasDelMes(anioActual, mesSel)));
@@ -960,13 +966,13 @@
     const f = new Date(p.fecha + 'T00:00:00'), a = f.getFullYear(), m = f.getMonth();
     const delMes = contenido.filter(x => { const d = new Date(x.fecha + 'T00:00:00'); return x.estado === 'publicado' && d.getFullYear() === a && d.getMonth() === m; });
     const pubCanal = delMes.filter(x => x.canal === p.canal).length;
-    const conMeta = CANALES.filter(c => (Number(metasCanal[c.id]) || 0) > 0);
-    const alDia = conMeta.filter(c => delMes.filter(x => x.canal === c.id).length >= Number(metasCanal[c.id])).length;
+    const conMeta = CANALES.filter(c => metaMes(c.id) > 0);
+    const alDia = conMeta.filter(c => delMes.filter(x => x.canal === c.id).length >= metaMes(c.id)).length;
     return { estado: p.estado, pubCanal, alDia, total: conMeta.length };
   }
   function animarPieza(p, antes) {
     if (p.estado !== 'publicado' || antes.estado === 'publicado') { Animo.clic(); return; }
-    const ahora = foto(p), c = canalInfo(p.canal), meta = Number(metasCanal[p.canal]) || 0;
+    const ahora = foto(p), c = canalInfo(p.canal), meta = metaMes(p.canal);
     if (ahora.total > 0 && ahora.alDia === ahora.total && antes.alDia < antes.total) {
       Animo.celebrar({ emoji: '👑', titulo: '¡Todos los canales al día!', sub: 'Se cumplió la meta de contenido del mes en cada canal', premio: Animo.frase(), grande: true });
     } else if (meta > 0 && ahora.pubCanal >= meta && antes.pubCanal < meta) {
@@ -1175,21 +1181,29 @@
     document.getElementById('metasCanalCont').innerHTML = CANALES.map(c => `
       <div class="metas-canal-row">
         <div class="mc-nom">${iconoCanal(c)}<input type="text" class="mc-nombre" id="mn_${c.id}" value="${escM(c.label)}" placeholder="${escM(c.base)}" maxlength="40" title="Nombre del canal (por ejemplo, el @ de la cuenta)" /></div>
-        <input type="number" min="0" id="mc_${c.id}" value="${Number(metasCanal[c.id]) || 0}" /> <span style="font-size:11px;color:#8a867c">/ mes</span>
+        <input type="number" min="0" id="mc_${c.id}" value="${metaMes(c.id)}" ${redDe(c.id) && sumaFormatos(c.id) > 0 ? 'readonly title="Suma de sus formatos (abajo)" style="background:#f6efdc"' : ''} /> <span style="font-size:11px;color:#8a867c">/ mes</span>
       </div>`).join('') +
       '<div style="margin:18px 0 6px;font-weight:700;color:#6b5428;font-size:13.5px">📱 Metas por formato <span style="font-weight:500;color:#8a867c">(al mes)</span></div>' +
       canalesConFormato().map(c => `<div style="font-size:12.5px;font-weight:700;color:${c.color};margin:12px 0 4px">${c.icon} ${escM(c.label)}</div>` + formatosDe(c.id).map(f => `
       <div class="metas-canal-row">
         <div class="mc-nom" style="font-size:13px">${f.icon} ${f.label}</div>
-        <input type="number" min="0" id="mf_${c.id}_${f.id}" value="${Number(metasCanal[claveFmt(c.id, f.id)]) || 0}" /> <span style="font-size:11px;color:#8a867c">/ mes</span>
+        <input type="number" min="0" id="mf_${c.id}_${f.id}" value="${Number(metasCanal[claveFmt(c.id, f.id)]) || 0}" oninput="sumarFormatosModal('${c.id}')" /> <span style="font-size:11px;color:#8a867c">/ mes</span>
       </div>`).join('')).join('');
     bloquearMetas('ovMetas');
     document.getElementById('ovMetas').classList.add('open');
+  }
+  /* Mientras se escriben las metas por formato, la meta del canal se va sumando sola */
+  function sumarFormatosModal(canalId) {
+    const tot = formatosDe(canalId).reduce((a, f) => a + (Number(document.getElementById('mf_' + canalId + '_' + f.id).value) || 0), 0);
+    const inp = document.getElementById('mc_' + canalId); if (!inp) return;
+    if (tot > 0) { inp.value = tot; inp.readOnly = true; inp.style.background = '#f6efdc'; inp.title = 'Suma de sus formatos (abajo)'; }
+    else { inp.readOnly = false; inp.style.background = ''; inp.title = ''; }
   }
   function guardarMetasCanal() {
     if (!soyDueno()) { cerrar('ovMetas'); return; }
     CANALES.forEach(c => { metasCanal[c.id] = Number(document.getElementById('mc_' + c.id).value) || 0; });
     canalesConFormato().forEach(c => formatosDe(c.id).forEach(f => { metasCanal[claveFmt(c.id, f.id)] = Number(document.getElementById('mf_' + c.id + '_' + f.id).value) || 0; }));
+    canalesConFormato().forEach(c => { const s = sumaFormatos(c.id); if (s > 0) metasCanal[c.id] = s; });   // la meta del canal = suma de sus formatos
     const nombres = {};
     CANALES.forEach(c => { const v = document.getElementById('mn_' + c.id).value.replace(/[<>"`]/g, '').trim(); if (v && v !== c.base) nombres[c.id] = v; });
     localStorage.setItem(NC_KEY, JSON.stringify(nombres)); aplicarNombresCanal();
