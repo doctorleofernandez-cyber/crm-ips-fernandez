@@ -1400,7 +1400,7 @@
           <input type="password" id="uClave2" placeholder="Escríbala otra vez" autocomplete="new-password" />
         </div>
         <div class="form-group">
-          <label>Su clave (Dr. Leo) para autorizar el cambio</label>
+          <label>Su clave (CEO o gerente general) para autorizar el cambio</label>
           <input type="password" id="uClaveAdmin" placeholder="La clave con la que usted entra" autocomplete="current-password" />
           <div style="font-size:11px;color:#8a867c;margin-top:6px">La clave anterior del usuario no se pide: si la supiera, no haría falta cambiarla. Por eso se confirma con la suya.</div>
         </div>
@@ -1755,7 +1755,7 @@
     renderRolesGrid();
     const espacioDeRolA = (rol) => ['lab', 'gh', 'mkt', 'fac', 'con'].find(e => ROLES_POR_ESP[e].some(r => r[0] === rol)) || 'ips';
     // Opciones del selector de rol: solo las del espacio
-    document.getElementById('uRol').innerHTML = rolesDelEspacio().filter(r => r[0] !== 'ceo' || !window.esAdminPrincipal || window.esAdminPrincipal()).map(r => `<option value="${r[0]}">${r[1]}</option>`).join('');
+    document.getElementById('uRol').innerHTML = rolesDelEspacio().filter(r => (r[0] !== 'ceo' || !window.esAdminPrincipal || window.esAdminPrincipal()) && (r[0] !== 'gerente' || !window.esDuenoActual || window.esDuenoActual() || (usuarioActualAj() || {}).rol === 'gerente')).map(r => `<option value="${r[0]}">${r[1]}</option>`).join('');
     /* Nivel por módulo: 'editar' (puede modificar), 'ver' (solo lectura) o '' (sin acceso).
        Debe coincidir con NIVELES_ROL de sidebar.js. */
     const NIVELES_POR_ROL = {
@@ -1909,7 +1909,7 @@
       document.getElementById('rmodalOverlay').classList.remove('open');
     }
     function guardarRol() {
-      if (!soyDueno()) { showToast('🔒 Solo el Dr. Leo puede crear, cambiar o eliminar usuarios y permisos'); return; }
+      if (!soyDueno()) { showToast('🔒 Los usuarios y permisos los controlan el CEO y el gerente general'); return; }
       if (['admin', 'admin_lab', 'admin_gh', 'admin_mkt', 'admin_fac', 'admin_con', 'ceo', 'gerente'].includes(rolEditando)) { cerrarRol(); return; }
       const niveles = leerNiveles('rPermisos');
       // Guardar los niveles del rol
@@ -1990,9 +1990,10 @@
       document.getElementById('umodalOverlay').classList.remove('open');
     }
     /* En la nube, la lista de usuarios y los permisos solo los cambia el dueño: a los demás se les avisa en vez de dejarlos «guardar» algo que se deshace */
-    function soyDueno() { return !!(window.esDuenoActual && window.esDuenoActual()); }
+    function usuarioActualAj() { try { const uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario'); return (JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).find(x => x.id === uid); } catch (e) { return null; } }
+    function soyDueno() { return !!(window.puedeAdministrarUsuarios ? window.puedeAdministrarUsuarios() : (window.esDuenoActual && window.esDuenoActual())); }   // CEO, Dr. Leo o gerente general
     function guardarUsuario() {
-      if (!soyDueno()) { showToast('🔒 Solo el Dr. Leo puede crear, cambiar o eliminar usuarios y permisos'); return; }
+      if (!soyDueno()) { showToast('🔒 Los usuarios y permisos los controlan el CEO y el gerente general'); return; }
       const nombre = document.getElementById('uNombre').value.trim();
       const email  = document.getElementById('uEmail').value.trim();
       const rol    = document.getElementById('uRol').value;
@@ -2016,6 +2017,12 @@
         return;
       }
       const u = cargarUsuarios();
+      const superior = !!(window.esDuenoActual && window.esDuenoActual());
+      if (!superior) {
+        const viejo = usuarioEditando ? u.find(y => y.id === usuarioEditando) : null;
+        if (viejo && (viejo.owner || viejo.rol === 'ceo')) { showToast('🔒 Al Dr. Leo y al CEO solo los cambia el CEO'); return; }
+        if ((rol === 'ceo' || rol === 'gerente') && !(viejo && viejo.rol === rol)) { showToast('🔒 Solo el CEO nombra al CEO o al gerente general'); return; }
+      }
       const entregaCaja = ['ips', 'lab'].filter(e => document.getElementById(e === 'ips' ? 'uCajaIps' : 'uCajaLab').checked);
       const puedeCaja = !!(window.esDuenoActual && window.esDuenoActual());   // solo el dueño cambia quién entrega dinero
       if (usuarioEditando) {
@@ -2042,11 +2049,11 @@
        1) su correo en la lista de autorizados (solo el dueño puede agregarlo);
        2) su cuenta con clave (se crea aquí si se escribe la clave, o la persona
           la crea en la entrada con «¿Primera vez? Crear mi clave»). */
-    function puedoAutorizar() { return !!(window.Nube && Nube.permitir && window.esDuenoActual && window.esDuenoActual()); }
+    function puedoAutorizar() { return !!(window.Nube && Nube.permitir && soyDueno()); }
     function darAccesoNube(email, nombre, clave, nuevo) {
       email = (email || '').toLowerCase().trim();
       if (!email) { showToast('Usuario guardado'); return; }
-      if (!puedoAutorizar()) { showToast('Usuario guardado. Solo el Dr. Leo puede autorizar su entrada.'); return; }
+      if (!puedoAutorizar()) { showToast('Usuario guardado. Solo el CEO o el gerente general pueden autorizar su entrada.'); return; }
       Nube.permitir(email, nombre, function (err) {
         if (!err) localStorage.removeItem('nube_acceso_firma');
         if (err) { showToast('Usuario guardado, pero no se pudo autorizar su correo (revise internet e intente de nuevo).'); return; }
@@ -2099,7 +2106,7 @@
       cargarUsuarios().forEach(x => { if (!x.owner && x.email && /@/.test(x.email)) Nube.permitir(x.email, x.nombre); });
     }
     function eliminarUsuario(id) {
-      if (!soyDueno()) { showToast('🔒 Solo el Dr. Leo puede crear, cambiar o eliminar usuarios y permisos'); return; }
+      if (!soyDueno()) { showToast('🔒 Los usuarios y permisos los controlan el CEO y el gerente general'); return; }
       const u = cargarUsuarios();
       const x = u.find(y => y.id === id);
       if (x && x.owner) { showToast('No se puede eliminar al administrador principal'); return; }
@@ -2644,7 +2651,7 @@
       setTimeout(() => t.classList.remove('show'), 2800);
     }
   </script>
-  <script src="sidebar.js?v=63"></script>
+  <script src="sidebar.js?v=64"></script>
   <script>cargarCorreos();</script>
   <script src="animo.js?v=17"></script>
 <script src="ojito.js?v=1"></script>

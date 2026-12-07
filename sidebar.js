@@ -294,6 +294,12 @@ window.esDuenoActual = function () {
   try { var l = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]'); if (!Array.isArray(l) || !l.length) return true; } catch (e) { return true; }
   var u = usuarioActual(); return esSuperior(u);   // el administrador principal o el CEO
 };
+/* Quién controla los usuarios (crear, cambiar, claves, permisos): el CEO (y el Dr. Leo) y el gerente general (7 dic 2026).
+   El gerente no puede tocar al Dr. Leo ni al CEO, ni nombrar CEO o gerente general. */
+window.puedeAdministrarUsuarios = function () {
+  try { var l = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]'); if (!Array.isArray(l) || !l.length) return true; } catch (e) { return true; }
+  var u = usuarioActual(); return esSuperior(u) || !!(u && u.rol === 'gerente');
+};
 window.esAdminPrincipal = function () { var u = usuarioActual(); try { var l = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]'); if (!l.length) return true; } catch (e) {} return !!(u && u.owner); };
 /* Página de entrada del módulo de cada usuario (la primera que puede ver) */
 window.paginaDeEntrada = function () {

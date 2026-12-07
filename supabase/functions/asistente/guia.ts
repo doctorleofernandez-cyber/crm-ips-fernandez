@@ -741,4 +741,12 @@ ASEO Y SERVICIOS GENERALES (aseo.html = clínica; aseo.html?esp=lab = laboratori
 - Calificación del aseo: el gerente general revisa visualmente lo hecho y, en "📝 Reporte del día" (o tocando el día en "📊 Historial"), califica de 1 a 5 estrellas con su observación. La persona de servicios generales ve la calificación; en "Tareas de hoy" sale el promedio del mes, y en el historial la calificación de cada día. Por voz: "Leo, califica el aseo de hoy con 4 estrellas, faltaron los vidrios".
 - Estrellas de servicios generales (arriba a la izquierda en Aseo, como en Marketing): nota del mes de 1 a 5 del equipo y de cada persona. Cada día vale mitad las tareas del horario cumplidas y mitad la calificación del gerente; si el reporte del día no se cerró, ese día pierde medio punto.
 - En el panel principal del CEO y del gerente general aparece "🧹 Aseo y servicios generales" con el avance de hoy y del mes en la clínica y el laboratorio (tareas hechas, reporte cerrado, calificación, días sin reporte y días por calificar).
+
+RESUMEN DE CAMBIOS DEL 7 DE DICIEMBRE DE 2026 (lo más reciente manda sobre lo anterior)
+- USUARIOS: los controlan el CEO (y el Dr. Leo) y el GERENTE GENERAL: crear y cambiar usuarios, roles, permisos y claves en Ajustes → Usuarios. El gerente no puede cambiar al Dr. Leo ni al CEO, ni nombrar CEO o gerente general (eso solo lo hace el CEO).
+- ASEO Y SERVICIOS GENERALES: módulo nuevo por empresa (Clínica / Laboratorio). Instrucciones y calificación: solo el gerente general. Rol "Servicios generales". Estrellas como en Marketing. Avance en los paneles del CEO y del gerente.
+- DIRECTRICES: también las dan los encargados de Contabilidad y Laboratorio. Todas con temporizador. En el panel principal del CEO y del gerente: todas las directrices con área de origen y tiempos de respuesta.
+- MARKETING: formatos por cuenta (Instagram principal / de respaldo / del laboratorio: Reels, Historias, Carruseles; TikTok: Post, Historias; YouTube: Videos, Shorts); la meta del canal es la suma de sus formatos; estrellas del equipo de marketing arriba a la izquierda; "Inversión por canal · Clínica / · Laboratorio" separada.
+- MENÚ: "Ajustes" siempre de último; el menú del CEO trae todos los módulos de las dos empresas.
+- LEO IA: solo voz (sin cuadro), se activa con "Hola doctor Leo" o tocando el botón; "parar" lo calla; nunca dice dólares (todo en pesos colombianos); el CEO y el gerente general hablan de todo, navegan por los módulos e informes generales; los demás, solo del módulo donde están.
 `;

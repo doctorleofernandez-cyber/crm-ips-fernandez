@@ -357,6 +357,7 @@ function pintarTablero(I, AL) {
   h += '</div><div class="empresa">🧑‍💼 Talento humano · Clínica y Laboratorio</div><div class="tarjetas">';
   h += tarjeta('gh', '🧑‍💼', 'Gestión Humana', fila('Personal activo', I.gh.activos + ' (clínica ' + I.gh.ips + ' · laboratorio ' + I.gh.lab + ')') + fila('Ausentes hoy', I.gh.ausentesHoy) + (window.Habilitacion ? (function () { const t = Habilitacion.totales(), rv = Habilitacion.ultimaRevision(); return fila('Habilitación: soportes de la norma', t.pct == null ? '—' : t.pct + ' %' + (t.vencido ? ' · ' + t.vencido + ' vencidos' : ''), t.vencido || t.falta ? 'rojo-t' : 'verde-t') + fila('Última revisión de gerencia', rv ? fechaTxt(rv.fecha.slice(0, 10)) : 'pendiente', rv ? '' : 'ambar-t'); })() : '') + fila('Contratos por vencer (45 días)', I.gh.contratos.length, I.gh.contratos.length ? 'ambar-t' : 'verde-t') + fila('Solicitudes por responder', solicitudesPend ? solicitudesPend.pend : '—', solicitudesPend && solicitudesPend.pend ? 'ambar-t' : '') + fila('Incapacidades sin entregar en físico', solicitudesPend ? solicitudesPend.fisica : '—', solicitudesPend && solicitudesPend.fisica ? 'rojo-t' : ''), AL, 'gestion-humana.html');
   h += '</div>';
+  if (window.AseoResumen) h += '<div class="empresa">🧹 Aseo y servicios generales · Clínica y Laboratorio</div>' + AseoResumen.panel();
   $('v-tablero').innerHTML = panelDirectrices() + h;
 }
 /* ── Directrices del CEO ('ceo_directrices', se crean en ceo.html): el gerente las ve aquí y responde ── */
@@ -492,7 +493,7 @@ window.addEventListener('storage', () => render());
 <script src="aseo-resumen.js?v=1"></script>
 <script>(function () { const p = () => { const a = document.getElementById('aseoResumen'); if (a && window.AseoResumen) a.innerHTML = AseoResumen.panel(); }; p(); setInterval(p, 60000); window.addEventListener('storage', e => { if (/^aseo_/.test(e.key || '')) p(); }); })();</script>
 <script>if (window.Directrices && Directrices.montarResumen) Directrices.montarResumen(document.getElementById('dzResumen'));</script>
-<script src="sidebar.js?v=63"></script>
+<script src="sidebar.js?v=64"></script>
 <script src="animo.js?v=17"></script>
 </body>
 </html>

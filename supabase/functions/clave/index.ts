@@ -23,6 +23,11 @@ async function esDueno(token: string) {
   const r = await fetch(URL_SB + "/rest/v1/rpc/es_dueno", { method: "POST", headers: { apikey: PUBLICA, Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: "{}" });
   return r.ok && (await r.json()) === true;
 }
+async function esGerente(token: string) {
+  if (!token) return false;
+  const r = await fetch(URL_SB + "/rest/v1/rpc/es_gerente_general", { method: "POST", headers: { apikey: PUBLICA, Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: "{}" });
+  return r.ok && (await r.json()) === true;
+}
 async function autorizado(email: string) {
   if (email === DUENO) return true;
   const r = await srv(`/rest/v1/permitidos?email=eq.${encodeURIComponent(email)}&select=email,nombre`);
@@ -85,8 +90,15 @@ Deno.serve(async (req) => {
       return resp({ ok: true });
     }
 
-    // Lo demás solo lo hace el dueño (Dr. Leo o directores)
-    if (!(await esDueno(token))) return resp({ error: "permiso" }, 403);
+    // Lo demás lo hacen el CEO (y el Dr. Leo) y el gerente general (7 dic 2026)
+    const dueno = await esDueno(token);
+    if (!dueno && !(await esGerente(token))) return resp({ error: "permiso" }, 403);
+    // El gerente general no cambia la clave del Dr. Leo ni la del CEO
+    if (!dueno && accion === "cambiar") {
+      const d = await srv(`/rest/v1/directores?email=eq.${encodeURIComponent(email)}&select=email`);
+      const dj = await d.json();
+      if (Array.isArray(dj) && dj.length) return resp({ error: "permiso" }, 403);
+    }
 
     if (accion === "cambiar") {
       const clave = String(b.clave || "");
