@@ -214,15 +214,34 @@
   var form = panel.querySelector('form'), area = form.querySelector('textarea'), enviar = form.querySelector('button[type=submit]');
   var botonMic = form.querySelector('.mic'), botonVoz = panel.querySelector('.voz');
 
-  /* Toque en el botón: pausa o reanuda a Leo IA (en pausa queda gris y no escucha) */
-  boton.onclick = function () {
+  /* Botón redondo:
+     · Toque corto: Leo IA escucha de una vez (verde). Si ya está escuchando, deja de escuchar.
+     · Mantener presionado 1 segundo: pausa o reanuda (en pausa queda gris y no atiende su nombre). */
+  var presionado = 0, largo = false, tLargo = null;
+  boton.addEventListener('pointerdown', function () {
+    presionado = Date.now(); largo = false;
+    clearTimeout(tLargo); tLargo = setTimeout(function () { largo = true; alternarPausa(); }, 900);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { boton.addEventListener(ev, function () { clearTimeout(tLargo); }); });
+  function alternarPausa() {
     if (vigiaOn) {
       vigiaOn = false; try { localStorage.setItem('leoia_nombre', '0'); } catch (e) {}
-      terminarConversacion(); pararVigia(); callar();
+      terminarConversacion(); pararVigia(); callar(); hablar('Quedo en pausa.');
     } else {
       vigiaOn = true; try { localStorage.setItem('leoia_nombre', '1'); } catch (e) {}
-      primerToque(); hablar('Estoy atento. Llámeme por mi nombre.'); setTimeout(vigilar, 2500);
+      primerToque(); hablar('Estoy atento.'); setTimeout(vigilar, 2500);
     }
+    try { navigator.vibrate && navigator.vibrate(40); } catch (e) {}
+    pintarEstado();
+  }
+  boton.onclick = function (e) {
+    if (largo) { largo = false; return; }   // fue un toque largo (pausa)
+    primerToque();
+    if (!vigiaOn) { vigiaOn = true; try { localStorage.setItem('leoia_nombre', '1'); } catch (er) {} }
+    if (oyente) { terminarConversacion(); pintarEstado(); return; }
+    callar(); pararVigia();
+    panel.classList.add('abierto');
+    escuchaSola(); escuchar();   // dentro del toque: así el iPhone sí deja usar el micrófono
     pintarEstado();
   };
   panel.querySelector('.cerrar').onclick = function () { panel.classList.remove('abierto'); callar(); dejarDeOir(); };
@@ -601,7 +620,7 @@
     vigiaOn = !vigiaOn; try { localStorage.setItem('leoia_nombre', vigiaOn ? '1' : '0'); } catch (e) {}
     pintarNombre(); if (!vigiaOn) pararVigia();
   };
-  var LLAMADO = /^\s*(?:(?:oye|hola|hey|ey|ok|okey|buenas|buenos días|buenas tardes|buenas noches)[\s,]+(?:(?:doctor|dr\.?)\s*)?)?leo(?:\s*(?:ia|i\.?\s?a))?\b[\s,.:!¡¿?]*(.*)$/i;
+  var LLAMADO = /^\s*(?:(?:oye|hola|hey|ey|ok|okey|buenas|buenos días|buenas tardes|buenas noches)[\s,]+(?:(?:doctor|dr\.?)\s*)?)?le[oó]n?(?:\s*(?:ia|i\.?\s?a))?\b[\s,.:!¡¿?]*(.*)$/i;
   function puedeVigilar() { return vigiaOn && vigiaListo && Reconocer && modulo && !panel.classList.contains('abierto') && !oyente && !ocupado && !document.hidden; }
   function pararVigia() { if (vigia) { var v = vigia; vigia = null; try { v.abort(); } catch (e) {} } }
   function vigilar() {
@@ -652,7 +671,7 @@
       : ocupado ? 'e-piensa'
       : oyente ? 'e-oye' : '';
     ['e-pausa', 'e-habla', 'e-piensa', 'e-oye'].forEach(function (c) { boton.classList.toggle(c, c === e); });
-    var tt = { 'e-pausa': 'Leo IA en pausa · toque para activarlo', 'e-habla': 'Leo IA está hablando', 'e-piensa': 'Leo IA está pensando', 'e-oye': 'Leo IA lo está escuchando' }[e] || 'Diga «Hola doctor Leo» para hablarle · toque para pausar';
+    var tt = { 'e-pausa': 'Leo IA en pausa · mantenga presionado para activarlo', 'e-habla': 'Leo IA está hablando', 'e-piensa': 'Leo IA está pensando', 'e-oye': 'Leo IA lo está escuchando' }[e] || 'Toque para hablarle o diga «Hola doctor Leo» · mantenga presionado para pausar';
     boton.title = tt; boton.setAttribute('aria-label', tt);
   }
   setInterval(pintarEstado, 250);
