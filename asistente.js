@@ -140,6 +140,14 @@
     '#leoia-panel .m.ia{align-self:flex-start;background:#fff;border:1px solid #eee5d3;border-bottom-left-radius:5px}',
     '#leoia-panel .m.error{background:#fbeeee;border-color:#efcaca;color:#8a3b3b}',
     '#leoia-panel .pensando{align-self:flex-start;color:#b49a62;font-size:13px}',
+    '#leoia-panel .cab .vertexto{margin-left:auto;border:1px solid #e3d2a8;background:#fffaf0;color:#8a7444;border-radius:16px;padding:5px 10px;font:600 11.5px Inter,Arial,sans-serif;cursor:pointer;white-space:nowrap;line-height:1.2}',
+    '#leoia-panel .cab .vertexto + .voz{margin-left:8px}',
+    '#leoia-panel.sin-texto .m,#leoia-panel.sin-texto .sug{display:none}',
+    '#leoia-panel.sin-texto .m.error{display:block}',
+    '#leoia-panel.sin-texto .msjs{justify-content:center;align-items:center}',
+    '#leoia-panel .estado-voz{display:none;flex-direction:column;align-items:center;gap:6px;color:#8a7444;font:600 13.5px Inter,Arial,sans-serif;text-align:center;padding:18px 8px}',
+    '#leoia-panel.sin-texto .estado-voz{display:flex}',
+    '#leoia-panel .estado-voz .ic{font-size:30px}',
     '#leoia-panel .sug{display:flex;flex-wrap:wrap;gap:6px}',
     '#leoia-panel .sug button{border:1px solid #e3d2a8;background:#fbf6ec;color:#8a7444;border-radius:14px;padding:4px 9px;font:12px Inter,Arial,sans-serif;cursor:pointer}',
     '#leoia-panel form{display:flex;gap:6px;padding:8px 10px;border-top:1px solid #eee5d3;background:#fff}',
@@ -171,6 +179,7 @@
   panel.innerHTML =
     '<div class="cab"><div class="avatar"><img src="assets/logo-correo.png" alt=""></div>' +
     '<div><div class="nombre">Leo IA ✨</div><div class="sub" id="leoia-sub"></div></div>' +
+    '<button type="button" class="vertexto" title="Mostrar u ocultar lo escrito">📝 Ver texto</button>' +
     '<button type="button" class="voz" aria-label="Leer respuestas en voz alta" title="Leer respuestas en voz alta">🔇</button>' +
     '<button type="button" class="cerrar" aria-label="Cerrar">×</button></div>' +
     '<div class="msjs" id="leoia-msjs"></div>' +
@@ -180,6 +189,13 @@
   document.body.appendChild(boton); document.body.appendChild(panel);
 
   var caja = panel.querySelector('#leoia-msjs'), sub = panel.querySelector('#leoia-sub');
+  /* Lo escrito de la conversación se despliega solo cuando la persona lo pide («📝 Ver texto»).
+     Mientras tanto el cuadro muestra qué hace Leo IA (escuchando, pensando, hablando) y las tarjetas «Sí, guardar». */
+  var verTexto = false; try { verTexto = localStorage.getItem('leoia_ver_texto') === '1'; } catch (e) {}
+  var botonTexto = panel.querySelector('.vertexto');
+  function pintarModoTexto() { panel.classList.toggle('sin-texto', !verTexto); botonTexto.textContent = verTexto ? '🙈 Ocultar texto' : '📝 Ver texto'; }
+  botonTexto.onclick = function () { verTexto = !verTexto; try { localStorage.setItem('leoia_ver_texto', verTexto ? '1' : '0'); } catch (e) {} pintarModoTexto(); pintar(); };
+  pintarModoTexto();
   var form = panel.querySelector('form'), area = form.querySelector('textarea'), enviar = form.querySelector('button[type=submit]');
   var botonMic = form.querySelector('.mic'), botonVoz = panel.querySelector('.voz');
 
@@ -236,11 +252,11 @@
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { manosLibres = false; burbuja('m ia error', 'Para hablarle a Leo IA, permita el uso del micrófono en el navegador.'); }
     };
     oyente.onend = function () {
-      oyente = null; botonMic.classList.remove('oyendo');
+      oyente = null; botonMic.classList.remove('oyendo'); if (!verTexto && !final.trim()) pintar();
       if (final.trim()) { porVoz = true; preguntar(area.value); }   // al terminar de hablar, envía la pregunta
       else if (manosLibres && Date.now() < atentoHasta && panel.classList.contains('abierto') && !ocupado) setTimeout(function () { if (manosLibres && !oyente) escuchar(); }, 250);   // silencio: sigue atento
     };
-    botonMic.classList.add('oyendo');
+    botonMic.classList.add('oyendo'); if (!verTexto) pintar();
     try { oyente.start(); } catch (e) { oyente = null; botonMic.classList.remove('oyendo'); }
   }
   area.addEventListener('input', function () { area.style.height = 'auto'; area.style.height = Math.min(area.scrollHeight, 110) + 'px'; });
@@ -273,6 +289,12 @@
       if (m.propuestas && m.estadoProp === 'pendiente') tarjeta(m);
     });
     if (ocupado) burbuja('pensando', 'Leo IA está revisando los datos…');
+    if (!verTexto && !ocupado) {
+      var ev = document.createElement('div'); ev.className = 'estado-voz';
+      var oyendo = botonMic.classList.contains('oyendo');
+      ev.innerHTML = '<span class="ic">' + (oyendo ? '🎤' : '✨') + '</span><span>' + (oyendo ? 'Le escucho… hable cuando quiera.' : 'Toque 🎤 para hablar o escriba abajo.') + '</span><span style="font-weight:500;font-size:12px;color:#a3966f">Lo escrito está oculto: toque «📝 Ver texto» para verlo.</span>';
+      caja.appendChild(ev);
+    }
     caja.scrollTop = caja.scrollHeight;
     enviar.disabled = ocupado;
   }
