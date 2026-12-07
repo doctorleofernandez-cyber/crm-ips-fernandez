@@ -708,4 +708,5 @@ MARKETING POR FORMATO (clínica y laboratorio, cada una con sus metas)
 - El cuadro "Redes sociales por formato" muestra, para el período escogido, lo publicado contra la meta de cada formato, con su barra y "Al día" o "Faltan N".
 - Metas: botón de metas → "Metas por canal y formato" → en "📱 Metas por formato (al mes)" se escribe cuántos Reels, Historias, Carruseles, Post, Videos y Shorts se quieren al mes → "Guardar metas". La meta de la semana y del año se calcula sola. Solo el Dr. Leo las cambia.
 - La parrilla y el Excel muestran el formato de cada publicación.
+- Calificación (arriba a la izquierda en Marketing de cada empresa): estrellas de 1 a 5 del período escogido. Equipo de marketing = mitad el cumplimiento de las metas por canal y por formato, mitad el promedio de los encargados. Cada encargado = 70 % lo que publicó de lo que tenía a su cargo (campo Responsable) + 30 % publicaciones con su enlace. Para que una persona aparezca, sus publicaciones deben tener Responsable.
 `;

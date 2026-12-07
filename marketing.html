@@ -68,6 +68,14 @@
     .section-title { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 700; color: #2b2a26; margin: 6px 0 14px; }
 
     /* Tarjetas por canal */
+    .calif-mkt { display:flex; flex-wrap:wrap; align-items:center; gap:8px; background:#fffaf0; border:1px solid #ead9b0; border-radius:14px; padding:9px 12px; margin-bottom:14px; max-width:100%; }
+    .calif-mkt:empty { display:none; }
+    .calif-mkt .cm-eq { display:flex; align-items:center; gap:8px; padding-right:10px; border-right:1px solid #ead9b0; }
+    .calif-mkt .cm-num { font-family:'Playfair Display',serif; font-size:26px; font-weight:700; color:#8a6a2a; line-height:1; }
+    .calif-mkt .cm-est { color:#d4a62a; font-size:14px; letter-spacing:1px; }
+    .calif-mkt .cm-lbl { font-size:11px; color:#8a867c; line-height:1.3; }
+    .calif-mkt .cm-per { display:flex; align-items:center; gap:6px; background:#fff; border:1px solid #eee3c8; border-radius:20px; padding:4px 10px; font-size:12px; color:#3a362e; }
+    .calif-mkt .cm-per b { color:#8a6a2a; }
     .canales-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; margin-bottom: 30px; }
     .canal-card { background: rgba(255,255,255,0.66); border: 1px solid rgba(0,0,0,0.08); border-radius: 14px; padding: 16px 18px; box-shadow: 0 4px 18px rgba(70,60,40,0.07); }
     .canal-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
@@ -201,6 +209,7 @@
   <main class="main">
     <div class="topbar">
       <div>
+        <div id="califMkt" class="calif-mkt"></div>
         <h1 class="page-title">Módulo de <span>Marketing</span></h1>
         <div class="page-sub">Parrilla de contenido y cumplimiento por canal</div>
         <div class="mes-chip" id="mesChip">📅 —</div>
@@ -653,6 +662,36 @@
     document.getElementById('canalesGrid').innerHTML = html;
     document.getElementById('canalesTitle').textContent = 'Cumplimiento por canal — ' + etiquetaPeriodo();
   }
+  /* ── Calificación del equipo de marketing (1 a 5 estrellas), del período escogido ──
+     Cada encargado: 70 % lo que publicó de lo que tenía a su cargo + 30 % publicaciones con su enlace (prueba de que se hizo).
+     Equipo: mitad el cumplimiento de las metas por canal y por formato, mitad el promedio de los encargados. */
+  function estrellas(n) { const e = Math.round(n); return '★'.repeat(e) + '☆'.repeat(5 - e); }
+  const aCinco = (pct) => Math.max(1, Math.min(5, 1 + 4 * pct));   // 0 % → 1 estrella · 100 % → 5 estrellas
+  function renderCalificacion() {
+    const cont = document.getElementById('califMkt'); if (!cont) return;
+    const piezas = contenido.filter(enPeriodo);
+    const porResp = {};
+    piezas.forEach(p => { if (!p.responsableId) return; (porResp[p.responsableId] = porResp[p.responsableId] || []).push(p); });
+    const personas = Object.keys(porResp).map(id => {
+      const l = porResp[id], pub = l.filter(p => p.estado === 'publicado');
+      const conEnlace = pub.filter(p => p.enlace || CANALES_SIN_ENLACE.includes(p.canal)).length;
+      const pct = 0.7 * (pub.length / l.length) + 0.3 * (pub.length ? conEnlace / pub.length : 0);
+      return { id, nombre: nombreResp(id), nota: aCinco(pct), pub: pub.length, tot: l.length };
+    }).sort((a, b) => b.nota - a.nota);
+    let meta = 0, logro = 0;
+    CANALES.forEach(c => { const mp = metaPeriodo(c.id); if (mp) { meta += mp; logro += Math.min(mp, piezas.filter(p => p.canal === c.id && p.estado === 'publicado').length); } });
+    FORMATOS.forEach(f => { const mp = metaPeriodo('f_' + f.id); if (mp) { meta += mp; logro += Math.min(mp, piezas.filter(p => p.formato === f.id && redDe(p.canal) === f.red && p.estado === 'publicado').length); } });
+    if (!meta && !personas.length) { cont.innerHTML = ''; return; }
+    const cumpl = meta ? logro / meta : null;
+    const prom = personas.length ? personas.reduce((a, x) => a + x.nota, 0) / personas.length : null;
+    const eq = cumpl == null ? prom : prom == null ? aCinco(cumpl) : (aCinco(cumpl) + prom) / 2;
+    const f1 = (n) => n.toFixed(1).replace('.', ',');
+    cont.title = 'Calificación de 1 a 5 del período escogido. Equipo: cumplimiento de metas por canal y formato y promedio de los encargados. Cada encargado: lo publicado de lo que tenía a cargo y si tiene el enlace.';
+    cont.innerHTML = `<div class="cm-eq"><div class="cm-num">${f1(eq)}</div><div><div class="cm-est">${estrellas(eq)}</div><div class="cm-lbl">Equipo de marketing<br>${etiquetaPeriodo()}${cumpl != null ? ' · metas ' + Math.round(cumpl * 100) + '%' : ''}</div></div></div>` +
+      (personas.length ? personas.map(x => `<span class="cm-per" title="${x.pub} de ${x.tot} publicadas">👤 ${escM(x.nombre)} <b>${f1(x.nota)}</b> <span class="cm-est" style="font-size:11px">${estrellas(x.nota)}</span></span>`).join('')
+        : '<span class="cm-lbl">Asigne un responsable a cada publicación para calificar a cada persona.</span>');
+  }
+
   /* Cumplimiento por formato (Reels, Historias, Carruseles, Posts, Videos, Shorts) */
   function renderFormatos() {
     const piezas = contenido.filter(p => enPeriodo(p) && p.estado === 'publicado');
@@ -1024,7 +1063,7 @@
     // Fecha de hoy, siempre automática (nunca un año escrito a mano)
     document.getElementById('mesChip').textContent = '📅 Hoy, ' + hoy.getDate() + ' de ' + MESES_LARGO[hoy.getMonth()].toLowerCase() + ' de ' + hoy.getFullYear();
     pintarYear(); pintarMes(); pintarSem(); pintarFiltroCanal();
-    renderKPIs(); renderCanales(); renderFormatos(); renderChart(); renderResp(); renderParrilla(); renderProy();
+    renderCalificacion(); renderKPIs(); renderCanales(); renderFormatos(); renderChart(); renderResp(); renderParrilla(); renderProy();
   }
 
   /* ── Modal pieza ── */
