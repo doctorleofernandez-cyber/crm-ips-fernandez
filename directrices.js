@@ -32,7 +32,7 @@
   var ROL_TXT = { ceo: 'CEO', gerente: 'Gerente general', admin: 'Administrador', admin_lab: 'Admin. laboratorio', admin_fac: 'Facturación', auxiliar_fac: 'Aux. facturación', asistente_adm_fac: 'Asist. administrativa', admin_con: 'Contabilidad', auxiliar_con: 'Aux. contable', admin_mkt: 'Marketing', auxiliar_mkt: 'Aux. marketing', admin_gh: 'Gestión Humana', auxiliar_gh: 'Aux. Gestión Humana', auditor_clin: 'Auditoría clínica', asistente: 'Asistente', recepcionista: 'Recepción', odontologo_ips: 'Odontólogo(a) general', odontologo_esp: 'Odontólogo(a) especialista', higienista: 'Higienista oral', aux_odonto: 'Aux. odontología', medico_general: 'Médico(a) general', medico_esp: 'Médico(a) especialista', enfermero: 'Enfermero(a)', aux_enfermeria: 'Aux. enfermería', otro_salud: 'Profesional de la salud', odontologo: 'Odontólogo(a)', disenador: 'Diseñador(a) digital', tecnico: 'Técnico(a) dental', ceramista: 'Ceramista dental' };
   function puedeDirigir() { var u = yo(); return !!(u.owner || u.rol === 'ceo' || u.rol === 'gerente'); }
   // También dan directrices el gerente en salud (administrador de la clínica / Gerencia clínica) y Gestión Humana
-  function puedeDar() { var u = yo(), n = u.niveles || {}; return puedeDirigir() || u.rol === 'admin' || u.rol === 'admin_gh' || n.gerclin === 'editar' || n.talento === 'editar'; }
+  function puedeDar() { var u = yo(), n = u.niveles || {}; return puedeDirigir() || ['admin', 'admin_gh', 'admin_con', 'admin_lab'].indexOf(u.rol) >= 0 || n.gerclin === 'editar' || n.talento === 'editar'; }
   var TIPO = { directriz: '🎯 Directriz', observacion: '📌 Observación' };
   function nombreU(u) { return (u.owner ? 'Dr. ' : '') + (u.nombre || u.email) + (ROL_TXT[u.rol] ? ' · ' + ROL_TXT[u.rol] : u.owner ? ' · Administrador principal' : ''); }
 
@@ -167,7 +167,7 @@
             var nom = tipo === 'directriz' ? '🎯 Directriz' : '📌 Observación';
             var id = r && r[0] && r[0].id; if (!id) { aviso(nom + ' guardada'); return; }
             return api('POST', '/functions/v1/directriz', { id: id }).then(function (x) { aviso(x && x.ok ? nom + ' enviada a ' + (pu.nombre || para) + (copia.length ? ' con copia a ' + copia.length : '') + ' · llegó al correo' : nom + ' guardada'); }, function (e) { aviso(/sin_clave/.test(String(e.message)) ? nom + ' guardada. El correo no salió: falta configurar la clave del correo del sistema.' : nom + ' guardada. No se pudo enviar el correo.'); });
-          }, function (e) { b.disabled = false; b.textContent = 'Enviar'; aviso(e.status === 403 || /row-level/.test(String(e.message)) ? 'Las directrices las dan el CEO, el gerente general, el gerente en salud y Gestión Humana; usted puede enviar observaciones.' : 'No se pudo guardar. Revise su internet.'); });
+          }, function (e) { b.disabled = false; b.textContent = 'Enviar'; aviso(e.status === 403 || /row-level/.test(String(e.message)) ? 'Las directrices las dan el CEO, el gerente general, la gerencia clínica y los encargados de Gestión Humana, Contabilidad y Laboratorio; usted puede enviar observaciones.' : 'No se pudo guardar. Revise su internet.'); });
       };
     },
     responder: function (id, estado) {

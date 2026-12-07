@@ -207,7 +207,7 @@ export const HERRAMIENTAS: Anthropic.Beta.BetaTool[] = [
   },
   {
     name: "directriz_crear",
-    description: "Prepara una DIRECTRIZ (instrucción con fecha límite; solo la pueden dar el Dr. Leo, el CEO, el gerente general, el gerente en salud y Gestión Humana) o una OBSERVACIÓN (cualquier usuario a cualquier otro) para un usuario del sistema. Al confirmar, a la persona le llega un correo (con copia a quien se escoja) y una alerta en el sistema. Busca el correo del destinatario en usuarios_sistema; si hay varias personas con ese nombre, pregunta cuál.",
+    description: "Prepara una DIRECTRIZ (instrucción con fecha límite; solo la pueden dar el Dr. Leo, el CEO, el gerente general, el gerente en salud (gerencia clínica) y los encargados de Gestión Humana, Contabilidad y Laboratorio) o una OBSERVACIÓN (cualquier usuario a cualquier otro) para un usuario del sistema. Al confirmar, a la persona le llega un correo (con copia a quien se escoja) y una alerta en el sistema. Busca el correo del destinatario en usuarios_sistema; si hay varias personas con ese nombre, pregunta cuál.",
     input_schema: {
       type: "object",
       properties: {

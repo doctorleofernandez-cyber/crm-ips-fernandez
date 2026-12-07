@@ -659,7 +659,7 @@ Título "🎯 Mis directrices y observaciones", enlace "← Volver".
 - Parte de abajo, según quién sea: "Lo que he enviado" (cualquier usuario), "Directrices y observaciones que he enviado" (gerente en salud o Gestión Humana) o "Directrices y observaciones de todo el equipo" (Dr. Leo, CEO, gerente general, con tabla de eficiencia). Filtros Abiertas, Vencidas, Cumplidas, Todas. En cada una enviada: "⏱ Cambiar plazo" ("Nueva fecha y hora límite"), "✔ Dar por cumplida", "Eliminar".
 Para dar una directriz u observación:
 1. Toque "＋ Nueva directriz u observación" (o "＋ Nueva observación" si solo puede observar).
-2. Escoja "Para" (la persona) y "Tipo": 🎯 Directriz o 📌 Observación (la directriz solo la dan dirección, gerente en salud y Gestión Humana).
+2. Escoja "Para" (la persona) y "Tipo": 🎯 Directriz o 📌 Observación (la directriz la dan el Dr. Leo, el CEO, el gerente general, la gerencia clínica y los encargados de Gestión Humana, Contabilidad y Laboratorio).
 3. Escriba el título ("Directriz" u "Observación") y el "Detalle (opcional)"; escoja "Área" y "Prioridad" (🔴 Alta, 🟡 Media, 🟢 Baja).
 4. En "Fecha y hora límite para atenderla (temporizador)" escriba la fecha o toque un atajo: 2 horas, Hoy 6 p. m., 1 día, 3 días, 1 semana, 1 mes.
 5. Opcional: "Con copia por correo a".
