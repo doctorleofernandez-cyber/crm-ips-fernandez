@@ -375,6 +375,46 @@ function estProf() {
   if (pend || pagar) return ['warn', '⚠️ ' + (pend ? pend + ' por revisar' : '') + (pend && pagar ? ' · ' : '') + (pagar ? pagar + ' por pagar' : '')];
   return ['ok', '✔ En orden'];
 }
+/* ════════ TODO POR EMPRESA (interactivo) ════════
+   Una tarjeta por módulo de cada empresa con sus cifras y semáforo; se filtra con «Las dos / IPS / Laboratorio»
+   y cada tarjeta lleva a su módulo, donde el CEO puede hacer cualquier cosa. */
+const filaE = (l, v, cls) => `<div class="tj-fila"><span>${l}</span><b class="${cls || ''}">${v}</b></div>`;
+function tjE(mod, ic, tit, filas, AL, href, emp) {
+  const l = AL.filter(a => a.mod === mod && (!emp || !a.emp || a.emp === emp)), est = l.some(a => a.nivel === 'bad') ? 'bad' : l.length ? 'warn' : 'ok';
+  return `<div class="tj" style="cursor:pointer" onclick="if(!event.target.closest('a,button'))location.href='${href}'"><div class="tj-cab"><div class="tj-tit"><span class="tj-ic">${ic}</span>${tit}</div><span class="estado-pt ${est}" title="Semáforo según las alertas"></span></div>${filas}<div class="tj-pie"><a class="btn peq" href="${href}" style="text-decoration:none">Entrar →</a></div></div>`;
+}
+function campanasDe(e, m) { let L = []; try { L = JSON.parse(localStorage.getItem(e === 'lab' ? 'lab_mkt_campanas' : 'mkt_campanas')) || []; } catch (x) {} L = L.filter(c => c.mes === m); const inv = L.reduce((s, c) => s + (Number(c.inversion) || 0), 0), r = L.reduce((s, c) => s + (Number(c.resultados) || 0), 0); return { n: L.length, inv, r, pend: L.filter(c => c.mejoras && c.mejoraEstado !== 'aplicada').length }; }
+function bloqueEmpresas(I, AL) {
+  const est5 = n => n == null ? '—' : n.toFixed(1).replace('.', ',') + ' ★';
+  const cc = e => CC_PANEL == null ? null : CC_PANEL.filter(c => c.empresa === e);
+  const ips = () => {
+    let h = '';
+    h += tjE('ips', '🎯', 'Metas y auditoría clínica', filaE('Ventas del mes (Recopilación)', I.metas.ventas == null ? '—' : plata(I.metas.ventas)) + filaE('Ventas del año', I.metas.anio == null ? '—' : plata(I.metas.anio)) + filaE('Auditorías clínicas del mes', I.audc.n) + filaE('Calificación clínica promedio', I.audc.prom == null ? '—' : Math.round(I.audc.prom) + ' %', I.audc.prom == null ? '' : I.audc.prom >= 80 ? 'verde-t' : I.audc.prom >= 70 ? 'ambar-t' : 'rojo-t') + filaE('Acciones de mejora abiertas', I.audc.abiertas + (I.audc.vencidas ? ' (' + I.audc.vencidas + ' vencidas)' : ''), I.audc.vencidas ? 'rojo-t' : ''), AL, 'auditoria-clinica.html?m=ger');
+    h += tjE('fac', '🧾', 'Facturación', filaE('Ventas facturadas del mes', plata(I.ips.ventasMes)) + filaE('Compras del mes', plata(I.ips.compras) + ' · ' + I.ips.nCompras) + filaE('Por pagar a proveedores', plata(I.ips.pendValor)) + filaE('Cartera por cobrar', plata(I.ips.cartera) + (I.ips.carteraVenc ? ' · vencida ' + plata(I.ips.carteraVenc) : ''), I.ips.carteraVenc ? 'rojo-t' : ''), AL, 'facturacion.html?esp=ips', 'ips');
+    h += tjE('con', '📒', 'Contabilidad', filaE('Facturas sin revisar', I.ips.sinRev, I.ips.sinRev ? 'ambar-t' : 'verde-t') + filaE('Devueltas a Facturación', I.ips.obsCon, I.ips.obsCon ? 'ambar-t' : '') + filaE('Retenciones del mes', plata(I.ips.ret)) + filaE('Mes cerrado', I.con.cierreIps ? 'Sí 🔒' : 'No', I.con.cierreIps ? 'verde-t' : ''), AL, 'contabilidad.html?emp=ips', 'ips');
+    const ci = campanasDe('ips', PM);
+    h += tjE('mkt', '📣', 'Marketing', filaE('Publicado / planeado', I.mkt.ips.pub + ' de ' + I.mkt.ips.plan) + filaE('Atrasadas', I.mkt.ips.atrasadas, I.mkt.ips.atrasadas ? 'rojo-t' : 'verde-t') + filaE('Campañas (trafficker)', ci.n + (ci.n ? ' · ' + plataC(ci.inv) + ' · ' + ci.r + ' resultados' : '')) + filaE('Mejoras sin aplicar', ci.pend, ci.pend ? 'ambar-t' : ''), AL, 'marketing.html', 'ips');
+    h += tjE('gh', '🧑‍💼', 'Gestión Humana', filaE('Personal activo', I.gh.ips) + filaE('Ausentes hoy (las dos)', I.gh.ausentesHoy) + filaE('Contratos por vencer (45 días)', I.gh.contratos.length, I.gh.contratos.length ? 'ambar-t' : 'verde-t'), AL, 'gestion-humana.html?esp=ips');
+    const pi = cc('ips'); h += tjE('prof', '👩‍⚕️', 'Profesionales y cuentas de cobro', filaE('Por revisar', pi == null ? '…' : pi.filter(c => c.estado === 'pendiente').length) + filaE('Por pagar', pi == null ? '…' : pi.filter(c => c.estado === 'aprobada').length) + filaE('Sin planilla o reporte', pi == null ? '…' : pi.filter(c => !c.planilla || !c.reporte).length, pi && pi.some(c => !c.planilla || !c.reporte) ? 'rojo-t' : ''), AL, 'profesionales.html?esp=ips');
+    if (window.AseoResumen) { const a = AseoResumen.mes('ips'), d = a.hoy; h += tjE('aseo', '🧹', 'Aseo y servicios generales', filaE('Hoy', d.hechas + ' de ' + d.prog + ' tareas' + (d.cerrado ? ' · ✔ cerrado' : '')) + filaE('Cumplimiento del mes', a.cumplimiento == null ? '—' : Math.round(a.cumplimiento * 100) + ' %') + filaE('Calificación del mes', est5(a.equipo), a.equipo == null ? '' : a.equipo >= 4 ? 'verde-t' : a.equipo >= 3 ? 'ambar-t' : 'rojo-t') + filaE('Días por calificar', a.porCalificar, a.porCalificar ? 'ambar-t' : ''), AL, 'aseo.html'); }
+    if (window.UnidadesResumen) { const u = UnidadesResumen.mes(), d = u.hoy; h += tjE('unidades', '🦷', 'Aseo de unidades y cubículos', filaE('Hoy: inicio / cierre', d.inicios + '/' + d.unidades + ' · ' + d.cierres + '/' + d.unidades) + filaE('Entre pacientes hoy', d.entre) + filaE('Protocolo del mes', u.completitud == null ? '—' : Math.round(u.completitud * 100) + ' %') + filaE('Calificación del mes', est5(u.equipo), u.equipo == null ? '' : u.equipo >= 4 ? 'verde-t' : u.equipo >= 3 ? 'ambar-t' : 'rojo-t'), AL, 'unidades.html'); }
+    return '<div class="empresa">🏥 IPS Fernández O&amp;M · Clínica</div><div class="tarjetas">' + h + '</div>';
+  };
+  const lab = () => {
+    let h = '';
+    h += tjE('lab', '🦷', 'Producción del laboratorio', filaE('Trabajos recibidos en el mes', I.prod.recibidosMes) + filaE('En proceso', I.prod.enCurso) + filaE('Con más de 10 días', I.prod.demorados.length, I.prod.demorados.length ? 'ambar-t' : 'verde-t') + filaE('Terminados sin facturar', I.prod.sinFacturar.length, I.prod.sinFacturar.length ? 'rojo-t' : 'verde-t'), AL, 'laboratorio.html');
+    h += tjE('fac', '🧾', 'Facturación', filaE('Ventas facturadas del mes', plata(I.lab.ventasMes) + ' · ' + I.lab.nVentas) + filaE('Compras del mes', plata(I.lab.compras)) + filaE('Cartera por cobrar', plata(I.lab.cartera)) + filaE('Cartera vencida', plata(I.lab.carteraVenc), I.lab.carteraVenc ? 'rojo-t' : 'verde-t'), AL, 'facturacion.html?esp=lab', 'lab');
+    h += tjE('con', '📒', 'Contabilidad', filaE('Facturas sin revisar', I.lab.sinRev, I.lab.sinRev ? 'ambar-t' : 'verde-t') + filaE('Devueltas a Facturación', I.lab.obsCon) + filaE('Retenciones del mes', plata(I.lab.ret)) + filaE('Mes cerrado', I.con.cierreLab ? 'Sí 🔒' : 'No', I.con.cierreLab ? 'verde-t' : ''), AL, 'contabilidad.html?emp=lab', 'lab');
+    const cl = campanasDe('lab', PM);
+    h += tjE('mkt', '📣', 'Marketing', filaE('Publicado / planeado', I.mkt.lab.pub + ' de ' + I.mkt.lab.plan) + filaE('Atrasadas', I.mkt.lab.atrasadas, I.mkt.lab.atrasadas ? 'rojo-t' : 'verde-t') + filaE('Campañas (trafficker)', cl.n + (cl.n ? ' · ' + plataC(cl.inv) + ' · ' + cl.r + ' resultados' : '')) + filaE('Mejoras sin aplicar', cl.pend, cl.pend ? 'ambar-t' : ''), AL, 'marketing.html?esp=lab', 'lab');
+    h += tjE('gh', '🧑‍💼', 'Gestión Humana', filaE('Personal activo', I.gh.lab) + filaE('Contratos por vencer (las dos)', I.gh.contratos.length, I.gh.contratos.length ? 'ambar-t' : 'verde-t'), AL, 'gestion-humana.html?esp=lab');
+    const pl = cc('lab'); h += tjE('prof', '👩‍⚕️', 'Profesionales y cuentas de cobro', filaE('Por revisar', pl == null ? '…' : pl.filter(c => c.estado === 'pendiente').length) + filaE('Por pagar', pl == null ? '…' : pl.filter(c => c.estado === 'aprobada').length), AL, 'profesionales.html?esp=lab');
+    h += tjE('inv', '📦', 'Inventario y equipos', filaE('Inventario de materiales', 'ver stock') + filaE('Equipos y mantenimiento', 'ver equipos'), AL, 'inventario-lab.html');
+    if (window.AseoResumen) { const a = AseoResumen.mes('lab'), d = a.hoy; h += tjE('aseo', '🧹', 'Aseo y servicios generales', filaE('Hoy', d.hechas + ' de ' + d.prog + ' tareas' + (d.cerrado ? ' · ✔ cerrado' : '')) + filaE('Cumplimiento del mes', a.cumplimiento == null ? '—' : Math.round(a.cumplimiento * 100) + ' %') + filaE('Calificación del mes', est5(a.equipo), a.equipo == null ? '' : a.equipo >= 4 ? 'verde-t' : a.equipo >= 3 ? 'ambar-t' : 'rojo-t') + filaE('Días por calificar', a.porCalificar, a.porCalificar ? 'ambar-t' : ''), AL, 'aseo.html?esp=lab'); }
+    return '<div class="empresa">🦷 Laboratorio Fernández · Leo Fernández NU SAS</div><div class="tarjetas">' + h + '</div>';
+  };
+  return `<div class="panel"><h3>🏢 Todo por empresa · ${mesTxt(PM)}</h3><div class="ph">Cada módulo con sus cifras y su semáforo. Toque una tarjeta para entrar: como CEO puede ver y hacer cualquier cosa en cualquier empresa. Use «Las dos empresas / IPS O&amp;M / Laboratorio» arriba para filtrar.</div>${PE !== 'lab' ? ips() : ''}${PE !== 'ips' ? lab() : ''}</div>`;
+}
 function pintarPanel() {
   const cont = $('v-panel');
   if (!window.TableroEmpresas) { cont.innerHTML = '<div class="panel"><div class="vacio">Cargando…</div></div>'; return; }
@@ -414,6 +454,7 @@ function pintarPanel() {
       <div class="pn-kpi"><div class="l">Personal activo</div><div class="v">${pers}</div><div class="s">${PE === 'ambas' ? 'Clínica ' + I.gh.ips + ' · Laboratorio ' + I.gh.lab : PE === 'ips' ? 'en la clínica' : 'en el laboratorio'}</div></div>
       <div class="pn-kpi"><div class="l">Alertas graves</div><div class="v" style="color:${graves.length ? '#a5372b' : '#2f7a2a'}">${graves.length}</div><div class="s">${AL.length} alertas en total</div></div>
     </div>
+    ${bloqueEmpresas(I, AL)}
     <div class="pn-dos">
       <div class="panel"><h3>📊 Ventas y compras · últimos 6 meses</h3><div class="ph">${PE === 'ambas' ? 'Las dos empresas sumadas' : PE === 'ips' ? 'IPS Fernández O&amp;M' : 'Laboratorio Fernández'}. Pase el dedo o el ratón por un mes para ver las cifras; tóquelo para analizar ese mes.</div>
         <div class="pn-ley"><span><i style="background:#b08a3e"></i>Ventas</span><span><i style="background:#3f72a8"></i>Compras</span></div>
@@ -459,7 +500,7 @@ render();
 window.addEventListener('load', () => { render(); cargarCuentasPanel(); if (window.TableroEmpresas) TableroEmpresas.cargarSolicitudes(render); });
 window.addEventListener('storage', e => { if (e.key && /^(ceo_|ger_|usuarios_sistema|audc_|gh_)/.test(e.key)) render(); });
 </script>
-<script src="habilitacion-gh.js?v=5"></script>
+<script src="habilitacion-gh.js?v=6"></script>
 <script src="tablero-empresas.js?v=1"></script>
 <script src="directrices.js?v=5"></script>
 <script src="aseo-resumen.js?v=3"></script>
@@ -468,7 +509,7 @@ window.addEventListener('storage', e => { if (e.key && /^(ceo_|ger_|usuarios_sis
   /* Panel principal del CEO: debajo, todas las directrices del sistema (enviadas y recibidas) con sus tiempos */
   (function () {
     const pp = pintarPanel;
-    pintarPanel = function () { pp.apply(this, arguments); const c = document.getElementById('v-panel'); if (!c || !window.Directrices) return; let d = document.getElementById('dzResumen'); if (!d) { d = document.createElement('div'); d.id = 'dzResumen'; } c.appendChild(d); Directrices.montarResumen(d); if (window.AseoResumen) { let a = document.getElementById('aseoResumen'); if (!a) { a = document.createElement('div'); a.id = 'aseoResumen'; } c.appendChild(a); a.innerHTML = AseoResumen.panel(); } if (window.UnidadesResumen) { let b = document.getElementById('uniResumen'); if (!b) { b = document.createElement('div'); b.id = 'uniResumen'; } c.appendChild(b); b.innerHTML = UnidadesResumen.panel(); } };
+    pintarPanel = function () { pp.apply(this, arguments); const c = document.getElementById('v-panel'); if (!c || !window.Directrices) return; let d = document.getElementById('dzResumen'); if (!d) { d = document.createElement('div'); d.id = 'dzResumen'; } c.appendChild(d); Directrices.montarResumen(d); };
     try { pintarPanel(); } catch (e) {}
   })();
 </script>

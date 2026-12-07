@@ -100,7 +100,7 @@
   // Solo el gerente general da las instrucciones y califica (el CEO solo ve el avance en su panel).
   // Mientras no haya gerente general nombrado, lo puede hacer el Dr. Leo para no dejar el aseo sin instrucciones.
   function hayGerente() { try { return (JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).some(x => x && x.rol === 'gerente' && x.activo !== false); } catch (e) { return false; } }
-  function puedeHorario() { const u = yo(); return u.rol === 'gerente' || !(localStorage.getItem('usuarios_sistema') || '').length; }   // SOLO la gerente general; el CEO solo ve el avance
+  function puedeHorario() { const u = yo(); return u.rol === 'gerente' || u.rol === 'ceo' || !!u.owner || !(localStorage.getItem('usuarios_sistema') || '').length; }   // la gerente general, y el CEO / Dr. Leo (pueden todo en el sistema)
   const puedeCalificar = puedeHorario;
   function volver() { (window.top || window).location.href = 'inicio.html'; }
   function cerrar() { $('ov').classList.remove('open'); }
@@ -220,7 +220,7 @@
     const orden = { fecha: -1, hora: 0, dia: 1, semana: 2, mes: 3 };
     $('vista').innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><h3>🗓️ Horario e instrucciones · ${ESP === 'lab' ? 'Laboratorio' : 'Clínica'}</h3><div class="ph" style="margin:0">Cada tarea dice la zona, qué hacer y cuándo: a ciertas horas, todos los días, ciertos días de la semana, un día del mes o solo un día (encargo puntual).</div></div>
       ${edita ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${!T.length ? '<button class="btn sec" onclick="ejemplo()">Cargar horario de ejemplo</button>' : ''}<button class="btn" onclick="formTarea()">＋ Nueva tarea</button></div>` : ''}</div>
-      ${!edita ? '<div class="aviso" style="margin-top:10px">Las tareas de aseo las programa la gerente general; ella revisa y califica lo hecho. El CEO ve el avance en su panel.</div>' : ''}
+      ${!edita ? '<div class="aviso" style="margin-top:10px">Las tareas de aseo las programa la gerente general (y el CEO); ella revisa y califica lo hecho.</div>' : ''}
       <div style="margin-top:8px">${T.length ? T.slice().sort((a, b) => (orden[a.frecuencia] - orden[b.frecuencia]) || ((a.horas || [''])[0] < (b.horas || [''])[0] ? -1 : 1)).map(t => `<div class="fila" style="${t.activa === false ? 'opacity:.5' : ''}"><div class="n"><b>${esc(t.zona)}</b>${t.activa === false ? ' <span class="etq otro">Pausada</span>' : ''}<div>${esc(t.instruccion)}</div><div style="color:#8a6a2a;font-weight:600">🕒 ${esc(frecTxt(t))}</div></div>${edita ? `<button class="btn sec peq" onclick="formTarea('${t.id}')">Editar</button>` : ''}</div>`).join('') : '<div class="vacio">Todavía no hay horario.</div>'}</div></div>`;
   }
   // Personas de servicios generales de esta empresa (Ajustes → Usuarios, rol «Servicios generales»)

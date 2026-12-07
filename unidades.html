@@ -93,7 +93,7 @@
   function volver() { (window.top || window).location.href = 'inicio.html'; }
   function cerrar() { $('ov').classList.remove('open'); }
   // SOLO la gerente general organiza las unidades y califica; el CEO solo ve
-  const esGerente = () => yo().rol === 'gerente' || !(localStorage.getItem('usuarios_sistema') || '').length;
+  const esGerente = () => { const u = yo(); return u.rol === 'gerente' || u.rol === 'ceo' || !!u.owner || !(localStorage.getItem('usuarios_sistema') || '').length; };   // la gerente, y el CEO / Dr. Leo (pueden todo)
   // Reportan las auxiliares, las higienistas y el personal clínico (la gerente y el CEO solo revisan)
   const puedeReportar = () => { const u = yo(); return !(localStorage.getItem('usuarios_sistema') || '').length || ['aux_odonto', 'higienista', 'odontologo_ips', 'odontologo_esp', 'asistente', 'aux_enfermeria', 'admin'].includes(u.rol); };
   const unidades = () => leer(KU, []).filter(u => u.activa !== false);

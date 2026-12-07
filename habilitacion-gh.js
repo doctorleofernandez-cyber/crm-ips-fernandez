@@ -61,7 +61,7 @@
       out.pct = out.total ? Math.round((out.ok + out.pronto) / out.total * 100) : 100;
       return out;
     },
-    esGerente: function () { try { var uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario'), L = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || [], u = L.filter(function (x) { return x.id === uid; })[0]; return !L.length || !!(u && (u.owner || u.rol === 'gerente')); } catch (e) { return false; } },
+    esGerente: function () { try { var uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario'), L = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || [], u = L.filter(function (x) { return x.id === uid; })[0]; return !L.length || !!(u && (u.owner || u.rol === 'gerente' || u.rol === 'ceo')); } catch (e) { return false; } },
     ultimaRevision: function (d) { d = d || leer(); var R = (d.revisiones || []).slice().sort(function (a, b) { return a.fecha < b.fecha ? 1 : -1; }); return R[0] || null; },
     /* Totales de toda la clínica */
     totales: function (d) { d = d || leer(); var t = { total: 0, ok: 0, pronto: 0, vencido: 0, falta: 0, personas: 0 }; H.personal().forEach(function (e) { var r = H.resumen(e, d); if (!r) return; t.personas++; ['total', 'ok', 'pronto', 'vencido', 'falta'].forEach(function (k) { t[k] += r[k]; }); }); t.pct = t.total ? Math.round((t.ok + t.pronto) / t.total * 100) : null; return t; },
