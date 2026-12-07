@@ -729,4 +729,13 @@ LEO IA SOLO VOZ, SIN CUADRO (7 dic 2026 — reemplaza lo anterior sobre el cuadr
 - El botón redondo dorado cambia de color: verde = escuchando; dorado que late = pensando; dorado intenso = hablando; gris = en pausa; crema normal = esperando su nombre. Tocarlo una vez: Leo IA escucha de inmediato (sirve también en el iPhone, donde la activación por nombre puede fallar). Mantenerlo presionado un segundo: pausa o reanuda.
 - Los informes generales aparecen como un aviso pequeño "📄 Abrir informe" encima del botón.
 - Para callar a Leo IA mientras habla: decir "parar", "para", "pare", "silencio", "basta", "cállate" o "detente". Se calla de inmediato y queda escuchando la siguiente pregunta.
+
+ASEO Y SERVICIOS GENERALES (aseo.html = clínica; aseo.html?esp=lab = laboratorio) — 7 dic 2026
+- Está en el Menú principal (tarjeta "🧹 Aseo y servicios generales" en cada empresa) y en el menú lateral de todos.
+- Pestaña "✅ Tareas de hoy": las tareas que tocan hoy según el horario, por hora; se toca el cuadrito al terminar y queda anotada con la hora y quién la hizo. Las que ya pasaron de hora salen en rojo.
+- Pestaña "📝 Reporte del día": se anota cada cosa: 🛵 Mandado (a dónde fue y para qué), ➕ Tarea extra o 📌 Novedad, con la hora. Al final de la jornada: "Notas del día" (pendientes, insumos que faltan, daños) y "🔒 Cerrar el día y enviar el reporte". Después de las 4:30 p. m. aparece un aviso rojo si no se ha cerrado.
+- Pestaña "🗓️ Horario e instrucciones": cada tarea tiene zona, instrucción y frecuencia: varias veces al día (por horas), una vez al día, ciertos días de la semana o un día del mes. Botón "＋ Nueva tarea" y "Editar". Si está vacío, "Cargar horario de ejemplo" (clínica: baños cada 3 horas, sala de espera, residuos por color, aseo terminal mensual; laboratorio: mesones, baños, pisos). Solo lo cambian el Dr. Leo, el CEO, el gerente general y los encargados.
+- Pestaña "📊 Historial": último mes, por día: tareas hechas contra programadas, mandados, extras y si cerró el reporte; tocando un día se ve el detalle.
+- Rol nuevo en Ajustes → Usuarios: "Servicios generales".
+- Con Leo IA por voz: "Leo, anota que fui al banco a consignar", "terminé los baños de las diez", "cierra el reporte del día, falta jabón".
 `;

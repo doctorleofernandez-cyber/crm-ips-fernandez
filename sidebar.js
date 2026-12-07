@@ -59,6 +59,7 @@ var NIVELES_ROL = {
   aux_enfermeria: { metas:'ver' },
   otro_salud: { metas:'ver' },
   recepcionista: { metas:'ver' },
+  servicios_generales: {},   // aseo y mandados: entra a «Aseo y servicios generales» (aseo.html), que es de todo el equipo
   // Laboratorio
   admin_lab:     { laboratorio:'editar', ajustes_lab:'editar' },
   disenador:     { laboratorio:'editar' },
@@ -799,6 +800,11 @@ if ('serviceWorker' in navigator) {
     r.href = 'reglamento.html?esp=' + esp; r.className = 'nav-item'; r.setAttribute('data-reglamento', '1');
     r.innerHTML = '<span class="nav-icon">📘</span> Reglamento interno';
     nav.appendChild(r);
+    // Aseo y servicios generales: horario de aseo y reporte diario (lo ve todo el equipo de la empresa)
+    var ase = document.createElement('a');
+    ase.href = 'aseo.html' + (esp === 'lab' ? '?esp=lab' : ''); ase.className = 'nav-item'; ase.setAttribute('data-aseo', '1');
+    ase.innerHTML = '<span class="nav-icon">🧹</span> Aseo y servicios generales';
+    nav.appendChild(ase);
     // Estándares de la clínica: los consulta todo el equipo de la clínica (solo lectura; los cambia Gerencia clínica)
     if (esp === 'ips' && !/estandares\.html/.test(location.pathname)) {
       var s2 = document.createElement('a');

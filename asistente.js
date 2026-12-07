@@ -15,10 +15,12 @@
     'metas.html': 'ips', 'taller-metas.html': 'ips', 'auditoria-clinica.html': 'ips', 'gerencia.html': 'todo', 'ceo.html': 'todo',
     'marketing.html': 'mkt',
     'laboratorio.html': 'lab', 'inventario-lab.html': 'lab', 'equipos-lab.html': 'lab',
-    'gestion-humana.html': 'gh'
+    'gestion-humana.html': 'gh',
+    'aseo.html': 'aseo'
   };
-  var NOMBRES = { todo: 'todas sus empresas', fac: 'Facturación', con: 'Contabilidad', ips: 'Metas de la clínica', mkt: 'Marketing', lab: 'Laboratorio', gh: 'Gestión Humana' };
+  var NOMBRES = { todo: 'todas sus empresas', fac: 'Facturación', con: 'Contabilidad', ips: 'Metas de la clínica', mkt: 'Marketing', lab: 'Laboratorio', gh: 'Gestión Humana', aseo: 'Aseo y servicios generales' };
   var SUGERENCIAS = {
+    aseo: ['¿Qué tareas de aseo faltan hoy?', 'Anota que fui al banco a consignar', 'Cierra el reporte del día'],
     gh: ['¿Qué contratos vencen pronto?', '¿Quién está de vacaciones?', '¿Quién cumple años este mes?'],
     todo: ['¿Cómo van las ventas del mes?', '¿Qué trabajos del laboratorio están pendientes?', 'Deme un resumen general'],
     fac: ['¿Cuánto vendimos este mes?', '¿Qué proveedores tienen más gasto?', '¿Cómo va la caja menor?'],

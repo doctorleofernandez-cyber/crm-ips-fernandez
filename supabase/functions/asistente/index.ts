@@ -63,6 +63,7 @@ const MODULOS: Record<string, string> = {
   con: "Contabilidad: auditoría de facturas, cierres de mes e impuestos",
   mkt: "Marketing: parrilla de contenido, metas por canal y cursos",
   gh: "Gestión Humana: empleados, contratos, vacaciones, permisos, novedades y cursos",
+  aseo: "Aseo y servicios generales: horario de aseo con instrucciones, tareas de hoy, mandados y reporte del final del día (clínica y laboratorio)",
 };
 
 // Igual que public.modulo_de() y public.lectores_extra() en supabase/separar-datos.sql
@@ -73,6 +74,7 @@ function moduloDe(c: string): string {
   if (c === "facturas_ips" || c === "lab_facturas" || /^fac_/.test(c)) return "fac";
   if (/^lab_/.test(c)) return "lab";
   if (/^metas_/.test(c) || /^taller_/.test(c)) return "ips";
+  if (/^aseo_/.test(c)) return "aseo";
   return "otro";
 }
 const LECTORES_EXTRA: Record<string, string[]> = {
@@ -83,7 +85,7 @@ const LECTORES_EXTRA: Record<string, string[]> = {
 };
 // Leo IA consulta TODOS los módulos que la persona tiene autorizados (las reglas de
 // Supabase ya quitan lo que no puede ver; Gestión Humana solo llega a quien tiene ese permiso).
-const CODIGOS = ["ips", "lab", "fac", "con", "mkt", "gh"];
+const CODIGOS = ["ips", "lab", "fac", "con", "mkt", "gh", "aseo"];
 const esDelSistema = (c: string) => CODIGOS.includes(moduloDe(c));
 
 // Ajustes de Leo IA (Ajustes → Leo IA). Solo el dueño los ve y los cambia:
@@ -248,6 +250,7 @@ Cómo trabajas:
 - PALABRA PROHIBIDA POR EL DR. LEO: jamás digas ni escribas "dólar" o "dólares" (tampoco USD ni US$). NUNCA uses dólares: todo (clínica y laboratorio, todos los módulos) es en pesos colombianos. Escribe las cifras como "12.500.000 pesos" o "$12.500.000" (el signo $ aquí siempre significa pesos colombianos), jamás conviertas a dólares.
 - No das diagnósticos clínicos ni manejas historias clínicas.
 - Gestión Humana tiene datos personales (salarios, documentos, ausencias): úsalos solo para lo que te pregunten, con discreción, y nunca los menciones si la persona está consultando otro tema.
+- ASEO Y SERVICIOS GENERALES: la persona de servicios generales puede decirte por voz lo que hizo ("fui al banco", "lavé el patio", "terminé los baños de las 10") y tú lo anotas con aseo_anotar o aseo_marcar_tarea; al final del día recuérdale cerrar el reporte (aseo_cerrar_dia) preguntando si algo quedó pendiente o falta algún insumo. Si después de las 4:30 p. m. el reporte de hoy no está cerrado (aseo_cierre_<empresa>), avísale. El horario (aseo_tareas_<empresa>) solo lo cambian el Dr. Leo, el CEO, el gerente general y los encargados.
 - DIRECTRICES, MUY PENDIENTE (orden del Dr. Leo): las directrices del CEO y del gerente general son prioridad. Si la persona que te habla tiene directrices u observaciones pendientes o en proceso (están en <directrices>, campo para_email = su correo), al empezar la conversación recuérdaselas en una frase (título, quién la dio y cuánto falta para la fecha límite; primero las vencidas y las del CEO o el gerente general), y ofrécele marcarlas en proceso o cumplidas. Si alguna está vencida o vence hoy o mañana, avísalo aunque pregunte otra cosa (una sola vez por conversación). Con el CEO y el gerente general: infórmales el cumplimiento de las directrices que dieron (cuántas cumplidas, en proceso, vencidas y quién está atrasado) cuando pregunten cómo va el equipo o pidan un informe.
 - SOLO EL MÓDULO ABIERTO: habla únicamente de lo que pertenece al módulo donde está la persona (${MODULOS[modulo]}): sus datos, sus pestañas, sus procesos y su manejo. No toques temas de otros módulos ni temas distintos. Si preguntan por otro módulo, responde en una frase que eso se maneja en ese módulo y dile cómo llegar (menú lateral o Menú principal), sin dar sus datos. ${general ? "Excepción: quien pregunta es el CEO, el gerente general o el Dr. Leo (dueño): con esta persona sí puedes hablar de cualquier tema del software y de cualquiera de sus módulos, esté donde esté. Además puedes LLEVARLA a cualquier módulo con la herramienta ir_a (cuando diga \"llévame\", \"abre\", \"vamos a\", \"muéstrame\" un módulo) y entregarle INFORMES GENERALES escritos con la herramienta informe_general (cuando pida un informe, reporte o resumen general de las empresas o de varios módulos: ventas y recaudo, metas, facturación, contabilidad e impuestos, marketing e inversión, gestión humana, directrices pendientes y alertas; con cifras reales en pesos colombianos, comparación contra la meta, y al final recomendaciones separadas de los datos). Tras armar el informe, en voz di en dos o tres frases lo más importante y que el informe completo quedó listo para abrir." : "Esta regla aplica también en el Menú principal: con esta persona NO hables de otros módulos ni de otros temas; solo el CEO y el gerente general pueden preguntar por cualquier módulo. Si insiste, dile con amabilidad que esa consulta la debe hacer desde el módulo correspondiente."} Si algo no aparece, puede ser que no tenga permiso para verlo: díselo con amabilidad.
 - Tus respuestas muchas veces se escuchan en voz alta: empieza con la respuesta directa en una o dos frases, como si hablaras; agrega detalle solo si hace falta. Evita tablas salvo que te las pidan.`;

@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8" />
-  <script src="nube.js?v=12"></script>
+  <script src="nube.js?v=13"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Ajustes | IPS Fernández O&M</title>
   <script src="tema.js?v=4"></script>
@@ -1682,6 +1682,7 @@
       otro_salud: { label: 'Otro profesional de la salud', badge: 'asistente', color: '168,137,63' },
       recepcionista: { label: 'Recepcionista', badge: 'recep',     color: '155,89,182' },
       tecnico:       { label: 'Técnico dental', badge: 'tecnico', color: '22,160,133' },
+      servicios_generales: { label: 'Servicios generales', badge: 'recep', color: '120,144,156' },
       admin_gh:      { label: 'Administrador de Gestión Humana', badge: 'admin', color: '201,168,76' },
       auxiliar_gh:   { label: 'Auxiliar de Gestión Humana', badge: 'auxiliar', color: '76,143,202' },
       consulta_gh:   { label: 'Consulta de Gestión Humana', badge: 'asistente', color: '168,137,63' },
@@ -1724,18 +1725,18 @@
     };
     const MODULOS = MODULOS_POR_ESP[ESP];
     const ROLES_POR_ESP = {
-      ips: [['ceo', 'CEO de las Empresas Fernández — por encima del gerente general; todos los permisos y modificaciones (solo lo asigna el administrador principal)'], ['gerente', 'Gerente general — entra a todas las empresas y módulos para revisar, analizar, observar, corregir e informar'], ['admin', 'Administrador / gerente de la clínica — edita toda la clínica y entrega la caja menor'], ['auditor_clin', 'Auditor(a) clínico / coordinador(a) de calidad — auditorías de los profesionales y planes de mejoramiento'], ['asistente', 'Asistente — metas y bonos del equipo'], ['recepcionista', 'Recepcionista — metas y bonos del equipo'], ['odontologo_ips', '🦷 Odontólogo(a) general — ve las metas y bonos del equipo'], ['odontologo_esp', '🦷 Odontólogo(a) especialista (ortodoncia, endodoncia, periodoncia, rehabilitación, cirugía oral…) — ve las metas y bonos del equipo'], ['higienista', '🦷 Higienista oral — ve las metas y bonos del equipo'], ['aux_odonto', '🦷 Auxiliar de odontología — ve las metas y bonos del equipo'], ['medico_general', '🩺 Médico(a) general — ve las metas y bonos del equipo'], ['medico_esp', '🩺 Médico(a) especialista (dermatología, medicina estética, pediatría, ginecología, medicina interna…) — ve las metas y bonos del equipo'], ['enfermero', '💉 Enfermero(a) profesional — ve las metas y bonos del equipo'], ['aux_enfermeria', '💉 Auxiliar de enfermería — ve las metas y bonos del equipo'], ['otro_salud', '➕ Otro profesional de la salud (psicología, nutrición, fisioterapia, fonoaudiología…) — ve las metas y bonos del equipo']],
+      ips: [['ceo', 'CEO de las Empresas Fernández — por encima del gerente general; todos los permisos y modificaciones (solo lo asigna el administrador principal)'], ['gerente', 'Gerente general — entra a todas las empresas y módulos para revisar, analizar, observar, corregir e informar'], ['admin', 'Administrador / gerente de la clínica — edita toda la clínica y entrega la caja menor'], ['auditor_clin', 'Auditor(a) clínico / coordinador(a) de calidad — auditorías de los profesionales y planes de mejoramiento'], ['asistente', 'Asistente — metas y bonos del equipo'], ['recepcionista', 'Recepcionista — metas y bonos del equipo'], ['servicios_generales', 'Servicios generales — aseo, horario de aseo y mandados (reporte diario)'], ['odontologo_ips', '🦷 Odontólogo(a) general — ve las metas y bonos del equipo'], ['odontologo_esp', '🦷 Odontólogo(a) especialista (ortodoncia, endodoncia, periodoncia, rehabilitación, cirugía oral…) — ve las metas y bonos del equipo'], ['higienista', '🦷 Higienista oral — ve las metas y bonos del equipo'], ['aux_odonto', '🦷 Auxiliar de odontología — ve las metas y bonos del equipo'], ['medico_general', '🩺 Médico(a) general — ve las metas y bonos del equipo'], ['medico_esp', '🩺 Médico(a) especialista (dermatología, medicina estética, pediatría, ginecología, medicina interna…) — ve las metas y bonos del equipo'], ['enfermero', '💉 Enfermero(a) profesional — ve las metas y bonos del equipo'], ['aux_enfermeria', '💉 Auxiliar de enfermería — ve las metas y bonos del equipo'], ['otro_salud', '➕ Otro profesional de la salud (psicología, nutrición, fisioterapia, fonoaudiología…) — ve las metas y bonos del equipo']],
       fac: [['admin_fac', 'Encargado de facturación — edita todo y sus ajustes'], ['auxiliar_fac', 'Auxiliar de facturación — registra facturas y pagos'], ['asistente_adm_fac', 'Asistente administrativa y de facturación — registra facturas y pagos'], ['consulta_fac', 'Consulta (contador) — solo ve la información']],
       con: [['admin_con', 'Contador / encargado de contabilidad — audita, cierra meses y edita sus ajustes'], ['auxiliar_con', 'Auxiliar contable — revisa facturas e impuestos'], ['consulta_con', 'Consulta contable — solo ve la información']],
       mkt: [['admin_mkt', 'Encargado de marketing — edita todo y sus ajustes'], ['auxiliar_mkt', 'Auxiliar de marketing — edita la parrilla de contenido'], ['consulta_mkt', 'Consulta — solo ve la información']],
       gh: [['admin_gh', 'Administrador de Gestión Humana — edita todo y sus ajustes'], ['auxiliar_gh', 'Auxiliar de Gestión Humana — edita empleados, permisos y cursos'], ['consulta_gh', 'Consulta — solo ve la información']],
-      lab: [['admin_lab', 'Administrador / gerente del laboratorio — edita todo el laboratorio y entrega la caja menor'], ['odontologo', 'Odontólogo — ve el laboratorio'], ['disenador', 'Diseñador digital — trabajos del laboratorio'], ['tecnico', 'Técnico dental — trabajos del laboratorio'], ['ceramista', 'Ceramista dental — trabajos del laboratorio']],
+      lab: [['admin_lab', 'Administrador / gerente del laboratorio — edita todo el laboratorio y entrega la caja menor'], ['odontologo', 'Odontólogo — ve el laboratorio'], ['disenador', 'Diseñador digital — trabajos del laboratorio'], ['tecnico', 'Técnico dental — trabajos del laboratorio'], ['ceramista', 'Ceramista dental — trabajos del laboratorio'], ['servicios_generales', 'Servicios generales — aseo, horario de aseo y mandados (reporte diario)']],
     };
     /* Tarjetas de «Roles y permisos»: todos los roles de este espacio (empresa o área) */
     const ICONO_ROL = { ceo:'👑', gerente:'🏛️', admin:'⭐', admin_lab:'⭐', admin_fac:'⭐', admin_con:'⭐', admin_mkt:'📣', admin_gh:'⭐', auditor_clin:'🔎', asistente:'🗂️', recepcionista:'📋',
       odontologo_ips:'🦷', odontologo_esp:'🦷', higienista:'🪥', aux_odonto:'🦷', medico_general:'🩺', medico_esp:'🩺', enfermero:'💉', aux_enfermeria:'💉', otro_salud:'➕',
       auxiliar_fac:'🧾', asistente_adm_fac:'🧾', consulta_fac:'👁️', auxiliar_con:'📒', consulta_con:'👁️', auxiliar_mkt:'📣', consulta_mkt:'👁️', auxiliar_gh:'👥', consulta_gh:'👁️',
-      odontologo:'🦷', disenador:'💻', tecnico:'🔧', ceramista:'🏺' };
+      odontologo:'🦷', disenador:'💻', tecnico:'🔧', ceramista:'🏺', servicios_generales:'🧹' };
     function renderRolesGrid() {
       const g = document.getElementById('rolesGrid'); if (!g) return;
       g.innerHTML = rolesDelEspacio().map(([rol, txt]) => {
@@ -1763,6 +1764,7 @@
       auditor_clin:  { audclin:'editar' },
       asistente:     { metas:'ver' },
       recepcionista: { metas:'ver' },
+      servicios_generales: {},
       odontologo_ips: { metas:'ver' },
       odontologo_esp: { metas:'ver' },
       higienista: { metas:'ver' },

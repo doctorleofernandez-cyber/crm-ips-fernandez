@@ -25,6 +25,26 @@ const FECHA = { type: "string", description: "Fecha AAAA-MM-DD. Si no la dicen, 
 
 export const HERRAMIENTAS: Anthropic.Beta.BetaTool[] = [
   {
+    name: "aseo_anotar",
+    description: "Aseo y servicios generales: anota en el reporte del día algo que hizo la persona de servicios generales: un mandado (a dónde fue y para qué), una tarea extra de aseo o una novedad.",
+    input_schema: { type: "object", properties: { empresa: EMP, tipo: { type: "string", enum: ["mandado", "extra", "otro"] }, texto: { type: "string" }, hora: { type: "string", description: "HH:MM (24 h). Si no la dicen, omítela y se usa la hora actual." } }, required: ["empresa", "tipo", "texto"] },
+  },
+  {
+    name: "aseo_marcar_tarea",
+    description: "Aseo: marca como hecha una tarea del horario de hoy (usa el id de la tarea en aseo_tareas_<empresa> y, si tiene varias horas, el turno HH:MM).",
+    input_schema: { type: "object", properties: { empresa: EMP, tarea_id: { type: "string" }, turno: { type: "string", description: "Hora del turno (HH:MM) si la tarea es varias veces al día." } }, required: ["empresa", "tarea_id"] },
+  },
+  {
+    name: "aseo_cerrar_dia",
+    description: "Aseo: cierra el reporte del final del día de servicios generales, con notas (pendientes, insumos que faltan, daños).",
+    input_schema: { type: "object", properties: { empresa: EMP, notas: { type: "string" } }, required: ["empresa"] },
+  },
+  {
+    name: "aseo_crear_tarea",
+    description: "Aseo: agrega una tarea al horario de aseo (SOLO si quien pide es el Dr. Leo, el CEO, el gerente general o un encargado/administrador). frecuencia: hora (varias horas al día), dia, semana (dias 1=lunes…7=domingo) o mes (dia_mes).",
+    input_schema: { type: "object", properties: { empresa: EMP, zona: { type: "string" }, instruccion: { type: "string" }, frecuencia: { type: "string", enum: ["hora", "dia", "semana", "mes"] }, horas: { type: "array", items: { type: "string" } }, dias: { type: "array", items: { type: "integer" } }, dia_mes: { type: "integer" } }, required: ["empresa", "zona", "instruccion", "frecuencia"] },
+  },
+  {
     name: "lab_crear_trabajo",
     description: "Prepara un trabajo (orden) nuevo del laboratorio. Queda en estado 'recibido'. Pide los datos que falten (cliente y procedimiento) antes de llamarla.",
     input_schema: {
@@ -262,6 +282,8 @@ const esFecha = (f: unknown) => typeof f === "string" && /^\d{4}-\d{2}-\d{2}$/.t
 const rnd = () => Math.random().toString(36).slice(2, 5);
 const pesos = (n: number) => "$" + Math.round(n).toLocaleString("es-CO");
 const txt = (v: unknown, max = 500) => String(v ?? "").trim().slice(0, max);
+const horaAhora = () => new Date().toLocaleTimeString("en-GB", { timeZone: "America/Bogota", hour: "2-digit", minute: "2-digit" });
+const quienSoy = (d: Datos) => { try { const y = d("__yo") as { nombre?: string; email?: string } | undefined; return String(y?.nombre || y?.email || ""); } catch { return ""; } };
 const lista = (d: Datos, c: string) => { const v = d(c); return Array.isArray(v) ? (v as Record<string, unknown>[]) : []; };
 const buscar = (d: Datos, c: string, id: unknown) => lista(d, c).find((x) => String(x.id) === String(id));
 function mesCerrado(d: Datos, emp: string, fecha: string) {
@@ -289,6 +311,32 @@ function totalVenta(f: Record<string, unknown>) {
 // deno-lint-ignore no-explicit-any
 export function preparar(nombre: string, e: any, d: Datos): Res {
   switch (nombre) {
+    case "aseo_anotar": {
+      const hora = /^\d{2}:\d{2}$/.test(String(e.hora ?? "")) ? e.hora : horaAhora();
+      const obj = { id: "a" + Date.now().toString(36), fecha: hoy(), hora, tipo: e.tipo, texto: txt(e.texto, 500), por: quienSoy(d), creado: new Date().toISOString() };
+      if (!obj.texto) return { error: "Falta qué hizo." };
+      return { resumen: `Anotar en el reporte de aseo de ${NOMBRE_EMP[e.empresa]} (${hora}): ${({ mandado: "mandado", extra: "tarea extra", otro: "novedad" } as Record<string, string>)[e.tipo]} — ${obj.texto}.`, acciones: [{ clave: "aseo_registro_" + e.empresa, op: "agregar", obj }] };
+    }
+    case "aseo_marcar_tarea": {
+      const t = (d("aseo_tareas_" + e.empresa) as any[] | undefined)?.find((x) => String(x.id) === String(e.tarea_id));
+      if (!t) return { error: "No encontré esa tarea en el horario de aseo." };
+      const turno = /^\d{2}:\d{2}$/.test(String(e.turno ?? "")) ? e.turno : ((t.horas || [])[0] ?? "");
+      const obj = { id: "a" + Date.now().toString(36), fecha: hoy(), hora: horaAhora(), tipo: "tarea", texto: `${t.zona}: ${t.instruccion}`, tareaId: String(t.id), turno, por: quienSoy(d), creado: new Date().toISOString() };
+      return { resumen: `Marcar como hecha la tarea de aseo "${t.zona}"${turno ? " (turno " + turno + ")" : ""}.`, acciones: [{ clave: "aseo_registro_" + e.empresa, op: "agregar", obj }] };
+    }
+    case "aseo_cerrar_dia": {
+      if ((d("aseo_cierre_" + e.empresa) as any[] | undefined)?.some((c) => c.fecha === hoy())) return { error: "El reporte de hoy ya está cerrado." };
+      const obj = { id: "a" + Date.now().toString(36), fecha: hoy(), hora: horaAhora(), notas: txt(e.notas, 1000), por: quienSoy(d), creado: new Date().toISOString() };
+      return { resumen: `Cerrar el reporte de aseo de hoy de ${NOMBRE_EMP[e.empresa]}${obj.notas ? " con la nota: " + obj.notas : ""}.`, acciones: [{ clave: "aseo_cierre_" + e.empresa, op: "agregar", obj }] };
+    }
+    case "aseo_crear_tarea": {
+      const horas = (Array.isArray(e.horas) ? e.horas : []).map((h: unknown) => String(h).trim()).filter((h: string) => /^\d{1,2}:\d{2}$/.test(h)).map((h: string) => h.padStart(5, "0"));
+      const dias = (Array.isArray(e.dias) ? e.dias : []).map(Number).filter((n: number) => n >= 1 && n <= 7);
+      if (e.frecuencia === "hora" && !horas.length) return { error: "Faltan las horas (por ejemplo 07:00, 12:00)." };
+      if (e.frecuencia === "semana" && !dias.length) return { error: "Faltan los días de la semana." };
+      const obj = { id: "a" + Date.now().toString(36), zona: txt(e.zona, 120), instruccion: txt(e.instruccion, 600), frecuencia: e.frecuencia, horas, dias: e.frecuencia === "mes" ? [] : dias, diaMes: e.frecuencia === "mes" ? Math.min(31, Math.max(1, Number(e.dia_mes) || 1)) : null, activa: true, creado: new Date().toISOString(), por: quienSoy(d) };
+      return { resumen: `Agregar al horario de aseo de ${NOMBRE_EMP[e.empresa]}: ${obj.zona} — ${obj.instruccion} (${e.frecuencia}${horas.length ? " " + horas.join(", ") : ""}).`, acciones: [{ clave: "aseo_tareas_" + e.empresa, op: "agregar", obj }] };
+    }
     case "lab_crear_trabajo": {
       const procs = lista(d, "lab_procs");
       const nombres: Record<string, string> = { ...PROCS_BASE };
