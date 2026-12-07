@@ -711,4 +711,8 @@ MARKETING POR FORMATO (clínica y laboratorio, cada una con sus metas)
 - Calificación (arriba a la izquierda en Marketing de cada empresa): estrellas de 1 a 5 del período escogido. Equipo de marketing = mitad el cumplimiento de las metas por canal y por formato, mitad el promedio de los encargados. Cada encargado = 70 % lo que publicó de lo que tenía a su cargo (campo Responsable) + 30 % publicaciones con su enlace. Para que una persona aparezca, sus publicaciones deben tener Responsable.
 - En Instagram, TikTok y YouTube la meta mensual del canal (arriba en "Metas por canal y formato" y en "Cumplimiento por canal") es la SUMA de sus formatos; esa casilla se llena sola y no se escribe a mano. En los demás canales (Google Ads, blogs, noticias, WhatsApp, visitas, eventos, correo) se escribe directamente.
 - "Inversión por canal · Clínica" o "· Laboratorio": cada empresa tiene su propia inversión; el enlace del menú aparece debajo de la empresa abierta.
+
+LEO IA SOLO AUDIO Y LLAMADO POR NOMBRE (7 dic 2026)
+- Leo IA funciona solo con voz en todo el sistema: ya no existe el botón "Ver texto" (lo escrito no se muestra). Para aprobar acciones siguen apareciendo los botones.
+- Se activa al llamarlo por su nombre: "Leo", "Oye Leo", "Hola Leo" o "Leo IA". Si después del nombre viene la pregunta ("Leo, ¿cómo va la meta?") la responde de una vez. Funciona después de tocar la pantalla una vez al entrar y con el permiso del micrófono. El botón 👂 del cuadro lo apaga o lo enciende.
 `;
