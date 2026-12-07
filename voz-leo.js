@@ -20,7 +20,15 @@
     var l = natural.length ? natural : hombre.length ? hombre : es;
     return l.filter(function (v) { return /^es[-_]CO/i.test(v.lang); })[0] || l.filter(function (v) { return /^es[-_](419|MX|US)/i.test(v.lang); })[0] || l[0] || null;
   }
-  function limpiar(t) { return String(t || '').replace(/[*#_`|>]/g, ' ').replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, '').replace(/\s+/g, ' ').trim(); }
+  // Todas las cifras del sistema son pesos colombianos: el signo $ se lee «pesos», nunca «dólares»
+  function pesos(t) {
+    var dePesos = function (n, mag) { mag = (mag || '').trim(); if (/^M$/i.test(mag)) mag = 'millones'; return n + (mag ? ' ' + mag + ' de pesos' : ' pesos'); };
+    return String(t || '')
+      .replace(/(?:\b(?:COP|US)\s?)?\$\s?(\d[\d.,]*)(\s*(?:mil millones|millones|millón|mil|M)\b)?(?:\s*(?:COP|pesos(?: colombianos)?)\b)?/gi, function (m, n, mag) { return dePesos(n, mag); })
+      .replace(/\bCOP\s?(\d[\d.,]*)(\s*(?:mil millones|millones|millón|mil)\b)?/g, function (m, n, mag) { return dePesos(n, mag); })
+      .replace(/\bCOP\b/g, 'pesos').replace(/\bd[oó]lares\b/gi, 'pesos').replace(/\bUSD\b/g, 'pesos');
+  }
+  function limpiar(t) { t = pesos(t); return String(t || '').replace(/[*#_`|>]/g, ' ').replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, '').replace(/\s+/g, ' ').trim(); }
 
   function decirConAparato(texto, fin) {
     if (!aparato()) { fin(false); return; }
