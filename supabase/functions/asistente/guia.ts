@@ -365,6 +365,7 @@ CLAVES (actualizado)
 
 ROLES Y PERMISOS (Ajustes → Usuarios → "Roles y permisos")
 - Muestra una tarjeta por cada rol del espacio abierto (en Ajustes de la clínica: CEO, Gerente general, Administrador de la clínica, Auditor clínico, Asistente, Recepcionista, odontólogos, higienista, auxiliares, médicos, enfermería, otro profesional de salud; en el laboratorio: administrador, odontólogo, diseñador digital, técnico dental, ceramista; en Facturación, Contabilidad, Marketing y Gestión Humana: encargado, auxiliar y consulta).
+- CEO y Gerente general aparecen en los Ajustes de TODAS las áreas y tienen acceso total a las dos empresas y todos sus módulos (incluidos Ajustes); no llevan casillas de permisos.
 - Tocar una tarjeta abre los permisos por módulo de ese rol (Sin acceso, Solo ver, Puede editar) y se aplican a todas las personas con ese rol. Solo el Dr. Leo los cambia. Solo el administrador principal nombra un CEO.
 
 MÓDULO CEO (Menú principal → 👑 CEO, dirección /ceo)
