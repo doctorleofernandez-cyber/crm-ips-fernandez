@@ -314,9 +314,19 @@
         else cb(r.status === 0 ? 'red' : ((r.datos && (r.datos.error_code || r.datos.msg || r.datos.error_description)) || 'error'));
       });
     },
+    /* Claves de usuarios (función «clave»): cambiar e invitar (solo el dueño) y recuperar (cualquiera).
+       Los correos salen desde gerencia@drleofernandez.com. */
+    clave: function (accion, datos, cb) {
+      var d = Object.assign({ accion: accion }, datos || {});
+      var hacer = function () {
+        pedir('POST', URL_SB + '/functions/v1/clave', d, null, false, function (r) {
+          cb && cb(r.ok && r.datos && r.datos.ok ? null : ((r.datos && r.datos.error) || (r.status === 0 ? 'red' : 'error')), r.datos);
+        });
+      };
+      if (window.Nube && Nube.renovarSiHaceFalta && accion !== 'recuperar') Nube.renovarSiHaceFalta(hacer); else hacer();
+    },
     recuperar: function (email, cb) {
-      var vuelta = location.href.replace(/[^/]*$/, '') + 'index.html';
-      pedir('POST', URL_SB + '/auth/v1/recover?redirect_to=' + encodeURIComponent(vuelta), { email: email }, { sinSesion: true }, false, function (r) { cb(r.ok ? null : 'error'); });
+      window.Nube.clave('recuperar', { email: email }, function (err) { cb(err ? 'error' : null); });
     },
     cambiarClave: function (clave, cb) {
       pedir('PUT', URL_SB + '/auth/v1/user', { password: clave }, null, false, function (r) { cb(r.ok ? null : ((r.datos && (r.datos.error_code || r.datos.msg)) || 'error')); });

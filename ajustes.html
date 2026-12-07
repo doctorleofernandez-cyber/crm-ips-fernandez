@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8" />
-  <script src="nube.js?v=11"></script>
+  <script src="nube.js?v=12"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Ajustes | IPS Fernández O&M</title>
   <script src="tema.js?v=4"></script>
@@ -1471,8 +1471,19 @@
       </div>
       <div class="form-group">
         <label>Clave de ingreso <span style="text-transform:none;letter-spacing:0;font-weight:500;color:#8a867c">(opcional)</span></label>
-        <input type="password" id="uClave" placeholder="Recomendado: déjela en blanco" autocomplete="new-password" />
+        <input type="password" id="uClave" placeholder="Déjela en blanco o escriba una clave nueva" autocomplete="new-password" oninput="mostrarConfirmaClave()" />
         <div style="font-size:11px;color:#8a867c;margin-top:6px" id="uClaveHint">Con clave, nadie más puede entrar con este usuario.</div>
+      </div>
+      <div id="uClaveExtra" style="display:none">
+        <div class="form-group">
+          <label>Repita la clave nueva</label>
+          <input type="password" id="uClave2" placeholder="Escríbala otra vez" autocomplete="new-password" />
+        </div>
+        <div class="form-group">
+          <label>Su clave (Dr. Leo) para autorizar el cambio</label>
+          <input type="password" id="uClaveAdmin" placeholder="La clave con la que usted entra" autocomplete="current-password" />
+          <div style="font-size:11px;color:#8a867c;margin-top:6px">La clave anterior del usuario no se pide: si la supiera, no haría falta cambiarla. Por eso se confirma con la suya.</div>
+        </div>
       </div>
       <div class="form-group">
         <label>Rol</label>
@@ -2003,9 +2014,9 @@
       document.getElementById('umodalTitulo').innerHTML = x ? 'Editar <span>usuario</span>' : 'Nuevo <span>usuario</span>';
       document.getElementById('uNombre').value = x ? x.nombre : '';
       document.getElementById('uEmail').value  = x ? x.email  : '';
-      document.getElementById('uClave').value  = '';
+      document.getElementById('uClave').value  = ''; document.getElementById('uClave2').value = ''; document.getElementById('uClaveAdmin').value = ''; mostrarConfirmaClave();
       document.getElementById('uClaveHint').textContent = (x && (x.nube || x.claveHash))
-        ? '🔒 Ya tiene clave. Si la olvidó, en la entrada toca «¿Olvidó su clave?» y le llega un correo para escoger otra.'
+        ? '🔒 Ya tiene clave. Para cambiarla escriba aquí la nueva (le llega un aviso al correo) o toque «📧 Cambio de clave» para que la escoja él mismo.'
         : '✅ Recomendado: déjela en blanco. La persona escoge su propia clave al entrar por primera vez («¿Primera vez? Crear mi clave»). Después de guardar, toque «📋 Invitación» para enviarle las instrucciones.';
       document.getElementById('uRol').value    = (x && !x.owner) ? x.rol : (x ? ROLES_POR_ESP[ESP][0][0] : ROL_INICIAL[ESP]);
       document.getElementById('uRol').disabled = !!(x && x.owner);   // el admin principal no cambia de rol
@@ -2019,6 +2030,7 @@
       document.getElementById('umodalOverlay').classList.add('open');
       setTimeout(() => document.getElementById('uNombre').focus(), 60);
     }
+    function mostrarConfirmaClave() { document.getElementById('uClaveExtra').style.display = document.getElementById('uClave').value ? '' : 'none'; }
     function cerrarUsuario(e) {
       if (e && e.target !== document.getElementById('umodalOverlay')) return;
       document.getElementById('umodalOverlay').classList.remove('open');
@@ -2037,6 +2049,18 @@
       const niveles = leerNiveles('uPermisos'), permisos = permisosDeNiveles(niveles);
       const clave = document.getElementById('uClave').value;
       if (clave && clave.length < 6) { showToast('La clave debe tener mínimo 6 caracteres'); return; }
+      if (clave && clave !== document.getElementById('uClave2').value) { showToast('Las dos claves nuevas no son iguales'); document.getElementById('uClave2').focus(); return; }
+      if (clave && !guardarUsuario._autorizado) {
+        const adm = document.getElementById('uClaveAdmin').value;
+        if (!adm) { showToast('Escriba su clave para autorizar el cambio'); document.getElementById('uClaveAdmin').focus(); return; }
+        if (!window.Nube || !Nube.verificarClave) { showToast('Sin conexión con la nube'); return; }
+        Nube.verificarClave(adm, err => {
+          if (err === 'red') { showToast('Sin internet. Intente de nuevo'); return; }
+          if (err) { showToast('Su clave no es correcta'); document.getElementById('uClaveAdmin').focus(); return; }
+          guardarUsuario._autorizado = true; try { guardarUsuario(); } finally { guardarUsuario._autorizado = false; }
+        });
+        return;
+      }
       const u = cargarUsuarios();
       const entregaCaja = ['ips', 'lab'].filter(e => document.getElementById(e === 'ips' ? 'uCajaIps' : 'uCajaLab').checked);
       const puedeCaja = !!(window.esDuenoActual && window.esDuenoActual());   // solo el dueño cambia quién entrega dinero
@@ -2056,7 +2080,7 @@
       guardarUsuarios(u);
       renderUsuarios();
       cerrarUsuario();
-      darAccesoNube(email, nombre, clave);
+      darAccesoNube(email, nombre, clave, !usuarioEditando);
     }
 
     /* ── ACCESO EN LA NUBE (Supabase) ──
@@ -2065,20 +2089,27 @@
        2) su cuenta con clave (se crea aquí si se escribe la clave, o la persona
           la crea en la entrada con «¿Primera vez? Crear mi clave»). */
     function puedoAutorizar() { return !!(window.Nube && Nube.permitir && window.esDuenoActual && window.esDuenoActual()); }
-    function darAccesoNube(email, nombre, clave) {
+    function darAccesoNube(email, nombre, clave, nuevo) {
       email = (email || '').toLowerCase().trim();
       if (!email) { showToast('Usuario guardado'); return; }
       if (!puedoAutorizar()) { showToast('Usuario guardado. Solo el Dr. Leo puede autorizar su entrada.'); return; }
       Nube.permitir(email, nombre, function (err) {
         if (!err) localStorage.removeItem('nube_acceso_firma');
         if (err) { showToast('Usuario guardado, pero no se pudo autorizar su correo (revise internet e intente de nuevo).'); return; }
-        if (!clave) { showToast('✅ Autorizado. Que entre con su correo y toque «¿Primera vez? Crear mi clave».'); return; }
-        Nube.crearAcceso(email, clave, function (err2, datos) {
-          if (err2 && /already|registered|exists/i.test(String(err2))) { marcarNube(email); showToast('✅ Autorizado. Ese correo ya tenía clave: que entre con ella (o use «¿Olvidó su clave?»).'); return; }
-          if (err2) { showToast('Autorizado, pero no se pudo crear la clave. Que la cree en la entrada con «¿Primera vez? Crear mi clave».'); return; }
+        if (!clave) {
+          if (!nuevo) { showToast('✅ Usuario guardado'); return; }
+          // Usuario nuevo sin clave: le llega el correo de bienvenida con las instrucciones
+          Nube.clave('invitar', { email: email, nombre: nombre }, function (e3) {
+            showToast(e3 ? '✅ Autorizado. No se pudo enviar el correo de bienvenida: use «📋 Invitación».' : '✅ Autorizado. Le llegó un correo a ' + email + ' con las instrucciones para entrar.');
+          });
+          return;
+        }
+        // Con clave: se crea o se cambia en la nube y se le avisa al correo
+        Nube.clave('cambiar', { email: email, nombre: nombre, clave: clave }, function (err2, d2) {
+          if (err2 === 'dueno') { showToast('La clave del Dr. Leo se cambia en Ajustes → Seguridad'); return; }
+          if (err2) { showToast('No se pudo cambiar la clave en la nube (revise internet e intente de nuevo).'); return; }
           marcarNube(email);
-          if (datos && !datos.access_token) showToast('✅ Listo. Le llegó un correo para confirmar; después entra con su correo y esta clave.');
-          else showToast('✅ Listo. Ya puede entrar con su correo y esta clave.');
+          showToast(d2 && d2.aviso === false ? '✅ Clave ' + (d2.creada ? 'creada' : 'cambiada') + '. No se pudo enviar el correo: dígale la clave.' : '✅ Clave ' + (d2 && d2.creada ? 'creada' : 'cambiada') + ' y aviso enviado a ' + email + '.');
         });
       }, accesoNubeDe(email));
     }
