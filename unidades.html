@@ -121,7 +121,7 @@
       <div class="ph" style="margin-top:4px">Cada auxiliar o higienista reporta su unidad y cubículo en cada momento, marcando los pasos del protocolo.</div>
       <div class="uni">${U.map(u => { const e = estadoUnidad(f, u);
         const lin = (m, x) => `<div>${MOM[m].ic} ${MOM[m].n}: ${x ? `<span class="si">✔ ${esc(x.hora)} · ${esc(x.por || '')}</span>${x.total && x.hechos.length < x.total ? ` <span class="no">(${x.hechos.length}/${x.total})</span>` : ''}` : '<span class="pend">pendiente</span>'}</div>`;
-        return `<div class="u"><b>${esc(u.nombre)}</b> <span class="etq">${esc(u.cubiculo || '')}</span><div class="m">${lin('inicio', e.inicio)}<div>${MOM.entre.ic} Entre pacientes: <b>${e.entre}</b></div>${lin('cierre', e.cierre)}${e.profunda ? lin('profunda', e.profunda) : ''}</div>
+        return `<div class="u"><b>${esc(u.nombre)}</b> <span class="etq">${esc(u.cubiculo || '')}</span>${u.especialidad ? `<div style="font-size:12px;color:#8a6a2a;margin-top:3px">🩺 ${esc(u.especialidad)}</div>` : ''}<div class="m">${lin('inicio', e.inicio)}<div>${MOM.entre.ic} Entre pacientes: <b>${e.entre}</b></div>${lin('cierre', e.cierre)}${e.profunda ? lin('profunda', e.profunda) : ''}</div>
           ${rep ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sec peq" onclick="formReporte('${u.id}','${e.inicio ? (e.cierre ? 'entre' : 'entre') : 'inicio'}')">Reportar</button><button class="btn sec peq" onclick="rapidoEntre('${u.id}')">＋ Entre pacientes</button></div>` : ''}</div>`; }).join('')}</div></div>` +
       listaReportes(f) + bloqueCalif(f);
   }
@@ -133,7 +133,7 @@
   function formReporte(uid, mom) {
     const U = unidades(); if (!U.length) return;
     $('modal').innerHTML = `<h3>Reportar aseo de unidad y cubículo</h3>
-      <label>Unidad</label><select id="rU">${U.map(u => `<option value="${u.id}"${u.id === uid ? ' selected' : ''}>${esc(u.nombre)}${u.cubiculo ? ' · ' + esc(u.cubiculo) : ''}</option>`).join('')}</select>
+      <label>Unidad</label><select id="rU">${U.map(u => `<option value="${u.id}"${u.id === uid ? ' selected' : ''}>${esc(u.nombre)}${u.cubiculo ? ' · ' + esc(u.cubiculo) : ''}${u.especialidad ? ' · ' + esc(u.especialidad) : ''}</option>`).join('')}</select>
       <label>Momento</label><select id="rM" onchange="pintarChecks()">${Object.keys(MOM).map(m => `<option value="${m}"${m === (mom || 'inicio') ? ' selected' : ''}>${MOM[m].ic} ${MOM[m].n}</option>`).join('')}</select>
       <div id="rChecks"></div>
       <label>Novedades (opcional)</label><textarea id="rObs" placeholder="Ej.: falta desinfectante; la escupidera está goteando; se cambió el filtro de succión."></textarea>
@@ -227,12 +227,15 @@
     const U = leer(KU, []), ed = esGerente();
     $('vista').innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><h3>🦷 Unidades y cubículos</h3><div class="ph" style="margin:0">Las unidades odontológicas de la clínica y el cubículo donde está cada una.</div></div>${ed ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${!U.length ? '<button class="btn sec" onclick="ejemplo()">Crear 3 unidades de ejemplo</button>' : ''}<button class="btn" onclick="formUnidad()">＋ Nueva unidad</button></div>` : ''}</div>
       ${!ed ? '<div class="aviso" style="margin-top:10px">Las unidades las organiza la gerente general.</div>' : ''}
-      <div style="margin-top:8px">${U.length ? U.map(u => `<div class="fila" style="${u.activa === false ? 'opacity:.5' : ''}"><div class="n"><b>${esc(u.nombre)}</b>${u.activa === false ? ' <span class="etq">Fuera de servicio</span>' : ''}<div>${esc(u.cubiculo || '')}</div></div>${ed ? `<button class="btn sec peq" onclick="formUnidad('${u.id}')">Editar</button>` : ''}</div>`).join('') : '<div class="vacio">Todavía no hay unidades.</div>'}</div></div>`;
+      <div style="margin-top:8px">${U.length ? U.map(u => `<div class="fila" style="${u.activa === false ? 'opacity:.5' : ''}"><div class="n"><b>${esc(u.nombre)}</b>${u.activa === false ? ' <span class="etq">Fuera de servicio</span>' : ''}<div>${[u.cubiculo ? esc(u.cubiculo) : '', u.especialidad ? '🩺 ' + esc(u.especialidad) : ''].filter(Boolean).join(' · ')}</div></div>${ed ? `<button class="btn sec peq" onclick="formUnidad('${u.id}')">Editar</button>` : ''}</div>`).join('') : '<div class="vacio">Todavía no hay unidades.</div>'}</div></div>`;
   }
+  const ESPECIALIDADES = ['Odontología general', 'Ortodoncia', 'Endodoncia', 'Periodoncia', 'Rehabilitación oral', 'Cirugía oral y maxilofacial', 'Implantología', 'Odontopediatría', 'Estética dental / diseño de sonrisa', 'Higiene oral', 'Medicina general', 'Medicina estética', 'Otra'];
   function formUnidad(id) {
     const u = id ? leer(KU, []).find(x => x.id === id) : {};
     $('modal').innerHTML = `<h3>${id ? 'Editar unidad' : 'Nueva unidad'}</h3><label>Nombre de la unidad</label><input id="uN" value="${esc(u.nombre || '')}" placeholder="Ej.: Unidad 1">
       <label>Cubículo o consultorio</label><input id="uC" value="${esc(u.cubiculo || '')}" placeholder="Ej.: Consultorio 1 – primer piso">
+      <label>Especialidad</label><select id="uE" onchange="$('uEotra').style.display = this.value === 'Otra' ? '' : 'none'"><option value="">Sin especialidad fija (uso general)</option>${ESPECIALIDADES.map(e => `<option${(ESPECIALIDADES.includes(u.especialidad) ? u.especialidad : (u.especialidad ? 'Otra' : '')) === e ? ' selected' : ''}>${e}</option>`).join('')}</select>
+      <input id="uEotra" style="margin-top:6px;${u.especialidad && !ESPECIALIDADES.includes(u.especialidad) ? '' : 'display:none'}" value="${esc(u.especialidad && !ESPECIALIDADES.includes(u.especialidad) ? u.especialidad : '')}" placeholder="Escriba la especialidad">
       <label class="check" style="border:0"><input type="checkbox" id="uA" ${u.activa === false ? '' : 'checked'}> En servicio</label>
       <div style="display:flex;gap:8px;justify-content:space-between;margin-top:14px">${id ? `<button class="btn sec" onclick="borrarUnidad('${id}')">Eliminar</button>` : '<span></span>'}<div style="display:flex;gap:8px"><button class="btn sec" onclick="cerrar()">Cancelar</button><button class="btn" onclick="guardarUnidad('${id || ''}')">Guardar</button></div></div>`;
     $('ov').classList.add('open');
@@ -240,7 +243,7 @@
   function guardarUnidad(id) {
     if (!esGerente()) return;
     const n = $('uN').value.trim(); if (!n) { toast('Escriba el nombre'); return; }
-    const L = leer(KU, []), d = { nombre: n, cubiculo: $('uC').value.trim(), activa: $('uA').checked };
+    const ev = $('uE').value, L = leer(KU, []), d = { nombre: n, cubiculo: $('uC').value.trim(), especialidad: ev === 'Otra' ? $('uEotra').value.trim() : ev, activa: $('uA').checked };
     if (id) Object.assign(L.find(x => x.id === id), d); else L.push(Object.assign({ id: nid() }, d));
     guardar(KU, L); cerrar(); pintar();
   }
