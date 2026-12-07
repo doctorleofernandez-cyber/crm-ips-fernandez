@@ -17,10 +17,22 @@
   if (window.top !== window || window.direccionLimpia) return;
   var seg = location.pathname.split('/').pop();
   if (seg && seg.indexOf('.') === -1) { location.replace(seg + '.html' + location.search + location.hash); return; }
-  // 'metas.html?esp=lab' → 'metas?esp=lab' · 'index.html' → './'
+  // Nombres claros por módulo y empresa: [nombre, página real, parámetro que la distingue, parámetros que se ocultan].
+  // Cada nombre tiene su archivo (p. ej. gerencia-clinica.html) que abre la página real al entrar o recargar.
+  var ALIAS = [["gerencia-clinica", "auditoria-clinica", "m=ger", []], ["metas-laboratorio", "metas", "esp=lab", []], ["metas-clinica", "metas", "", ["esp=ips"]], ["recopilacion-laboratorio", "taller-metas", "esp=lab", []], ["recopilacion-clinica", "taller-metas", "", ["esp=ips"]], ["facturacion-laboratorio", "facturacion", "esp=lab", []], ["facturacion-clinica", "facturacion", "", ["esp=ips"]], ["contabilidad-laboratorio", "contabilidad", "emp=lab", []], ["contabilidad-clinica", "contabilidad", "emp=ips", []], ["marketing-laboratorio", "marketing", "esp=lab", []], ["marketing-clinica", "marketing", "", ["esp=ips"]], ["gestion-humana-laboratorio", "gestion-humana", "esp=lab", []], ["gestion-humana-clinica", "gestion-humana", "", ["esp=ips"]], ["permisos-incapacidades-laboratorio", "solicitudes", "esp=lab", []], ["permisos-incapacidades-clinica", "solicitudes", "", ["esp=ips"]], ["profesionales-laboratorio", "profesionales", "esp=lab", []], ["profesionales-clinica", "profesionales", "", ["esp=ips"]], ["reglamento-laboratorio", "reglamento", "esp=lab", []], ["reglamento-clinica", "reglamento", "", ["esp=ips"]], ["directrices-observaciones", "directrices", "", ["esp=ips", "esp=lab"]], ["inventario-laboratorio", "inventario-lab", "", []], ["equipos-laboratorio", "equipos-lab", "", []], ["estandares-clinica", "estandares", "", []], ["gerente-general", "gerencia", "", []], ["ajustes-laboratorio", "ajustes", "esp=lab", []], ["ajustes-facturacion", "ajustes", "esp=fac", []], ["ajustes-contabilidad", "ajustes", "esp=con", []], ["ajustes-marketing", "ajustes", "esp=mkt", []], ["ajustes-gestion-humana", "ajustes", "esp=gh", []], ["ajustes-clinica", "ajustes", "", ["esp=ips"]]];
   window.direccionLimpia = function (ruta) {
-    var m = String(ruta || '').match(/^([\w\-]+)\.html(.*)$/); if (!m) return null;
-    return m[1] === 'index' ? './' + m[2] : m[1] + m[2];
+    var m = String(ruta || '').match(/^([\w\-]+)\.html([^#]*)(#.*)?$/); if (!m) return null;
+    var pag = m[1], q = (m[2] || '').replace(/^\?/, ''), h = m[3] || '';
+    if (pag === 'index') return './' + (q ? '?' + q : '') + h;
+    var params = q ? q.split('&') : [];
+    for (var i = 0; i < ALIAS.length; i++) {
+      var A = ALIAS[i]; if (A[1] !== pag) continue;
+      if (A[2] && params.indexOf(A[2]) === -1) continue;
+      if (!A[2] && params.some(function (x) { return /^(esp|emp|m)=/.test(x) && A[3].indexOf(x) === -1; })) continue;   // es otra empresa o vista
+      var resto = params.filter(function (x) { return x !== A[2] && A[3].indexOf(x) === -1; });
+      return A[0] + (resto.length ? '?' + resto.join('&') : '') + h;
+    }
+    return pag + (q ? '?' + q : '') + h;
   };
   window.addEventListener('load', function () {
     setTimeout(function () {
