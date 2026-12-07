@@ -140,7 +140,7 @@
     var tabs = document.createElement('div'); tabs.id = 'mkTabs';
     tabs.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 18px';
     var est = 'border:1px solid rgba(180,154,98,0.35);background:#fff;color:#6b5a2e;border-radius:22px;padding:9px 16px;font:600 13px Inter,sans-serif;cursor:pointer';
-    tabs.innerHTML = '<button data-mk="contenido" style="' + est + '">📋 Contenido y publicaciones</button><button data-mk="inversion" style="' + est + '">💸 Inversión por canal</button>';
+    tabs.innerHTML = '<button data-mk="contenido" style="' + est + '">📋 Contenido y publicaciones</button><button data-mk="inversion" style="' + est + '">💸 Inversión por canal · ' + (ESPI === 'lab' ? 'Laboratorio' : 'Clínica') + '</button>';
     top.parentNode.insertBefore(tabs, top.nextSibling);
     var inv = document.createElement('div'); inv.id = 'mkInv'; inv.style.display = 'none'; main.appendChild(inv);
     var resto = function () { return Array.prototype.filter.call(main.children, function (el) { return el !== top && el !== tabs && el !== inv && el.tagName !== 'SCRIPT'; }); };
@@ -162,9 +162,13 @@
     var nav = document.querySelector('.sidebar .nav');
     if (nav && !nav.querySelector('[data-inv]')) {
       var a = document.createElement('a'); a.href = '#inversion'; a.className = 'nav-item'; a.setAttribute('data-inv', '1');
-      a.innerHTML = '<span class="nav-icon">💸</span> Inversión por canal';
+      a.innerHTML = '<span class="nav-icon">💸</span> Inversión por canal · ' + (ESPI === 'lab' ? 'Laboratorio' : 'Clínica');
+      a.style.paddingLeft = '30px'; a.style.fontSize = '13px';
       a.onclick = function (e) { e.preventDefault(); window.InversionMkt.ver('inversion'); window.scrollTo(0, 0); };
-      var ref = nav.querySelector('.nav-divider:last-of-type'); nav.insertBefore(a, ref || null);
+      // Justo debajo de la empresa abierta, para que se vea que es de esa empresa (no de la otra)
+      var activa = nav.querySelector('a.nav-item.active');
+      if (activa) nav.insertBefore(a, activa.nextSibling);
+      else { var ref = nav.querySelector('.nav-divider:last-of-type'); nav.insertBefore(a, ref || null); }
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', montar); else montar();
