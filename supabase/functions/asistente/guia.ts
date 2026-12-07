@@ -728,4 +728,5 @@ LEO IA SOLO VOZ, SIN CUADRO (7 dic 2026 — reemplaza lo anterior sobre el cuadr
 - Para despedirse: "gracias", "eso es todo", "adiós".
 - El botón redondo dorado cambia de color: verde = escuchando; dorado que late = pensando; dorado intenso = hablando; gris = en pausa; crema normal = esperando su nombre. Tocarlo una vez: Leo IA escucha de inmediato (sirve también en el iPhone, donde la activación por nombre puede fallar). Mantenerlo presionado un segundo: pausa o reanuda.
 - Los informes generales aparecen como un aviso pequeño "📄 Abrir informe" encima del botón.
+- Para callar a Leo IA mientras habla: decir "parar", "para", "pare", "silencio", "basta", "cállate" o "detente". Se calla de inmediato y queda escuchando la siguiente pregunta.
 `;

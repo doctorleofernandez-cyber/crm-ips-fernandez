@@ -261,7 +261,32 @@
   function callar() { try { window.VozLeo && VozLeo.callar(); } catch (e) {} }
   function hablar(texto, alTerminar) {
     if (!leerEnVoz || !window.VozLeo) { alTerminar && alTerminar(); return; }
-    VozLeo.decir(texto, function () { alTerminar && alTerminar(); });
+    var mio = ++turnoHabla;
+    VozLeo.decir(texto, function () { if (mio === turnoHabla) { pararInterruptor(); alTerminar && alTerminar(); } }, function () { if (mio === turnoHabla) oirInterruptor(mio); });
+  }
+  /* «PARAR»: mientras Leo IA habla, el micrófono queda atento a «para», «parar», «pare», «detente»,
+     «silencio», «basta», «ya», «stop»… Al oírlo se calla de inmediato y queda escuchando. */
+  var turnoHabla = 0, interruptor = null;
+  var ORDEN_PARAR = /^(?:leo\s+)?(?:para|parar|pare|p[aá]rale|detente|det[eé]ngase|silencio|c[aá]llate|c[aá]llese|basta|ya|ya est[aá]|ya basta|stop|suficiente|espera|espere|alto)(?:\s+(?:leo|ya|por favor|de hablar))*$/i;
+  function pararInterruptor() { if (interruptor) { var r = interruptor; interruptor = null; try { r.abort(); } catch (e) {} } }
+  function oirInterruptor(mio) {
+    if (!Reconocer || interruptor || oyente) return;
+    var r = new Reconocer(); interruptor = r;
+    r.lang = 'es-CO'; r.continuous = true; r.interimResults = true;
+    r.onresult = function (e) {
+      for (var i = e.resultIndex; i < e.results.length; i++) {
+        var t = String(e.results[i][0].transcript || '').toLowerCase().replace(/[¡!¿?.,]/g, '').trim();
+        // Frase corta y completa (no un pedazo de lo que el mismo Leo IA está diciendo)
+        if (ORDEN_PARAR.test(t) && (e.results[i].isFinal || /^(?:leo\s+)?(?:parar|pare|detente|det[eé]ngase|silencio|c[aá]llate|c[aá]llese|basta|stop)$/.test(t))) { interrumpir(); return; }
+      }
+    };
+    r.onend = function () { if (interruptor === r) { interruptor = null; if (mio === turnoHabla && window.VozLeo && VozLeo.hablando && VozLeo.hablando()) setTimeout(function () { oirInterruptor(mio); }, 200); } };
+    try { r.start(); } catch (e) { interruptor = null; }
+  }
+  function interrumpir() {
+    turnoHabla++; pararInterruptor(); callar();
+    try { navigator.vibrate && navigator.vibrate(30); } catch (e) {}
+    if (panel.classList.contains('abierto')) { manosLibres = true; atentoHasta = Date.now() + 120000; setTimeout(function () { if (!oyente && !ocupado) escuchar(); }, 350); }
   }
   if (!Reconocer) botonMic.style.display = 'none';
   /* Escucha automática: al abrir el cuadro el micrófono se activa solo y queda atento a la voz
@@ -278,7 +303,7 @@
   function escuchar() {
     if (oyente) { oyente.stop(); return; }
     if (!Reconocer || ocupado) return;
-    callar();
+    callar(); pararInterruptor();
     oyente = new Reconocer();
     oyente.lang = 'es-CO'; oyente.interimResults = true; oyente.continuous = false;
     var base = area.value ? area.value.replace(/\s*$/, ' ') : '', final = '';
