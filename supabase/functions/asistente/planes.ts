@@ -95,7 +95,7 @@ LABORATORIO (LEO FERNÁNDEZ NU SAS)
 - Indicadores: facturas auditadas vs. pendientes, meses cerrados a tiempo, obligaciones tributarias cumplidas antes del vencimiento, estados financieros entregados.
 - 30/60/90: auditoría semanal sin rezago → cierres el primer día hábil posible → informe trimestral con recomendaciones.
 
-11. Encargado de marketing / Auxiliar de marketing
+11. Encargado de marketing / Community manager / Trafficker
 - Enfoque: atraer pacientes y clínicas clientes con constancia y medición.
 - Fortalecer: planeación de la parrilla, constancia de publicación, enlaces de verificación, análisis por canal, contenido de casos (antes/después con autorización).
 - Formación: marketing digital en salud y publicidad responsable, Meta Ads, video corto (Reels/TikTok), fotografía.
