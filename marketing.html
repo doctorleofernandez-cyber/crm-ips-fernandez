@@ -232,6 +232,10 @@
     <div class="section-title" id="canalesTitle">Cumplimiento por canal</div>
     <div class="canales-grid" id="canalesGrid"></div>
 
+    <!-- Redes sociales por formato -->
+    <div class="section-title" id="formatosTitle">Redes sociales por formato</div>
+    <div class="canales-grid" id="formatosGrid"></div>
+
     <!-- Gráfico -->
     <div class="panel">
       <div class="panel-head"><div class="ph-title" id="chartTitulo">📊 Publicaciones por canal</div></div>
@@ -310,12 +314,13 @@
         <input type="file" id="dipArchivo" accept=".pdf,image/*" style="display:none" onchange="elegidoDiploma(this)" />
         <div class="form-grid">
           <div class="form-group full"><label>Título</label><input type="text" id="pTitulo" placeholder="Ej: Reel sobre ortodoncia invisible" required /></div>
-          <div class="form-group"><label>Canal</label><select id="pCanal" onchange="pintarDiplomas()"></select></div>
+          <div class="form-group"><label>Canal</label><select id="pCanal" onchange="pintarDiplomas(); pintarFormato()"></select></div>
           <div class="form-group"><label>Tipo</label><select id="pTipo" onchange="pintarDiplomas()">
             <option value="video">Video</option><option value="anuncio">Anuncio</option>
             <option value="post">Post</option><option value="blog">Blog</option><option value="noticia">Noticia</option>
             <option value="visita">Visita comercial</option><option value="evento">Evento / congreso</option><option value="correo">Correo / boletín</option>
           </select></div>
+          <div class="form-group" id="grupoFormato" style="display:none"><label>Formato</label><select id="pFormato"></select></div>
           <div class="form-group"><label>Fecha</label><input type="date" id="pFecha" required /></div>
           <div class="form-group"><label>Responsable</label><select id="pResp"></select></div>
           <div class="form-group full"><label>Estado</label><select id="pEstado" onchange="pintarDiplomas()">
@@ -367,7 +372,7 @@
   <div class="overlay" id="ovMetas" onclick="cerrarOverlay(event,'ovMetas')">
     <div class="modal">
       <button class="modal-close" onclick="cerrar('ovMetas')">✕</button>
-      <div class="modal-title">Metas <span>por canal</span></div>
+      <div class="modal-title">Metas <span>por canal y formato</span></div>
       <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">Escriba el <b>nombre</b> de cada canal como es en la realidad (por ejemplo, el @ de la cuenta) y cuántas piezas quiere publicar <b>al mes</b>. La meta de la semana y del año se calculan solas.</p>
       <div class="aviso-dueno">🔒 Solo el administrador principal puede cambiar estas metas. Usted puede verlas.</div>
       <div id="metasCanalCont"></div>
@@ -417,6 +422,8 @@
     { id:'visitas',    label:'Visitas a clínicas', icon:'🤝', color:'#b49a62' },
     { id:'eventos',    label:'Congresos y cursos', icon:'🎓', color:'#9b59b6' },
     { id:'correo',     label:'Correo a odontólogos', icon:'✉️', color:'#2f6fb0' },
+    { id:'youtube',    label:'YouTube',    icon:'▶️', color:'#FF0000' },
+    { id:'tiktok',     label:'TikTok',     icon:'🎵', color:'#111111' },
   ] : [
     { id:'instagram2', label:'Instagram principal', icon:'📸', color:'#833AB4' },
     { id:'instagram',  label:'Instagram de respaldo', icon:'📷', color:'#E1306C' },
@@ -451,6 +458,19 @@
     CANALES.forEach(c => { c.label = String(n[c.id] || '').replace(/[<>"`]/g, '').trim() || c.base; });
   }
   aplicarNombresCanal();
+  /* Formatos de cada red social, con meta mensual propia en cada empresa (se guardan en las metas como f_<id>) */
+  const FORMATOS = [
+    { id:'reel',        red:'instagram', label:'Reels',      icon:'🎬' },
+    { id:'historia',    red:'instagram', label:'Historias',  icon:'⭕' },
+    { id:'carrusel',    red:'instagram', label:'Carruseles', icon:'🖼️' },
+    { id:'post_tt',     red:'tiktok',    label:'Posts',      icon:'📝' },
+    { id:'historia_tt', red:'tiktok',    label:'Historias',  icon:'⭕' },
+    { id:'video_yt',    red:'youtube',   label:'Videos',     icon:'▶️' },
+    { id:'short_yt',    red:'youtube',   label:'Shorts',     icon:'⚡' },
+  ];
+  const REDES = [{ id:'instagram', label:'Instagram', color:'#E1306C' }, { id:'tiktok', label:'TikTok', color:'#111111' }, { id:'youtube', label:'YouTube', color:'#FF0000' }];
+  const redDe = (canalId) => /^instagram/.test(canalId || '') ? 'instagram' : (canalId === 'tiktok' || canalId === 'youtube' ? canalId : '');
+  const formatoLbl = (id) => { const f = FORMATOS.find(x => x.id === id); return f ? f.icon + ' ' + f.label : ''; };
   const TIPO_LBL = { video:'Video', anuncio:'Anuncio', post:'Post', blog:'Blog', noticia:'Noticia', visita:'Visita comercial', evento:'Evento / congreso', correo:'Correo / boletín' };
   const EST_LBL = { planeado:'Planeado', proceso:'En proceso', publicado:'Publicado' };
 
@@ -633,6 +653,25 @@
     document.getElementById('canalesGrid').innerHTML = html;
     document.getElementById('canalesTitle').textContent = 'Cumplimiento por canal — ' + etiquetaPeriodo();
   }
+  /* Cumplimiento por formato (Reels, Historias, Carruseles, Posts, Videos, Shorts) */
+  function renderFormatos() {
+    const piezas = contenido.filter(p => enPeriodo(p) && p.estado === 'publicado');
+    const filas = REDES.map(r => {
+      const items = FORMATOS.filter(f => f.red === r.id).map(f => {
+        const mp = metaPeriodo('f_' + f.id);
+        const pub = piezas.filter(p => redDe(p.canal) === r.id && p.formato === f.id).length;
+        const pct = mp > 0 ? Math.round(pub / mp * 100) : 0, ok = mp > 0 && pub >= mp;
+        return `<div style="margin-top:10px">
+            <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#3a362e"><span>${f.icon} ${f.label}</span><span>${pub} / ${mp}</span></div>
+            <div class="canal-bar"><div class="canal-bar-fill" style="width:${Math.min(100, pct)}%;background:${r.color}"></div></div>
+            <div class="canal-meta"><span>${mp ? pct + '% de la meta' : 'Sin meta'}</span><span class="canal-estado ${ok ? 'ok' : 'bad'}">${!mp ? '' : ok ? '● Al día' : '● Faltan ' + Math.max(0, mp - pub)}</span></div>
+          </div>`;
+      }).join('');
+      return `<div class="canal-card"><div class="canal-top">${iconoCanal({ id: r.id, color: r.color, icon: '' })}<div class="canal-nom">${r.label}</div></div>${items}</div>`;
+    });
+    document.getElementById('formatosGrid').innerHTML = filas.join('');
+    document.getElementById('formatosTitle').textContent = 'Redes sociales por formato — ' + etiquetaPeriodo();
+  }
   function hexA(hex, a) { hex = hex.replace('#',''); const r=parseInt(hex.substr(0,2),16),g=parseInt(hex.substr(2,2),16),b=parseInt(hex.substr(4,2),16); return `rgba(${r},${g},${b},${a})`; }
 
   /* ── Gráfico por canal ── */
@@ -703,7 +742,7 @@
         <td>${fStr}</td>
         <td style="font-weight:500;color:#2b2a26">${p.titulo}${htmlEnlace(p)}</td>
         <td><span class="canal-tag"><span class="canal-dot" style="background:${c.color}"></span>${c.label}</span></td>
-        <td>${TIPO_LBL[p.tipo] || p.tipo}</td>
+        <td>${TIPO_LBL[p.tipo] || p.tipo}${p.formato ? '<br><span style="font-size:11px;color:#8a867c">' + formatoLbl(p.formato) + '</span>' : ''}</td>
         <td>${nombreResp(p.responsableId)}</td>
         <td><select class="estado-sel e-${p.estado}" onchange="setEstado('${p.id}', this.value)">
           ${Object.keys(EST_LBL).map(e => `<option value="${e}" ${e === p.estado ? 'selected' : ''}>${EST_LBL[e]}</option>`).join('')}
@@ -985,13 +1024,21 @@
     // Fecha de hoy, siempre automática (nunca un año escrito a mano)
     document.getElementById('mesChip').textContent = '📅 Hoy, ' + hoy.getDate() + ' de ' + MESES_LARGO[hoy.getMonth()].toLowerCase() + ' de ' + hoy.getFullYear();
     pintarYear(); pintarMes(); pintarSem(); pintarFiltroCanal();
-    renderKPIs(); renderCanales(); renderChart(); renderResp(); renderParrilla(); renderProy();
+    renderKPIs(); renderCanales(); renderFormatos(); renderChart(); renderResp(); renderParrilla(); renderProy();
   }
 
   /* ── Modal pieza ── */
   function llenarSelectsPieza() {
     document.getElementById('pCanal').innerHTML = CANALES.map(c => `<option value="${c.id}">${c.icon} ${c.label}</option>`).join('');
     document.getElementById('pResp').innerHTML = getUsuarios().map(u => `<option value="${u.id}">${u.nombre}</option>`).join('');
+  }
+  function pintarFormato(valor) {
+    const red = redDe(document.getElementById('pCanal').value), sel = document.getElementById('pFormato');
+    const prev = valor !== undefined ? valor : sel.value;
+    const ops = FORMATOS.filter(f => f.red === red);
+    document.getElementById('grupoFormato').style.display = ops.length ? '' : 'none';
+    sel.innerHTML = ops.map(f => `<option value="${f.id}">${f.icon} ${f.label}</option>`).join('');
+    if (ops.some(f => f.id === prev)) sel.value = prev;
   }
   function abrirModalPieza() {
     llenarSelectsPieza();
@@ -1000,7 +1047,7 @@
     document.getElementById('tituloPieza').innerHTML = 'Nueva <span>publicación</span>';
     // fecha por defecto: hoy
     document.getElementById('pFecha').value = hoyRef().toISOString().slice(0, 10);
-    prepararDiplomas(null);
+    prepararDiplomas(null); pintarFormato('');
     document.getElementById('ovPieza').classList.add('open');
   }
   function editarPieza(id) {
@@ -1015,7 +1062,7 @@
     document.getElementById('pResp').value = p.responsableId;
     document.getElementById('pEstado').value = p.estado;
     document.getElementById('pEnlace').value = p.enlace || '';
-    prepararDiplomas(p);
+    prepararDiplomas(p); pintarFormato(p.formato || '');
     document.getElementById('ovPieza').classList.add('open');
   }
   function guardarPieza(e) {
@@ -1029,6 +1076,7 @@
       responsableId: document.getElementById('pResp').value,
       estado: document.getElementById('pEstado').value,
       enlace: limpiarEnlace(document.getElementById('pEnlace').value),
+      formato: redDe(document.getElementById('pCanal').value) ? document.getElementById('pFormato').value : '',
     };
     const escrito = document.getElementById('pEnlace').value.trim();
     if (escrito && !datos.enlace) { alert('El enlace no parece válido. Cópielo de nuevo desde la publicación.'); return; }
@@ -1070,13 +1118,20 @@
       <div class="metas-canal-row">
         <div class="mc-nom">${iconoCanal(c)}<input type="text" class="mc-nombre" id="mn_${c.id}" value="${escM(c.label)}" placeholder="${escM(c.base)}" maxlength="40" title="Nombre del canal (por ejemplo, el @ de la cuenta)" /></div>
         <input type="number" min="0" id="mc_${c.id}" value="${Number(metasCanal[c.id]) || 0}" /> <span style="font-size:11px;color:#8a867c">/ mes</span>
-      </div>`).join('');
+      </div>`).join('') +
+      '<div style="margin:18px 0 6px;font-weight:700;color:#6b5428;font-size:13.5px">📱 Metas por formato <span style="font-weight:500;color:#8a867c">(al mes)</span></div>' +
+      REDES.map(r => `<div style="font-size:12px;font-weight:700;color:${r.color};margin:10px 0 4px">${r.label}</div>` + FORMATOS.filter(f => f.red === r.id).map(f => `
+      <div class="metas-canal-row">
+        <div class="mc-nom" style="font-size:13px">${f.icon} ${f.label}</div>
+        <input type="number" min="0" id="mf_${f.id}" value="${Number(metasCanal['f_' + f.id]) || 0}" /> <span style="font-size:11px;color:#8a867c">/ mes</span>
+      </div>`).join('')).join('');
     bloquearMetas('ovMetas');
     document.getElementById('ovMetas').classList.add('open');
   }
   function guardarMetasCanal() {
     if (!soyDueno()) { cerrar('ovMetas'); return; }
     CANALES.forEach(c => { metasCanal[c.id] = Number(document.getElementById('mc_' + c.id).value) || 0; });
+    FORMATOS.forEach(f => { metasCanal['f_' + f.id] = Number(document.getElementById('mf_' + f.id).value) || 0; });
     const nombres = {};
     CANALES.forEach(c => { const v = document.getElementById('mn_' + c.id).value.replace(/[<>"`]/g, '').trim(); if (v && v !== c.base) nombres[c.id] = v; });
     localStorage.setItem(NC_KEY, JSON.stringify(nombres)); aplicarNombresCanal();
@@ -1101,7 +1156,7 @@
     hojas.push({ nombre: 'Parrilla de contenido', columnas: ['Fecha', 'Título', 'Canal', 'Tipo', 'Responsable', 'Estado', 'Enlace'],
       filas: Descargas.filas(visibles, [
         ['Fecha', 'fecha'], ['Título', 'titulo'], ['Canal', p => canalInfo(p.canal).label],
-        ['Tipo', p => TIPO_LBL[p.tipo] || p.tipo], ['Responsable', p => nombreResp(p.responsableId)],
+        ['Tipo', p => TIPO_LBL[p.tipo] || p.tipo], ['Formato', p => formatoLbl(p.formato)], ['Responsable', p => nombreResp(p.responsableId)],
         ['Estado', p => EST_LBL[p.estado] || p.estado], ['Enlace', p => limpiarEnlace(p.enlace)]]) });
 
     // 2) Cumplimiento por canal (igual que las tarjetas)
