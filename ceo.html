@@ -459,11 +459,12 @@ window.addEventListener('storage', e => { if (e.key && /^(ceo_|ger_|usuarios_sis
 <script src="habilitacion-gh.js?v=5"></script>
 <script src="tablero-empresas.js?v=1"></script>
 <script src="directrices.js?v=5"></script>
+<script src="aseo-resumen.js?v=1"></script>
 <script>
   /* Panel principal del CEO: debajo, todas las directrices del sistema (enviadas y recibidas) con sus tiempos */
   (function () {
     const pp = pintarPanel;
-    pintarPanel = function () { pp.apply(this, arguments); const c = document.getElementById('v-panel'); if (!c || !window.Directrices) return; let d = document.getElementById('dzResumen'); if (!d) { d = document.createElement('div'); d.id = 'dzResumen'; } c.appendChild(d); Directrices.montarResumen(d); };
+    pintarPanel = function () { pp.apply(this, arguments); const c = document.getElementById('v-panel'); if (!c || !window.Directrices) return; let d = document.getElementById('dzResumen'); if (!d) { d = document.createElement('div'); d.id = 'dzResumen'; } c.appendChild(d); Directrices.montarResumen(d); if (window.AseoResumen) { let a = document.getElementById('aseoResumen'); if (!a) { a = document.createElement('div'); a.id = 'aseoResumen'; } c.appendChild(a); a.innerHTML = AseoResumen.panel(); } };
     try { pintarPanel(); } catch (e) {}
   })();
 </script>

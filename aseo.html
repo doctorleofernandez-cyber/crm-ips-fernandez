@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
   <script>if (!(localStorage.getItem('crm_sesion') || sessionStorage.getItem('crm_sesion'))) (window.top || window).location.replace('index.html');</script>
   <script src="ambiente.js?v=15"></script>
+  <script src="aseo-resumen.js?v=1"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: #faf9f6; font-family: 'Inter', sans-serif; color: #2b2a26; min-height: 100vh; }
@@ -64,6 +65,7 @@
 <body>
   <div class="wrap">
     <a class="volver" onclick="volver()">← Volver</a>
+    <div id="califAseo"></div>
     <h1>🧹 Aseo y servicios generales · <span id="titEmp"></span></h1>
     <div class="sub" id="subt">El gerente general da las instrucciones de aseo (por hora, día o semana), revisa lo hecho y lo califica. Al final del día, la persona de servicios generales anota todo lo que hizo, incluidos los mandados.</div>
     <div class="emp" id="emp"></div>
@@ -95,7 +97,10 @@
   function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('ver'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('ver'), 3000); }
   function yo() { try { const uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario'); return (JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).find(x => x.id === uid) || {}; } catch (e) { return {}; } }
   // Las instrucciones de aseo las da el gerente general (y por encima de él, el CEO y el Dr. Leo); también califica lo hecho
-  function puedeHorario() { const u = yo(); return !!(u.owner || u.rol === 'ceo' || u.rol === 'gerente'); }
+  // Solo el gerente general da las instrucciones y califica (el CEO solo ve el avance en su panel).
+  // Mientras no haya gerente general nombrado, lo puede hacer el Dr. Leo para no dejar el aseo sin instrucciones.
+  function hayGerente() { try { return (JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).some(x => x && x.rol === 'gerente' && x.activo !== false); } catch (e) { return false; } }
+  function puedeHorario() { const u = yo(); return u.rol === 'gerente' || (!!u.owner && !hayGerente()); }
   const puedeCalificar = puedeHorario;
   function volver() { (window.top || window).location.href = 'inicio.html'; }
   function cerrar() { $('ov').classList.remove('open'); }
@@ -158,7 +163,7 @@
       .map(([k, t]) => `<button class="tab ${VISTA === k ? 'on' : ''}" onclick="ver('${k}')">${t}</button>`).join('');
   }
   function ver(v) { VISTA = v; history.replaceState(null, '', location.pathname + location.search + (v === 'hoy' ? '' : '#' + v)); pintar(); }
-  function pintar() { pintarTabs(); ({ hoy: vHoy, reporte: vReporte, horario: vHorario, historial: vHistorial })[VISTA](); }
+  function pintar() { if (window.AseoResumen) $('califAseo').innerHTML = AseoResumen.tarjeta(ESP); pintarTabs(); ({ hoy: vHoy, reporte: vReporte, horario: vHorario, historial: vHistorial })[VISTA](); }
 
   function avisoCierre() {
     const f = hoy(), c = cierreDe(f);
@@ -213,7 +218,7 @@
     const orden = { hora: 0, dia: 1, semana: 2, mes: 3 };
     $('vista').innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><h3>🗓️ Horario e instrucciones · ${ESP === 'lab' ? 'Laboratorio' : 'Clínica'}</h3><div class="ph" style="margin:0">Cada tarea dice la zona, qué hacer y cuándo: a ciertas horas, todos los días, ciertos días de la semana o un día del mes.</div></div>
       ${edita ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${!T.length ? '<button class="btn sec" onclick="ejemplo()">Cargar horario de ejemplo</button>' : ''}<button class="btn" onclick="formTarea()">＋ Nueva tarea</button></div>` : ''}</div>
-      ${!edita ? '<div class="aviso" style="margin-top:10px">Las instrucciones de aseo las da el gerente general.</div>' : ''}
+      ${!edita ? '<div class="aviso" style="margin-top:10px">Las instrucciones de aseo las da el gerente general; él revisa y califica lo hecho.</div>' : ''}
       <div style="margin-top:8px">${T.length ? T.slice().sort((a, b) => (orden[a.frecuencia] - orden[b.frecuencia]) || ((a.horas || [''])[0] < (b.horas || [''])[0] ? -1 : 1)).map(t => `<div class="fila" style="${t.activa === false ? 'opacity:.5' : ''}"><div class="n"><b>${esc(t.zona)}</b>${t.activa === false ? ' <span class="etq otro">Pausada</span>' : ''}<div>${esc(t.instruccion)}</div><div style="color:#8a6a2a;font-weight:600">🕒 ${esc(frecTxt(t))}</div></div>${edita ? `<button class="btn sec peq" onclick="formTarea('${t.id}')">Editar</button>` : ''}</div>`).join('') : '<div class="vacio">Todavía no hay horario.</div>'}</div></div>`;
   }
   function formTarea(id) {
