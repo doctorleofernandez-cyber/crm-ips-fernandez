@@ -406,10 +406,7 @@
     var yaSaludo = true; try { yaSaludo = sessionStorage.getItem('leoia_saludo') === '1'; } catch (e) {}
     if (modulo && !yaSaludo) {
       try { sessionStorage.setItem('leoia_saludo', '1'); } catch (e) {}
-      var et = boton.querySelector('.etiqueta');
-      et.textContent = saludo() + ' ✨';
-      boton.classList.add('saluda');
-      setTimeout(function () { boton.classList.remove('saluda'); et.textContent = 'Pregúntele a Leo IA'; }, 9000);
+      // Solo habla: el texto no aparece hasta que el Dr. abra el cuadro (para no distraer)
       // Lo dice en voz alta (si el navegador lo permite sin tocar la pantalla)
       var yaHablo = false; try { yaHablo = sessionStorage.getItem('leoia_hablado') === '1'; } catch (e) {}
       if (!yaHablo) setTimeout(saludarEnVoz, 900);   // si ya saludó en voz al entrar, no lo repite
