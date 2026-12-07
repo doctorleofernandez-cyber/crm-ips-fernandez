@@ -141,7 +141,8 @@
     '#leoia-panel .m.error{background:#fbeeee;border-color:#efcaca;color:#8a3b3b}',
     '#leoia-panel .pensando{align-self:flex-start;color:#b49a62;font-size:13px}',
     '#leoia-panel .cab .vertexto{margin-left:auto;border:1px solid #e3d2a8;background:#fffaf0;color:#8a7444;border-radius:16px;padding:5px 10px;font:600 11.5px Inter,Arial,sans-serif;cursor:pointer;white-space:nowrap;line-height:1.2}',
-    '#leoia-panel .cab .vertexto + .voz{margin-left:8px}',
+    '#leoia-panel .cab .vertexto{display:none}',
+    '#leoia-panel .cab .vertexto + .voz{margin-left:auto}',
     '#leoia-panel.sin-texto .m,#leoia-panel.sin-texto .sug{display:none}',
     '#leoia-panel.sin-texto .m.error{display:block}',
     '#leoia-panel.sin-texto .msjs{justify-content:center;align-items:center}',
@@ -191,7 +192,7 @@
   var caja = panel.querySelector('#leoia-msjs'), sub = panel.querySelector('#leoia-sub');
   /* Lo escrito de la conversación se despliega solo cuando la persona lo pide («📝 Ver texto»).
      Mientras tanto el cuadro muestra qué hace Leo IA (escuchando, pensando, hablando) y las tarjetas «Sí, guardar». */
-  var verTexto = false; try { verTexto = localStorage.getItem('leoia_ver_texto') === '1'; } catch (e) {}
+  var verTexto = false;   // solo audio en todo el sistema: lo escrito no se muestra (pedido del Dr. Leo, 7 dic 2026)
   var botonTexto = panel.querySelector('.vertexto');
   function pintarModoTexto() { panel.classList.toggle('sin-texto', !verTexto); botonTexto.textContent = verTexto ? '🙈 Ocultar texto' : '📝 Ver texto'; }
   botonTexto.onclick = function () { verTexto = !verTexto; try { localStorage.setItem('leoia_ver_texto', verTexto ? '1' : '0'); } catch (e) {} pintarModoTexto(); pintar(); };
