@@ -934,87 +934,7 @@
         <div class="config-card">
           <div class="config-card-title">🔑 Roles y permisos</div>
           <p style="font-size:12px;color:#8a867c;margin-bottom:14px">Toca un rol para configurar qué puede ver y usar. Se aplica a todos los usuarios con ese rol.</p>
-          <div class="roles-grid">
-            <div class="role-card" data-esp="ips" onclick="abrirRolPermisos('admin')" style="background:rgba(180,154,98,0.06);border:1px solid rgba(180,154,98,0.15);border-radius:8px;padding:14px;text-align:center">
-              <div style="font-size:18px;margin-bottom:6px">👑</div>
-              <div style="font-size:12px;font-weight:600;color:var(--dorado)">Administrador IPS</div>
-              <div style="font-size:10px;color:#8a867c;margin-top:4px">Edita toda la IPS</div>
-            </div>
-            <div class="role-card" data-esp="mkt" onclick="abrirRolPermisos('admin_mkt')" style="background:rgba(230,126,34,0.06);border:1px solid rgba(230,126,34,0.18);border-radius:8px;padding:14px;text-align:center">
-              <div style="font-size:18px;margin-bottom:6px">📣</div><div style="font-size:12px;font-weight:600;color:#c46a1c">Encargado de marketing</div><div style="font-size:10px;color:#8a867c;margin-top:4px">Edita todo y sus ajustes</div>
-            </div>
-            <div class="role-card" data-esp="mkt" onclick="abrirRolPermisos('auxiliar_mkt')" style="background:rgba(111,147,189,0.06);border:1px solid rgba(111,147,189,0.18);border-radius:8px;padding:14px;text-align:center">
-              <div style="font-size:18px;margin-bottom:6px">✍️</div><div style="font-size:12px;font-weight:600;color:#3d6f9e">Auxiliar de marketing</div><div style="font-size:10px;color:#8a867c;margin-top:4px">Edita la parrilla de contenido</div>
-            </div>
-            <div class="role-card" data-esp="mkt" onclick="abrirRolPermisos('consulta_mkt')" style="background:rgba(160,138,88,0.06);border:1px solid rgba(160,138,88,0.15);border-radius:8px;padding:14px;text-align:center">
-              <div style="font-size:18px;margin-bottom:6px">👁</div><div style="font-size:12px;font-weight:600;color:#8a7444">Consulta</div><div style="font-size:10px;color:#8a867c;margin-top:4px">Solo ve la información</div>
-            </div>
-            <div class="role-card" data-esp="fac" onclick="abrirRolPermisos('admin_fac')" style="background:rgba(180,154,98,0.06);border:1px solid rgba(180,154,98,0.15);border-radius:8px;padding:14px;text-align:center">
-              <div style="font-size:18px;margin-bottom:6px">👑</div><div style="font-size:12px;font-weight:600;color:var(--dorado)">Encargado de facturación</div><div style="font-size:10px;color:#8a867c;margin-top:4px">Edita todo y sus ajustes</div>
-            </div>
-            <div class="role-card" data-esp="fac" onclick="abrirRolPermisos('auxiliar_fac')" style="background:rgba(111,147,189,0.06);border:1px solid rgba(111,147,189,0.18);border-radius:8px;padding:14px;text-align:center">
-              <div style="font-size:18px;margin-bottom:6px">🧾</div><div style="font-size:12px;font-weight:600;color:#3d6f9e">Auxiliar de facturación</div><div style="font-size:10px;color:#8a867c;margin-top:4px">Registra facturas y pagos</div>
-            </div>
-            <div class="role-card" data-esp="fac" onclick="abrirRolPermisos('asistente_adm_fac')" style="background:rgba(22,160,133,0.06);border:1px solid rgba(22,160,133,0.18);border-radius:8px;padding:14px;text-align:center">
-              <div style="font-size:18px;margin-bottom:6px">🗂️</div><div style="font-size:12px;font-weight:600;color:#16a085">Asistente administrativa y de facturación</div><div style="font-size:10px;color:#8a867c;margin-top:4px">Registra facturas y pagos</div>
-            </div>
-            <div class="role-card" data-esp="fac" onclick="abrirRolPermisos('consulta_fac')" style="background:rgba(160,138,88,0.06);border:1px solid rgba(160,138,88,0.15);border-radius:8px;padding:14px;text-align:center">
-              <div style="font-size:18px;margin-bottom:6px">👁</div><div style="font-size:12px;font-weight:600;color:#8a7444">Consulta (contador)</div><div style="font-size:10px;color:#8a867c;margin-top:4px">Solo ve la información</div>
-            </div>
-            <div class="role-card" data-esp="con" onclick="abrirRolPermisos('admin_con')" style="background:rgba(180,154,98,0.06);border:1px solid rgba(180,154,98,0.15);border-radius:8px;padding:14px;text-align:center">
-              <div style="font-size:18px;margin-bottom:6px">👑</div><div style="font-size:12px;font-weight:600;color:var(--dorado)">Contador / encargado de contabilidad</div><div style="font-size:10px;color:#8a867c;margin-top:4px">Audita, cierra meses y edita sus ajustes</div>
-            </div>
-            <div class="role-card" data-esp="con" onclick="abrirRolPermisos('auxiliar_con')" style="background:rgba(111,147,189,0.06);border:1px solid rgba(111,147,189,0.18);border-radius:8px;padding:14px;text-align:center">
-              <div style="font-size:18px;margin-bottom:6px">📒</div><div style="font-size:12px;font-weight:600;color:#3d6f9e">Auxiliar contable</div><div style="font-size:10px;color:#8a867c;margin-top:4px">Revisa facturas e impuestos</div>
-            </div>
-            <div class="role-card" data-esp="con" onclick="abrirRolPermisos('consulta_con')" style="background:rgba(160,138,88,0.06);border:1px solid rgba(160,138,88,0.15);border-radius:8px;padding:14px;text-align:center">
-              <div style="font-size:18px;margin-bottom:6px">👁</div><div style="font-size:12px;font-weight:600;color:#8a7444">Consulta contable</div><div style="font-size:10px;color:#8a867c;margin-top:4px">Solo ve la información</div>
-            </div>
-            <div class="role-card" data-esp="ips" onclick="abrirRolPermisos('asistente')" style="background:rgba(160,138,88,0.06);border:1px solid rgba(160,138,88,0.15);border-radius:8px;padding:14px;text-align:center">
-              <div style="font-size:18px;margin-bottom:6px">🦷</div>
-              <div style="font-size:12px;font-weight:600;color:var(--verde)">Asistente</div>
-              <div style="font-size:10px;color:#8a867c;margin-top:4px">Solo ve metas y bonos</div>
-            </div>
-            <div class="role-card" data-esp="ips" onclick="abrirRolPermisos('recepcionista')" style="background:rgba(155,89,182,0.06);border:1px solid rgba(155,89,182,0.15);border-radius:8px;padding:14px;text-align:center">
-              <div style="font-size:18px;margin-bottom:6px">📋</div>
-              <div style="font-size:12px;font-weight:600;color:#9B59B6">Recepcionista</div>
-              <div style="font-size:10px;color:#8a867c;margin-top:4px">Solo ve metas y bonos</div>
-            </div>
-            <div class="role-card" data-esp="lab" onclick="abrirRolPermisos('admin_lab')" style="background:rgba(180,154,98,0.06);border:1px solid rgba(180,154,98,0.15);border-radius:8px;padding:14px;text-align:center">
-              <div style="font-size:18px;margin-bottom:6px">👑</div>
-              <div style="font-size:12px;font-weight:600;color:var(--dorado)">Administrador del laboratorio</div>
-              <div style="font-size:10px;color:#8a867c;margin-top:4px">Edita todo el laboratorio</div>
-            </div>
-            <div class="role-card" data-esp="lab" onclick="abrirRolPermisos('tecnico')" style="background:rgba(22,160,133,0.06);border:1px solid rgba(22,160,133,0.18);border-radius:8px;padding:14px;text-align:center">
-              <div style="font-size:18px;margin-bottom:6px">🦷</div>
-              <div style="font-size:12px;font-weight:600;color:#16a085">Técnico dental</div>
-              <div style="font-size:10px;color:#8a867c;margin-top:4px">Edita el laboratorio</div>
-            </div>
-            <div class="role-card" data-esp="lab" onclick="abrirRolPermisos('ceramista')" style="background:rgba(196,106,28,0.06);border:1px solid rgba(196,106,28,0.18);border-radius:8px;padding:14px;text-align:center">
-              <div style="font-size:18px;margin-bottom:6px">🎨</div>
-              <div style="font-size:12px;font-weight:600;color:#c46a1c">Ceramista dental</div>
-              <div style="font-size:10px;color:#8a867c;margin-top:4px">Edita el laboratorio</div>
-            </div>
-            <div class="role-card" data-esp="lab" onclick="abrirRolPermisos('disenador')" style="background:rgba(47,111,176,0.06);border:1px solid rgba(47,111,176,0.18);border-radius:8px;padding:14px;text-align:center">
-              <div style="font-size:18px;margin-bottom:6px">🖥️</div>
-              <div style="font-size:12px;font-weight:600;color:#2f6fb0">Diseñador digital</div>
-              <div style="font-size:10px;color:#8a867c;margin-top:4px">Edita el laboratorio</div>
-            </div>
-            <div class="role-card" data-esp="lab" onclick="abrirRolPermisos('odontologo')" style="background:rgba(138,116,68,0.06);border:1px solid rgba(138,116,68,0.18);border-radius:8px;padding:14px;text-align:center">
-              <div style="font-size:18px;margin-bottom:6px">🩺</div>
-              <div style="font-size:12px;font-weight:600;color:#8a7444">Odontólogo</div>
-              <div style="font-size:10px;color:#8a867c;margin-top:4px">Solo ve el laboratorio</div>
-            </div>
-            <div class="role-card" data-esp="gh" onclick="abrirRolPermisos('admin_gh')" style="background:rgba(180,154,98,0.06);border:1px solid rgba(180,154,98,0.15);border-radius:8px;padding:14px;text-align:center">
-              <div style="font-size:18px;margin-bottom:6px">👑</div><div style="font-size:12px;font-weight:600;color:var(--dorado)">Administrador de Gestión Humana</div><div style="font-size:10px;color:#8a867c;margin-top:4px">Edita todo y sus ajustes</div>
-            </div>
-            <div class="role-card" data-esp="gh" onclick="abrirRolPermisos('auxiliar_gh')" style="background:rgba(111,147,189,0.06);border:1px solid rgba(111,147,189,0.18);border-radius:8px;padding:14px;text-align:center">
-              <div style="font-size:18px;margin-bottom:6px">🗂️</div><div style="font-size:12px;font-weight:600;color:#3d6f9e">Auxiliar de Gestión Humana</div><div style="font-size:10px;color:#8a867c;margin-top:4px">Edita empleados, permisos y cursos</div>
-            </div>
-            <div class="role-card" data-esp="gh" onclick="abrirRolPermisos('consulta_gh')" style="background:rgba(160,138,88,0.06);border:1px solid rgba(160,138,88,0.15);border-radius:8px;padding:14px;text-align:center">
-              <div style="font-size:18px;margin-bottom:6px">👁</div><div style="font-size:12px;font-weight:600;color:#8a7444">Consulta</div><div style="font-size:10px;color:#8a867c;margin-top:4px">Solo ve la información</div>
-            </div>
-          </div>
+          <div class="roles-grid" id="rolesGrid"></div>
         </div>
       </div>
 
@@ -1810,6 +1730,23 @@
       gh: [['admin_gh', 'Administrador de Gestión Humana — edita todo y sus ajustes'], ['auxiliar_gh', 'Auxiliar de Gestión Humana — edita empleados, permisos y cursos'], ['consulta_gh', 'Consulta — solo ve la información']],
       lab: [['admin_lab', 'Administrador / gerente del laboratorio — edita todo el laboratorio y entrega la caja menor'], ['odontologo', 'Odontólogo — ve el laboratorio'], ['disenador', 'Diseñador digital — trabajos del laboratorio'], ['tecnico', 'Técnico dental — trabajos del laboratorio'], ['ceramista', 'Ceramista dental — trabajos del laboratorio']],
     };
+    /* Tarjetas de «Roles y permisos»: todos los roles de este espacio (empresa o área) */
+    const ICONO_ROL = { ceo:'👑', gerente:'🏛️', admin:'⭐', admin_lab:'⭐', admin_fac:'⭐', admin_con:'⭐', admin_mkt:'📣', admin_gh:'⭐', auditor_clin:'🔎', asistente:'🗂️', recepcionista:'📋',
+      odontologo_ips:'🦷', odontologo_esp:'🦷', higienista:'🪥', aux_odonto:'🦷', medico_general:'🩺', medico_esp:'🩺', enfermero:'💉', aux_enfermeria:'💉', otro_salud:'➕',
+      auxiliar_fac:'🧾', asistente_adm_fac:'🧾', consulta_fac:'👁️', auxiliar_con:'📒', consulta_con:'👁️', auxiliar_mkt:'📣', consulta_mkt:'👁️', auxiliar_gh:'👥', consulta_gh:'👁️',
+      odontologo:'🦷', disenador:'💻', tecnico:'🔧', ceramista:'🏺' };
+    function renderRolesGrid() {
+      const g = document.getElementById('rolesGrid'); if (!g) return;
+      g.innerHTML = ROLES_POR_ESP[ESP].map(([rol, txt]) => {
+        const info = ROLES_INFO[rol] || { label: rol, color: '168,137,63' }, c = info.color || '168,137,63';
+        const desc = (txt.split(' — ')[1] || '').replace(/\s*\(.*?\)\s*/g, ' ').trim();
+        return `<div class="role-card" onclick="abrirRolPermisos('${rol}')" style="background:rgba(${c},0.06);border:1px solid rgba(${c},0.18);border-radius:8px;padding:14px;text-align:center;cursor:pointer">
+          <div style="font-size:18px;margin-bottom:6px">${ICONO_ROL[rol] || '👤'}</div>
+          <div style="font-size:12px;font-weight:600;color:rgb(${c})">${info.label}</div>
+          ${desc ? `<div style="font-size:10px;color:#8a867c;margin-top:4px">${desc.charAt(0).toUpperCase() + desc.slice(1)}</div>` : ''}</div>`;
+      }).join('');
+    }
+    renderRolesGrid();
     const ROL_INICIAL = { ips: 'recepcionista', lab: 'tecnico', gh: 'auxiliar_gh', mkt: 'auxiliar_mkt', fac: 'auxiliar_fac', con: 'auxiliar_con' };
     const espacioDeRolA = (rol) => ['lab', 'gh', 'mkt', 'fac', 'con'].find(e => ROLES_POR_ESP[e].some(r => r[0] === rol)) || 'ips';
     // Opciones del selector de rol: solo las del espacio
