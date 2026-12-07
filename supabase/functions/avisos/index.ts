@@ -9,7 +9,7 @@ const URL_SB = Deno.env.get("SUPABASE_URL")!;
 const SERVICIO = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const PUBLICA = "sb_publishable_wUuqTGnHEIaE4y1ukLFmKQ_Ic-3uIpu";
 const REMITENTE = Deno.env.get("CORREO_USUARIO") || "gerencia@drleofernandez.com";
-const SITIO = "https://doctorleofernandez-cyber.github.io/crm-ips-fernandez/";
+const SITIO = "https://empresasfernandez.co/";
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, content-type, apikey", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const resp = (d: unknown, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
 const srv = (ruta: string, init: RequestInit = {}) => fetch(URL_SB + ruta, { ...init, headers: { apikey: SERVICIO, Authorization: "Bearer " + SERVICIO, "Content-Type": "application/json", ...(init.headers || {}) } });
