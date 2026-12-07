@@ -23,7 +23,7 @@
     return 'ips';
   }
   var enMarco = false;
-  try { enMarco = window.self !== window.top && /modulo\.html$/.test(window.top.location.pathname); } catch (e) {}
+  try { enMarco = window.self !== window.top && (window.top.__marcoModulo === true || /modulo\.html$/.test(window.top.location.pathname)); } catch (e) {}
 
   /* ── Página de módulo dentro del marco: los enlaces que salen del módulo van al marco ── */
   if (enMarco) {
@@ -286,6 +286,7 @@
 
   /* ── El marco: abre la página pedida y sigue su navegación ── */
   function iniciarMarco() {
+    window.__marcoModulo = true;   // las páginas de adentro saben que están en el marco (aunque la dirección se vea limpia)
     var marco = document.getElementById('marco');
     var p = new URLSearchParams(location.search).get('p') || 'metas.html';
     if (!/^[\w\-]+\.html([?#].*)?$/.test(p) || FUERA.test(p.split(/[?#]/)[0])) p = 'metas.html';
@@ -294,7 +295,8 @@
       try { pag = w.location.pathname.split('/').pop(); ruta = pag + w.location.search + w.location.hash; } catch (e) { return; }
       if (FUERA.test(pag)) { location.href = pag; return; }          // salió del módulo (menú principal o sesión)
       try { document.title = w.document.title; } catch (e) {}
-      history.replaceState(null, '', 'modulo.html?p=' + encodeURIComponent(ruta));
+      var limpia = window.direccionLimpia && window.direccionLimpia(ruta);   // se ve empresasfernandez.co/metas?esp=lab
+      history.replaceState(null, '', limpia || 'modulo.html?p=' + encodeURIComponent(ruta));
       irAModulo(moduloDe(pag, w.location.search));
       // Avisos de la página que deben verse aunque el reproductor esté en el marco
       try { w.document.addEventListener('click', function (e) { if (!panel.contains(e.target)) panel.classList.remove('open'); }); } catch (e) {}

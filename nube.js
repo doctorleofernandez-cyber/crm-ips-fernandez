@@ -9,6 +9,29 @@
    - Sin internet, la página sigue funcionando con lo último guardado
      y los cambios se suben cuando vuelva la conexión.
    - Debe cargarse PRIMERO en cada página (antes de los demás scripts). */
+/* ════════ DIRECCIÓN LIMPIA ════════
+   En la barra del navegador se ve empresasfernandez.co/inicio (sin «.html»). Por dentro las páginas
+   siguen siendo inicio.html, metas.html…: si alguien entra o recarga con la dirección limpia, se abre
+   la página real y luego se vuelve a mostrar limpia. Solo toca la ventana principal (no el marco). */
+(function () {
+  if (window.top !== window || window.direccionLimpia) return;
+  var seg = location.pathname.split('/').pop();
+  if (seg && seg.indexOf('.') === -1) { location.replace(seg + '.html' + location.search + location.hash); return; }
+  // 'metas.html?esp=lab' → 'metas?esp=lab' · 'index.html' → './'
+  window.direccionLimpia = function (ruta) {
+    var m = String(ruta || '').match(/^([\w\-]+)\.html(.*)$/); if (!m) return null;
+    return m[1] === 'index' ? './' + m[2] : m[1] + m[2];
+  };
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      var pag = location.pathname.split('/').pop() || 'index.html';
+      if (pag === 'modulo.html') return;            // el marco de módulos la limpia al abrir cada página
+      var c = window.direccionLimpia(pag + location.search + location.hash);
+      if (c) try { history.replaceState(history.state, '', c); } catch (e) {}
+    }, 0);
+  });
+})();
+
 (function () {
   if (window.Nube) return;
 
