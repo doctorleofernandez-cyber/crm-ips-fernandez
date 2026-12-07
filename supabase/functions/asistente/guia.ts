@@ -362,4 +362,56 @@ PANEL DE GERENCIA (Menú principal → 👔 Panel de gerencia)
 - Alertas: el sistema las detecta solo; cualquiera se puede convertir en observación.
 - Observaciones y correcciones: instrucciones de gerencia a un módulo (prioridad, responsable, fecha límite). El equipo del módulo ve un aviso amarillo "📌 Gerencia dejó N observaciones", responde qué hizo y la marca "En proceso" o "Resuelta". Se guardan en ger_observaciones.
 - Informe: informe gerencial del mes para copiar, enviar por correo o descargar en Excel (indicadores, alertas y observaciones).
+
+DIRECCIONES DEL SISTEMA (qué escribir en el navegador)
+- El sistema está en https://empresasfernandez.co. Cada pantalla tiene su dirección con el nombre del módulo y la empresa, por ejemplo: empresasfernandez.co/inicio (Menú principal), /ceo, /gerente-general, /gerencia-clinica, /auditoria-clinica, /metas-clinica, /metas-laboratorio, /recopilacion-clinica, /recopilacion-laboratorio, /laboratorio, /inventario-laboratorio, /equipos-laboratorio, /facturacion-clinica, /facturacion-laboratorio, /contabilidad-clinica, /contabilidad-laboratorio, /marketing-clinica, /marketing-laboratorio, /gestion-humana-clinica, /gestion-humana-laboratorio, /profesionales-clinica, /profesionales-laboratorio, /permisos-incapacidades-clinica, /permisos-incapacidades-laboratorio, /reglamento-clinica, /reglamento-laboratorio, /directrices-observaciones, /ajustes-clinica, /ajustes-laboratorio, /ajustes-facturacion, /ajustes-contabilidad, /ajustes-marketing, /ajustes-gestion-humana.
+- Se pueden enviar a alguien: si esa persona tiene permiso, se le abre esa pantalla después de entrar.
+- La primera vez en un aparato hay que iniciar sesión; para tener el ícono en el celular: en el iPhone, Safari → Compartir → "Agregar a inicio".
+
+CLAVES (actualizado)
+- Todas las casillas de clave tienen un ojito 👁 a la derecha: al tocarlo se ve lo escrito para revisarlo; al tocarlo otra vez se oculta.
+- Cambiar MI clave: Ajustes → Seguridad → "Contraseña actual", "Nueva contraseña" y "Confirmar contraseña" → "Cambiar contraseña". Si no recuerda la actual: "📧 Prefiero que me llegue un correo".
+- El Dr. Leo cambia la clave de OTRA persona: Ajustes → Usuarios → "Editar" en la persona → escriba la clave nueva en "Clave de ingreso" → aparecen "Repita la clave nueva" y "Su clave (Dr. Leo) para autorizar el cambio" → "Guardar". La clave cambia de verdad y a la persona le llega un correo con su clave nueva (se le recomienda cambiarla al entrar). La clave anterior del usuario no se pide.
+- Usuario nuevo sin clave: al guardarlo le llega solo un correo de bienvenida con las instrucciones ("¿Primera vez? Crear mi clave"). El botón "📋 Invitación" copia esas instrucciones para WhatsApp.
+- "📧 Cambio de clave" en la fila del usuario le manda el enlace para que escoja él mismo una clave nueva (vence en 1 hora).
+- Los correos salen desde gerencia@drleofernandez.com. Si no llegan: revisar spam y promociones.
+
+ROLES Y PERMISOS (Ajustes → Usuarios → "Roles y permisos")
+- Muestra una tarjeta por cada rol del espacio abierto (en Ajustes de la clínica: CEO, Gerente general, Administrador de la clínica, Auditor clínico, Asistente, Recepcionista, odontólogos, higienista, auxiliares, médicos, enfermería, otro profesional de salud; en el laboratorio: administrador, odontólogo, diseñador digital, técnico dental, ceramista; en Facturación, Contabilidad, Marketing y Gestión Humana: encargado, auxiliar y consulta).
+- Tocar una tarjeta abre los permisos por módulo de ese rol (Sin acceso, Solo ver, Puede editar) y se aplican a todas las personas con ese rol. Solo el Dr. Leo los cambia. Solo el administrador principal nombra un CEO.
+
+MÓDULO CEO (Menú principal → 👑 CEO, dirección /ceo)
+- El CEO está por encima del gerente general y tiene todos los permisos de todas las empresas. Lo nombra solo el Dr. Leo (Ajustes de la clínica → Usuarios → rol CEO).
+- Arriba: la fecha y, a su lado, las pestañas de empresa (Clínica, Laboratorio o las dos) y "Resumen". Tiene las tarjetas "Empresas" (cada empresa con sus módulos en lista, incluido "👩‍⚕️ Profesionales y especialistas"), "Cómo va cada área", alertas, la pestaña "🎯 Directrices y observaciones" y el botón "🎯 Directriz u observación". Leo IA está siempre disponible para el CEO.
+
+PANEL DEL GERENTE GENERAL (dirección /gerente-general) — además de lo ya descrito en PANEL DE GERENCIA
+- Tiene también el botón "🎯 Directriz u observación", la pestaña "🎯 Directrices y observaciones" con la eficiencia de cada persona y, en Empresas, "👩‍⚕️ Profesionales y especialistas". Leo IA siempre disponible.
+
+DIRECTRICES Y OBSERVACIONES (menú lateral → "🎯 Directrices y observaciones", dirección /directrices-observaciones)
+- Directriz: instrucción con fecha límite. La pueden dar el Dr. Leo, el CEO, el gerente general, el gerente en salud (administrador de la clínica) y el encargado de Gestión Humana, a CUALQUIER usuario.
+- Observación: cualquier usuario la puede dejar a cualquier otro usuario, también con fecha límite.
+- Para dar una: botón "🎯 Directriz u observación" (en el panel del CEO o del gerente) o "＋ Nueva" en la página → escoja la persona, si es directriz u observación, título, detalle, área, prioridad (alta, media, baja), fecha y hora límite y, si quiere, "Con copia a" otros usuarios → "Enviar". A la persona le llega un correo (con copia a los escogidos) y una alerta al entrar al sistema.
+- Quien la recibe: la ve en "Mis directrices y observaciones" con un temporizador (cuánto le queda o cuánto lleva vencida). Toca "En proceso" o "Cumplida" y escribe qué hizo. El menú muestra un número con las pendientes.
+- Quien la dio la ve en "Lo que he enviado"; el CEO y el gerente ven las de todo el equipo y la tabla de eficiencia: recibidas, cumplidas, % a tiempo (semáforo), vencidas sin cumplir, cuánto tarda en responder y en cumplir.
+
+PROFESIONALES Y CUENTAS DE COBRO (menú lateral → "👩‍⚕️ Profesionales y cuentas de cobro"; direcciones /profesionales-clinica y /profesionales-laboratorio)
+- Para los profesionales y especialistas que trabajan por prestación de servicios en cada empresa (clínica o laboratorio).
+- Pestaña "🧾 Mis cuentas de cobro": "＋ Nueva cuenta de cobro" → empresa, mes, concepto. En la clínica es obligatorio subir el reporte de Dentalink que soporta lo que se cobra; se escribe la base (producción o recaudo) y el porcentaje y el valor se calcula solo. Se sube la planilla PILA pagada (salud, pensión, ARL) con su valor, y opcionalmente la cuenta firmada. Datos de pago: banco, cuenta, teléfono, ciudad → "Enviar". "Ver documento" arma la cuenta de cobro lista para imprimir con el valor en letras.
+- Mientras esté pendiente o si la rechazan, el profesional la puede corregir.
+- Pestaña "📥 Cuentas recibidas" (Contabilidad, Gestión Humana, gerente, CEO y Dr. Leo): revisan cada cuenta; el sistema compara el valor con los honorarios calculados y avisa si falta el reporte o la planilla. Pueden Aprobar, Rechazar (con motivo) y luego marcar "Pagada".
+- Pestaña "👩‍⚕️ Directorio": los profesionales de cada empresa (clínica: los de Auditoría clínica; laboratorio: usuarios y técnicos) con su ficha.
+- Pestaña "📊 Producción y honorarios": forma de pago de cada profesional (porcentaje del recaudo, porcentaje de la producción, por unidad o fijo), producción y recaudo del mes y el honorario calculado. En el laboratorio la producción se calcula sola con las órdenes y la lista de precios.
+- Botón "📘 Reglamento interno": los profesionales también pueden leer el reglamento interno.
+- Las declaraciones del documento de la cuenta de cobro y las retenciones deben ser revisadas por el contador.
+
+GERENCIA CLÍNICA (Clínica → "Gerencia clínica", dirección /gerencia-clinica)
+- Tablero de calidad de la IPS y estándares de habilitación, guías, seguridad del paciente y PAMEC. La edita quien tiene el permiso "Gerencia clínica" (administrador o gerente de la clínica).
+
+LABORATORIO: METAS Y RECOPILACIÓN
+- En el Panel del laboratorio están los botones "🧭 Recopilación de datos" y "📈 Metas del laboratorio" (direcciones /recopilacion-laboratorio y /metas-laboratorio), además de "Procedimientos y metas" y "+ Nuevo trabajo".
+
+LEO IA (actualizado)
+- Al entrar, Leo IA saluda solo en voz; lo escrito se ve únicamente al tocar el círculo dorado.
+- La voz natural es "Gonzalo" (hombre colombiano, Microsoft Azure). Si suena robótica, la voz natural no está disponible y se usa la del aparato.
+- El Dr. Leo le enseña cosas en Ajustes → "🧠 Leo IA" (memoria general y por módulo, límites e interruptores).
 `;
