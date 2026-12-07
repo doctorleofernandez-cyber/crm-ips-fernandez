@@ -704,8 +704,8 @@ Arriba a la izquierda se ve el espacio (por ejemplo "🏥 IPS Fernández O&M"). 
 Menú izquierdo de Ajustes según el espacio: Clínica (Recopilación de datos para metas, Metas, Gerencia clínica, Auditoría clínica); Laboratorio (Panel del laboratorio, Recopilación, Metas, Inventario, Equipos); Facturación, Marketing y Gestión Humana (accesos a la clínica y al laboratorio); Contabilidad (Auditoría de facturas, Alertas, Cierre de mes, Impuestos).
 
 MARKETING POR FORMATO (clínica y laboratorio, cada una con sus metas)
-- Al registrar una publicación en Instagram, TikTok o YouTube aparece la casilla "Formato": Instagram = Reels, Historias o Carruseles; TikTok = Posts o Historias; YouTube = Videos o Shorts. YouTube y TikTok también están en el laboratorio.
+- Al registrar una publicación en Instagram, TikTok o YouTube aparece la casilla "Formato": Instagram = Reels, Historias o Carruseles; TikTok = Post o Historias; YouTube = Videos o Shorts. YouTube y TikTok también están en el laboratorio.
 - El cuadro "Redes sociales por formato" muestra, para el período escogido, lo publicado contra la meta de cada formato, con su barra y "Al día" o "Faltan N".
-- Metas: botón de metas → "Metas por canal y formato" → en "📱 Metas por formato (al mes)" se escribe cuántos Reels, Historias, Carruseles, Posts, Videos y Shorts se quieren al mes → "Guardar metas". La meta de la semana y del año se calcula sola. Solo el Dr. Leo las cambia.
+- Metas: botón de metas → "Metas por canal y formato" → en "📱 Metas por formato (al mes)" se escribe cuántos Reels, Historias, Carruseles, Post, Videos y Shorts se quieren al mes → "Guardar metas". La meta de la semana y del año se calcula sola. Solo el Dr. Leo las cambia.
 - La parrilla y el Excel muestran el formato de cada publicación.
 `;
