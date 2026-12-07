@@ -479,6 +479,10 @@
   ];
   const REDES = [{ id:'instagram', label:'Instagram', color:'#E1306C' }, { id:'tiktok', label:'TikTok', color:'#111111' }, { id:'youtube', label:'YouTube', color:'#FF0000' }];
   const redDe = (canalId) => /^instagram/.test(canalId || '') ? 'instagram' : (canalId === 'tiktok' || canalId === 'youtube' ? canalId : '');
+  // Cada cuenta (canal) tiene su propia meta por formato: clave f_<canal>_<formato> (p. ej. f_instagram2_reel)
+  const claveFmt = (canalId, fmtId) => 'f_' + canalId + '_' + fmtId;
+  const canalesConFormato = () => CANALES.filter(c => redDe(c.id));
+  const formatosDe = (canalId) => FORMATOS.filter(f => f.red === redDe(canalId));
   const formatoLbl = (id) => { const f = FORMATOS.find(x => x.id === id); return f ? f.icon + ' ' + f.label : ''; };
   const TIPO_LBL = { video:'Video', anuncio:'Anuncio', post:'Post', blog:'Blog', noticia:'Noticia', visita:'Visita comercial', evento:'Evento / congreso', correo:'Correo / boletín' };
   const EST_LBL = { planeado:'Planeado', proceso:'En proceso', publicado:'Publicado' };
@@ -553,6 +557,7 @@
     if (!Array.isArray(contenido) && !metasCanal && (!window.puedeSembrar || puedeSembrar())) { seedEjemplo(); return; }   // ejemplo solo si faltan las dos cosas
     if (!Array.isArray(contenido)) contenido = [];
     if (!metasCanal) metasCanal = {};
+    FORMATOS.forEach(f => { const v = metasCanal['f_' + f.id]; if (v != null) { const c = CANALES.find(x => redDe(x.id) === f.red); if (c && metasCanal[claveFmt(c.id, f.id)] == null) metasCanal[claveFmt(c.id, f.id)] = v; delete metasCanal['f_' + f.id]; } });
     // LinkedIn ya no es un canal del laboratorio: se quita su meta y la publicación de ejemplo
     if (ESP === 'lab' && ('linkedin' in metasCanal || contenido.some(p => p.canal === 'linkedin' && p.titulo === 'Artículo: ventajas del circonio multicapa'))) {
       delete metasCanal.linkedin;
@@ -680,7 +685,7 @@
     }).sort((a, b) => b.nota - a.nota);
     let meta = 0, logro = 0;
     CANALES.forEach(c => { const mp = metaPeriodo(c.id); if (mp) { meta += mp; logro += Math.min(mp, piezas.filter(p => p.canal === c.id && p.estado === 'publicado').length); } });
-    FORMATOS.forEach(f => { const mp = metaPeriodo('f_' + f.id); if (mp) { meta += mp; logro += Math.min(mp, piezas.filter(p => p.formato === f.id && redDe(p.canal) === f.red && p.estado === 'publicado').length); } });
+    canalesConFormato().forEach(c => formatosDe(c.id).forEach(f => { const mp = metaPeriodo(claveFmt(c.id, f.id)); if (mp) { meta += mp; logro += Math.min(mp, piezas.filter(p => p.canal === c.id && p.formato === f.id && p.estado === 'publicado').length); } }));
     if (!meta && !personas.length) { cont.innerHTML = ''; return; }
     const cumpl = meta ? logro / meta : null;
     const prom = personas.length ? personas.reduce((a, x) => a + x.nota, 0) / personas.length : null;
@@ -695,20 +700,20 @@
   /* Cumplimiento por formato (Reels, Historias, Carruseles, Posts, Videos, Shorts) */
   function renderFormatos() {
     const piezas = contenido.filter(p => enPeriodo(p) && p.estado === 'publicado');
-    const filas = REDES.map(r => {
-      const items = FORMATOS.filter(f => f.red === r.id).map(f => {
-        const mp = metaPeriodo('f_' + f.id);
-        const pub = piezas.filter(p => redDe(p.canal) === r.id && p.formato === f.id).length;
+    const tarjetas = canalesConFormato().map(c => {
+      const items = formatosDe(c.id).map(f => {
+        const mp = metaPeriodo(claveFmt(c.id, f.id));
+        const pub = piezas.filter(p => p.canal === c.id && p.formato === f.id).length;
         const pct = mp > 0 ? Math.round(pub / mp * 100) : 0, ok = mp > 0 && pub >= mp;
         return `<div style="margin-top:10px">
             <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#3a362e"><span>${f.icon} ${f.label}</span><span>${pub} / ${mp}</span></div>
-            <div class="canal-bar"><div class="canal-bar-fill" style="width:${Math.min(100, pct)}%;background:${r.color}"></div></div>
+            <div class="canal-bar"><div class="canal-bar-fill" style="width:${Math.min(100, pct)}%;background:${c.color}"></div></div>
             <div class="canal-meta"><span>${mp ? pct + '% de la meta' : 'Sin meta'}</span><span class="canal-estado ${ok ? 'ok' : 'bad'}">${!mp ? '' : ok ? '● Al día' : '● Faltan ' + Math.max(0, mp - pub)}</span></div>
           </div>`;
       }).join('');
-      return `<div class="canal-card"><div class="canal-top">${iconoCanal({ id: r.id, color: r.color, icon: '' })}<div class="canal-nom">${r.label}</div></div>${items}</div>`;
+      return `<div class="canal-card"><div class="canal-top">${iconoCanal(c)}<div class="canal-nom">${escM(c.label)}</div></div>${items}</div>`;
     });
-    document.getElementById('formatosGrid').innerHTML = filas.join('');
+    document.getElementById('formatosGrid').innerHTML = tarjetas.join('');
     document.getElementById('formatosTitle').textContent = 'Redes sociales por formato — ' + etiquetaPeriodo();
   }
   function hexA(hex, a) { hex = hex.replace('#',''); const r=parseInt(hex.substr(0,2),16),g=parseInt(hex.substr(2,2),16),b=parseInt(hex.substr(4,2),16); return `rgba(${r},${g},${b},${a})`; }
@@ -1086,8 +1091,9 @@
     const f = FORMATOS.find(x => x.id === id); if (!f) { el.innerHTML = ''; return; }
     const fecha = document.getElementById('pFecha').value || hoyRef().toISOString().slice(0, 10);
     const [y, m] = fecha.split('-').map(Number);
-    const meta = Number(metasCanal['f_' + id]) || 0;
-    const pub = contenido.filter(p => p.estado === 'publicado' && p.formato === id && redDe(p.canal) === f.red && String(p.fecha || '').slice(0, 7) === fecha.slice(0, 7)).length;
+    const canal = document.getElementById('pCanal').value;
+    const meta = Number(metasCanal[claveFmt(canal, id)]) || 0;
+    const pub = contenido.filter(p => p.estado === 'publicado' && p.formato === id && p.canal === canal && String(p.fecha || '').slice(0, 7) === fecha.slice(0, 7)).length;
     el.innerHTML = meta
       ? `🎯 Meta de ${MESES_LARGO[m - 1].toLowerCase()}: <b>${meta} ${f.label}</b> · publicados <b>${pub}</b> · ${pub >= meta ? '<b style="color:#2e8b57">¡meta cumplida!</b>' : 'faltan <b>' + (meta - pub) + '</b>'}`
       : `Sin meta para ${f.label}. Póngala en <b>Metas por canal y formato</b>.`;
@@ -1172,10 +1178,10 @@
         <input type="number" min="0" id="mc_${c.id}" value="${Number(metasCanal[c.id]) || 0}" /> <span style="font-size:11px;color:#8a867c">/ mes</span>
       </div>`).join('') +
       '<div style="margin:18px 0 6px;font-weight:700;color:#6b5428;font-size:13.5px">📱 Metas por formato <span style="font-weight:500;color:#8a867c">(al mes)</span></div>' +
-      REDES.map(r => `<div style="font-size:12px;font-weight:700;color:${r.color};margin:10px 0 4px">${r.label}</div>` + FORMATOS.filter(f => f.red === r.id).map(f => `
+      canalesConFormato().map(c => `<div style="font-size:12.5px;font-weight:700;color:${c.color};margin:12px 0 4px">${c.icon} ${escM(c.label)}</div>` + formatosDe(c.id).map(f => `
       <div class="metas-canal-row">
         <div class="mc-nom" style="font-size:13px">${f.icon} ${f.label}</div>
-        <input type="number" min="0" id="mf_${f.id}" value="${Number(metasCanal['f_' + f.id]) || 0}" /> <span style="font-size:11px;color:#8a867c">/ mes</span>
+        <input type="number" min="0" id="mf_${c.id}_${f.id}" value="${Number(metasCanal[claveFmt(c.id, f.id)]) || 0}" /> <span style="font-size:11px;color:#8a867c">/ mes</span>
       </div>`).join('')).join('');
     bloquearMetas('ovMetas');
     document.getElementById('ovMetas').classList.add('open');
@@ -1183,7 +1189,7 @@
   function guardarMetasCanal() {
     if (!soyDueno()) { cerrar('ovMetas'); return; }
     CANALES.forEach(c => { metasCanal[c.id] = Number(document.getElementById('mc_' + c.id).value) || 0; });
-    FORMATOS.forEach(f => { metasCanal['f_' + f.id] = Number(document.getElementById('mf_' + f.id).value) || 0; });
+    canalesConFormato().forEach(c => formatosDe(c.id).forEach(f => { metasCanal[claveFmt(c.id, f.id)] = Number(document.getElementById('mf_' + c.id + '_' + f.id).value) || 0; }));
     const nombres = {};
     CANALES.forEach(c => { const v = document.getElementById('mn_' + c.id).value.replace(/[<>"`]/g, '').trim(); if (v && v !== c.base) nombres[c.id] = v; });
     localStorage.setItem(NC_KEY, JSON.stringify(nombres)); aplicarNombresCanal();
