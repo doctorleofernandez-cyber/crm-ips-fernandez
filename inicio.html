@@ -195,6 +195,12 @@
           <div class="modulo-sub">IPS Fernández O&amp;M</div>
           <div class="modulo-desc">Solicitudes del equipo; se aprueban en Gestión Humana.</div>
         </a>
+        <a class="modulo" id="moduloUnidades" href="modulo.html?p=unidades.html">
+          <div class="modulo-icon">🦷</div>
+          <div class="modulo-nombre">Aseo de unidades y cubículos</div>
+          <div class="modulo-sub">IPS Fernández O&amp;M</div>
+          <div class="modulo-desc">Reportes de auxiliares de odontología e higienistas: inicio, entre pacientes, cierre y desinfección profunda.</div>
+        </a>
         <a class="modulo" id="moduloAseoIPS" href="modulo.html?p=aseo.html">
           <div class="modulo-icon">🧹</div>
           <div class="modulo-nombre">Aseo y servicios generales</div>
@@ -279,7 +285,7 @@
   ponerFondo(localStorage.getItem('fondo_inicio') || 'seda');
   document.addEventListener('click', e => { const p = document.getElementById('fondoPop'); if (p.classList.contains('open') && !p.contains(e.target) && !e.target.classList.contains('fondo-btn')) p.classList.remove('open'); });
   </script>
-  <script src="sidebar.js?v=65"></script>
+  <script src="sidebar.js?v=66"></script>
   <script src="animo.js?v=17"></script>
   <script>
     // Exige sesión (si no hay, sidebar.js ya redirige; reforzamos por si acaso)
@@ -350,6 +356,6 @@
     })();
   </script>
 <script src="voz-leo.js?v=4"></script>
-<script src="asistente.js?v=33"></script>
+<script src="asistente.js?v=34"></script>
 </body>
 </html>

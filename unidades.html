@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+  <meta charset="UTF-8" />
+  <script src="nube.js?v=13"></script>
+  <script src="tema.js?v=4"></script>
+  <link rel="stylesheet" href="light-theme.css?v=3" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Aseo de unidades y cubículos | Sistema de Gestión Empresas Fernández</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <script>if (!(localStorage.getItem('crm_sesion') || sessionStorage.getItem('crm_sesion'))) (window.top || window).location.replace('index.html');</script>
+  <script src="ambiente.js?v=15"></script>
+  <script src="unidades-resumen.js?v=1"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #faf9f6; font-family: 'Inter', sans-serif; color: #2b2a26; min-height: 100vh; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 26px 20px 120px; }
+    .volver { display: inline-block; font-size: 13px; color: #8a7444; text-decoration: none; margin-bottom: 14px; cursor: pointer; }
+    h1 { font-family: 'Playfair Display', serif; font-size: 28px; } h1 span { color: #b49a62; }
+    .sub { color: #8a867c; font-size: 13.5px; margin-top: 4px; line-height: 1.5; }
+    .tabs { display: flex; gap: 8px; margin: 18px 0 16px; flex-wrap: wrap; }
+    .tab { border: 1px solid rgba(180,154,98,0.35); background: #fff; color: #6b5a2e; border-radius: 22px; padding: 9px 16px; font: 600 13px Inter, sans-serif; cursor: pointer; }
+    .tab.on { background: linear-gradient(135deg,#d9b96f,#b49a62); color: #fff; border-color: transparent; }
+    .card { background: #fff; border: 1px solid rgba(180,154,98,0.22); border-radius: 18px; padding: 18px 20px; box-shadow: 0 6px 22px rgba(90,65,25,0.06); margin-bottom: 14px; }
+    .card h3 { font-family: 'Playfair Display', serif; font-size: 18px; color: #3a362e; margin-bottom: 4px; }
+    .card h4 { font-size: 13px; color: #8a6a2a; margin: 12px 0 4px; text-transform: uppercase; letter-spacing: .4px; }
+    .ph { font-size: 12.5px; color: #8a867c; margin-bottom: 10px; line-height: 1.5; }
+    .kpis { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .kpi { flex: 1; min-width: 140px; background: #fff; border: 1px solid rgba(180,154,98,0.22); border-radius: 14px; padding: 12px 14px; }
+    .kpi .l { font-size: 11.5px; color: #8a867c; } .kpi .v { font: 700 24px 'Playfair Display', serif; color: #6b5428; margin-top: 2px; }
+    .uni { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+    .u { border: 1px solid rgba(180,154,98,0.25); border-radius: 14px; padding: 12px 14px; background: #fffdf8; }
+    .u b { font-size: 14.5px; } .u .m { font-size: 12.5px; margin-top: 6px; line-height: 1.8; }
+    .si { color: #2f7a2a; font-weight: 600; } .no { color: #a5372b; font-weight: 600; } .pend { color: #8a867c; }
+    .fila { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px solid rgba(180,154,98,0.14); flex-wrap: wrap; }
+    .fila:first-of-type { border-top: 0; }
+    .hora { font: 700 13px Inter, sans-serif; color: #8a6a2a; background: #f6efdc; border-radius: 9px; padding: 4px 9px; min-width: 62px; text-align: center; }
+    .fila .n { flex: 1; min-width: 200px; } .fila .n b { font-size: 14px; } .fila .n div { font-size: 12px; color: #8a867c; margin-top: 2px; }
+    .btn { border: 0; border-radius: 11px; padding: 10px 18px; font: 700 13.5px Inter, sans-serif; cursor: pointer; background: linear-gradient(135deg,#d9b96f,#b49a62); color: #fff; box-shadow: 0 6px 16px rgba(180,154,98,0.3); }
+    .btn.sec { background: #fff; color: #6b5a2e; border: 1px solid rgba(180,154,98,0.4); box-shadow: none; }
+    .btn.peq { padding: 6px 11px; font-size: 12px; }
+    .vacio { color: #8a867c; font-size: 13.5px; text-align: center; padding: 26px 10px; }
+    .aviso { background: #fff6e0; border: 1px solid #ecd59a; color: #7a5a14; border-radius: 12px; padding: 11px 14px; font-size: 13px; line-height: 1.5; margin-bottom: 14px; }
+    .aviso.rojo { background: #fdecea; border-color: #f0b8b0; color: #8e2b20; }
+    label { display: block; font-size: 11.5px; font-weight: 700; color: #8a7444; text-transform: uppercase; letter-spacing: .4px; margin: 10px 0 4px; }
+    input, select, textarea { width: 100%; border: 1px solid rgba(180,154,98,0.35); border-radius: 10px; padding: 9px 11px; font: 14px Inter, sans-serif; background: #fffdf8; color: #2b2a26; }
+    textarea { min-height: 70px; resize: vertical; }
+    .check { display: flex; gap: 9px; align-items: flex-start; text-transform: none; letter-spacing: 0; font-weight: 500; color: #3a362e; font-size: 13.5px; margin: 0; padding: 7px 4px; border-top: 1px solid rgba(180,154,98,0.12); cursor: pointer; }
+    .check input { width: 20px; height: 20px; flex: none; margin-top: 1px; accent-color: #4f9d4f; }
+    .etq { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 8px; padding: 2px 8px; background: #f0eee9; color: #6b675e; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; } th { text-align: left; color: #8a6a2a; background: #f6efdc; padding: 7px; } td { padding: 7px; border-top: 1px solid rgba(180,154,98,0.16); }
+    .ov { position: fixed; inset: 0; background: rgba(40,32,18,.35); display: none; align-items: center; justify-content: center; z-index: 50; padding: 14px; }
+    .ov.open { display: flex; }
+    .modal { background: #fff; border-radius: 18px; padding: 22px; width: 100%; max-width: 600px; max-height: 92vh; overflow: auto; }
+    .modal h3 { font-family: 'Playfair Display', serif; font-size: 20px; margin-bottom: 6px; }
+    .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); background: #2b2a26; color: #fff; padding: 11px 18px; border-radius: 22px; font-size: 13.5px; opacity: 0; transition: opacity .3s; z-index: 60; }
+    .toast.ver { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="volver" onclick="volver()">← Volver</a>
+    <div id="califUni"></div>
+    <h1>🦷 Aseo de unidades y cubículos · <span>Clínica</span></h1>
+    <div class="sub">Las auxiliares de odontología y las higienistas reportan el aseo y la desinfección de cada unidad odontológica y su cubículo: al iniciar la jornada, entre pacientes, al cerrar y la desinfección profunda semanal. La gerente general revisa y califica.</div>
+    <div class="tabs" id="tabs"></div>
+    <div id="vista"></div>
+  </div>
+  <div class="ov" id="ov" onclick="if (event.target === this) cerrar()"><div class="modal" id="modal"></div></div>
+  <div class="toast" id="toast"></div>
+<script>
+  /* ════════ ASEO DE UNIDADES ODONTOLÓGICAS Y CUBÍCULOS (solo clínica) ════════
+     Reportan: auxiliares de odontología (aux_odonto) e higienistas (higienista); también odontólogos si lo hacen ellos.
+     Programa unidades y califica: SOLO la gerente general (el CEO solo ve el avance en su panel).
+       'unidades_lista' = [ {id, nombre, cubiculo, activa} ]
+       'unidades_reg'   = [ {id, fecha, hora, unidad, momento:'inicio'|'entre'|'cierre'|'profunda', hechos:[claves], total, obs, por, rol, creado} ]
+       'unidades_calif' = [ {id, fecha, estrellas, comentario, por, hora, creado} ]   ← la gerente, tras revisar */
+  const KU = 'unidades_lista', KR = 'unidades_reg', KQ = 'unidades_calif';
+  const MOM = UnidadesResumen.MOMENTOS, KP = 'unidades_protocolo';
+  const proto = () => UnidadesResumen.protocolo();   // el que ajustó la gerente o el de referencia
+  const $ = id => document.getElementById(id);
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const leer = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+  const guardar = (k, v) => { localStorage.setItem(k, JSON.stringify(v)); if (window.Nube && Nube.subirYa) Nube.subirYa(); };
+  const nid = () => 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  const hoy = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Bogota' });
+  const ahoraHora = () => new Date().toLocaleTimeString('en-GB', { timeZone: 'America/Bogota', hour: '2-digit', minute: '2-digit' });
+  const fLarga = f => new Date(f + 'T12:00:00').toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' });
+  const estrellas = n => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
+  function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('ver'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('ver'), 3000); }
+  function yo() { try { const uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario'); return (JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).find(x => x.id === uid) || {}; } catch (e) { return {}; } }
+  function volver() { (window.top || window).location.href = 'inicio.html'; }
+  function cerrar() { $('ov').classList.remove('open'); }
+  // SOLO la gerente general organiza las unidades y califica; el CEO solo ve
+  const esGerente = () => yo().rol === 'gerente' || !(localStorage.getItem('usuarios_sistema') || '').length;
+  // Reportan las auxiliares, las higienistas y el personal clínico (la gerente y el CEO solo revisan)
+  const puedeReportar = () => { const u = yo(); return !(localStorage.getItem('usuarios_sistema') || '').length || ['aux_odonto', 'higienista', 'odontologo_ips', 'odontologo_esp', 'asistente', 'aux_enfermeria', 'admin'].includes(u.rol); };
+  const unidades = () => leer(KU, []).filter(u => u.activa !== false);
+  const regDe = f => leer(KR, []).filter(r => r.fecha === f);
+  const califDe = f => leer(KQ, []).find(c => c.fecha === f);
+
+  let VISTA = 'hoy';
+  const TABS = [['hoy', '✅ Reporte de hoy'], ['protocolo', '📋 Protocolo'], ['historial', '📊 Historial'], ['unidades', '🦷 Unidades y cubículos']];
+  function pintarTabs() { $('tabs').innerHTML = TABS.map(t => `<button class="tab ${VISTA === t[0] ? 'on' : ''}" onclick="ver('${t[0]}')">${t[1]}</button>`).join(''); }
+  function ver(v) { VISTA = v; pintar(); }
+  function pintar() { $('califUni').innerHTML = UnidadesResumen.tarjeta(); pintarTabs(); ({ hoy: vHoy, protocolo: vProto, historial: vHist, unidades: vUnidades })[VISTA](); }
+
+  /* ── Reporte de hoy ── */
+  function estadoUnidad(f, u) {
+    const R = regDe(f).filter(r => r.unidad === u.id), de = m => R.filter(r => r.momento === m);
+    return { inicio: de('inicio')[0], entre: de('entre').length, cierre: de('cierre')[0], profunda: de('profunda')[0], R };
+  }
+  function vHoy() {
+    const f = hoy(), U = unidades(), D = UnidadesResumen.dia(f), rep = puedeReportar();
+    if (!U.length) { $('vista').innerHTML = `<div class="card"><div class="vacio">Todavía no hay unidades registradas.${esGerente() ? ' Créelas en <b>🦷 Unidades y cubículos</b>.' : ' La gerente general debe crearlas.'}</div></div>`; return; }
+    const tarde = ahoraHora() >= '18:00' && U.some(u => !estadoUnidad(f, u).cierre);
+    $('vista').innerHTML = (tarde ? '<div class="aviso rojo">⚠️ Hay unidades sin el reporte de cierre de jornada.</div>' : '') +
+      `<div class="kpis"><div class="kpi"><div class="l">Unidades</div><div class="v">${U.length}</div></div><div class="kpi"><div class="l">Inicio de jornada</div><div class="v">${D.inicios} / ${U.length}</div></div><div class="kpi"><div class="l">Entre pacientes</div><div class="v">${D.entre}</div></div><div class="kpi"><div class="l">Cierre</div><div class="v">${D.cierres} / ${U.length}</div></div><div class="kpi"><div class="l">Protocolo cumplido</div><div class="v">${D.completitud == null ? '—' : Math.round(D.completitud * 100) + ' %'}</div></div></div>
+      <div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3 style="margin:0">✅ ${fLarga(f).replace(/^./, c => c.toUpperCase())}</h3>${rep ? '<button class="btn" onclick="formReporte()">＋ Reportar aseo</button>' : ''}</div>
+      <div class="ph" style="margin-top:4px">Cada auxiliar o higienista reporta su unidad y cubículo en cada momento, marcando los pasos del protocolo.</div>
+      <div class="uni">${U.map(u => { const e = estadoUnidad(f, u);
+        const lin = (m, x) => `<div>${MOM[m].ic} ${MOM[m].n}: ${x ? `<span class="si">✔ ${esc(x.hora)} · ${esc(x.por || '')}</span>${x.total && x.hechos.length < x.total ? ` <span class="no">(${x.hechos.length}/${x.total})</span>` : ''}` : '<span class="pend">pendiente</span>'}</div>`;
+        return `<div class="u"><b>${esc(u.nombre)}</b> <span class="etq">${esc(u.cubiculo || '')}</span><div class="m">${lin('inicio', e.inicio)}<div>${MOM.entre.ic} Entre pacientes: <b>${e.entre}</b></div>${lin('cierre', e.cierre)}${e.profunda ? lin('profunda', e.profunda) : ''}</div>
+          ${rep ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sec peq" onclick="formReporte('${u.id}','${e.inicio ? (e.cierre ? 'entre' : 'entre') : 'inicio'}')">Reportar</button><button class="btn sec peq" onclick="rapidoEntre('${u.id}')">＋ Entre pacientes</button></div>` : ''}</div>`; }).join('')}</div></div>` +
+      listaReportes(f) + bloqueCalif(f);
+  }
+  function listaReportes(f) {
+    const R = regDe(f).slice().sort((a, b) => b.hora.localeCompare(a.hora)), U = leer(KU, []);
+    return `<div class="card"><h3>📝 Reportes del día</h3>${R.length ? R.map(r => { const u = U.find(x => x.id === r.unidad) || {};
+      return `<div class="fila"><span class="hora">${esc(r.hora)}</span><div class="n"><b>${MOM[r.momento].ic} ${MOM[r.momento].n} · ${esc(u.nombre || 'Unidad')}</b><div>${esc(r.por || '')} · ${r.hechos.length} de ${r.total} pasos${r.hechos.length < r.total ? ' <span class="no">· incompleto</span>' : ' <span class="si">· completo</span>'}</div>${r.obs ? `<div>📝 ${esc(r.obs)}</div>` : ''}</div></div>`; }).join('') : '<div class="vacio">Sin reportes todavía.</div>'}</div>`;
+  }
+  function formReporte(uid, mom) {
+    const U = unidades(); if (!U.length) return;
+    $('modal').innerHTML = `<h3>Reportar aseo de unidad y cubículo</h3>
+      <label>Unidad</label><select id="rU">${U.map(u => `<option value="${u.id}"${u.id === uid ? ' selected' : ''}>${esc(u.nombre)}${u.cubiculo ? ' · ' + esc(u.cubiculo) : ''}</option>`).join('')}</select>
+      <label>Momento</label><select id="rM" onchange="pintarChecks()">${Object.keys(MOM).map(m => `<option value="${m}"${m === (mom || 'inicio') ? ' selected' : ''}>${MOM[m].ic} ${MOM[m].n}</option>`).join('')}</select>
+      <div id="rChecks"></div>
+      <label>Novedades (opcional)</label><textarea id="rObs" placeholder="Ej.: falta desinfectante; la escupidera está goteando; se cambió el filtro de succión."></textarea>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap"><button class="btn sec" onclick="todos()">Marcar todo</button><button class="btn sec" onclick="cerrar()">Cancelar</button><button class="btn" onclick="guardarReporte()">Guardar reporte</button></div>`;
+    pintarChecks(); $('ov').classList.add('open');
+  }
+  function pintarChecks() {
+    const m = $('rM').value, P = proto()[m];
+    $('rChecks').innerHTML = ['unidad', 'cubiculo'].map(z => `<h4 style="font-size:12px;color:#8a6a2a;margin:12px 0 2px;text-transform:uppercase">${z === 'unidad' ? '🦷 Unidad odontológica' : '🚪 Cubículo'}</h4>` +
+      P[z].map((t, i) => `<label class="check"><input type="checkbox" class="rC" value="${z}${i}"> ${esc(t)}</label>`).join('')).join('');
+  }
+  function todos() { document.querySelectorAll('.rC').forEach(c => { c.checked = true; }); }
+  function guardarReporte() {
+    const m = $('rM').value, P = proto()[m], hechos = [...document.querySelectorAll('.rC:checked')].map(c => c.value);
+    if (!hechos.length) { toast('Marque los pasos que hizo'); return; }
+    const L = leer(KR, []), u = yo();
+    L.push({ id: nid(), fecha: hoy(), hora: ahoraHora(), unidad: $('rU').value, momento: m, hechos, total: P.unidad.length + P.cubiculo.length, obs: $('rObs').value.trim(), por: u.nombre || '', rol: u.rol || '', creado: new Date().toISOString() });
+    guardar(KR, L); cerrar(); toast('✔ Reporte guardado'); pintar();
+  }
+  function rapidoEntre(uid) {
+    const P = proto().entre, L = leer(KR, []), u = yo();
+    L.push({ id: nid(), fecha: hoy(), hora: ahoraHora(), unidad: uid, momento: 'entre', hechos: P.unidad.map((_, i) => 'unidad' + i).concat(P.cubiculo.map((_, i) => 'cubiculo' + i)), total: P.unidad.length + P.cubiculo.length, obs: '', por: u.nombre || '', rol: u.rol || '', creado: new Date().toISOString() });
+    guardar(KR, L); toast('✔ Desinfección entre pacientes anotada'); pintar();
+  }
+
+  /* ── Calificación de la gerente ── */
+  let ESTR = 0;
+  function bloqueCalif(f) {
+    const q = califDe(f);
+    if (!esGerente()) return q ? `<div class="card"><h3>⭐ Calificación de la gerente</h3><div style="font-size:22px;color:#d4a62a">${estrellas(q.estrellas)}</div><div class="ph" style="margin-top:4px">${esc(q.por || 'Gerente general')} · ${esc(q.hora)}${q.comentario ? '<br>💬 ' + esc(q.comentario) : ''}</div></div>` : '';
+    const v = q ? q.estrellas : 0;
+    return `<div class="card"><h3>⭐ Calificar el aseo de unidades de ${f === hoy() ? 'hoy' : fLarga(f)}</h3><div class="ph">Después de revisar visualmente las unidades y los cubículos, califique de 1 a 5 y deje su observación.</div>
+      <div id="estr" style="font-size:34px;letter-spacing:4px;cursor:pointer;color:#d4a62a;user-select:none">${[1, 2, 3, 4, 5].map(i => `<span data-e="${i}" onclick="elegirEstrella(${i})">${i <= v ? '★' : '☆'}</span>`).join('')}</div>
+      <label>Observación de la revisión</label><textarea id="qCom" placeholder="Ej.: Unidad 2 con residuos en la escupidera; cubículos ordenados.">${esc(q ? q.comentario : '')}</textarea>
+      <div style="margin-top:10px"><button class="btn" onclick="guardarCalif('${f}')">${q ? 'Actualizar calificación' : 'Guardar calificación'}</button></div></div>`;
+  }
+  function elegirEstrella(i) { ESTR = i; document.querySelectorAll('#estr [data-e]').forEach(x => { x.textContent = Number(x.dataset.e) <= i ? '★' : '☆'; }); }
+  function guardarCalif(f) {
+    if (!esGerente()) return;
+    const q0 = califDe(f), n = ESTR || (q0 && q0.estrellas) || 0;
+    if (!n) { toast('Toque las estrellas para calificar'); return; }
+    const Q = leer(KQ, []).filter(x => x.fecha !== f);
+    Q.push({ id: nid(), fecha: f, estrellas: n, comentario: $('qCom').value.trim(), por: yo().nombre || '', hora: ahoraHora(), creado: new Date().toISOString() });
+    guardar(KQ, Q); ESTR = 0; toast('⭐ Calificación guardada'); pintar();
+  }
+
+  /* ── Protocolo ── */
+  function vProto() {
+    const P = proto(), ed = esGerente();
+    $('vista').innerHTML = (ed ? '<div class="aviso">Usted puede crear, editar o borrar los pasos de cada momento. Los cambios aplican a los reportes nuevos.' + (localStorage.getItem(KP) ? ' <a style="cursor:pointer;font-weight:700;color:#8a6a2a" onclick="restaurarProto()">Volver al protocolo de referencia</a>' : '') + '</div>' : '') +
+      Object.keys(MOM).map(m => `<div class="card"><h3>${MOM[m].ic} ${MOM[m].n}</h3><div class="ph">${MOM[m].d}</div>` +
+      ['unidad', 'cubiculo'].map(z => `<h4>${z === 'unidad' ? '🦷 Unidad odontológica' : '🚪 Cubículo'}</h4>` +
+        (P[m][z].length ? P[m][z].map((t, i) => `<div class="fila" style="padding:7px 0"><span class="hora" style="min-width:34px">${i + 1}</span><div class="n" style="font-size:13.5px">${esc(t)}</div>${ed ? `<button class="btn sec peq" onclick="formPaso('${m}','${z}',${i})">Editar</button><button class="btn sec peq" onclick="borrarPaso('${m}','${z}',${i})">Borrar</button>` : ''}</div>`).join('') : '<div class="ph">Sin pasos.</div>') +
+        (ed ? `<button class="btn sec peq" style="margin-top:6px" onclick="formPaso('${m}','${z}',-1)">＋ Agregar paso</button>` : '')).join('') + '</div>').join('') +
+      '<div class="aviso">Protocolo de bioseguridad de referencia (Resolución 3100 de 2019 y manual de bioseguridad de la clínica). Use los desinfectantes y tiempos de contacto indicados por el fabricante.</div>';
+  }
+  function formPaso(m, z, i) {
+    if (!esGerente()) return;
+    const t = i >= 0 ? proto()[m][z][i] : '';
+    $('modal').innerHTML = `<h3>${i >= 0 ? 'Editar paso' : 'Nuevo paso'} · ${MOM[m].n}</h3><div class="ph">${z === 'unidad' ? '🦷 Unidad odontológica' : '🚪 Cubículo'}</div><label>Qué debe hacer</label><textarea id="pT" placeholder="Ej.: Desinfectar el negatoscopio">${esc(t)}</textarea>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn sec" onclick="cerrar()">Cancelar</button><button class="btn" onclick="guardarPaso('${m}','${z}',${i})">Guardar</button></div>`;
+    $('ov').classList.add('open');
+  }
+  function guardarPaso(m, z, i) {
+    if (!esGerente()) return;
+    const t = $('pT').value.trim(); if (!t) { toast('Escriba el paso'); return; }
+    const P = proto(); if (i >= 0) P[m][z][i] = t; else P[m][z].push(t);
+    guardar(KP, P); cerrar(); toast('✔ Protocolo actualizado'); pintar();
+  }
+  function borrarPaso(m, z, i) {
+    if (!esGerente() || !confirm('¿Borrar este paso del protocolo?')) return;
+    const P = proto(); P[m][z].splice(i, 1); guardar(KP, P); pintar();
+  }
+  function restaurarProto() { if (!esGerente() || !confirm('¿Volver al protocolo de referencia? Se pierden los cambios.')) return; localStorage.removeItem(KP); if (window.Nube && Nube.borrar) Nube.borrar(KP); guardar(KP, UnidadesResumen.PROTOCOLO); pintar(); }
+
+  /* ── Historial ── */
+  function vHist() {
+    const filas = [];
+    for (let i = 0; i < 31; i++) {
+      const d = new Date(hoy() + 'T12:00:00'); d.setDate(d.getDate() - i); const f = d.toLocaleDateString('en-CA');
+      if (f < '2026-12-01') break;
+      const D = UnidadesResumen.dia(f); if (!D.reportes && !califDe(f)) continue;
+      filas.push(`<tr style="cursor:pointer" onclick="detalle('${f}')"><td>${fLarga(f)}</td><td>${D.inicios}/${D.unidades}</td><td>${D.entre}</td><td>${D.cierres}/${D.unidades}</td><td>${D.completitud == null ? '—' : Math.round(D.completitud * 100) + ' %'}</td><td style="color:#d4a62a;white-space:nowrap">${califDe(f) ? estrellas(califDe(f).estrellas) : '<span style="color:#8a867c">Sin calificar</span>'}</td></tr>`);
+    }
+    $('vista').innerHTML = `<div class="card"><h3>📊 Historial del último mes</h3><div class="ph">Toque un día para ver el detalle${esGerente() ? ' y calificarlo' : ''}.</div>${filas.length ? `<div style="overflow-x:auto"><table><tr><th>Día</th><th>Inicio</th><th>Entre pacientes</th><th>Cierre</th><th>Protocolo</th><th>Calificación</th></tr>${filas.join('')}</table></div>` : '<div class="vacio">Todavía no hay reportes.</div>'}</div><div id="det"></div>`;
+  }
+  function detalle(f) { $('det').innerHTML = `<div class="card"><h3>${fLarga(f).replace(/^./, c => c.toUpperCase())}</h3></div>` + listaReportes(f) + bloqueCalif(f); $('det').scrollIntoView({ behavior: 'smooth' }); }
+
+  /* ── Unidades y cubículos (solo la gerente) ── */
+  function vUnidades() {
+    const U = leer(KU, []), ed = esGerente();
+    $('vista').innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><h3>🦷 Unidades y cubículos</h3><div class="ph" style="margin:0">Las unidades odontológicas de la clínica y el cubículo donde está cada una.</div></div>${ed ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${!U.length ? '<button class="btn sec" onclick="ejemplo()">Crear 3 unidades de ejemplo</button>' : ''}<button class="btn" onclick="formUnidad()">＋ Nueva unidad</button></div>` : ''}</div>
+      ${!ed ? '<div class="aviso" style="margin-top:10px">Las unidades las organiza la gerente general.</div>' : ''}
+      <div style="margin-top:8px">${U.length ? U.map(u => `<div class="fila" style="${u.activa === false ? 'opacity:.5' : ''}"><div class="n"><b>${esc(u.nombre)}</b>${u.activa === false ? ' <span class="etq">Fuera de servicio</span>' : ''}<div>${esc(u.cubiculo || '')}</div></div>${ed ? `<button class="btn sec peq" onclick="formUnidad('${u.id}')">Editar</button>` : ''}</div>`).join('') : '<div class="vacio">Todavía no hay unidades.</div>'}</div></div>`;
+  }
+  function formUnidad(id) {
+    const u = id ? leer(KU, []).find(x => x.id === id) : {};
+    $('modal').innerHTML = `<h3>${id ? 'Editar unidad' : 'Nueva unidad'}</h3><label>Nombre de la unidad</label><input id="uN" value="${esc(u.nombre || '')}" placeholder="Ej.: Unidad 1">
+      <label>Cubículo o consultorio</label><input id="uC" value="${esc(u.cubiculo || '')}" placeholder="Ej.: Consultorio 1 – primer piso">
+      <label class="check" style="border:0"><input type="checkbox" id="uA" ${u.activa === false ? '' : 'checked'}> En servicio</label>
+      <div style="display:flex;gap:8px;justify-content:space-between;margin-top:14px">${id ? `<button class="btn sec" onclick="borrarUnidad('${id}')">Eliminar</button>` : '<span></span>'}<div style="display:flex;gap:8px"><button class="btn sec" onclick="cerrar()">Cancelar</button><button class="btn" onclick="guardarUnidad('${id || ''}')">Guardar</button></div></div>`;
+    $('ov').classList.add('open');
+  }
+  function guardarUnidad(id) {
+    if (!esGerente()) return;
+    const n = $('uN').value.trim(); if (!n) { toast('Escriba el nombre'); return; }
+    const L = leer(KU, []), d = { nombre: n, cubiculo: $('uC').value.trim(), activa: $('uA').checked };
+    if (id) Object.assign(L.find(x => x.id === id), d); else L.push(Object.assign({ id: nid() }, d));
+    guardar(KU, L); cerrar(); pintar();
+  }
+  function borrarUnidad(id) { if (!confirm('¿Eliminar esta unidad?')) return; guardar(KU, leer(KU, []).filter(x => x.id !== id)); cerrar(); pintar(); }
+  function ejemplo() { guardar(KU, [1, 2, 3].map(i => ({ id: nid() + i, nombre: 'Unidad ' + i, cubiculo: 'Consultorio ' + i, activa: true }))); pintar(); }
+
+  pintar();
+  setInterval(() => { if (VISTA === 'hoy' && !$('ov').classList.contains('open')) pintar(); }, 60000);
+  window.addEventListener('storage', e => { if (/^unidades_/.test(e.key || '')) pintar(); });
+</script>
+</body>
+</html>

@@ -25,6 +25,16 @@ const FECHA = { type: "string", description: "Fecha AAAA-MM-DD. Si no la dicen, 
 
 export const HERRAMIENTAS: Anthropic.Beta.BetaTool[] = [
   {
+    name: "unidades_reportar",
+    description: "Aseo de unidades odontológicas y cubículos (solo clínica): la auxiliar de odontología o la higienista reporta el aseo de una unidad en un momento: inicio (inicio de jornada), entre (entre pacientes), cierre (cierre de jornada) o profunda (desinfección profunda semanal). Si dice que hizo todo el protocolo, completo=true; si faltó algo, completo=false y anótalo en novedades.",
+    input_schema: { type: "object", properties: { unidad: { type: "string", description: "Nombre de la unidad tal como está en unidades_lista (ej.: Unidad 2)" }, momento: { type: "string", enum: ["inicio", "entre", "cierre", "profunda"] }, completo: { type: "boolean" }, novedades: { type: "string" } }, required: ["unidad", "momento"] },
+  },
+  {
+    name: "unidades_calificar",
+    description: "Aseo de unidades y cubículos: SOLO la gerente general califica de 1 a 5 estrellas el día después de revisar visualmente, con su observación.",
+    input_schema: { type: "object", properties: { estrellas: { type: "integer", minimum: 1, maximum: 5 }, comentario: { type: "string" }, fecha: FECHA }, required: ["estrellas"] },
+  },
+  {
     name: "aseo_anotar",
     description: "Aseo y servicios generales: anota en el reporte del día algo que hizo la persona de servicios generales: un mandado (a dónde fue y para qué), una tarea extra de aseo o una novedad.",
     input_schema: { type: "object", properties: { empresa: EMP, tipo: { type: "string", enum: ["mandado", "extra", "otro"] }, texto: { type: "string" }, hora: { type: "string", description: "HH:MM (24 h). Si no la dicen, omítela y se usa la hora actual." } }, required: ["empresa", "tipo", "texto"] },
@@ -326,6 +336,27 @@ function totalVenta(f: Record<string, unknown>) {
 // deno-lint-ignore no-explicit-any
 export function preparar(nombre: string, e: any, d: Datos): Res {
   switch (nombre) {
+    case "unidades_reportar": {
+      const U = ((d("unidades_lista") as any[] | undefined) ?? []).filter((u) => u.activa !== false);
+      const norm = (t: string) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+      const u = U.find((x) => norm(x.nombre) === norm(e.unidad)) || U.find((x) => norm(x.nombre).includes(norm(e.unidad)) || norm(e.unidad).includes(norm(x.nombre)));
+      if (!u) return { error: `No encuentro esa unidad. Unidades: ${U.map((x) => x.nombre).join(", ") || "ninguna (la gerente debe crearlas)"}` };
+      const P = (d("unidades_protocolo") as any)?.[e.momento];
+      const nu = Array.isArray(P?.unidad) ? P.unidad.length : ({ inicio: 5, entre: 5, cierre: 5, profunda: 4 } as Record<string, number>)[e.momento];
+      const nc = Array.isArray(P?.cubiculo) ? P.cubiculo.length : ({ inicio: 4, entre: 3, cierre: 5, profunda: 4 } as Record<string, number>)[e.momento];
+      const todos = Array.from({ length: nu }, (_, i) => "unidad" + i).concat(Array.from({ length: nc }, (_, i) => "cubiculo" + i));
+      const hechos = e.completo === false ? todos.slice(0, Math.max(1, todos.length - 2)) : todos;
+      const obj = { id: "u" + Date.now().toString(36), fecha: hoy(), hora: horaAhora(), unidad: u.id, momento: e.momento, hechos, total: todos.length, obs: txt(e.novedades, 800), por: quienSoy(d), rol: "", creado: new Date().toISOString() };
+      const MN: Record<string, string> = { inicio: "inicio de jornada", entre: "entre pacientes", cierre: "cierre de jornada", profunda: "desinfección profunda" };
+      return { resumen: `Reportar aseo de ${u.nombre} (${MN[e.momento]})${e.completo === false ? ", incompleto" : ", protocolo completo"}${obj.obs ? ": " + obj.obs : ""}.`, acciones: [{ clave: "unidades_reg", op: "agregar", obj }] };
+    }
+    case "unidades_calificar": {
+      const fecha = esFecha(e.fecha) ? e.fecha : hoy();
+      const n = Math.min(5, Math.max(1, Math.round(Number(e.estrellas) || 0)));
+      const obj = { id: "q" + Date.now().toString(36), fecha, estrellas: n, comentario: txt(e.comentario, 800), por: quienSoy(d), hora: horaAhora(), creado: new Date().toISOString() };
+      const ya = (d("unidades_calif") as any[] | undefined)?.find((q) => q.fecha === fecha);
+      return { resumen: `Calificar el aseo de unidades y cubículos del ${fecha} con ${n} de 5 estrellas${obj.comentario ? ": " + obj.comentario : ""}.`, acciones: ya ? [{ clave: "unidades_calif", op: "actualizar", id: String(ya.id), campos: { estrellas: n, comentario: obj.comentario, por: obj.por, hora: obj.hora } }] : [{ clave: "unidades_calif", op: "agregar", obj }] };
+    }
     case "aseo_anotar": {
       const hora = /^\d{2}:\d{2}$/.test(String(e.hora ?? "")) ? e.hora : horaAhora();
       const obj = { id: "a" + Date.now().toString(36), fecha: hoy(), hora, tipo: e.tipo, texto: txt(e.texto, 500), por: quienSoy(d), creado: new Date().toISOString() };

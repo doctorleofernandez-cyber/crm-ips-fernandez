@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
   <script>if (!(localStorage.getItem('crm_sesion') || sessionStorage.getItem('crm_sesion'))) (window.top || window).location.replace('index.html');</script>
   <script src="ambiente.js?v=15"></script>
-  <script src="aseo-resumen.js?v=2"></script>
+  <script src="aseo-resumen.js?v=3"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: #faf9f6; font-family: 'Inter', sans-serif; color: #2b2a26; min-height: 100vh; }
@@ -180,7 +180,7 @@
       <div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3 style="margin:0">✅ ${fLarga(f).replace(/^./, c => c.toUpperCase())}</h3>${puedeHorario() ? '<button class="btn" onclick="formTarea()">＋ Programar tarea</button>' : ''}</div><div class="ph">Toque el cuadrito cuando termine cada tarea; queda anotada con la hora. ${EMP}.</div>
       ${P.length ? P.map(p => { const h = hecha(f, p.t.id, p.hora), tarde = !h && p.hora && p.hora < ahora;
         return `<div class="fila ${h ? 'hecha' : ''}"><button class="chk ${h ? 'si' : ''}" onclick="marcar('${p.t.id}','${p.hora}')" aria-label="Marcar">${h ? '✔' : ''}</button><span class="hora">${p.hora || 'Hoy'}</span>
-          <div class="n"><b>${esc(p.t.zona)}</b>${p.t.asignada ? ' <span style="font-size:12px;color:#8a6a2a">· para ' + esc(p.t.asignada) + '</span>' : ''}<div>${esc(p.t.instruccion)}</div>${h ? `<div style="color:#2f7a2a">Hecha a las ${esc(h.hora)}${h.por ? ' · ' + esc(h.por) : ''}</div>` : tarde ? '<div style="color:#a5372b;font-weight:600">Pendiente: ya pasó la hora</div>' : ''}</div></div>`; }).join('')
+          <div class="n"><b>${esc(p.t.zona)}</b>${p.t.asignada ? ' <span style="font-size:12px;color:#8a6a2a">· para ' + esc(p.t.asignada) + '</span>' : ''}<div>${esc(p.t.instruccion)}</div>${h ? `<div style="color:#2f7a2a">Hecha a las ${esc(h.hora)}${h.por ? ' · ' + esc(h.por) : ''}</div>` : tarde ? '<div style="color:#a5372b;font-weight:600">Pendiente: ya pasó la hora</div>' : ''}</div>${puedeHorario() ? `<button class="btn sec peq" onclick="formTarea('${p.t.id}')">Editar</button>` : ''}</div>`; }).join('')
         : `<div class="vacio">No hay tareas programadas para hoy.${puedeHorario() ? ' Toque <b>＋ Programar tarea</b>.' : ''}</div>`}</div>`;
   }
   function marcar(tareaId, turno) {

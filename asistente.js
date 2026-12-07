@@ -16,10 +16,11 @@
     'marketing.html': 'mkt',
     'laboratorio.html': 'lab', 'inventario-lab.html': 'lab', 'equipos-lab.html': 'lab',
     'gestion-humana.html': 'gh',
-    'aseo.html': 'aseo'
+    'aseo.html': 'aseo', 'unidades.html': 'unidades'
   };
-  var NOMBRES = { todo: 'todas sus empresas', fac: 'Facturación', con: 'Contabilidad', ips: 'Metas de la clínica', mkt: 'Marketing', lab: 'Laboratorio', gh: 'Gestión Humana', aseo: 'Aseo y servicios generales' };
+  var NOMBRES = { todo: 'todas sus empresas', fac: 'Facturación', con: 'Contabilidad', ips: 'Metas de la clínica', mkt: 'Marketing', lab: 'Laboratorio', gh: 'Gestión Humana', aseo: 'Aseo y servicios generales', unidades: 'Aseo de unidades y cubículos' };
   var SUGERENCIAS = {
+    unidades: ['¿Qué unidades no tienen el cierre?', 'Terminé el inicio de jornada de la unidad 1', '¿Cómo va la calificación del mes?'],
     aseo: ['¿Qué tareas de aseo faltan hoy?', 'Anota que fui al banco a consignar', 'Cierra el reporte del día'],
     gh: ['¿Qué contratos vencen pronto?', '¿Quién está de vacaciones?', '¿Quién cumple años este mes?'],
     todo: ['¿Cómo van las ventas del mes?', '¿Qué trabajos del laboratorio están pendientes?', 'Deme un resumen general'],

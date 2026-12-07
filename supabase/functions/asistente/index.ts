@@ -63,6 +63,7 @@ const MODULOS: Record<string, string> = {
   con: "Contabilidad: auditoría de facturas, cierres de mes e impuestos",
   mkt: "Marketing: parrilla de contenido, metas por canal y cursos",
   gh: "Gestión Humana: empleados, contratos, vacaciones, permisos, novedades y cursos",
+  unidades: "Aseo de unidades odontológicas y cubículos (solo clínica): reportes de auxiliares de odontología e higienistas al inicio, entre pacientes, al cierre y desinfección profunda; calificación de la gerente",
   aseo: "Aseo y servicios generales: horario de aseo con instrucciones, tareas de hoy, mandados y reporte del final del día (clínica y laboratorio)",
 };
 
@@ -75,6 +76,7 @@ function moduloDe(c: string): string {
   if (/^lab_/.test(c)) return "lab";
   if (/^metas_/.test(c) || /^taller_/.test(c)) return "ips";
   if (/^aseo_/.test(c)) return "aseo";
+  if (/^unidades_/.test(c)) return "unidades";
   return "otro";
 }
 const LECTORES_EXTRA: Record<string, string[]> = {
@@ -85,7 +87,7 @@ const LECTORES_EXTRA: Record<string, string[]> = {
 };
 // Leo IA consulta TODOS los módulos que la persona tiene autorizados (las reglas de
 // Supabase ya quitan lo que no puede ver; Gestión Humana solo llega a quien tiene ese permiso).
-const CODIGOS = ["ips", "lab", "fac", "con", "mkt", "gh", "aseo"];
+const CODIGOS = ["ips", "lab", "fac", "con", "mkt", "gh", "aseo", "unidades"];
 const esDelSistema = (c: string) => CODIGOS.includes(moduloDe(c));
 
 // Ajustes de Leo IA (Ajustes → Leo IA). Solo el dueño los ve y los cambia:
@@ -314,6 +316,10 @@ Cómo trabajas:
       conversacion.push({ role: "assistant", content: r.content });
       const resultados: Anthropic.Beta.BetaToolResultBlockParam[] = [];
       for (const u of usos) {
+        if (u.name === "unidades_calificar" && !mandaEnAseo) {
+          resultados.push({ type: "tool_result", tool_use_id: u.id, content: "Solo la gerente general califica el aseo de unidades y cubículos (el CEO solo ve el avance en su panel).", is_error: true });
+          continue;
+        }
         if ((u.name === "aseo_calificar" || u.name === "aseo_crear_tarea") && !mandaEnAseo) {
           resultados.push({ type: "tool_result", tool_use_id: u.id, content: "Solo el gerente general da las instrucciones de aseo y califica lo hecho (el CEO solo ve el avance en su panel).", is_error: true });
           continue;

@@ -812,6 +812,13 @@ if ('serviceWorker' in navigator) {
     ase.href = 'aseo.html' + (esp === 'lab' ? '?esp=lab' : ''); ase.className = 'nav-item'; ase.setAttribute('data-aseo', '1');
     ase.innerHTML = '<span class="nav-icon">🧹</span> Aseo y servicios generales';
     nav.appendChild(ase);
+    // Aseo de unidades odontológicas y cubículos (solo clínica): auxiliares, higienistas y personal clínico
+    if (esp === 'ips') {
+      var uni = document.createElement('a');
+      uni.href = 'unidades.html'; uni.className = 'nav-item'; uni.setAttribute('data-unidades', '1');
+      uni.innerHTML = '<span class="nav-icon">🦷</span> Aseo de unidades y cubículos';
+      nav.appendChild(uni);
+    }
     // Estándares de la clínica: los consulta todo el equipo de la clínica (solo lectura; los cambia Gerencia clínica)
     if (esp === 'ips' && !/estandares\.html/.test(location.pathname)) {
       var s2 = document.createElement('a');
