@@ -415,4 +415,303 @@ LEO IA (actualizado)
 - La voz natural es "Gonzalo" (hombre colombiano, Microsoft Azure). Si suena robótica, la voz natural no está disponible y se usa la del aparato.
 - Leo IA puede HACER, con autorización (botón "Sí, guardar"): dar directrices u observaciones a cualquier usuario (con correo y alerta), responder las directrices propias (en proceso o cumplida), pedir permisos, vacaciones, calamidad, luto u otro (avisa a Gestión Humana), además de los procesos de laboratorio, inventario, facturación, pagos, metas, marketing, auditoría de facturas y preparar correos. No puede: reportar incapacidades ni crear cuentas de cobro (requieren adjuntar archivos), ni borrar nada.
 - El Dr. Leo le enseña cosas en Ajustes → "🧠 Leo IA" (memoria general y por módulo, límites e interruptores).
+
+GUÍA DE PANTALLAS Y PESTAÑAS (complemento de la guía general)
+Describe cada pantalla con los nombres de pestañas, botones y campos tal como aparecen. Lo que ya está explicado en la guía general se menciona en corto.
+
+==================================================
+ENTRADA AL SISTEMA (página de inicio de sesión; la ve todo el mundo antes de entrar)
+==================================================
+- Título: "Sistema de Gestión Empresas Fernández".
+- Campos: "Correo" y "Clave" (con el ojito para ver lo escrito). Casilla "Mantener la sesión iniciada en este dispositivo".
+- Botón "Ingresar al sistema". Enlaces "¿Primera vez? Crear mi clave" (aparece "Repita la clave" y el botón cambia a "Crear mi clave") y "¿Olvidó su clave?".
+Pasos para entrar:
+1. Escriba su Correo y su Clave.
+2. Toque "Ingresar al sistema".
+3. El Dr. Leo pasa al Menú principal; los demás entran directo a su módulo.
+
+==================================================
+MENÚ PRINCIPAL (dirección /inicio; solo lo ve el administrador principal, Dr. Leo, y quien tenga varios módulos)
+==================================================
+- Arriba a la izquierda: botón "🎨 Fondo" (ventana "Fondo del menú principal": Seda champán, Perlas sobre seda, Liso (sin fondo)).
+- Título "Sistema de Gestión Empresas Fernández", saludo y frase del día. Si hay impuestos por vencer, sale un aviso que abre Contabilidad, pestaña Impuestos.
+- Fila superior: tarjetas "CEO" (🏛️) y "Gerente general" (💼).
+- Tarjeta de empresa "🏥 Clínica Fernández" (IPS Fernández O&M), módulos en lista: Clínica (recopilación de datos, metas, retos y bonos), Facturación, Contabilidad, Marketing, Gestión Humana, Gerencia clínica, Auditoría clínica, Profesionales y especialistas, Permisos e incapacidades.
+- Tarjeta de empresa "🦷 Laboratorio Fernández" (Leo Fernández NU SAS): Laboratorio (trabajos, inventario y equipos), Metas del laboratorio, Facturación, Contabilidad, Marketing, Gestión Humana, Profesionales y especialistas, Permisos e incapacidades.
+- Abajo: "→ Cerrar sesión".
+Para entrar a un módulo: toque la tarjeta del módulo dentro de la empresa que corresponde; el módulo se abre ya fijado en esa empresa.
+
+==================================================
+MENÚ LATERAL COMÚN (en todos los módulos)
+==================================================
+Además de las páginas propias de cada módulo, el sistema agrega a todos los usuarios, al final del menú izquierdo:
+- "🙋 Permisos e incapacidades" (abre la pantalla de solicitudes).
+- "🎯 Directrices y observaciones" (con un número rojo si tiene pendientes).
+- "👩‍⚕️ Profesionales y cuentas de cobro".
+- "📘 Reglamento interno" (solo lectura).
+- "📑 Estándares de la clínica" (solo en los módulos de la clínica; solo lectura).
+Aviso de gerencia: si el gerente dejó observaciones para el módulo, arriba sale un recuadro amarillo "📌 Gerencia dejó N observación(es) para este módulo". Para responder:
+1. Toque el recuadro amarillo. Se abre "📌 Observaciones de gerencia".
+2. En cada observación escriba en la casilla "Qué se hizo para corregirlo".
+3. Toque "En proceso" o "✓ Resuelta" (para Resuelta es obligatorio escribir qué se hizo).
+
+==================================================
+CEO (dirección /ceo; lo ven el Dr. Leo y quien tenga el rol CEO)
+==================================================
+Encabezado: "CEO · Por encima del gerente general · todos los permisos y modificaciones en las Empresas Fernández".
+Botones de arriba: "💼 Panel del gerente general" (abre el panel del gerente), "🎯 Directriz u observación" y "＋ Directriz al gerente".
+Menú izquierdo: Menú principal, CEO, Gerente general, Usuarios y permisos; sección IPS Fernández O&M (Gerencia clínica, Auditoría clínica, Metas, Facturación, Marketing, Gestión Humana, Ajustes de la clínica); sección Laboratorio Fernández (Panel del laboratorio, Recopilación de datos para metas, Metas, Inventario, Equipos y mantenimiento, Facturación, Marketing, Gestión Humana, Ajustes del laboratorio); sección Las dos empresas (Contabilidad, Reglamento interno).
+
+- Pestaña "📈 Panel": tablero ejecutivo del mes. Arriba se escoge el mes y la empresa con los botones "Las dos empresas", "🏥 IPS O&M" o "🦷 Laboratorio". Tarjetas: Ventas facturadas, Compras a proveedores, 📣 Publicidad, Resultado del mes (ventas − compras − publicidad), Cartera por cobrar, Personal activo, Alertas graves. Debajo: gráfico "📊 Ventas y compras · últimos 6 meses" (pase el dedo por un mes para ver las cifras), "🚦 Cómo va cada área" (toque un área para entrar), "📣 Inversión en publicidad" (Invertido en el mes, Ventas por cada $1 de publicidad, Últimos 6 meses) y "⚠️ Lo más urgente" con el botón "Ver todo en el panel". Botón "📧 Enviar el resumen semanal ahora": manda ya el resumen que cada lunes a las 7 a. m. llega solo al CEO y al Gerente general.
+- Pestaña "🏢 Empresas": dos tarjetas con encabezado dorado. IPS Fernández O&M: Gerencia clínica, Auditoría clínica, Metas, Facturación, Marketing, Gestión Humana, Profesionales y especialistas. Laboratorio Fernández: Panel del laboratorio, Recopilación de datos, Metas, Inventario, Equipos, Facturación, Marketing, Gestión Humana, Profesionales y especialistas. Toque un módulo para entrar.
+- Pestaña "🏛️ Resumen": tarjetas Directrices abiertas, Observaciones del gerente sin resolver, Documentos sin visto bueno, Personas en el sistema; cuadros "💼 Gerente general" (quién es) y "🏛️ CEO".
+- Pestaña "🧭 Directrices al gerente": tabla con Directriz, Área, Prioridad, Fecha límite y Estado (Pendiente, En proceso, Cumplida, Vencida).
+  Para dar una directriz al gerente:
+  1. Toque "＋ Directriz al gerente" (o "＋ Nueva directriz" dentro de la pestaña).
+  2. Llene "Directriz", "Detalle", "Área" (Todas las empresas, Clínica, Auditoría clínica, Laboratorio, Facturación, Contabilidad, Marketing, Gestión Humana), "Prioridad" (Alta, Media, Baja), "Fecha límite" y "Estado".
+  3. Toque "Guardar". La "Respuesta del gerente" aparece cuando él responde. Para borrarla, ábrala y toque "Eliminar".
+- Pestaña "🎯 Directrices y observaciones": las de todo el equipo con la tabla de eficiencia por persona; botón "＋ Nueva" (ver DIRECTRICES Y OBSERVACIONES).
+- Pestaña "✅ Aprobaciones": "Documentos que esperan visto bueno": estándares y reglamentos subidos por Auditoría clínica y Gestión Humana sin visto bueno. Columnas Documento, Dónde, Subido; botón "Revisar" lleva al módulo donde se da el "💼 Visto bueno".
+- Pestaña "👥 Equipo y permisos": todas las personas con acceso, por jerarquía (Persona, Rol, Empresa, Acceso). Botón "⚙️ Usuarios y permisos" lleva a Ajustes, Usuarios para crear o cambiar.
+
+==================================================
+GERENTE GENERAL (dirección /gerente-general; lo ven el Dr. Leo, el CEO y el rol Gerente general)
+==================================================
+Encabezado: "Gerente general · Revisar, analizar, observar, corregir e informar".
+Arriba: selector de mes, "📄 Informe gerencial", "🎯 Directriz u observación", "＋ Observación".
+- Pestaña "🏢 Empresas": arriba, si el CEO dejó directrices, sale "🏛️ Directrices del CEO (N)" con el botón "Responder" en cada una (escriba qué hizo y márquela en proceso o cumplida). Debajo, las tarjetas de las dos empresas con sus módulos, igual que en el CEO.
+- Pestaña "📊 Tablero": una tarjeta por empresa y módulo con indicadores del mes (por ejemplo Facturas sin revisar, Mes cerrado, Proveedores vencidos, Trabajos recibidos en el mes, En proceso, Terminados sin facturar, Planeado en el mes, Publicado, Atrasadas, Publicadas sin enlace, Personal activo, Ausentes hoy, Auditorías clínicas del mes, Calificación clínica promedio, Acciones de mejora abiertas). Cada tarjeta tiene semáforo y los botones "Entrar →" y "📌 Observar".
+- Pestaña "⚠️ Alertas": "Alertas de todas las empresas", detectadas solas. Botón "📌 Observar" en cada alerta para convertirla en observación.
+- Pestaña "📌 Observaciones y correcciones": lista filtrable por módulo y estado; botón "＋ Observación".
+  Para dejar una observación a un módulo:
+  1. Toque "＋ Observación" (o "📌 Observar" en una tarjeta o alerta).
+  2. Llene "Para el módulo", "Prioridad" (🔴 Alta, 🟡 Media, ⚪ Baja), "Qué encontró / qué se debe corregir", "Detalle e instrucción", "Responsable", "Fecha límite" y "Estado" (Abierta, En proceso, Resuelta).
+  3. Toque "Guardar". El módulo ve el aviso amarillo y escribe la "Respuesta del módulo". "Eliminar" la borra.
+- Pestaña "🎯 Directrices y observaciones": igual que en el CEO, con eficiencia de cada persona.
+- Pestaña "📄 Informe": "Informe gerencial" del mes escogido. Botones "📋 Copiar", "📧 Enviar por correo" (abre su aplicación de correo) y "⬇ Descargar Excel".
+
+==================================================
+CLÍNICA: RECOPILACIÓN DE DATOS PARA METAS (dirección /recopilacion-clinica; laboratorio: /recopilacion-laboratorio)
+==================================================
+Encabezado: "Recopilación de datos para metas · método del Taller OdontoAsesores". Arriba: indicador "✓ Guardado", "Año de la meta" y "↓ Descargar". Todo se guarda solo al escribir.
+Si el año escogido está vacío, sale un aviso "AAAA todavía no tiene datos" y, si existe el año anterior, el botón "↥ Traer datos del año anterior" (trae unidades, horas, costos y tratamientos estrella, y usa las ventas del Tablero de ese año como año base).
+Hojas (pestañas de arriba):
+- "🧭 Inicio": cómo usar el taller y resumen. Cuadros "Cómo usar este libro", "Datos generales", "Convenciones", "Definiciones" y "Las hojas del taller".
+- "📋 Mis datos": se llena primero. Secciones "A. Consultorio" (unidades, horas abiertas al mes por unidad, etc.), "B. Ventas" del año base, "C. Costos fijos mensuales", "D. Costos variables", "E. Tus 10 tratamientos estrella" y "Referencias: materiales y laboratorio como % del precio".
+- "🎯 Meta": "Paso 1. ¿Cuánto debo vender?" (meta mensual) y "Paso 2. ¿Esa meta me deja la utilidad que espero?".
+- "🦷 Tratamientos": "Tratamientos para llegar a la meta": tabla con Tratamiento, Precio, Horas de silla, Meta al mes, Meta por semana, Tu cantidad (opcional), Cantidad final, Ventas con esa cantidad, Horas de silla al mes; cuadros "¿Llego a la meta?" y "¿Mi agenda alcanza?".
+- "🧾 Tratamientos vendidos": cuántos se hicieron de cada tratamiento cada mes (columnas por mes y Total año). Escriba la cantidad en la casilla del mes.
+- "📊 Tablero": "Tablero de 5 indicadores". Cada mes escriba "Ventas del mes" (todo el dinero recibido) y las horas con paciente; lo demás se calcula: 1. Cumplimiento del mes, 2. Cumplimiento acumulado (el que manda), 3. Cumplimiento de tratamientos, 4. Ticket promedio, 5. Ocupación. Cuadro "Umbrales" ("Verde desde" y "Amarillo desde", editables). Gráfico "Ventas acumuladas frente a meta acumulada". Lo escrito aquí alimenta el módulo Metas.
+- "📣 Marketing": "Marketing frente a las ventas". La inversión viene sola de Marketing, Inversión por canal. Cuadro "Meta de inversión": "Invertir como máximo" (% de las ventas; referencia 5 a 10 %). Tabla: Mes, Inversión en marketing, Tope de inversión, Ventas del mes, % de las ventas, Ventas por cada $1, Costo por tratamiento vendido.
+- "📈 (año anterior) vs (año de la meta)": comparativo: Mes, Ventas del año anterior, Meta del año, La meta frente al año anterior, Ventas reales, Real frente al año anterior, Real frente a la meta.
+- "🔍 Revisión": "Revisión mensual (30 minutos)": por mes, Fecha de revisión, Indicador en rojo, Causa, Acción, Responsable, Fecha límite. Y "Revisión trimestral de costos variables" (Trimestre, Ventas, Costos variables, % real, % de tu plan, Lectura, Utilidad con el % real, Ventas para mantener tu utilidad).
+Con permiso "Solo ver", las casillas quedan bloqueadas.
+
+==================================================
+CLÍNICA: METAS (dirección /metas-clinica; laboratorio: /metas-laboratorio)
+==================================================
+Encabezado: "Módulo de Metas · Seguimiento de la meta con los datos de la Recopilación de datos para metas".
+Arriba: selector de vista ("📅 Vista anual", "🗓️ Vista mensual", "📆 Vista semanal"), año, mes (en vista mensual o semanal) y "↓ Descargar".
+Secciones de la pantalla (no hay pestañas; se baja con el dedo):
+- Tarjetas: Meta del mes, Ventas del mes, Cumplimiento del año, Meses cumplidos y una tarjeta de Marketing que abre la hoja Marketing de la Recopilación.
+- Banner "💰 Ingresos": logrado de la meta y cuánto falta.
+- "Tus metas": tarjetas de cada meta con botones "✎" (Editar) y "🗑" (Eliminar; la meta de Recaudo no se puede eliminar).
+  Para editar una meta: toque "✎", cambie "Nombre de la meta", "Tipo" (Número o Dinero), "Unidad", "Cómo programas la meta de este año" (Una meta para cada mes, o Un total del año con "Proyección": Pareja o Creciente), "Meta de cada mes" o "Meta total del año" y "Color"; toque "Guardar meta". En Recaudo solo se cambia nombre y color.
+- "🎁 Retos con premio": cinco retos (50 % del mes, cumplir el mes, superar en 10 %, trimestre, año). Toque el texto del premio para cambiarlo; se guarda solo.
+- "💰 Bono del equipo por cumplir la meta" (metas de dinero): "Porcentaje del recaudo", "Empleados" y "Cómo se entrega" (💵 Económico (dinero), 🎉 Salida o actividad del equipo, 🎁 Cada empleado elige). Muestra Recaudo del mes, Bono ganado o Bono si se cumple, Por empleado y Bonos ganados en el año. Desplegable "⚖️ Cómo entregarlo según la norma colombiana".
+- "📈 Avance": gráfico; la lista de la derecha escoge qué meta ver.
+- "✏️ Cargar avance": tabla Mes, Meta del mes, Logrado, Cumplimiento. Escriba lo logrado en el mes y se guarda solo (en Recaudo se llena desde el Tablero de la Recopilación).
+- "📅 Proyección por año": Año, Meta del año, Meta mensual, Crecimiento, Logrado, Cumplimiento; toque un año para verlo.
+
+==================================================
+GERENCIA CLÍNICA (dirección /gerencia-clinica; permiso "Gerencia clínica": administrador o gerente de la clínica)
+==================================================
+Es la misma página de Auditoría clínica en modo gerencia. Encabezado "Gerencia clínica · Tablero de calidad de la IPS y estándares de habilitación, guías, seguridad del paciente y PAMEC". Menú izquierdo: Gerencia clínica, "📑 Subir estándares de gestión IPS O&M", Auditoría clínica, Ajustes. Botón de arriba "⬇ Descargar Excel".
+- Pestaña "📊 Tablero": tarjetas Calificación promedio del año, Auditorías (del mes y del año), Acciones de mejora abiertas (y vencidas), Cumplimiento del plan, Profesionales (cuántos sin auditar). Tabla "Calificación por profesional" (Profesional, Rol, Última auditoría, Calificación con semáforo, Acciones abiertas): toque un profesional para ver su ficha. Tabla "Resultados por tipo de auditoría".
+- Pestaña "📑 Estándares de gestión IPS O&M": biblioteca de documentos en Word de habilitación y calidad (Res. 3100 de 2019), organizados por estándar: Condición 1 Capacidad técnico-administrativa, Condición 2 Suficiencia patrimonial y financiera, Talento humano, Infraestructura, Dotación, Medicamentos dispositivos médicos e insumos, Procesos prioritarios, Historia clínica y registros, Interdependencia, Guías de práctica clínica y protocolos odontológicos, Seguridad del paciente, PAMEC calidad e indicadores, Bioseguridad esterilización y PGIRASA, Normas, Otros.
+  Para subir un estándar:
+  1. Toque "＋ Subir estándar (Word)".
+  2. Escoja "Estándar", escriba "Nombre del documento", "Versión" y "Fecha de revisión", y adjunte el "Archivo en Word" (máximo 10 MB).
+  3. Toque "Guardar". En cada documento: "Abrir", "Actualizar" (sube una versión nueva) y "💼 Visto bueno" (gerente). "Eliminar" dentro de Actualizar.
+  Necesita internet para subir y abrir.
+
+==================================================
+AUDITORÍA CLÍNICA (dirección /auditoria-clinica; administrador de la clínica y rol Auditor(a) clínico editan)
+==================================================
+Encabezado "Auditoría clínica · Lista de chequeo, calificación de los profesionales de salud, auditorías y planes de mejoramiento". Botones de arriba: "⬇ Descargar Excel" y "＋ Nueva auditoría".
+- Pestaña "📋 Llenar lista de chequeo": paso "1. Escoja al profesional que va a auditar" (lista, con "＋ Agregar profesional" y "🔗 Traer de Gestión Humana") y paso "2. Llene la lista de chequeo casilla por casilla" con el botón "📋 Llenar lista de chequeo". Debajo, "Criterios que se califican (historia clínica)" (⚠ = crítico).
+  Para hacer una auditoría:
+  1. Escoja el profesional y toque "📋 Llenar lista de chequeo" (o "＋ Nueva auditoría").
+  2. Revise "Profesional", "Tipo de auditoría", "Fecha" y "N° de historia / ID del paciente en Dentalink" (nunca el nombre del paciente).
+  3. En "Criterios" marque cada casilla Cumple, No cumple o No aplica, con observación si hace falta.
+  4. En "Alertas automáticas encontradas en Dentalink" marque las que encontró.
+  5. Escriba "Hallazgos generales de la historia". Abajo se ve la "Calificación" y el semáforo.
+  6. Toque "Guardar auditoría". Los no cumplidos se vuelven acciones de mejora.
+- Pestaña "👩‍⚕️ Profesionales": "Profesionales de salud". Botones "🔗 Traer de Gestión Humana" y "＋ Agregar profesional".
+  Para agregar un profesional: "＋ Agregar profesional" → "Nombre completo", "Rol", "Especialidad" (si es especialista), "Registro profesional (RETHUS)", "Correo (el de su usuario)", "Estado" (Activo o Inactivo) → "Guardar".
+  Ficha del profesional (tocar su nombre): historial de calificaciones, plan de mejora, formación sugerida, ausencias, permisos e incapacidades y estado de habilitación; botón "＋ Auditar".
+- Pestaña "📝 Auditorías": "Auditorías realizadas"; toque una para verla.
+- Pestaña "✅ Planes de mejoramiento" (con número de vencidas): filtros por profesional y estado (Abiertas, Vencidas, Pendientes, En curso, Cumplidas, Todas). Tabla Profesional, Hallazgo, Acción, Fecha límite, Estado.
+  Para registrar o actualizar una acción: toque la fila (o el botón de nueva acción) → "Profesional", "Hallazgo (qué se debe mejorar)", "Acción de mejora", "Fecha límite", "Estado" (Pendiente, En curso, Cumplida), "Seguimiento y evidencia" → "Guardar". "Eliminar" la borra.
+Las pestañas Tablero y Estándares están en Gerencia clínica; si se piden desde aquí, el sistema abre Gerencia clínica.
+
+==================================================
+ESTÁNDARES DE LA CLÍNICA (página de solo lectura; todo el equipo de la clínica, desde el menú "📑 Estándares de la clínica")
+==================================================
+- Título "📑 Estándares de la clínica". Enlace "← Volver".
+- Muestra por estándar los documentos que publicó Gerencia clínica, con versión y fecha de revisión, y un botón para abrir cada uno. Si no hay, dice "Gerencia clínica todavía no ha publicado estándares".
+- Solo se consultan; se cambian en Gerencia clínica. Necesita internet para abrir.
+
+==================================================
+LABORATORIO: PANEL DEL LABORATORIO (dirección /laboratorio)
+==================================================
+Menú izquierdo: Panel del laboratorio, Recopilación de datos para metas, Metas, Inventario, Equipos y mantenimiento, Ajustes.
+Arriba: vista (📆 Semanal, 🗓️ Mensual, 📅 Anual), año, mes, "↓ Descargar", "🧭 Recopilación de datos", "📈 Metas del laboratorio", "📧 Correos", "👥 Equipo", "🎯 Procedimientos y metas", "＋ Nuevo trabajo".
+Secciones: tarjetas Unidades terminadas, Cumplimiento, Procedimientos al día, Unidades en proceso; "Metas por procedimiento"; gráfico "📊 Unidades por procedimiento"; "👥 Producción por persona" (Persona, Papel, Listas, Pendientes, Total unidades, Avance); "📋 Trabajos del laboratorio" con filtro "Todos los procedimientos" y columnas Fecha, Referencia, Procedimiento, Unid., Odontólogo, Diseño digital, Técnico dental, Ceramista, Estado.
+Ventanas: "Nuevo trabajo" (campos en la guía general), "Procedimientos y metas", "Correos del laboratorio" ("📧 Correo del laboratorio", "Copia (CC) — opcional, separe con comas"), "Enviar por correo" ("Tipo de mensaje", "Asunto", "Mensaje"), "Equipo del laboratorio".
+
+==================================================
+LABORATORIO: INVENTARIO (dirección /inventario-laboratorio)
+==================================================
+Arriba: "↓ Descargar", "🛒 Lista de compras", "📥 Registrar entrada / salida", "＋ Nuevo material".
+Tarjetas: Materiales, Stock bajo o agotado, Por vencer (30 días) o vencidos, Valor del inventario.
+- Sección "📦 Materiales": buscador "Buscar material, proveedor o lote" y filtro (Todos los estados, ⚠️ Stock bajo o agotado, ⏰ Por vencer o vencidos).
+- Sección "🔄 Últimos movimientos".
+Ventanas: "Nuevo material", "Entrada o salida", "Lista de compras" (pasos en la guía general).
+
+==================================================
+LABORATORIO: EQUIPOS Y MANTENIMIENTO (dirección /equipos-laboratorio)
+==================================================
+Arriba: "↓ Descargar", "🔧 Registrar mantenimiento", "＋ Nuevo equipo".
+Tarjetas: Equipos, Mantenimiento al día, Próximos (30 días) o vencidos, Costo de mantenimiento.
+- Sección "🔧 Equipos del laboratorio": buscador "Buscar equipo, marca, serie o ubicación" y filtro (Todos, ⚠️ Próximos o vencidos, ⛔ Fuera de servicio).
+- Sección "📜 Historial de mantenimientos".
+Ventanas: "Nuevo equipo" y "Registrar mantenimiento" (pasos en la guía general).
+
+==================================================
+FACTURACIÓN (direcciones /facturacion-clinica y /facturacion-laboratorio)
+==================================================
+Arriba: Mensual o Anual, año, mes, "↓ Descargar", "+ Nueva Factura". Tarjetas: Total Facturado, Pagado, Pendiente, Vencido.
+- Pestaña "🧾 Facturas de proveedores": buscador "Buscar por proveedor, concepto o N° de factura", filtros Todas, Pagado, Pendiente, Vencido. Tabla: N° Factura, Proveedor, Fecha, Vencimiento, Concepto, Valor, Estado (incluye la revisión de Contabilidad), Verificada (revisión interna). Si Contabilidad devolvió facturas, sale un aviso arriba; al tocarlo muestra las que hay que corregir.
+  Ventana "Nueva Factura": "¿Qué factura va a ingresar?" y campos N° Factura, Fecha, Proveedor, NIT / Documento, Teléfono del proveedor, Concepto, Valor (COP), Vencimiento, Categoría, Soporte (foto o PDF del recibo · opcional), Estado. Botón "Guardar Factura".
+- Pestaña "💰 Facturas de venta": filtros Todas, Pagadas, Por cobrar, Vencidas. Botones "🏢 Empresa" (datos de las facturas: Razón social, NIT, Teléfono, Dirección, Ciudad, Correo, Datos para el pago) y, en el laboratorio, "💲 Tarifas" (precio por unidad de cada procedimiento; "Guardar tarifas") y la lista de trabajos terminados sin facturar con "🧾 Facturar".
+  En cada venta: 🖨️ Imprimir / PDF, ✉️ Enviar por correo, Registrar pago, Editar, Eliminar. Ventana de pago: "Valor recibido (COP)", "Fecha", "Medio de pago" → "Registrar pago".
+  Factura de venta: N° Factura, Fecha, Cliente, NIT / Documento, Correo, líneas con "＋ Agregar línea", Descuento (%), IVA (%), Vencimiento, Notas → "Guardar Factura".
+- Pestaña "💵 Caja menor": tarjetas Dinero entregado, Gastado, Disponible en caja. Botones "＋ Registrar gasto", "＋ Entregar dinero" (solo quien entrega), "⚙ Responsable y entregas", "🔒 Cerrar período (cuadre)".
+  Registrar gasto: "Fecha", "N° de recibo o factura", "Beneficiario (a quién se pagó)", "NIT o cédula", "Concepto", "Categoría", "Valor", "Soporte (foto o PDF del recibo · opcional)" → "Guardar gasto".
+  Entregar dinero: "Fecha", "Valor entregado", "Quién recibe el dinero", "Nota" → "Guardar entrega".
+  Responsable y entregas: "Responsable de la caja", "¿Cada cuánto entrega el dinero?", "Avisar cuando quede menos de ($)" → "Guardar".
+  En la lista: ver soporte, editar, borrar y "Descargar el detalle".
+- Pestaña "📊 Reportes": año del reporte; gráficos "Pagos a proveedores por mes", "Estado de las facturas" (Pagado, Pendiente, Vencido) y "Proveedores con más facturación".
+
+==================================================
+CONTABILIDAD (direcciones /contabilidad-clinica y /contabilidad-laboratorio)
+==================================================
+Arriba: año, mes, "↓ Descargar" y botones de empresa "🏥 Clínica (proveedores)" y "🦷 Laboratorio Fernández (ventas)".
+Tarjetas: Por revisar (mes elegido), Aprobadas, Con observaciones, Rechazadas, Valor total del período.
+- Pestaña "📥 Auditoría": buscador "Buscar por número, proveedor o cliente, NIT o concepto"; filtros Todas, Sin revisar, Aprobadas, Con observaciones, Rechazadas. Botón "Revisar" en cada factura (lista de chequeo, Retenciones y decisión; ver guía general).
+- Pestaña "⚠️ Alertas": alertas automáticas; toque una para abrir la factura.
+- Pestaña "🔒 Cierre de mes": resumen del mes, "Cerrar mes", "Reabrir mes" e "Historial de cierres".
+- Pestaña "🧾 Retenciones": lo retenido del período por concepto (para el formulario 350 y el ICA de Bogotá). Botón "⚙ Parámetros de retención".
+- Pestaña "📅 Impuestos": "NIT de cada empresa", "Alarmas", "🔔 Activar notificaciones en este aparato", "📋 Agregar obligaciones típicas del año", "＋ Agregar obligación" y el calendario del mes.
+- Pestaña "📊 Estados financieros": trimestres con "Subir", "Cifras" y "Marcar revisado".
+Menú izquierdo de Contabilidad: Auditoría de facturas, Alertas, Cierre de mes, Impuestos y Ajustes.
+
+==================================================
+MARKETING (direcciones /marketing-clinica y /marketing-laboratorio)
+==================================================
+Arriba: vista (Semanal, Mensual, Anual), "↓ Descargar", "🎯 Metas por canal", "＋ Nueva publicación".
+Dos botones de sección: "📋 Contenido y publicaciones" y "💸 Inversión por canal".
+- Sección "📋 Contenido y publicaciones": tarjetas Publicado, Cumplimiento, Canales al día, Pendientes (planeadas); "Cumplimiento por canal"; gráfico "📊 Publicaciones por canal"; "👥 Seguimiento por responsable" (Responsable, Publicadas, En proceso, Planeadas, Total, Cumplimiento); "📋 Parrilla de contenido" con filtro "Todos los canales" (Fecha, Título, Canal, Tipo, Responsable, Estado). Toque una fila para abrirla.
+  Ventana "Nueva publicación": Título, Canal, Tipo, Fecha, Responsable, Estado, Enlace de la publicación y, en eventos, "🎓 Asistentes y diplomas" (Horas, Entidad / quién lo dictó).
+  "🎯 Metas por canal": cuántas publicaciones por canal al mes (solo el administrador principal las cambia).
+- Sección "💸 Inversión por canal": cuánto se invierte en publicidad por canal, con su factura. Selector de mes; tarjetas Invertido en el mes, Pagos del mes, Sin factura adjunta; barras "Por canal"; tabla Fecha, Canal, Proveedor · concepto, Valor, Factura, Contabilidad (⏳ Por revisar, ✔ Aprobada, ◐ Observada, ✕ Devuelta, 🔄 Corregida, en revisión).
+  Para registrar una inversión:
+  1. Toque "＋ Registrar inversión".
+  2. Llene "Fecha del pago", "Canal" (Meta Ads, Google Ads, TikTok Ads, YouTube, Influenciadores, Agencia / community manager, Fotografía y video, Página web y SEO, Impresos y publicidad física, Eventos congresos y patrocinios, Radio TV y prensa, Otro), "Concepto", "Proveedor", "NIT / documento", "Número de factura", "Valor total (con IVA)", "Estado del pago" (Pagado o Pendiente de pago), "Vence (si está pendiente)" y adjunte "Factura (PDF, foto o Word)".
+  3. Toque "Guardar". Pasa a Contabilidad para revisión y alimenta la hoja Marketing de la Recopilación.
+  "🎯 Presupuesto por canal": valor mensual por canal → "Guardar".
+- Solo en el laboratorio: "Metas comerciales del laboratorio" (Ventas del mes facturado, Cumplimiento de ventas, Clientes nuevos del mes, Ventas del año, Inversión en marketing del mes, Costo por cliente nuevo, Ventas por cada $1 de marketing; tabla por mes) y "📈 Proyección de ventas a 20 años". Botón "⚙ Base y crecimiento": "Venta mensual base", "Crecimiento anual (%)", "Meta de clientes nuevos al mes", "Tope de inversión en marketing (% de la meta del mes)".
+
+==================================================
+GESTIÓN HUMANA (direcciones /gestion-humana-clinica y /gestion-humana-laboratorio)
+==================================================
+Arriba: "↓ Descargar", "📅 Registrar ausencia", "＋ Nuevo empleado". Tarjetas: Empleados activos, Nómina mensual (salarios), Alertas pendientes, Cumpleaños este mes.
+Pestañas:
+- "👥 Empleados": buscador "Buscar nombre, cargo o documento" y filtro Activos, Retirados, Todos. Tabla Empleado, Cargo, Contrato, Salario, Vacaciones, Documentos. Botones de fila: carpeta y hoja de vida, registrar ausencia, editar, eliminar.
+- "📁 Hojas de vida": "Hojas de vida y carpetas del personal"; toque un empleado ("Abrir carpeta"). Dentro: pestañas "📄 Documentos", "🧾 Hoja de vida", "📜 Historial". Botón "🧪 Ver un ejemplo".
+- "⚠️ Alertas": "Alertas de gestión humana" (contratos por vencer, documentos faltantes, exámenes, etc.).
+- "📅 Vacaciones y ausencias": "Vacaciones, incapacidades, permisos y licencias" (Empleado, Tipo, Desde, Hasta, Días, Notas). Tipos: Vacaciones, Incapacidad, Permiso, Licencia de maternidad, Licencia de paternidad, Licencia de luto, Calamidad doméstica, Otro. Los días se calculan solos (hábiles o calendario según el tipo).
+- "🙋 Permisos": "Solicitudes de permiso" con "＋ Nueva solicitud"; columnas Empleado, Fecha, Duración, Motivo, Remunerado, Estado; botones Aprobar y Rechazar.
+- "📥 Solicitudes del equipo": abre Permisos e incapacidades en "Por revisar".
+- "📝 Novedades": novedades del mes con "✉️ Enviar al contador" y "＋ Nueva novedad" (Fecha, Empleado, Novedad, Cantidad, Valor, Detalle).
+- "🏥 Habilitación (norma)" (solo la clínica): "Habilitación · estándar de Talento humano": cuadro por profesional y soporte (✔ al día, ⏰ por vencer, ⛔ vencido, ✗ falta). Botones "📚 Requisitos de la norma" ("＋ Agregar requisito", "Guardar requisitos", "Restaurar lista de base") y "＋ Subir soporte".
+  Para subir un soporte: "＋ Subir soporte" (o toque la casilla del cuadro) → "Profesional", "Requisito", "Fecha de expedición", "Vence" (se calcula sola si tiene vigencia), "Nota", "Archivo (PDF o foto, máx. 10 MB)" → "Guardar soporte".
+  "📜 Normas y documentos vigentes": "＋ Subir documento (Word)" → "Norma", "Versión o fecha de la norma", "Fecha de la última revisión", archivo → "Guardar".
+  Gerente: "💼 Registrar revisión de gerencia" → "Concepto u observación del gerente" → "✔ Registrar revisión".
+- "📑 Subir estándares de gestión" (clínica y laboratorio): documentos en Word por estándar (en el laboratorio: Talento humano, Infraestructura y áreas de trabajo, Equipos y mantenimiento, Materiales e insumos, entre otros). Botones "Abrir", "Actualizar", "💼 Visto bueno".
+- "📘 Subir reglamento interno": "＋ Subir documento (Word)" → "Tipo de documento" (Reglamento interno de trabajo; Código de ética y buen gobierno; Comité de convivencia laboral y acoso laboral; Reglamento de higiene y seguridad industrial; Políticas internas; Otros documentos internos), "Nombre", "Versión", "Vigente desde", "Archivo en Word" → "Guardar". En cada documento: "Abrir", "Actualizar", "💼 Visto bueno".
+- "🎓 Cursos y capacitaciones": "Cumplimiento de cursos obligatorios" con "📚 Catálogo de cursos" y "＋ Registrar curso"; "Historial de capacitaciones" (Fecha, Empleado, Curso, Horas, Entidad, Certificado, Vence).
+- "🎂 Cumpleaños y aniversarios": próximos 60 días.
+En el menú izquierdo además aparecen "🏥 Habilitación del personal" (clínica) y "📑 Subir estándares de gestión".
+
+==================================================
+PERMISOS E INCAPACIDADES (direcciones /permisos-incapacidades-clinica y /permisos-incapacidades-laboratorio; todos los usuarios)
+==================================================
+Título "🙋 Permisos e incapacidades", enlace "← Volver".
+- Pestaña "➕ Nueva solicitud": campos "¿Qué necesita?" (🙋 Permiso, 🤒 Incapacidad médica, 🏖️ Vacaciones, ⚠️ Calamidad doméstica, 🕊️ Licencia de luto, 📌 Otro), "Empresa donde trabaja" (Clínica Fernández o Laboratorio Fernández), "Desde", "Hasta", "¿Por días u horas?", "Cantidad de días" (u horas), "¿Remunerado?", "Motivo" y, si es incapacidad, "Foto o PDF de la incapacidad". Botón "Enviar solicitud".
+- Pestaña "📋 Mis solicitudes": las propias con estado y respuesta; "Cancelar solicitud" mientras esté pendiente.
+- Pestaña "✅ Por revisar (Gestión Humana)" (solo Gestión Humana y dirección): "Solicitudes del equipo" con filtros de estado (Pendientes, Todas, Aprobadas, Rechazadas), empresa (Clínica y laboratorio, Clínica, Laboratorio) e incapacidades (Todas las incapacidades, Falta la física). Botones "📎 Ver incapacidad", "✓ Aprobar", "✕ Rechazar", casilla "Recibí la incapacidad física" y "🗑 Eliminar". Cada pendiente muestra el tiempo de respuesta.
+
+==================================================
+DIRECTRICES Y OBSERVACIONES (dirección /directrices-observaciones; todos los usuarios)
+==================================================
+Título "🎯 Mis directrices y observaciones", enlace "← Volver".
+- Parte "Mis directrices y observaciones": las que le dieron a usted, con reloj (cuánto le queda o cuánto lleva vencida). Botones "🔄 En proceso" y "✔ Cumplida". Al marcar, escriba en "Cuente qué hizo (lo verá quien se la envió)" y toque "Guardar".
+- Parte de abajo, según quién sea: "Lo que he enviado" (cualquier usuario), "Directrices y observaciones que he enviado" (gerente en salud o Gestión Humana) o "Directrices y observaciones de todo el equipo" (Dr. Leo, CEO, gerente general, con tabla de eficiencia). Filtros Abiertas, Vencidas, Cumplidas, Todas. En cada una enviada: "⏱ Cambiar plazo" ("Nueva fecha y hora límite"), "✔ Dar por cumplida", "Eliminar".
+Para dar una directriz u observación:
+1. Toque "＋ Nueva directriz u observación" (o "＋ Nueva observación" si solo puede observar).
+2. Escoja "Para" (la persona) y "Tipo": 🎯 Directriz o 📌 Observación (la directriz solo la dan dirección, gerente en salud y Gestión Humana).
+3. Escriba el título ("Directriz" u "Observación") y el "Detalle (opcional)"; escoja "Área" y "Prioridad" (🔴 Alta, 🟡 Media, 🟢 Baja).
+4. En "Fecha y hora límite para atenderla (temporizador)" escriba la fecha o toque un atajo: 2 horas, Hoy 6 p. m., 1 día, 3 días, 1 semana, 1 mes.
+5. Opcional: "Con copia por correo a".
+6. Toque "Enviar". Llega correo y alerta a la persona.
+
+==================================================
+PROFESIONALES Y ESPECIALISTAS (direcciones /profesionales-clinica y /profesionales-laboratorio; todos; algunas pestañas solo para dirección)
+==================================================
+Título "👩‍⚕️ Profesionales y especialistas", "← Volver". Barra: botones de empresa (IPS Fernández O&M o Laboratorio Fernández), selector de mes y "📘 Reglamento interno".
+- Pestaña "🧾 Mis cuentas de cobro" (todos): botón "＋ Nueva cuenta de cobro".
+  Pasos:
+  1. Toque "＋ Nueva cuenta de cobro".
+  2. Escoja "Mes que cobra" y escriba "Concepto".
+  3. Adjunte "📎 Reporte de Dentalink" (clínica; en el laboratorio "Reporte de trabajos").
+  4. En "Según el reporte, su base es" escoja: Lo recaudado (pagado por los pacientes), La producción (tratamientos realizados) o Valor fijo acordado. Escriba "Total de esa base en el reporte" y "Su porcentaje acordado"; el "Valor a cobrar" se calcula solo.
+  5. Adjunte "📎 Planilla de aportes a salud, pensión y ARL (PILA) del mes" y, si quiere, "Valor pagado en la planilla (opcional)" y "✍️ Cuenta de cobro firmada (opcional)".
+  6. Datos de pago: "Cédula o NIT", "Banco y tipo de cuenta", "Número de cuenta", "Teléfono", "Ciudad".
+  7. Toque "Guardar y generar". Con "📄 Cuenta de cobro" se ve el documento listo y "Imprimir / guardar PDF". Mientras esté pendiente o devuelta: "✏️ Corregir".
+- Pestaña "📥 Cuentas recibidas" (Contabilidad, Gestión Humana, gerente, CEO, Dr. Leo): cuentas del mes con "📊 Reporte", "📎 Planilla", "✍️ Firmada", "📄 Cuenta de cobro", y los botones "✔ Aprobar", "Devolver" (con motivo), "💵 Marcar pagada", "Eliminar". Botón "↓ Descargar".
+- Pestaña "👩‍⚕️ Directorio": Nombre, Perfil, Especialidad, Registro / ReTHUS, Vinculación, Contacto. "＋ Agregar profesional" → "Nombre completo", "Documento (cédula)", "Perfil", "Especialidad", "Registro profesional / ReTHUS", "Vinculación" (Prestación de servicios o Nómina), "Correo", "Teléfono" → "Guardar". "Editar" y "Marcar inactivo".
+- Pestaña "📊 Producción y honorarios": "Producción, metas y honorarios" del mes: Profesional, Forma de pago (% de lo recaudado, % de la producción, Valor por unidad, Valor fijo mensual), Producción o Recaudo, Meta, Cumplimiento, Honorarios. Se edita la forma de pago y la "Meta mensual de producción". Botón "↓ Descargar".
+
+==================================================
+REGLAMENTO INTERNO (dirección /reglamento-clinica y /reglamento-laboratorio; todos, solo lectura)
+==================================================
+Título "📘 Reglamento interno", "← Volver". Pestañas "🏥 IPS Fernández O&M" y "🦷 Laboratorio Fernández". Muestra los documentos publicados por Gestión Humana por tipo, con un botón para abrir cada uno. Se suben en Gestión Humana, "📘 Subir reglamento interno".
+
+==================================================
+AJUSTES (direcciones /ajustes-clinica, /ajustes-laboratorio, /ajustes-facturacion, /ajustes-contabilidad, /ajustes-marketing, /ajustes-gestion-humana)
+==================================================
+Arriba a la izquierda se ve el espacio (por ejemplo "🏥 IPS Fernández O&M"). En computador, las secciones están en la columna izquierda agrupadas en Clínica (o Empresa), Gestión Humana, Sistema, Herramientas y Cuenta; en el celular se escogen en "Sección de ajustes".
+- "🏥 Perfil clínica" (en el laboratorio "🦷 Perfil de la empresa"; no aparece en Facturación, Contabilidad, Marketing ni Gestión Humana): tarjeta "🏥 Datos del consultorio" (o "Datos del laboratorio"): "Cambiar logo", "Nombre de la clínica", "NIT / RUT", "Teléfono principal", "Correo de contacto", "Sitio web", "Dirección", "Ciudad", "Departamento" → "✓ Guardar cambios". Tarjeta "📧 Correos del sistema": "Correo de este módulo" y "Correo principal del sistema" → "✓ Guardar correos". Tarjeta "📋 Información adicional": "Especialidad principal" y "Régimen" (Simplificado, Común / Responsable de IVA, Gran contribuyente) → "✓ Guardar".
+- "🔑 Clave de acceso" (solo en Ajustes de Gestión Humana): "Clave de Gestión Humana" (ver guía general).
+- "🎨 Apariencia y sonido": "🌗 Modo de color" (Claro, Oscuro, Sistema), "🔡 Tamaño de letra" (Pequeña, Normal, Grande, Muy grande), "🔊 Sonidos" (interruptor). Se guarda solo y es personal.
+- "👥 Usuarios": "Equipo actual" con "+ Agregar nuevo usuario" y "🔑 Roles y permisos". El texto de arriba cambia por espacio (en Facturación: quién entra a Facturación de las dos empresas; en Contabilidad: el contador, auxiliares y consulta; en Marketing y Gestión Humana igual). En Facturación, Contabilidad, Marketing y Gestión Humana, Ajustes abre directo en Usuarios.
+- "🔌 Integraciones" (no aparece en Facturación, Contabilidad, Marketing ni Gestión Humana): "DIAN / Facturación electrónica" con "Configurar" (todavía no funciona).
+- "🔔 Notificaciones": "Factura vencida" y "Reporte semanal automático" → "✓ Guardar preferencias".
+- "🧠 Leo IA" (solo el Dr. Leo): "📚 Lo que debe saber" ("Para todo el sistema" y "Solo para un módulo": Clínica — Metas, Laboratorio, Facturación, Contabilidad, Marketing, Gestión Humana), "🚫 Límites", "🎛️ Dónde aparece" (interruptor por módulo y "👥 Mostrarlo también a mi equipo") → "✓ Guardar Leo IA".
+- "💾 Copia y datos de prueba" (solo administrador principal y solo en Ajustes de la Clínica o del Laboratorio; en los otros espacios avisa "Borrar y limpiar datos está en Ajustes de la Clínica o del Laboratorio"): pide la clave de entrada ("Su clave" → "Continuar"). Tarjetas "💾 Copia de seguridad" ("💾 Descargar copia de seguridad"), "🧹 Empezar en blanco (para datos reales)", y por módulo: "🧾 Facturación" (Cargar facturas, Limpiar facturación), "📒 Contabilidad" (Poner ejemplos, Quitar ejemplos), "🎯 Metas" (Limpiar metas), "🩺 Auditoría clínica" (Poner ejemplos, Quitar ejemplos), "📣 Marketing" (Cargar contenido, Limpiar marketing), "🦷 Laboratorio Fernández" (Poner ejemplos, Quitar ejemplos), "🧑‍💼 Gestión Humana" (Poner ejemplo, Quitar ejemplos), "🧹 Limpiar todo".
+- "👤 Mi perfil": "Datos personales": Nombre, Apellido, Correo, Teléfono, Especialidad, Registro profesional → "✓ Actualizar perfil".
+- "🔒 Seguridad": "Cambiar contraseña" (Contraseña actual, Nueva contraseña, Confirmar contraseña, "✓ Cambiar contraseña" o "📧 Prefiero que me llegue un correo"); "🛡️ Sesiones activas" con "Cerrar todas las otras sesiones"; "⚠️ Zona de peligro": "Limpiar todo" (borra los datos de este espacio, no el otro) y "Cerrar sesión".
+Menú izquierdo de Ajustes según el espacio: Clínica (Recopilación de datos para metas, Metas, Gerencia clínica, Auditoría clínica); Laboratorio (Panel del laboratorio, Recopilación, Metas, Inventario, Equipos); Facturación, Marketing y Gestión Humana (accesos a la clínica y al laboratorio); Contabilidad (Auditoría de facturas, Alertas, Cierre de mes, Impuestos).
 `;
