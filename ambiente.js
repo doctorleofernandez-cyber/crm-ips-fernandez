@@ -44,6 +44,10 @@
   }
 
   /* ════════ EN EL MARCO: EL REPRODUCTOR ════════ */
+  /* Música de ambiente APAGADA en todo el sistema (pedido del Dr. Leo, 7 dic 2026): no se muestra el
+     botón ni suena nada. Este archivo sigue abriendo cada página dentro del marco. Para volver a
+     activarla basta con poner MUSICA = true. */
+  var MUSICA = false;
   var AMBIENTES = [
     { id: 'concentracion', icon: '🎧', nombre: 'Concentración', url: 'https://www.youtube.com/watch?v=DtYrxTp_1fA&t=284s' },
     { id: 'calma',         icon: '🌿', nombre: 'Calma',         url: '' },
@@ -140,6 +144,7 @@
     '<div class="amb-nota">Pegue en cada categoría uno o <b>varios enlaces de YouTube, uno por línea</b> (videos o listas). Suenan uno tras otro; con ⏭ pasa al siguiente. Si la música va a sonar para pacientes, recuerde la licencia de comunicación pública (SAYCO-ACINPRO).</div></details>';
 
   function montar() {
+    if (!MUSICA) return;
     document.body.appendChild(btn); document.body.appendChild(panel);
     btn.onclick = function (e) { e.stopPropagation(); if (bloqueado) { reanudar(); return; } panel.classList.toggle('open'); };
     document.getElementById('ambCerrar').onclick = function () { panel.classList.remove('open'); };
@@ -153,6 +158,7 @@
   }
   /* Cambia al módulo indicado: si es el mismo, la música sigue sin cortarse */
   function irAModulo(m) {
+    if (!MUSICA) { MODULO = m; return; }
     if (m === MODULO) return;
     guardarPos();
     MODULO = m; KEY = 'ambiente:' + UID + ':' + m; POS = 'ambiente_pos:' + UID + ':' + m; pref = leer();
@@ -304,7 +310,7 @@
     marco.src = p;
   }
   /* Mientras la página tenga una ventana abierta (formulario), el botón se esconde para no taparla */
-  setInterval(function () {
+  if (MUSICA) setInterval(function () {
     var abierta = false;
     try { abierta = !!document.getElementById('marco').contentDocument.querySelector('.overlay.open, .umodal-overlay.open, #candado:not([style*="none"])'); } catch (e) {}
     btn.style.display = abierta ? 'none' : '';

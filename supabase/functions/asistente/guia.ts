@@ -95,19 +95,7 @@ Leo IA en Ajustes (solo el Dr. Leo): "Lo que debe saber" (memoria general y por 
 Clave de Gestión Humana: Ajustes de Gestión Humana, "Clave de acceso": marque "Pedir la clave al entrar a Gestión Humana", escriba Nueva clave y repítala (mínimo 4 caracteres) y toque "Guardar clave".
 
 5. MÚSICA DE AMBIENTE
-- Suena solo dentro de los módulos (no en la entrada ni en el menú principal) y no se corta al cambiar de página dentro del mismo módulo.
-- Botón "Ambiente" (nota musical) abajo a la izquierda, junto al menú; en el celular es un botón cuadrado arriba a la derecha.
-- Cada usuario tiene su música y cada módulo la suya; no cambia la de nadie más.
-Para poner música:
-1. Toque "Ambiente".
-2. Escoja una categoría: Concentración, Calma, Energía, Café, Clásica o Frecuencias.
-3. Toque el botón de reproducir; la barra ajusta el volumen; el botón de siguiente pasa al próximo enlace de la categoría.
-Para poner sus propios enlaces:
-1. Toque "Ambiente" y abra "Configurar ambientes".
-2. Pegue en cada categoría uno o varios enlaces de YouTube, uno por línea (videos o listas).
-3. Marque o desmarque "Iniciar la música al entrar a" ese módulo.
-4. Toque "Guardar enlaces".
-- Si el navegador bloquea el sonido, el botón dice "Toque para iniciar la música".
+- Se quitó del sistema (7 dic 2026). Ya no hay botón "Ambiente" ni música en ninguna pantalla.
 
 6. CLÍNICA (METAS Y RECOPILACIÓN DE DATOS PARA METAS)
 Tarjeta "Clínica" del menú principal. Páginas del menú izquierdo: "Recopilación de datos para metas" y "Metas".
@@ -310,7 +298,6 @@ Cursos: pestaña Cursos y capacitaciones, "+ Registrar curso": empleados, curso,
 - Veo los datos pero no puedo cambiarlos: tiene permiso "Solo ver".
 - No puedo editar una factura: el mes está cerrado por Contabilidad; pedir "Reabrir mes".
 - No veo un cambio reciente: recargar la página.
-- La música no suena: tocar el botón "Ambiente" o revisar que haya enlaces en la categoría.
 
 
 PERMISOS E INCAPACIDADES (módulo para TODOS los usuarios)
