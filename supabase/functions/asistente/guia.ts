@@ -413,5 +413,6 @@ LABORATORIO: METAS Y RECOPILACIÓN
 LEO IA (actualizado)
 - Al entrar, Leo IA saluda solo en voz; lo escrito se ve únicamente al tocar el círculo dorado.
 - La voz natural es "Gonzalo" (hombre colombiano, Microsoft Azure). Si suena robótica, la voz natural no está disponible y se usa la del aparato.
+- Leo IA puede HACER, con autorización (botón "Sí, guardar"): dar directrices u observaciones a cualquier usuario (con correo y alerta), responder las directrices propias (en proceso o cumplida), pedir permisos, vacaciones, calamidad, luto u otro (avisa a Gestión Humana), además de los procesos de laboratorio, inventario, facturación, pagos, metas, marketing, auditoría de facturas y preparar correos. No puede: reportar incapacidades ni crear cuentas de cobro (requieren adjuntar archivos), ni borrar nada.
 - El Dr. Leo le enseña cosas en Ajustes → "🧠 Leo IA" (memoria general y por módulo, límites e interruptores).
 `;

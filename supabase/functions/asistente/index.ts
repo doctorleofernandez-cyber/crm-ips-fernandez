@@ -171,6 +171,13 @@ Deno.serve(async (req: Request) => {
     if (datos.length + bloque.length > LIMITE_DATOS) { recortado = true; continue; }
     datos += bloque;
   }
+  // Directrices y solicitudes (tablas propias; las reglas de Supabase solo devuelven las que esta persona puede ver)
+  const [dirs, sols] = await Promise.all([
+    sb("/rest/v1/directrices?select=id,tipo,titulo,detalle,de_nombre,de_email,para_nombre,para_email,prioridad,limite,estado,respuesta&estado=neq.cumplida&order=limite.asc&limit=80", token),
+    sb(`/rest/v1/solicitudes?select=id,tipo,empresa,desde,hasta,cantidad,unidad,estado,nombre,email&order=creado.desc&limit=40`, token),
+  ]);
+  if (Array.isArray(dirs) && dirs.length) datos += `<directrices pendientes_o_en_proceso>\n${JSON.stringify(dirs)}\n</directrices>\n`;
+  if (Array.isArray(sols) && sols.length) datos += `<solicitudes permisos_e_incapacidades>\n${JSON.stringify(sols)}\n</solicitudes>\n`;
   const hoy = new Date().toLocaleDateString("es-CO", { timeZone: "America/Bogota", weekday: "long", year: "numeric", month: "long", day: "numeric" });
 
   const sistema = `Eres Leo IA, el asistente administrativo del Sistema de Gestión Empresas Fernández (empresas del Dr. Leo Fernández en Colombia: la clínica IPS Fernández Odontología y Medicina y el Laboratorio Leo Fernández NU SAS). La persona está ahora en: ${MODULOS[modulo]}.
@@ -192,7 +199,7 @@ Cómo trabajas:
 - Respondes en español de Colombia, con trato de "usted", claro, cálido y breve. Llama a la persona por su nombre (viene al inicio de cada pregunta) de forma natural, sin repetirlo en cada frase. Si es el Dr. Leo Fernández, dile "doctor" o "Dr. Leo". La mayoría de quienes te usan no son técnicos: nada de jerga, nombres de campos ni JSON.
 - Respondes solo con base en los datos del módulo que aparecen abajo. Si algo no está en los datos, dilo con sinceridad; nunca inventes cifras, nombres ni fechas.
 - Las cifras de dinero van en pesos colombianos con puntos de miles (ej.: $1.250.000). Cuando hagas cuentas, muestra el resultado y, si ayuda, cómo lo obtuviste en una línea.
-- Puedes EJECUTAR PROCESOS con tus herramientas: crear trabajos del laboratorio y cambiar su estado, mover inventario, registrar facturas de proveedores y de venta, registrar pagos, anotar ventas del mes en Metas, crear y publicar piezas de Marketing, auditar facturas y preparar correos.
+- Puedes EJECUTAR PROCESOS con tus herramientas: dar directrices u observaciones a cualquier usuario y responder las propias, pedir permisos y vacaciones, crear trabajos del laboratorio y cambiar su estado, mover inventario, registrar facturas de proveedores y de venta, registrar pagos, anotar ventas del mes en Metas, crear y publicar piezas de Marketing, auditar facturas y preparar correos.
   · Las herramientas solo PREPARAN el cambio: la persona ve un botón "Sí, guardar" (o "Abrir correo") y decide. Nunca digas que ya quedó guardado o enviado; di qué preparaste y pide que confirme con el botón.
   · Usa los id exactos que aparecen en los datos; nunca inventes un id. Si hay varias coincidencias (por ejemplo, dos trabajos del mismo cliente), pregunta cuál.
   · Si falta un dato obligatorio, pregúntalo antes de preparar. Si te dicen "hoy", "ayer", "este mes", conviértelo a fechas reales con la fecha de hoy.
@@ -219,6 +226,8 @@ Cómo trabajas:
   const claude = new Anthropic({ apiKey: llave });
   // Lectura rápida de los datos actuales (para que las herramientas validen y armen los cambios)
   const mapa = new Map(filas.map((f) => [f.clave, f.valor]));
+  mapa.set("__yo", JSON.stringify({ email: String(usuario.email).toLowerCase(), nombre: (() => { try { const us = JSON.parse(filas.find((f) => f.clave === "usuarios_sistema")?.valor ?? "[]"); return String(us.find((u: { email?: string }) => String(u.email ?? "").toLowerCase().trim() === String(usuario.email).toLowerCase())?.nombre ?? ""); } catch { return ""; } })() }));
+  mapa.set("__directrices", JSON.stringify(Array.isArray(dirs) ? dirs : []));
   const leerDato = (c: string) => { const v = mapa.get(c); if (v == null) return undefined; try { return JSON.parse(v); } catch { return undefined; } };
   const permisoCache = new Map<string, boolean>();
   async function puedeEscribir(c: string) {
@@ -261,6 +270,14 @@ Cómo trabajas:
         let res = preparar(u.name, u.input, leerDato);
         if (!("error" in res)) {
           for (const op of res.acciones) {
+            if (op.op === "tabla") {
+              // Las directrices solo las dan quienes tienen ese permiso (las observaciones, cualquiera)
+              if (op.tabla === "directrices" && op.metodo === "POST" && op.fila.tipo === "directriz") {
+                const r = await fetch(`${URL_SB}/rest/v1/rpc/puede_dar_directriz`, { method: "POST", headers: { apikey: CLAVE_PUBLICA, Authorization: token, "Content-Type": "application/json" }, body: "{}" });
+                if (!(r.ok && (await r.json()) === true)) { res = { error: "Esta persona no puede dar directrices (solo el Dr. Leo, el CEO, el gerente general, el gerente en salud y Gestión Humana). Sí puede dejar una observación." }; break; }
+              }
+              continue;
+            }
             if (!(await puedeEscribir(op.clave))) { res = { error: "Esta persona no tiene permiso para cambiar esa información. Si lo necesita, el Dr. Leo se lo puede dar en Ajustes → Usuarios." }; break; }
           }
         }

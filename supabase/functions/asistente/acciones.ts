@@ -13,7 +13,8 @@ export type Op =
   | { clave: string; op: "sumar"; id: string; campo: string; delta: number; minimo?: number }
   | { clave: string; op: "empujar"; id: string; campo: string; valor: unknown }
   | { clave: string; op: "ruta"; ruta: (string | number)[]; valor?: number; sumar?: number }
-  | { clave: string; op: "auditar"; llave: string; estado: string; comentario: string };
+  | { clave: string; op: "auditar"; llave: string; estado: string; comentario: string }
+  | { clave: "_tabla"; op: "tabla"; tabla: "directrices" | "solicitudes"; metodo: "POST" | "PATCH"; id?: string; fila: Record<string, unknown>; aviso?: "directriz" | "avisos" };
 
 export type Propuesta = { resumen: string; acciones: Op[]; correo?: { para: string; asunto: string; cuerpo: string } };
 type Res = Propuesta | { error: string };
@@ -203,6 +204,55 @@ export const HERRAMIENTAS: Anthropic.Beta.BetaTool[] = [
       required: ["empresa", "factura_id", "estado"],
     },
   },
+  {
+    name: "directriz_crear",
+    description: "Prepara una DIRECTRIZ (instrucción con fecha límite; solo la pueden dar el Dr. Leo, el CEO, el gerente general, el gerente en salud y Gestión Humana) o una OBSERVACIÓN (cualquier usuario a cualquier otro) para un usuario del sistema. Al confirmar, a la persona le llega un correo (con copia a quien se escoja) y una alerta en el sistema. Busca el correo del destinatario en usuarios_sistema; si hay varias personas con ese nombre, pregunta cuál.",
+    input_schema: {
+      type: "object",
+      properties: {
+        tipo: { type: "string", enum: ["directriz", "observacion"] },
+        para_email: { type: "string", description: "Correo del usuario que la recibe (de usuarios_sistema)." },
+        titulo: { type: "string", description: "Qué debe hacer, corto." },
+        detalle: { type: "string" },
+        area: { type: "string", description: "Módulo o área (opcional), por ejemplo Facturación." },
+        prioridad: { type: "string", enum: ["alta", "media", "baja"] },
+        limite: { type: "string", description: "Fecha y hora límite AAAA-MM-DDTHH:MM (hora de Colombia). Si solo dan el día, usa las 18:00. Si no la dicen, pregúntala." },
+        copia: { type: "array", items: { type: "string" }, description: "Correos de usuarios en copia (opcional)." },
+      },
+      required: ["tipo", "para_email", "titulo", "prioridad", "limite"],
+    },
+  },
+  {
+    name: "directriz_responder",
+    description: "Prepara la respuesta de quien RECIBIÓ una directriz u observación: marcarla en proceso o cumplida y contar qué hizo. Usa el id exacto de <directrices>.",
+    input_schema: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        estado: { type: "string", enum: ["proceso", "cumplida"] },
+        respuesta: { type: "string", description: "Qué hizo o cómo va." },
+      },
+      required: ["id", "estado", "respuesta"],
+    },
+  },
+  {
+    name: "solicitud_crear",
+    description: "Prepara una solicitud de permiso, vacaciones, calamidad doméstica, licencia de luto u otro para la persona que pregunta (va a Gestión Humana, que la aprueba). Las INCAPACIDADES no: necesitan adjuntar la foto o PDF; explica que se hacen en Permisos e incapacidades → Nueva solicitud.",
+    input_schema: {
+      type: "object",
+      properties: {
+        tipo: { type: "string", enum: ["permiso", "vacaciones", "calamidad", "luto", "otro"] },
+        empresa: EMP,
+        desde: FECHA,
+        hasta: FECHA,
+        unidad: { type: "string", enum: ["dias", "horas"] },
+        cantidad: { type: "number", description: "Número de días u horas." },
+        motivo: { type: "string" },
+        remunerado: { type: "string", enum: ["si", "no"], description: "Si no lo dicen, pregunta; por defecto si." },
+      },
+      required: ["tipo", "empresa", "desde", "hasta", "unidad", "cantidad", "motivo"],
+    },
+  },
 ];
 
 // ── Ayudas ──
@@ -364,6 +414,47 @@ export function preparar(nombre: string, e: any, d: Datos): Res {
       if (e.estado !== "aprobada" && !txt(e.comentario)) return { error: "Para observar o rechazar una factura hace falta un comentario: pregúntale el motivo." };
       if (f.fecha && mesCerrado(d, e.empresa, String(f.fecha))) return { error: "Ese mes ya está cerrado en Contabilidad." };
       return { resumen: `Marcar como "${e.estado}" la factura N.º ${f.numero} (${f.proveedor ?? f.cliente ?? ""})${txt(e.comentario) ? `: ${txt(e.comentario)}` : ""}.`, acciones: [{ clave: "con_auditoria", op: "auditar", llave: `${e.empresa}:${f.id}`, estado: e.estado, comentario: txt(e.comentario) }] };
+    }
+    case "directriz_crear": {
+      const yo = (d("__yo") ?? {}) as { email?: string; nombre?: string };
+      const us = lista(d, "usuarios_sistema");
+      const para = txt(e.para_email, 120).toLowerCase();
+      const pu = us.find((u) => String(u.email ?? "").toLowerCase().trim() === para);
+      if (!pu) return { error: "Ese correo no es de un usuario del sistema. Busca el correo correcto en usuarios_sistema o pregunta a quién va." };
+      if (para === String(yo.email ?? "").toLowerCase()) return { error: "No se puede dar una directriz u observación a uno mismo." };
+      const m = String(e.limite ?? "").match(/^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}):(\d{2}))?/);
+      if (!m) return { error: "Falta la fecha límite (AAAA-MM-DD y hora): pregúntala." };
+      const limite = new Date(`${m[1]}T${m[2] ?? "18"}:${m[3] ?? "00"}:00-05:00`);
+      if (isNaN(limite.getTime()) || limite.getTime() < Date.now()) return { error: "La fecha límite ya pasó: pide una fecha futura." };
+      const copia = (Array.isArray(e.copia) ? e.copia : []).map((x: unknown) => txt(x, 120).toLowerCase()).filter((x: string) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x) && x !== para).slice(0, 10);
+      const tipo = e.tipo === "directriz" ? "directriz" : "observacion";
+      const titulo = txt(e.titulo, 200); if (!titulo) return { error: "Falta el título." };
+      const prioridad = ["alta", "media", "baja"].includes(e.prioridad) ? e.prioridad : "media";
+      const fila = { de_email: yo.email, de_nombre: yo.nombre ?? "", para_email: para, para_nombre: String(pu.nombre ?? ""), titulo, detalle: txt(e.detalle, 3000), area: txt(e.area, 80), prioridad, limite: limite.toISOString(), copia, tipo };
+      const limTxt = limite.toLocaleString("es-CO", { timeZone: "America/Bogota", weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
+      return { resumen: `${tipo === "directriz" ? "Directriz" : "Observación"} para ${pu.nombre ?? para}: "${titulo}" · prioridad ${prioridad} · vence ${limTxt}${copia.length ? ` · con copia a ${copia.join(", ")}` : ""} — le llegará un correo y una alerta.`, acciones: [{ clave: "_tabla", op: "tabla", tabla: "directrices", metodo: "POST", fila, aviso: "directriz" }] };
+    }
+    case "directriz_responder": {
+      const yo = (d("__yo") ?? {}) as { email?: string };
+      const l = lista(d, "__directrices");
+      const x = l.find((r) => String(r.id) === String(e.id));
+      if (!x) return { error: "No encontré esa directriz." };
+      if (String(x.para_email ?? "").toLowerCase() !== String(yo.email ?? "").toLowerCase()) return { error: "Solo quien recibió la directriz puede responderla." };
+      const estado = e.estado === "cumplida" ? "cumplida" : "proceso";
+      const respuesta = txt(e.respuesta, 2000); if (!respuesta) return { error: "Falta contar qué hizo." };
+      return { resumen: `Marcar "${x.titulo}" como ${estado === "cumplida" ? "cumplida" : "en proceso"}: ${respuesta}`, acciones: [{ clave: "_tabla", op: "tabla", tabla: "directrices", metodo: "PATCH", id: String(x.id), fila: { estado, respuesta, visto: new Date().toISOString() } }] };
+    }
+    case "solicitud_crear": {
+      const yo = (d("__yo") ?? {}) as { nombre?: string };
+      const TIPOS: Record<string, string> = { permiso: "Permiso", vacaciones: "Vacaciones", calamidad: "Calamidad doméstica", luto: "Licencia de luto", otro: "Otro" };
+      if (!TIPOS[e.tipo]) return { error: "Las incapacidades se reportan en Permisos e incapacidades → Nueva solicitud, adjuntando la foto o el PDF." };
+      const desde = esFecha(e.desde) ? e.desde : hoy(), hasta = esFecha(e.hasta) ? e.hasta : desde;
+      if (hasta < desde) return { error: "La fecha final no puede ser antes de la inicial." };
+      const unidad = e.unidad === "horas" ? "horas" : "dias", cantidad = Math.max(0, Number(e.cantidad) || 0);
+      if (!cantidad) return { error: "Falta cuántos días u horas." };
+      const motivo = txt(e.motivo, 1000); if (!motivo) return { error: "Falta el motivo." };
+      const fila = { nombre: yo.nombre ?? "", empresa: e.empresa === "lab" ? "lab" : "ips", tipo: e.tipo, desde, hasta, unidad, cantidad, motivo, remunerado: e.remunerado === "no" ? "no" : "si" };
+      return { resumen: `Solicitud de ${TIPOS[e.tipo].toLowerCase()} (${fila.empresa === "lab" ? "Laboratorio" : "Clínica"}) del ${desde} al ${hasta}: ${cantidad} ${unidad === "horas" ? "hora(s)" : "día(s)"}, ${fila.remunerado === "si" ? "remunerado" : "no remunerado"} · ${motivo}. Se le avisa a Gestión Humana.`, acciones: [{ clave: "_tabla", op: "tabla", tabla: "solicitudes", metodo: "POST", fila, aviso: "avisos" }] };
     }
   }
   return { error: "Proceso desconocido." };

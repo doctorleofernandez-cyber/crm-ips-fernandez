@@ -317,22 +317,50 @@
   function confirmar(m) {
     var ops = [], correos = [];
     m.propuestas.forEach(function (p) { ops = ops.concat(p.acciones || []); if (p.correo) correos.push(p.correo); });
+    var total = ops.length;
     var listo = function (err) {
       if (err) { m.estadoProp = 'error'; mensajes.push({ rol: 'asistente', texto: '⚠️ No pude guardar: ' + err, error: true }); pintar(); return; }
       m.estadoProp = 'hecho';
       correos.forEach(abrirCorreo);
-      var t = (ops.length ? '✅ Listo, quedó guardado: ' : '📧 Le abrí el correo listo para enviar: ') + m.propuestas.map(function (p) { return p.resumen; }).join(' ');
+      var t = (total ? '✅ Listo, quedó guardado: ' : '📧 Le abrí el correo listo para enviar: ') + m.propuestas.map(function (p) { return p.resumen; }).join(' ');
       mensajes.push({ rol: 'asistente', texto: t });
-      pintar(); hablar(ops.length ? 'Listo, quedó guardado.' : 'Le abrí el correo. Solo toque enviar.');
+      pintar(); hablar(total ? 'Listo, quedó guardado.' : 'Le abrí el correo. Solo toque enviar.');
       // La pantalla del módulo se recarga para mostrar el cambio (y no guardar encima una copia vieja)
       var marco = document.getElementById('marco');
-      if (ops.length && marco) setTimeout(function () { try { marco.contentWindow.location.reload(); } catch (e) {} }, 400);
+      if (total && marco) setTimeout(function () { try { marco.contentWindow.location.reload(); } catch (e) {} }, 400);
     };
     if (!ops.length) { listo(); return; }
+    // Directrices y solicitudes van a sus propias tablas (las reglas de Supabase deciden si se puede)
+    var tablas = ops.filter(function (o) { return o.op === 'tabla'; });
+    ops = ops.filter(function (o) { return o.op !== 'tabla'; });
+    var enTablas = function (fin) {
+      var ses = (window.Nube && Nube.sesion && Nube.sesion()) || {};
+      if (!tablas.length) { fin(); return; }
+      if (!ses.access_token) { fin('Su sesión venció. Salga y vuelva a entrar.'); return; }
+      var URL_SB = 'https://wqgzgauhwlneozeoiflt.supabase.co', PUB = 'sb_publishable_wUuqTGnHEIaE4y1ukLFmKQ_Ic-3uIpu';
+      var h = { apikey: PUB, Authorization: 'Bearer ' + ses.access_token, 'Content-Type': 'application/json', Prefer: 'return=representation' };
+      var cadena = Promise.resolve();
+      tablas.forEach(function (t) {
+        cadena = cadena.then(function () {
+          var url = URL_SB + '/rest/v1/' + t.tabla + (t.metodo === 'PATCH' ? '?id=eq.' + encodeURIComponent(t.id) : '');
+          return fetch(url, { method: t.metodo, headers: h, body: JSON.stringify(t.fila) }).then(function (r) {
+            if (!r.ok) return r.text().then(function (x) { throw new Error(/row-level|permission|42501/i.test(x) ? 'no tiene permiso para eso' : 'la nube no lo aceptó'); });
+            return r.json();
+          }).then(function (filas) {
+            var id = filas && filas[0] && filas[0].id;
+            if (!t.aviso || !id) return;
+            return fetch(URL_SB + '/functions/v1/' + t.aviso, { method: 'POST', headers: h, body: JSON.stringify({ id: id }) }).catch(function () {});
+          });
+        });
+      });
+      cadena.then(function () { try { window.Directrices && Directrices.insignia && Directrices.insignia(); } catch (e) {} fin(); }, function (e) { fin(e.message || 'error'); });
+    };
     var hacer = function () {
       try { aplicarOps(ops); } catch (e) { listo(e.message || 'error'); return; }
-      if (window.Nube && Nube.subirYa) Nube.subirYa(function () { listo(); }); else listo();
+      var despues = function () { enTablas(function (err) { listo(err); }); };
+      if (ops.length && window.Nube && Nube.subirYa) Nube.subirYa(despues); else despues();
     };
+    if (!ops.length) { hacer(); return; }
     // Trae lo último de la nube antes de cambiar, para no pisar cambios de otra persona
     if (window.Nube && Nube.traer) Nube.traer(hacer); else hacer();
   }
