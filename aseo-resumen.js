@@ -15,6 +15,7 @@
     if (t.activa === false) return false;
     if (t.frecuencia === 'semana') return (t.dias || []).indexOf(diaSemana(f)) >= 0;
     if (t.frecuencia === 'mes') return Number(t.diaMes) === Number(f.slice(8, 10));
+    if (t.frecuencia === 'fecha') return t.fecha === f;
     return !(t.dias && t.dias.length) || t.dias.indexOf(diaSemana(f)) >= 0;
   }
   function turnos(t) { var h = (t.horas || []).filter(Boolean); return h.length ? h : ['']; }

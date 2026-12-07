@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
   <script>if (!(localStorage.getItem('crm_sesion') || sessionStorage.getItem('crm_sesion'))) (window.top || window).location.replace('index.html');</script>
   <script src="ambiente.js?v=15"></script>
-  <script src="aseo-resumen.js?v=1"></script>
+  <script src="aseo-resumen.js?v=2"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: #faf9f6; font-family: 'Inter', sans-serif; color: #2b2a26; min-height: 100vh; }
@@ -100,7 +100,7 @@
   // Solo el gerente general da las instrucciones y califica (el CEO solo ve el avance en su panel).
   // Mientras no haya gerente general nombrado, lo puede hacer el Dr. Leo para no dejar el aseo sin instrucciones.
   function hayGerente() { try { return (JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).some(x => x && x.rol === 'gerente' && x.activo !== false); } catch (e) { return false; } }
-  function puedeHorario() { const u = yo(); return u.rol === 'gerente' || (!!u.owner && !hayGerente()); }
+  function puedeHorario() { const u = yo(); return u.rol === 'gerente' || !(localStorage.getItem('usuarios_sistema') || '').length; }   // SOLO la gerente general; el CEO solo ve el avance
   const puedeCalificar = puedeHorario;
   function volver() { (window.top || window).location.href = 'inicio.html'; }
   function cerrar() { $('ov').classList.remove('open'); }
@@ -110,6 +110,7 @@
     if (t.activa === false) return false;
     if (t.frecuencia === 'semana') return (t.dias || []).includes(diaSemana(f));
     if (t.frecuencia === 'mes') return Number(t.diaMes) === Number(f.slice(8, 10));
+    if (t.frecuencia === 'fecha') return t.fecha === f;   // encargo de un solo día
     if (t.frecuencia === 'hora' || t.frecuencia === 'dia') return !(t.dias && t.dias.length) || t.dias.includes(diaSemana(f));
     return false;
   }
@@ -149,6 +150,7 @@
     if (t.frecuencia === 'hora') return 'Varias veces al día: ' + turnosDe(t).join(', ') + dias;
     if (t.frecuencia === 'dia') return 'Todos los días' + (t.horas && t.horas[0] ? ' a las ' + t.horas[0] : '') + dias;
     if (t.frecuencia === 'semana') return 'Cada semana: ' + (t.dias || []).map(d => DIAS[d]).join(', ') + (t.horas && t.horas[0] ? ' a las ' + t.horas[0] : '');
+    if (t.frecuencia === 'fecha') return 'Solo el ' + fLarga(t.fecha || hoy()) + (t.horas && t.horas[0] ? ' a las ' + t.horas[0] : '');
     if (t.frecuencia === 'mes') return 'Cada mes, el día ' + t.diaMes + (t.horas && t.horas[0] ? ' a las ' + t.horas[0] : '');
     return '';
   }
@@ -175,11 +177,11 @@
     const f = hoy(), P = programadas(f), hechas = P.filter(p => hecha(f, p.t.id, p.hora)).length;
     const pct = P.length ? Math.round(hechas / P.length * 100) : 0, ahora = ahoraHora();
     $('vista').innerHTML = avisoCierre() + `<div class="kpis"><div class="kpi"><div class="l">Tareas de hoy</div><div class="v">${P.length}</div></div><div class="kpi"><div class="l">Hechas</div><div class="v" style="color:#2f7a2a">${hechas}</div></div><div class="kpi"><div class="l">Cumplimiento</div><div class="v">${pct} %</div></div><div class="kpi"><div class="l">Mandados y extras hoy</div><div class="v">${registroDe(f).filter(r => r.tipo !== 'tarea').length}</div></div><div class="kpi"><div class="l">Calificación del mes (gerente)</div><div class="v" style="color:#d4a62a">${(() => { const Q = leer(KQ, []).filter(q => q.fecha.slice(0, 7) === f.slice(0, 7)); return Q.length ? (Q.reduce((a, q) => a + q.estrellas, 0) / Q.length).toFixed(1).replace('.', ',') + ' ★' : '—'; })()}</div></div></div>
-      <div class="card"><h3>✅ ${fLarga(f).replace(/^./, c => c.toUpperCase())}</h3><div class="ph">Toque el cuadrito cuando termine cada tarea; queda anotada con la hora. ${EMP}.</div>
+      <div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3 style="margin:0">✅ ${fLarga(f).replace(/^./, c => c.toUpperCase())}</h3>${puedeHorario() ? '<button class="btn" onclick="formTarea()">＋ Programar tarea</button>' : ''}</div><div class="ph">Toque el cuadrito cuando termine cada tarea; queda anotada con la hora. ${EMP}.</div>
       ${P.length ? P.map(p => { const h = hecha(f, p.t.id, p.hora), tarde = !h && p.hora && p.hora < ahora;
         return `<div class="fila ${h ? 'hecha' : ''}"><button class="chk ${h ? 'si' : ''}" onclick="marcar('${p.t.id}','${p.hora}')" aria-label="Marcar">${h ? '✔' : ''}</button><span class="hora">${p.hora || 'Hoy'}</span>
-          <div class="n"><b>${esc(p.t.zona)}</b><div>${esc(p.t.instruccion)}</div>${h ? `<div style="color:#2f7a2a">Hecha a las ${esc(h.hora)}${h.por ? ' · ' + esc(h.por) : ''}</div>` : tarde ? '<div style="color:#a5372b;font-weight:600">Pendiente: ya pasó la hora</div>' : ''}</div></div>`; }).join('')
-        : `<div class="vacio">No hay tareas programadas para hoy.${puedeHorario() ? ' Créelas en <b>🗓️ Horario e instrucciones</b>.' : ''}</div>`}</div>`;
+          <div class="n"><b>${esc(p.t.zona)}</b>${p.t.asignada ? ' <span style="font-size:12px;color:#8a6a2a">· para ' + esc(p.t.asignada) + '</span>' : ''}<div>${esc(p.t.instruccion)}</div>${h ? `<div style="color:#2f7a2a">Hecha a las ${esc(h.hora)}${h.por ? ' · ' + esc(h.por) : ''}</div>` : tarde ? '<div style="color:#a5372b;font-weight:600">Pendiente: ya pasó la hora</div>' : ''}</div></div>`; }).join('')
+        : `<div class="vacio">No hay tareas programadas para hoy.${puedeHorario() ? ' Toque <b>＋ Programar tarea</b>.' : ''}</div>`}</div>`;
   }
   function marcar(tareaId, turno) {
     const f = hoy(), R = leer(KR, []), ya = R.find(r => r.fecha === f && r.tipo === 'tarea' && r.tareaId === tareaId && (r.turno || '') === (turno || ''));
@@ -215,19 +217,22 @@
 
   function vHorario() {
     const T = leer(KT, []), edita = puedeHorario();
-    const orden = { hora: 0, dia: 1, semana: 2, mes: 3 };
-    $('vista').innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><h3>🗓️ Horario e instrucciones · ${ESP === 'lab' ? 'Laboratorio' : 'Clínica'}</h3><div class="ph" style="margin:0">Cada tarea dice la zona, qué hacer y cuándo: a ciertas horas, todos los días, ciertos días de la semana o un día del mes.</div></div>
+    const orden = { fecha: -1, hora: 0, dia: 1, semana: 2, mes: 3 };
+    $('vista').innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><h3>🗓️ Horario e instrucciones · ${ESP === 'lab' ? 'Laboratorio' : 'Clínica'}</h3><div class="ph" style="margin:0">Cada tarea dice la zona, qué hacer y cuándo: a ciertas horas, todos los días, ciertos días de la semana, un día del mes o solo un día (encargo puntual).</div></div>
       ${edita ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${!T.length ? '<button class="btn sec" onclick="ejemplo()">Cargar horario de ejemplo</button>' : ''}<button class="btn" onclick="formTarea()">＋ Nueva tarea</button></div>` : ''}</div>
-      ${!edita ? '<div class="aviso" style="margin-top:10px">Las instrucciones de aseo las da el gerente general; él revisa y califica lo hecho.</div>' : ''}
+      ${!edita ? '<div class="aviso" style="margin-top:10px">Las tareas de aseo las programa la gerente general; ella revisa y califica lo hecho. El CEO ve el avance en su panel.</div>' : ''}
       <div style="margin-top:8px">${T.length ? T.slice().sort((a, b) => (orden[a.frecuencia] - orden[b.frecuencia]) || ((a.horas || [''])[0] < (b.horas || [''])[0] ? -1 : 1)).map(t => `<div class="fila" style="${t.activa === false ? 'opacity:.5' : ''}"><div class="n"><b>${esc(t.zona)}</b>${t.activa === false ? ' <span class="etq otro">Pausada</span>' : ''}<div>${esc(t.instruccion)}</div><div style="color:#8a6a2a;font-weight:600">🕒 ${esc(frecTxt(t))}</div></div>${edita ? `<button class="btn sec peq" onclick="formTarea('${t.id}')">Editar</button>` : ''}</div>`).join('') : '<div class="vacio">Todavía no hay horario.</div>'}</div></div>`;
   }
+  // Personas de servicios generales de esta empresa (Ajustes → Usuarios, rol «Servicios generales»)
+  function personasSG() { try { return (JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).filter(u => u && u.rol === 'servicios_generales' && u.activo !== false && (!u.espacio || u.espacio === ESP || u.espacio === 'ambos')).map(u => u.nombre).filter(Boolean); } catch (e) { return []; } }
   function formTarea(id) {
     const t = id ? leer(KT, []).find(x => x.id === id) : { frecuencia: 'dia', horas: ['07:00'], dias: [1, 2, 3, 4, 5, 6] };
     $('modal').innerHTML = `<h3>${id ? 'Editar tarea' : 'Nueva tarea de aseo'}</h3>
       <label>Zona o lugar</label><input id="tZona" value="${esc(t.zona || '')}" placeholder="Ej.: Baños de pacientes">
       <label>Instrucción (qué hacer y cómo)</label><textarea id="tInst" placeholder="Ej.: Lavar sanitario y lavamanos con hipoclorito, reponer papel y jabón, trapear y vaciar papeleras.">${esc(t.instruccion || '')}</textarea>
-      <label>Frecuencia</label><select id="tFrec" onchange="pintarFrec()"><option value="hora">Varias veces al día (por horas)</option><option value="dia">Una vez al día</option><option value="semana">Ciertos días de la semana</option><option value="mes">Un día del mes</option></select>
+      <label>Frecuencia</label><select id="tFrec" onchange="pintarFrec()"><option value="hora">Varias veces al día (por horas)</option><option value="dia">Una vez al día</option><option value="semana">Ciertos días de la semana</option><option value="mes">Un día del mes</option><option value="fecha">Solo un día (encargo puntual)</option></select>
       <div id="frecCampos"></div>
+      <label>Para quién</label><select id="tAsig"><option value="">Servicios generales (quien esté de turno)</option>${personasSG().map(n => `<option${t.asignada === n ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>
       <label style="display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;color:#3a362e"><input type="checkbox" id="tActiva" style="width:auto" ${t.activa === false ? '' : 'checked'}> Tarea activa</label>
       <div style="display:flex;gap:8px;justify-content:space-between;margin-top:16px;flex-wrap:wrap">${id ? `<button class="btn sec" onclick="borrarTarea('${id}')">Eliminar</button>` : '<span></span>'}<div style="display:flex;gap:8px"><button class="btn sec" onclick="cerrar()">Cancelar</button><button class="btn" onclick="guardarTarea('${id || ''}')">Guardar</button></div></div>`;
     $('tFrec').value = t.frecuencia || 'dia'; window.__t = t; pintarFrec(); $('ov').classList.add('open');
@@ -239,6 +244,7 @@
       f === 'hora' ? `<label>Horas (separadas por coma)</label><input id="tHoras" value="${esc((t.horas || []).join(', ') || '07:00, 10:00, 13:00, 16:00')}" placeholder="07:00, 10:00, 13:00, 16:00"><label>Días</label>${casillas(true)}`
       : f === 'dia' ? `<label>Hora (opcional)</label><input type="time" id="tHora1" value="${esc((t.horas || [])[0] || '')}"><label>Días</label>${casillas(true)}`
       : f === 'semana' ? `<label>Días de la semana</label>${casillas(false)}<label>Hora (opcional)</label><input type="time" id="tHora1" value="${esc((t.horas || [])[0] || '')}">`
+      : f === 'fecha' ? `<label>Fecha</label><input type="date" id="tFecha" min="${hoy()}" value="${esc(t.fecha || hoy())}"><label>Hora (opcional)</label><input type="time" id="tHora1" value="${esc((t.horas || [])[0] || '')}">`
       : `<label>Día del mes</label><input type="number" min="1" max="31" id="tDiaMes" value="${esc(t.diaMes || 1)}"><label>Hora (opcional)</label><input type="time" id="tHora1" value="${esc((t.horas || [])[0] || '')}">`;
   }
   function guardarTarea(id) {
@@ -250,7 +256,9 @@
     else if ($('tHora1') && $('tHora1').value) horas = [$('tHora1').value];
     if (f === 'hora' && !horas.length) { toast('Escriba al menos una hora, por ejemplo 07:00'); return; }
     if (f === 'semana' && !dias.length) { toast('Escoja al menos un día'); return; }
-    const T = leer(KT, []), datos = { zona, instruccion: inst, frecuencia: f, horas, dias: f === 'mes' ? [] : dias, diaMes: f === 'mes' ? Number($('tDiaMes').value) || 1 : null, activa: $('tActiva').checked };
+    if (f === 'fecha' && !($('tFecha') && $('tFecha').value)) { toast('Escoja la fecha'); return; }
+    const T = leer(KT, []), datos = { zona, instruccion: inst, frecuencia: f, horas, dias: f === 'mes' ? [] : dias, diaMes: f === 'mes' ? Number($('tDiaMes').value) || 1 : null, fecha: f === 'fecha' ? $('tFecha').value : null, asignada: $('tAsig').value, activa: $('tActiva').checked };
+    if (f === 'fecha') datos.dias = [];
     if (id) Object.assign(T.find(x => x.id === id), datos); else T.push(Object.assign({ id: nid(), creado: new Date().toISOString(), por: yo().nombre || '' }, datos));
     guardar(KT, T); cerrar(); toast('✔ Horario guardado'); pintar();
   }

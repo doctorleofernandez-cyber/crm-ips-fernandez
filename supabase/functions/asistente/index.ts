@@ -196,11 +196,12 @@ Deno.serve(async (req: Request) => {
   //    Supabase solo devuelven lo que esa persona tiene permiso de ver.
   const filas: { clave: string; valor: string }[] = (await sb("/rest/v1/datos?select=clave,valor", token)) ?? [];
   // Nombre de quien pregunta (de Ajustes → Usuarios), para tratarlo por su nombre
-  let nombre = "";
+  let nombre = "", rolYo = "";
   try {
     const us = JSON.parse(filas.find((f) => f.clave === "usuarios_sistema")?.valor ?? "[]");
     const yo = Array.isArray(us) ? us.find((u: { email?: string }) => String(u.email ?? "").toLowerCase().trim() === String(usuario.email).toLowerCase()) : null;
     nombre = String(yo?.nombre ?? "").trim().split(/\s+/)[0] ?? "";
+    rolYo = String(yo?.rol ?? "");
   } catch { /* sin nombre */ }
   let datos = "", recortado = false;
   for (const f of filas.filter((f) => esDelSistema(f.clave)).sort((a, b) => a.clave.localeCompare(b.clave))) {
@@ -286,7 +287,7 @@ Cómo trabajas:
   ];
   // Aseo: solo el gerente general da instrucciones y califica; mientras no haya gerente nombrado, el Dr. Leo (dueño)
   const hayGerente = (() => { try { const us = JSON.parse(filas.find((f) => f.clave === "usuarios_sistema")?.valor ?? "[]"); return Array.isArray(us) && us.some((x: { rol?: string; activo?: boolean }) => x?.rol === "gerente" && x.activo !== false); } catch { return false; } })();
-  const mandaEnAseo = gerente || (String(usuario.email).toLowerCase() === "doctorleofernandez@gmail.com" && !hayGerente);
+  const mandaEnAseo = rolYo === "gerente" || (false &&String(usuario.email).toLowerCase() === "doctorleofernandez@gmail.com" && !hayGerente);
   const propuestas: Propuesta[] = [];
   let navegar: { url: string; nombre: string } | null = null, informe: { titulo: string; contenido: string } | null = null;
   try {
