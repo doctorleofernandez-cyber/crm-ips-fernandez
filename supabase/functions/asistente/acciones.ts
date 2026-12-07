@@ -149,7 +149,7 @@ export const HERRAMIENTAS: Anthropic.Beta.BetaTool[] = [
   },
   {
     name: "marketing_crear_pieza",
-    description: "Prepara una pieza nueva en la parrilla de contenido. Canales clínica: instagram2, instagram, youtube, google_ads, tiktok, blogs, noticias. Canales laboratorio: instagram, whatsapp, visitas, eventos, correo.",
+    description: "Prepara una pieza nueva en la parrilla de contenido. Canales clínica: instagram2, instagram, youtube, google_ads, tiktok, blogs, noticias. Canales laboratorio: instagram, whatsapp, visitas, eventos, correo, youtube, tiktok. En Instagram, TikTok y YouTube indica el formato: Instagram = reel, historia, carrusel; TikTok = post_tt, historia_tt; YouTube = video_yt, short_yt.",
     input_schema: {
       type: "object",
       properties: {
@@ -159,6 +159,7 @@ export const HERRAMIENTAS: Anthropic.Beta.BetaTool[] = [
         tipo: { type: "string", enum: ["video", "anuncio", "post", "blog", "noticia", "visita", "evento", "correo"] },
         fecha: FECHA,
         estado: { type: "string", enum: ["planeado", "proceso", "publicado"] },
+        formato: { type: "string", enum: ["reel", "historia", "carrusel", "post_tt", "historia_tt", "video_yt", "short_yt"], description: "Solo para Instagram, TikTok o YouTube." },
       },
       required: ["empresa", "titulo", "canal", "tipo"],
     },
@@ -275,7 +276,7 @@ const PROCS_BASE: Record<string, string> = {
 };
 const CANALES: Record<string, string[]> = {
   ips: ["instagram2", "instagram", "youtube", "google_ads", "tiktok", "blogs", "noticias"],
-  lab: ["instagram", "whatsapp", "visitas", "eventos", "correo"],
+  lab: ["instagram", "whatsapp", "visitas", "eventos", "correo", "youtube", "tiktok"],
 };
 function totalVenta(f: Record<string, unknown>) {
   const items = Array.isArray(f.items) ? (f.items as { cant?: number; precio?: number }[]) : [];
@@ -391,7 +392,10 @@ export function preparar(nombre: string, e: any, d: Datos): Res {
       const clave = e.empresa === "lab" ? "lab_mkt_contenido" : "mkt_contenido";
       if (!CANALES[e.empresa]?.includes(e.canal)) return { error: `Canal no válido para ${NOMBRE_EMP[e.empresa]}. Opciones: ${CANALES[e.empresa]?.join(", ")}` };
       const fecha = esFecha(e.fecha) ? e.fecha : hoy();
-      const obj = { id: "c" + Date.now(), titulo: txt(e.titulo, 200), canal: e.canal, tipo: e.tipo, fecha, responsableId: "", estado: e.estado ?? "planeado", enlace: "" };
+      const red = /^instagram/.test(e.canal) ? "instagram" : (e.canal === "tiktok" || e.canal === "youtube" ? e.canal : "");
+      const FMT: Record<string, string[]> = { instagram: ["reel", "historia", "carrusel"], tiktok: ["post_tt", "historia_tt"], youtube: ["video_yt", "short_yt"] };
+      if (red && !FMT[red].includes(e.formato)) return { error: `Falta el formato para ${red}: ${FMT[red].join(", ")}. Pregúntalo.` };
+      const obj = { id: "c" + Date.now(), titulo: txt(e.titulo, 200), canal: e.canal, tipo: e.tipo, fecha, responsableId: "", estado: e.estado ?? "planeado", enlace: "", formato: red ? e.formato : "" };
       return { resumen: `Crear pieza de marketing de ${NOMBRE_EMP[e.empresa]}: "${obj.titulo}" (${obj.tipo} en ${obj.canal}) para el ${fecha}, estado ${obj.estado}.`, acciones: [{ clave, op: "agregar", obj }] };
     }
     case "marketing_cambiar_estado": {
