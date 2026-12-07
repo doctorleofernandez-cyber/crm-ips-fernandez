@@ -870,3 +870,24 @@ if ('serviceWorker' in navigator) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(pintar, 400); }); else setTimeout(pintar, 400);
   window.addEventListener('storage', function (e) { if (e.key === 'ger_observaciones') pintar(); });
 })();
+
+/* ════════ AJUSTES SIEMPRE DE ÚLTIMO EN EL MENÚ ════════
+   En todos los módulos el enlace "Ajustes" va al final de la lista del menú lateral
+   (después de Permisos, Directrices, Profesionales, Reglamento, Estándares…). */
+(function () {
+  function alFinal() {
+    var nav = document.querySelector('.sidebar .nav'); if (!nav) return;
+    var aj = nav.querySelector('a.nav-item[href^="ajustes"]'); if (!aj) return;
+    var ult = nav.lastElementChild;
+    if (ult === aj) return;
+    // Quita el separador que queda sobrando donde estaba Ajustes
+    var antes = aj.previousElementSibling, despues = aj.nextElementSibling;
+    if (antes && antes.classList.contains('nav-divider') && (!despues || despues.classList.contains('nav-divider'))) antes.remove();
+    var sep = nav.querySelector('[data-aj-sep]');
+    if (!sep) { sep = document.createElement('div'); sep.className = 'nav-divider'; sep.setAttribute('data-aj-sep', '1'); }
+    nav.appendChild(sep); nav.appendChild(aj);
+  }
+  function revisar() { try { alFinal(); } catch (e) {} }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', revisar); else revisar();
+  [300, 900, 2000, 4000].forEach(function (t) { setTimeout(revisar, t); });
+})();
