@@ -1737,7 +1737,7 @@
       odontologo:'🦷', disenador:'💻', tecnico:'🔧', ceramista:'🏺' };
     function renderRolesGrid() {
       const g = document.getElementById('rolesGrid'); if (!g) return;
-      g.innerHTML = ROLES_POR_ESP[ESP].map(([rol, txt]) => {
+      g.innerHTML = rolesDelEspacio().map(([rol, txt]) => {
         const info = ROLES_INFO[rol] || { label: rol, color: '168,137,63' }, c = info.color || '168,137,63';
         const desc = (txt.split(' — ')[1] || '').replace(/\s*\(.*?\)\s*/g, ' ').trim();
         return `<div class="role-card" onclick="abrirRolPermisos('${rol}')" style="background:rgba(${c},0.06);border:1px solid rgba(${c},0.18);border-radius:8px;padding:14px;text-align:center;cursor:pointer">
@@ -1746,11 +1746,14 @@
           ${desc ? `<div style="font-size:10px;color:#8a867c;margin-top:4px">${desc.charAt(0).toUpperCase() + desc.slice(1)}</div>` : ''}</div>`;
       }).join('');
     }
-    renderRolesGrid();
     const ROL_INICIAL = { ips: 'recepcionista', lab: 'tecnico', gh: 'auxiliar_gh', mkt: 'auxiliar_mkt', fac: 'auxiliar_fac', con: 'auxiliar_con' };
+    // CEO y Gerente general cubren todas las empresas y áreas: se pueden asignar desde los Ajustes de cualquier espacio
+    const ROLES_GENERALES = ROLES_POR_ESP.ips.filter(r => r[0] === 'ceo' || r[0] === 'gerente');
+    const rolesDelEspacio = () => ESP === 'ips' ? ROLES_POR_ESP.ips : ROLES_GENERALES.concat(ROLES_POR_ESP[ESP]);
+    renderRolesGrid();
     const espacioDeRolA = (rol) => ['lab', 'gh', 'mkt', 'fac', 'con'].find(e => ROLES_POR_ESP[e].some(r => r[0] === rol)) || 'ips';
     // Opciones del selector de rol: solo las del espacio
-    document.getElementById('uRol').innerHTML = ROLES_POR_ESP[ESP].filter(r => r[0] !== 'ceo' || !window.esAdminPrincipal || window.esAdminPrincipal()).map(r => `<option value="${r[0]}">${r[1]}</option>`).join('');
+    document.getElementById('uRol').innerHTML = rolesDelEspacio().filter(r => r[0] !== 'ceo' || !window.esAdminPrincipal || window.esAdminPrincipal()).map(r => `<option value="${r[0]}">${r[1]}</option>`).join('');
     /* Nivel por módulo: 'editar' (puede modificar), 'ver' (solo lectura) o '' (sin acceso).
        Debe coincidir con NIVELES_ROL de sidebar.js. */
     const NIVELES_POR_ROL = {
