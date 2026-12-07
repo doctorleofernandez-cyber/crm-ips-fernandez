@@ -140,21 +140,25 @@
     var tabs = document.createElement('div'); tabs.id = 'mkTabs';
     tabs.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 18px';
     var est = 'border:1px solid rgba(180,154,98,0.35);background:#fff;color:#6b5a2e;border-radius:22px;padding:9px 16px;font:600 13px Inter,sans-serif;cursor:pointer';
-    tabs.innerHTML = '<button data-mk="contenido" style="' + est + '">📋 Contenido y publicaciones</button><button data-mk="inversion" style="' + est + '">💸 Inversión por canal · ' + (ESPI === 'lab' ? 'Laboratorio' : 'Clínica') + '</button>';
+    tabs.innerHTML = '<button data-mk="contenido" style="' + est + '">📋 Contenido y publicaciones</button><button data-mk="inversion" style="' + est + '">💸 Inversión por canal · ' + (ESPI === 'lab' ? 'Laboratorio' : 'Clínica') + '</button><button data-mk="campanas" style="' + est + '">📈 Campañas y métricas</button>';
     top.parentNode.insertBefore(tabs, top.nextSibling);
     var inv = document.createElement('div'); inv.id = 'mkInv'; inv.style.display = 'none'; main.appendChild(inv);
-    var resto = function () { return Array.prototype.filter.call(main.children, function (el) { return el !== top && el !== tabs && el !== inv && el.tagName !== 'SCRIPT'; }); };
+    var camp = document.createElement('div'); camp.id = 'mkCamp'; camp.style.display = 'none'; main.appendChild(camp);   // campañas y métricas del trafficker (campanas-mkt.js)
+    var resto = function () { return Array.prototype.filter.call(main.children, function (el) { return el !== top && el !== tabs && el !== inv && el !== camp && el.tagName !== 'SCRIPT'; }); };
     var acciones = top.querySelector('.topbar-actions');
     window.InversionMkt.ver = function (v) {
       tabs.querySelectorAll('button').forEach(function (b) { var on = b.dataset.mk === v; b.style.background = on ? 'linear-gradient(135deg,#d9b96f,#b49a62)' : '#fff'; b.style.color = on ? '#fff' : '#6b5a2e'; b.style.borderColor = on ? 'transparent' : 'rgba(180,154,98,0.35)'; });
-      var esInv = v === 'inversion';
+      var esInv = v !== 'contenido';
       resto().forEach(function (el) { if (el.id === 'labProy') { if (esInv) { el.dataset.mkOculto = el.style.display; el.style.display = 'none'; } else if (el.dataset.mkOculto != null) { el.style.display = el.dataset.mkOculto; delete el.dataset.mkOculto; } return; } el.style.display = esInv ? 'none' : ''; });
       if (acciones) acciones.style.display = esInv ? 'none' : '';
-      inv.style.display = esInv ? '' : 'none';
-      if (esInv) pintar();
+      inv.style.display = v === 'inversion' ? '' : 'none';
+      camp.style.display = v === 'campanas' ? '' : 'none';
+      if (v === 'inversion') pintar();
+      if (v === 'campanas' && window.CampanasMkt) CampanasMkt.pintar();
     };
     tabs.addEventListener('click', function (e) { var b = e.target.closest('button[data-mk]'); if (b) window.InversionMkt.ver(b.dataset.mk); });
-    window.InversionMkt.ver(location.hash === '#inversion' ? 'inversion' : 'contenido');
+    var rolYo = (function () { try { var uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario'); return ((JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).filter(function (x) { return x.id === uid; })[0] || {}).rol; } catch (e) { return ''; } })();
+    window.InversionMkt.ver(location.hash === '#inversion' ? 'inversion' : (location.hash === '#campanas' || rolYo === 'trafficker_mkt') ? 'campanas' : 'contenido');   // el trafficker entra directo a sus campañas
     // Enlace en el menú lateral (el menú se vuelve a armar al cargar: se revisa un par de veces)
     enlace(); setTimeout(enlace, 800); setTimeout(enlace, 2500);
   }

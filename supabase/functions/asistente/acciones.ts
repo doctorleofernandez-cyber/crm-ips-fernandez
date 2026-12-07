@@ -173,6 +173,16 @@ export const HERRAMIENTAS: Anthropic.Beta.BetaTool[] = [
     },
   },
   {
+    name: "marketing_metricas_campana",
+    description: "Marketing (trafficker): registra las métricas de una campaña por canal con sus observaciones y mejoras propuestas. Valores de dinero en pesos colombianos.",
+    input_schema: { type: "object", properties: {
+      empresa: EMP, campana: { type: "string" }, canal: { type: "string", enum: ["meta", "instagram", "facebook", "google", "tiktok", "youtube", "linkedin", "whatsapp", "correo", "otro"] },
+      mes: { type: "string", description: "AAAA-MM; si no lo dicen, el mes actual" }, objetivo: { type: "string" },
+      inversion: { type: "number" }, alcance: { type: "number" }, impresiones: { type: "number" }, clics: { type: "number" }, resultados: { type: "number" },
+      tipoResultado: { type: "string", enum: ["Conversaciones de WhatsApp", "Leads / formularios", "Citas agendadas", "Ventas", "Visitas a la web", "Seguidores", "Reproducciones"] },
+      observaciones: { type: "string" }, mejoras: { type: "string" } }, required: ["empresa", "campana", "canal"] },
+  },
+  {
     name: "marketing_crear_pieza",
     description: "Prepara una pieza nueva en la parrilla de contenido. Canales clínica: instagram2, instagram, youtube, google_ads, tiktok, blogs, noticias. Canales laboratorio: instagram, whatsapp, visitas, eventos, correo, youtube, tiktok. En Instagram, TikTok y YouTube indica el formato: Instagram = reel, historia, carrusel; TikTok = post_tt, historia_tt; YouTube = video_yt, short_yt.",
     input_schema: {
@@ -447,6 +457,14 @@ export function preparar(nombre: string, e: any, d: Datos): Res {
         resumen: `${e.modo === "sumar" ? `Sumar ${pesos(valor)} a` : "Poner"} las ventas de ${MES} de ${e.anio}${e.modo === "sumar" ? "" : ` en ${pesos(valor)}`}: ${pesos(antes)} → ${pesos(despues)}.`,
         acciones: [e.modo === "sumar" ? { clave, op: "ruta", ruta: ["tablero", "ventas", m - 1], sumar: valor } : { clave, op: "ruta", ruta: ["tablero", "ventas", m - 1], valor }],
       };
+    }
+    case "marketing_metricas_campana": {
+      const clave = e.empresa === "lab" ? "lab_mkt_campanas" : "mkt_campanas";
+      const mes = typeof e.mes === "string" && /^\d{4}-\d{2}$/.test(e.mes) && e.mes >= "2026-12" ? e.mes : hoy().slice(0, 7);
+      const n = (v: unknown) => Math.max(0, Math.round(Number(v) || 0));
+      const obj = { id: "cp" + Date.now().toString(36), mes, canal: e.canal, campana: txt(e.campana, 200), objetivo: txt(e.objetivo, 200), inversion: n(e.inversion), alcance: n(e.alcance), impresiones: n(e.impresiones), clics: n(e.clics), resultados: n(e.resultados),
+        tipoResultado: e.tipoResultado || "Conversaciones de WhatsApp", observaciones: txt(e.observaciones, 1500), mejoras: txt(e.mejoras, 1500), mejoraEstado: "propuesta", por: quienSoy(d), creado: new Date().toISOString() };
+      return { resumen: `Registrar métricas de la campaña "${obj.campana}" (${obj.canal}, ${mes}) de ${NOMBRE_EMP[e.empresa]}: inversión ${obj.inversion.toLocaleString("es-CO")} pesos, ${obj.resultados} ${obj.tipoResultado.toLowerCase()}.`, acciones: [{ clave, op: "agregar", obj }] };
     }
     case "marketing_crear_pieza": {
       const clave = e.empresa === "lab" ? "lab_mkt_contenido" : "mkt_contenido";
