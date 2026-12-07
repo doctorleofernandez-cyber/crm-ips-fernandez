@@ -1418,7 +1418,7 @@
           <option value="tecnico">Técnico dental — trabajos del laboratorio</option>
           <option value="ceramista">Ceramista dental — trabajos del laboratorio</option>
         </select>
-        <div style="font-size:11px;color:#8a867c;margin-top:6px">El rol define los permisos por defecto. Puedes personalizarlos abajo: <b>Solo ver</b> deja mirar sin modificar; <b>Puede editar</b> deja crear, cambiar y borrar.</div>
+        <div id="uRolAyuda" style="font-size:11px;color:#8a867c;margin-top:6px">El rol define los permisos por defecto. Puedes personalizarlos abajo: <b>Solo ver</b> deja mirar sin modificar; <b>Puede editar</b> deja crear, cambiar y borrar.</div>
       </div>
       <div class="form-group" id="uEspWrap" style="display:none">
         <label>Especialidad / profesión</label>
@@ -1431,8 +1431,9 @@
         <div style="font-size:11px;color:#8a867c;margin-top:6px">Para profesionales de la salud. La clínica es de <b>Odontología y Medicina</b>: escriba o escoja la especialidad.</div>
       </div>
       <div class="form-group">
-        <label>Permisos — qué puede ver y usar</label>
+        <label id="uPermisosLbl">Permisos — qué puede ver y usar</label>
         <div id="uPermisos" class="perm-list"></div>
+        <div id="uAccesoTotal" style="display:none;background:#fbf4e2;border:1px solid #e6d3a3;border-radius:10px;padding:12px 14px;font-size:13px;color:#6b5a2e;line-height:1.5">👑 <b>Acceso total</b> a las dos empresas (Clínica y Laboratorio) y a todos sus módulos. Este rol no lleva casillas de permisos: es quien controla las empresas.</div>
       </div>
       <div class="form-group" id="uCajaWrap">
         <label>💵 Caja menor — puede entregar dinero (gerente o administrador)</label>
@@ -1863,10 +1864,19 @@
     }
     const ROLES_SALUD = ['odontologo_ips', 'odontologo_esp', 'higienista', 'aux_odonto', 'medico_general', 'medico_esp', 'enfermero', 'aux_enfermeria', 'otro_salud'];
     function mostrarEsp() { const w = document.getElementById('uEspWrap'); if (w) w.style.display = ROLES_SALUD.indexOf(document.getElementById('uRol').value) !== -1 ? '' : 'none'; }
+    const ROLES_TOTALES = ['ceo', 'gerente'];   // controlan las empresas con todos sus módulos: sin casillas de permisos
+    function mostrarAccesoTotal() {
+      const total = ROLES_TOTALES.indexOf(document.getElementById('uRol').value) !== -1;
+      document.getElementById('uPermisos').style.display = total ? 'none' : '';
+      document.getElementById('uPermisosLbl').textContent = total ? 'Permisos' : 'Permisos — qué puede ver y usar';
+      document.getElementById('uAccesoTotal').style.display = total ? '' : 'none';
+      document.getElementById('uRolAyuda').style.display = total ? 'none' : '';
+    }
     function rolCambioUsuario() {
       // Al cambiar el rol, repuebla los niveles con los de ese rol
       mostrarEsp();
       renderPermisosToggles('uPermisos', nivelesDeRol(document.getElementById('uRol').value), false);
+      mostrarAccesoTotal();
     }
 
     /* ── INTEGRACIONES (aviso: requieren backend real) ── */
@@ -1888,7 +1898,8 @@
       const info = ROLES_INFO[rol] || { label: rol };
       document.getElementById('rmodalTitulo').innerHTML = 'Permisos: <span>' + info.label + '</span>';
       const esAdmin = ['admin', 'admin_lab', 'admin_gh', 'admin_mkt', 'admin_fac', 'admin_con'].includes(rol);   // el administrador de cada espacio tiene acceso total a su espacio
-      renderPermisosToggles('rPermisos', nivelesDeRol(rol), esAdmin);
+      if (ROLES_TOTALES.indexOf(rol) !== -1) document.getElementById('rPermisos').innerHTML = '<div style="background:#fbf4e2;border:1px solid #e6d3a3;border-radius:10px;padding:14px;font-size:13px;color:#6b5a2e;line-height:1.5">👑 <b>Acceso total</b> a las dos empresas (Clínica y Laboratorio) y a todos sus módulos, incluidos sus Ajustes. Este rol no lleva casillas de permisos: es quien controla las empresas.</div>';
+      else renderPermisosToggles('rPermisos', nivelesDeRol(rol), esAdmin);
       document.getElementById('rmodalOverlay').classList.add('open');
     }
     function cerrarRol(e) {
@@ -1897,7 +1908,7 @@
     }
     function guardarRol() {
       if (!soyDueno()) { showToast('🔒 Solo el Dr. Leo puede crear, cambiar o eliminar usuarios y permisos'); return; }
-      if (['admin', 'admin_lab', 'admin_gh', 'admin_mkt', 'admin_fac', 'admin_con'].includes(rolEditando)) { cerrarRol(); return; }
+      if (['admin', 'admin_lab', 'admin_gh', 'admin_mkt', 'admin_fac', 'admin_con', 'ceo', 'gerente'].includes(rolEditando)) { cerrarRol(); return; }
       const niveles = leerNiveles('rPermisos');
       // Guardar los niveles del rol
       const guardados = permisosRolesGuardados();
@@ -1963,6 +1974,7 @@
       document.getElementById('uEsp').value = (x && x.especialidad) || ''; mostrarEsp();
       const niveles = x ? nivelesDeUsuario(x) : nivelesDeRol(ROL_INICIAL[ESP]);
       renderPermisosToggles('uPermisos', niveles, !!(x && x.owner));   // el admin principal tiene acceso total fijo
+      mostrarAccesoTotal();
       const ec = (x && x.entregaCaja) || [], dueno = !!(window.esDuenoActual && window.esDuenoActual());
       document.getElementById('uCajaIps').checked = ec.includes('ips'); document.getElementById('uCajaLab').checked = ec.includes('lab');
       document.getElementById('uCajaIps').disabled = document.getElementById('uCajaLab').disabled = !dueno;
@@ -2630,7 +2642,7 @@
       setTimeout(() => t.classList.remove('show'), 2800);
     }
   </script>
-  <script src="sidebar.js?v=58"></script>
+  <script src="sidebar.js?v=59"></script>
   <script>cargarCorreos();</script>
   <script src="animo.js?v=17"></script>
 <script src="ojito.js?v=1"></script>

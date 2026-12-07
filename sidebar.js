@@ -85,7 +85,7 @@ var NIVELES_ROL = {
 };
 /* Gerente general: entra a todas las empresas y módulos para revisar, analizar, corregir e informar */
 NIVELES_ROL.gerente = {};
-TODOS_MODULOS.forEach(function (k) { NIVELES_ROL.gerente[k] = k.indexOf('ajustes_') === 0 ? 'ver' : 'editar'; });
+TODOS_MODULOS.forEach(function (k) { NIVELES_ROL.gerente[k] = 'editar'; });   // acceso total a todas las empresas y módulos (7 dic 2026)
 /* CEO de las Empresas Fernández: por encima del gerente general; todos los permisos y modificaciones (como el administrador principal) */
 NIVELES_ROL.ceo = {};
 TODOS_MODULOS.forEach(function (k) { NIVELES_ROL.ceo[k] = 'editar'; });
