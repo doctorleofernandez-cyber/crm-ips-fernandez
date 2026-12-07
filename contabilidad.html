@@ -669,7 +669,7 @@
         <div class="form-grid">
           <div class="form-group"><label for="iEmpresa">Empresa</label>
             <select id="iEmpresa"><option value="ips">IPS Fernández O&amp;M</option><option value="lab">Leo Fernández NU SAS</option></select></div>
-          <div class="form-group"><label for="iAnio">Año</label><input type="number" id="iAnio" min="2020" max="2100" required /></div>
+          <div class="form-group"><label for="iAnio">Año</label><input type="number" id="iAnio" min="2026" max="2100" required /></div>
           <div class="form-group full"><label for="iImpuesto">Impuesto u obligación</label>
             <input id="iImpuesto" list="listaImp" required placeholder="Ej: Retención en la fuente" />
             <datalist id="listaImp"><option value="Retención en la fuente"><option value="IVA"><option value="Renta y complementarios (persona jurídica)"><option value="Información exógena"><option value="ICA (industria y comercio)"><option value="Retención de ICA (ReteICA)"><option value="Impuesto al patrimonio"><option value="Régimen simple de tributación"></datalist></div>
@@ -701,7 +701,7 @@
       <div class="form-grid">
         <div class="form-group"><label for="tEmpresa">Empresa</label>
           <select id="tEmpresa"><option value="ips">IPS Fernández O&amp;M</option><option value="lab">Leo Fernández NU SAS</option></select></div>
-        <div class="form-group"><label for="tAnio">Año</label><input type="number" id="tAnio" min="2020" max="2100" /></div>
+        <div class="form-group"><label for="tAnio">Año</label><input type="number" id="tAnio" min="2026" max="2100" /></div>
         <div class="form-group"><label for="tIva">IVA</label>
           <select id="tIva"><option value="bimestral">Bimestral (6 al año)</option><option value="cuatrimestral">Cuatrimestral (3 al año)</option><option value="no">No declara IVA</option></select></div>
         <div class="form-group"><label for="tIca">ICA (según el municipio)</label>
@@ -795,7 +795,10 @@
     document.title = 'Contabilidad ' + (emp === 'ips' ? 'Clínica' : 'Laboratorio') + ' | Fernández';
   }
   let tab = ['alertas', 'cierre', 'retenciones', 'impuestos', 'estados'].includes(qs.get('tab')) ? qs.get('tab') : 'bandeja';
-  let anio = new Date().getFullYear(), mes = new Date().getMonth();   // mes = -1 → todo el año
+  const INICIO = { anio: 2026, mes: 11 };   // el sistema arranca en diciembre de 2026 (mes de prueba); mes 0-indexado
+  function hoyRef() { const d = new Date(), i = new Date(INICIO.anio, INICIO.mes, 1); return d < i ? i : d; }
+  const mesMinimo = (a) => a === INICIO.anio ? INICIO.mes : 0;   // en 2026 solo se ofrece diciembre
+  let anio = hoyRef().getFullYear(), mes = hoyRef().getMonth();   // mes = -1 → todo el año
   { const y = new Date().getFullYear(), ip = document.getElementById('iPeriodo'); if (ip) ip.placeholder = 'Ej: Bimestre 1 ' + y + ' · Año gravable ' + (y - 1); }
   let filtroAud = '', filtroAlerta = '';
 
@@ -926,17 +929,19 @@
 
   /* ── Selectores de período ── */
   function pintarSelectores() {
-    const anios = new Set([new Date().getFullYear(), anio]);
+    if (anio < INICIO.anio) anio = INICIO.anio;
+    if (mes >= 0 && mes < mesMinimo(anio)) mes = mesMinimo(anio);
+    const anios = new Set([hoyRef().getFullYear(), anio]);
     ['ips', 'lab'].forEach(e => facturasDe(e).forEach(f => { const y = parseInt(String(f.fecha).slice(0, 4), 10); if (y > 2000) anios.add(y); }));
     (leer(K_IMP, []) || []).forEach(o => { if (o.anio) anios.add(Number(o.anio)); });
-    // Mínimo 15 años hacia adelante y 5 hacia atrás (más cualquier año con datos)
-    { const y0 = new Date().getFullYear(); for (let y = y0 - 5; y <= y0 + 15; y++) anios.add(y); }
-    document.getElementById('yearSelect').innerHTML = [...anios].sort((a, b) => b - a).map(y => `<option value="${y}"${y === anio ? ' selected' : ''}>${y}</option>`).join('');
+    // Mínimo 15 años hacia adelante (más cualquier año con datos), nunca antes de 2026
+    { const y0 = hoyRef().getFullYear(); for (let y = y0 - 5; y <= y0 + 15; y++) anios.add(y); }
+    document.getElementById('yearSelect').innerHTML = [...anios].filter(y => y >= INICIO.anio).sort((a, b) => b - a).map(y => `<option value="${y}"${y === anio ? ' selected' : ''}>${y}</option>`).join('');
     const ms = document.getElementById('mesSelect');
-    ms.innerHTML = `<option value="-1"${mes < 0 ? ' selected' : ''}>Todo el año</option>` + MESES_LARGO.map((m, i) => `<option value="${i}"${i === mes ? ' selected' : ''}>${m}</option>`).join('');
+    ms.innerHTML = `<option value="-1"${mes < 0 ? ' selected' : ''}>Todo el año</option>` + MESES_LARGO.map((m, i) => i < mesMinimo(anio) ? '' : `<option value="${i}"${i === mes ? ' selected' : ''}>${m}</option>`).join('');
     ms.style.display = tab === 'impuestos' ? 'none' : '';
   }
-  function cambiarAnio(v) { anio = Number(v); render(); }
+  function cambiarAnio(v) { anio = Number(v); if (mes >= 0 && mes < mesMinimo(anio)) mes = mesMinimo(anio); if (calMes !== null && calMes < mesMinimo(anio)) calMes = mesMinimo(anio); render(); }
   function cambiarMes(v) { mes = Number(v); render(); }
   function cambiarEmpresa(e) { emp = e; filtroAlerta = ''; render(); }
   function verTab(t) {
@@ -1193,9 +1198,12 @@
 
   /* ── Calendario mensual ── */
   let calMes = null;
-  function moverMesCal(n) { calMes += n; if (calMes < 0) { calMes = 11; anio--; } if (calMes > 11) { calMes = 0; anio++; } render(); }
+  function moverMesCal(n) {
+    if (n < 0 && (anio < INICIO.anio || (anio === INICIO.anio && calMes <= INICIO.mes))) return;   // no hay meses antes de diciembre de 2026
+    calMes += n; if (calMes < 0) { calMes = 11; anio--; } if (calMes > 11) { calMes = 0; anio++; } render();
+  }
   function renderCalendario() {
-    if (calMes === null) calMes = anio === new Date().getFullYear() ? new Date().getMonth() : 0;
+    if (calMes === null) calMes = anio === hoyRef().getFullYear() ? hoyRef().getMonth() : mesMinimo(anio);
     document.getElementById('calTit').textContent = MESES_LARGO[calMes] + ' ' + anio;
     const pref = anio + '-' + String(calMes + 1).padStart(2, '0');
     const delMes = obligaciones().filter(o => o.empresa === emp && o.fecha && o.fecha.slice(0, 7) === pref);

@@ -456,15 +456,17 @@
 
   let contenido = [];
   let metasCanal = {};
-  /* El módulo arranca en 2027: los años anteriores no se muestran
+  /* El módulo arranca en diciembre de 2026: los años anteriores no se muestran
      (las publicaciones viejas, si las hay, quedan guardadas pero ocultas). */
-  const ANIO_INICIO = 2027;
-  const enInicio = new Date().getFullYear() < ANIO_INICIO;   // ¿todavía no llega 2027?
-  let anioActual = Math.max(new Date().getFullYear(), ANIO_INICIO);
-  let mesSel = enInicio ? 0 : new Date().getMonth();
-  let semSel = enInicio ? 0 : Math.floor((new Date().getDate() - 1) / 7);
-  /* Fecha de referencia: hoy, o el 1 de enero de 2027 si aún no llega. */
-  function hoyRef() { return enInicio ? new Date(ANIO_INICIO, 0, 1) : new Date(); }
+  const INICIO = { anio: 2026, mes: 11 };   // el sistema arranca en diciembre de 2026 (mes de prueba); mes 0-indexado
+  /* Fecha de referencia: hoy, o el 1 de diciembre de 2026 si aún no llega. */
+  function hoyRef() { const d = new Date(), i = new Date(INICIO.anio, INICIO.mes, 1); return d < i ? i : d; }
+  const mesMinimo = (a) => a === INICIO.anio ? INICIO.mes : 0;   // en 2026 solo se ofrece diciembre
+  let anioActual = hoyRef().getFullYear();
+  let mesSel = hoyRef().getMonth();
+  let semSel = Math.floor((hoyRef().getDate() - 1) / 7);
+  /* Año base de las proyecciones comerciales (venta mensual base de 2027); no cambia con el mes de prueba. */
+  const ANIO_BASE_PROY = 2027;
   let vista = 'mensual';
   let chartCanal = null;
 
@@ -554,16 +556,17 @@
 
   /* ── Selectores ── */
   function pintarYear() {
-    // Siempre se ofrecen 20 años desde 2027 (o desde el año en curso, si ya pasó)
-    const a = Math.max(new Date().getFullYear(), ANIO_INICIO);
+    // Siempre se ofrecen 20 años desde 2026 (o desde el año en curso, si ya pasó)
+    const a = hoyRef().getFullYear();
     const set = new Set(Array.from({ length: 20 }, (_, k) => a + k));
     contenido.forEach(p => { const y = new Date(p.fecha + 'T00:00:00').getFullYear(); if (y) set.add(y); });
-    const lista = Array.from(set).filter(x => x >= ANIO_INICIO).sort((x, y) => x - y);
+    const lista = Array.from(set).filter(x => x >= INICIO.anio).sort((x, y) => x - y);
     document.getElementById('yearSelect').innerHTML = lista.map(x => `<option value="${x}" ${x === anioActual ? 'selected' : ''}>${x}</option>`).join('');
   }
   function pintarMes() {
     const s = document.getElementById('mesSelect');
-    s.innerHTML = MESES_LARGO.map((m, i) => `<option value="${i}" ${i === mesSel ? 'selected' : ''}>${m}</option>`).join('');
+    if (mesSel < mesMinimo(anioActual)) mesSel = mesMinimo(anioActual);
+    s.innerHTML = MESES_LARGO.map((m, i) => i < mesMinimo(anioActual) ? '' : `<option value="${i}" ${i === mesSel ? 'selected' : ''}>${m}</option>`).join('');
     s.style.display = (vista === 'anual') ? 'none' : '';
   }
   function pintarSem() {
@@ -580,7 +583,7 @@
     s.value = val;
   }
   function cambiarVista(v) { vista = v; render(); }
-  function cambiarAnio(v) { anioActual = Number(v); render(); }
+  function cambiarAnio(v) { anioActual = Number(v); if (mesSel < mesMinimo(anioActual)) mesSel = mesMinimo(anioActual); render(); }
   function cambiarMes(v) { mesSel = Number(v); render(); }
   function cambiarSem(v) { semSel = Number(v); render(); }
 
@@ -925,7 +928,8 @@
     const fs = leerJSON('lab_facturas', []).filter(f => f.estado !== 'anulada'), meses = new Set(fs.map(f => (f.fecha || '').slice(0, 7)));
     return meses.size ? Math.round(fs.reduce((a, f) => a + totalFactura(f), 0) / meses.size) : 0;
   }
-  const metaMensualAnio = (c, y) => Math.round(c.base * Math.pow(1 + c.crec / 100, y - ANIO_INICIO));
+  // Diciembre de 2026 (mes de prueba) usa la meta mensual base de 2027
+  const metaMensualAnio = (c, y) => Math.round(c.base * Math.pow(1 + c.crec / 100, Math.max(y, ANIO_BASE_PROY) - ANIO_BASE_PROY));
   function renderProy() {
     if (ESP !== 'lab') return;
     const c = configProy(), y = anioActual, m = mesSel, metaMes = metaMensualAnio(c, y);
@@ -953,7 +957,7 @@
     }).join('');
     let filas = '';
     for (let k = 0; k < 20; k++) {
-      const yy = ANIO_INICIO + k, mm = metaMensualAnio(c, yy);
+      const yy = ANIO_BASE_PROY + k, mm = metaMensualAnio(c, yy);
       let fa = 0; for (let q = 0; q < 12; q++) fa += facturadoMes(yy, q);
       const cu = fa ? Math.round(fa / (mm * 12) * 100) + '%' : '—';
       filas += `<tr${yy === y ? ' style="background:rgba(180,154,98,0.07)"' : ''} onclick="cambiarAnio(${yy}); Animo.clic();" style="cursor:pointer"><td style="font-weight:600">${yy}</td><td class="num"><b>${money(mm * 12)}</b></td><td class="num">${money(mm)}</td><td class="num">${fa ? money(fa) : '—'}</td><td class="num">${cu}</td></tr>`;
@@ -1126,7 +1130,7 @@
         moneda: [1, 2] });
       const proy = [];
       for (let k = 0; k < 20; k++) {
-        const yy = ANIO_INICIO + k, mm = metaMensualAnio(c, yy);
+        const yy = ANIO_BASE_PROY + k, mm = metaMensualAnio(c, yy);
         let fa = 0; for (let q = 0; q < 12; q++) fa += facturadoMes(yy, q);
         proy.push([yy, mm * 12, mm, fa, fa ? Math.round(fa / (mm * 12) * 100) : null]);
       }

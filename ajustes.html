@@ -2279,8 +2279,8 @@
       if (Array.isArray(existen) && existen.length > 0 &&
           !confirm(`Ya tiene ${existen.length} publicación(es). ¿Agregar las 10 de prueba de todas formas?`)) return;
 
-      // Marketing arranca en 2027: si aún no llega, el ejemplo se ubica en enero de 2027
-      const hoy = new Date().getFullYear() < 2027 ? new Date(2027, 0, 1) : new Date(), y = hoy.getFullYear(), mo = hoy.getMonth();
+      // El sistema arranca en diciembre de 2026 (mes de prueba): si aún no llega, el ejemplo se ubica en diciembre de 2026
+      const hoy = new Date() < new Date(2026, 11, 1) ? new Date(2026, 11, 1) : new Date(), y = hoy.getFullYear(), mo = hoy.getMonth();
       const iso = (dia) => new Date(y, mo, dia).toISOString().slice(0, 10);
       const r = () => Math.random().toString(36).slice(2, 6);
       const nuevas = [

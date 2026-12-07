@@ -973,20 +973,23 @@
 
     // ── PERÍODO (mensual o anual), el mismo para proveedores y ventas ──
     const MESES_LARGO = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-    const ANIO_INICIO = 2027;   // el sistema arranca en 2027: antes de esa fecha se muestra enero de 2027
-    function FacHoy() { return new Date().getFullYear() < ANIO_INICIO ? new Date(ANIO_INICIO, 0, 1) : new Date(); }
+    const INICIO = { anio: 2026, mes: 11 };   // el sistema arranca en diciembre de 2026 (mes de prueba); mes 0-indexado
+    function FacHoy() { const d = new Date(), i = new Date(INICIO.anio, INICIO.mes, 1); return d < i ? i : d; }
+    const mesMinimo = (a) => a === INICIO.anio ? INICIO.mes : 0;   // en 2026 solo se ofrece diciembre
     window.FacHoy = FacHoy;
     const hoyISO = () => { const d = FacHoy(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
     const per = { vista: 'mensual', anio: FacHoy().getFullYear(), mes: FacHoy().getMonth() };
     function periodoActual() { return { vista: per.vista, anio: per.anio, mes: per.mes, etiqueta: per.vista === 'anual' ? String(per.anio) : MESES_LARGO[per.mes] + ' ' + per.anio }; }
     function enPeriodo(fecha) { const d = new Date(String(fecha || '') + 'T00:00:00'); return d.getFullYear() === per.anio && (per.vista === 'anual' || d.getMonth() === per.mes); }
     function pintarPeriodo() {
-      const a0 = Math.max(new Date().getFullYear(), ANIO_INICIO);
-      const anios = [...new Set(Array.from({ length: 21 }, (_, k) => a0 - 5 + k).concat([per.anio]))].sort((a, b) => a - b);   // mínimo 15 años hacia adelante
+      const a0 = FacHoy().getFullYear();
+      if (per.anio < INICIO.anio) per.anio = INICIO.anio;
+      if (per.mes < mesMinimo(per.anio)) per.mes = mesMinimo(per.anio);
+      const anios = [...new Set(Array.from({ length: 21 }, (_, k) => a0 - 5 + k).concat([per.anio]))].filter(x => x >= INICIO.anio).sort((a, b) => a - b);   // desde 2026 y mínimo 15 años hacia adelante
       document.getElementById('vistaSel').value = per.vista;
       document.getElementById('anioSel').innerHTML = anios.map(x => `<option value="${x}"${x === per.anio ? ' selected' : ''}>${x}</option>`).join('');
       const m = document.getElementById('mesSel');
-      m.innerHTML = MESES_LARGO.map((x, i) => `<option value="${i}"${i === per.mes ? ' selected' : ''}>${x}</option>`).join('');
+      m.innerHTML = MESES_LARGO.map((x, i) => i < mesMinimo(per.anio) ? '' : `<option value="${i}"${i === per.mes ? ' selected' : ''}>${x}</option>`).join('');
       m.style.display = per.vista === 'anual' ? 'none' : '';
     }
     function cambiarPeriodo() {
@@ -1367,7 +1370,7 @@
         moneda: [7]
       };
 
-      const anio = parseInt(document.getElementById('repAnio').value) || new Date().getFullYear();
+      const anio = parseInt(document.getElementById('repAnio').value) || FacHoy().getFullYear();
       const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
       const delAnio = facturas.filter(f => parseInt((f.fecha || '').slice(0, 4)) === anio);
       const suma = (l, e) => l.filter(f => !e || f.estado === e).reduce((s, f) => s + (Number(f.valor) || 0), 0);
@@ -1407,9 +1410,9 @@
     function renderReportes() {
       if (typeof Chart === 'undefined') return;
       const sel = document.getElementById('repAnio');
-      const hoy = new Date().getFullYear();
-      const rango = Array.from({ length: 21 }, (_, k) => hoy - 5 + k);   // 5 años atrás y 15 adelante, más los años con facturas
-      const anios = [...new Set(facturas.map(f => parseInt((f.fecha || '').slice(0, 4))).filter(Boolean).concat(rango))].sort((a, b) => b - a);
+      const hoy = FacHoy().getFullYear();
+      const rango = Array.from({ length: 21 }, (_, k) => hoy - 5 + k);   // 15 años adelante, más los años con facturas (nunca antes de 2026)
+      const anios = [...new Set(facturas.map(f => parseInt((f.fecha || '').slice(0, 4))).filter(Boolean).concat(rango))].filter(a => a >= INICIO.anio).sort((a, b) => b - a);
       const elegido = parseInt(sel.value) || hoy;
       sel.innerHTML = anios.map(a => `<option value="${a}"${a === elegido ? ' selected' : ''}>Año ${a}</option>`).join('');
       const lista = facturas.filter(f => parseInt((f.fecha || '').slice(0, 4)) === elegido);

@@ -108,7 +108,9 @@ const VE_PROD = () => DIRIGE || U.rol === 'admin_con' || edita('con');
 
 let EMP = new URLSearchParams(location.search).get('esp') === 'lab' ? 'lab' : (U.espacio === 'lab' ? 'lab' : 'ips');
 const hoy = new Date();
+const MES_INICIO = '2026-12';   // el sistema arranca en diciembre de 2026 (mes de prueba): no se ofrecen meses anteriores
 let MES = hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0');
+if (MES < MES_INICIO) MES = MES_INICIO;
 let TAB = new URLSearchParams(location.search).get('t') || null;   // se decide al pintar (cuando ya cargaron los permisos)
 const EMPRESAS = { ips: { nombre: 'IPS Fernández Odontología y Medicina SAS', marca: 'IPS Fernández O&M', icono: '🏥' }, lab: { nombre: 'Leo Fernández NU SAS', marca: 'Laboratorio Fernández', icono: '🦷' } };
 function datosEmpresa(e) { const c = e === 'ips' ? L('config_clinica', {}) : L('lab_empresa', {}); return { nombre: (c && c.nombre) || EMPRESAS[e].nombre, nit: (c && c.nit) || (e === 'ips' ? '901936206' : ''), direccion: (c && c.direccion) || '' }; }
@@ -197,7 +199,7 @@ function pintarCabecera() {
   $('lnkReg').href = 'reglamento.html?esp=' + EMP;
   $('segEmp').innerHTML = ['ips', 'lab'].map(e => `<button class="${EMP === e ? 'on' : ''}" onclick="EMP='${e}';pintar()">${EMPRESAS[e].icono} ${EMPRESAS[e].marca}</button>`).join('');
   const ops = []; for (let i = -12; i <= 1; i++) { const d = new Date(hoy.getFullYear(), hoy.getMonth() + i, 1); ops.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')); }
-  $('selMes').innerHTML = ops.reverse().map(m => `<option value="${m}"${m === MES ? ' selected' : ''}>${mesTxt(m).replace(/^./, c => c.toUpperCase())}</option>`).join('');
+  $('selMes').innerHTML = ops.filter(m => m >= MES_INICIO).reverse().map(m => `<option value="${m}"${m === MES ? ' selected' : ''}>${mesTxt(m).replace(/^./, c => c.toUpperCase())}</option>`).join('');
   const T = [['mias', '🧾 Mis cuentas de cobro']];
   if (ADMIN_CC()) T.push(['recibidas', '📥 Cuentas recibidas']);
   if (VE_DIR()) T.push(['dir', '👩‍⚕️ Directorio']);

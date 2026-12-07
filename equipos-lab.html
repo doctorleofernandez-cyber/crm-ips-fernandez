@@ -355,8 +355,8 @@
   const OP_LBL = { operativo: '🟢 Operativo', mantenimiento: '🟡 En mantenimiento', fuera: '🔴 Fuera de servicio' };
 
   let equipos = [], historial = [];
-  const ANIO_INICIO = 2027;
-  function hoyRef() { return new Date().getFullYear() < ANIO_INICIO ? new Date(ANIO_INICIO, 0, 1) : new Date(); }
+  const INICIO = { anio: 2026, mes: 11 };   // el sistema arranca en diciembre de 2026 (mes de prueba); mes 0-indexado
+  function hoyRef() { const d = new Date(), i = new Date(INICIO.anio, INICIO.mes, 1); return d < i ? i : d; }
   const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const isoHoy = () => iso(hoyRef());
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }

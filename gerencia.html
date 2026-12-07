@@ -230,7 +230,8 @@ $('quienSoy').textContent = quien();
   const h = hoy(), y = Number(h.slice(0, 4)), m = Number(h.slice(5, 7)) - 1, ops = [];
   for (let i = 0; i < 18; i++) { const d = new Date(y, m - i, 1); ops.push([d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'), MESES[d.getMonth()] + ' ' + d.getFullYear()]); }
   for (let i = 1; i <= 2; i++) { const d = new Date(y, m + i, 1); ops.unshift([d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'), MESES[d.getMonth()] + ' ' + d.getFullYear()]); }
-  $('mes').innerHTML = ops.map(o => `<option value="${o[0]}"${o[0] === h.slice(0, 7) ? ' selected' : ''}>${o[1]}</option>`).join('');
+  const MES_INICIO = '2026-12';   // el sistema arranca en diciembre de 2026 (mes de prueba): no se ofrecen meses anteriores
+  $('mes').innerHTML = ops.filter(o => o[0] >= MES_INICIO).map(o => `<option value="${o[0]}"${o[0] === h.slice(0, 7) ? ' selected' : ''}>${o[1]}</option>`).join('');
 })();
 const mesSel = () => $('mes').value;
 const etiquetaMes = () => $('mes').selectedOptions[0].textContent;

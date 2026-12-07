@@ -364,8 +364,8 @@
   const TIPO_MOV = { entrada: '📥 Entrada', salida: '📤 Salida', ajuste: '🧮 Ajuste' };
 
   let materiales = [], movimientos = [];
-  const ANIO_INICIO = 2027;
-  function hoyRef() { return new Date().getFullYear() < ANIO_INICIO ? new Date(ANIO_INICIO, 0, 1) : new Date(); }
+  const INICIO = { anio: 2026, mes: 11 };   // el sistema arranca en diciembre de 2026 (mes de prueba); mes 0-indexado
+  function hoyRef() { const d = new Date(), i = new Date(INICIO.anio, INICIO.mes, 1); return d < i ? i : d; }
   const isoHoy = () => hoyRef().toISOString().slice(0, 10);
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
   const money = (v) => '$' + Math.round(Number(v) || 0).toLocaleString('es-CO');

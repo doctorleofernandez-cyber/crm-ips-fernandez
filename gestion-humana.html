@@ -360,7 +360,7 @@
         <div class="panel-head">
           <div class="ph-title">📝 Novedades — <span id="novMesTxt"></span></div>
           <div class="filtros">
-            <input type="month" class="sel libre" id="novMes" onchange="renderNovedades()" />
+            <input type="month" class="sel libre" id="novMes" min="2026-12" onchange="renderNovedades()" />
             <button class="btn-sec" onclick="enviarNovedades()">✉️ Enviar al contador</button>
             <button class="btn-primary" onclick="abrirModalNovedad()">＋ Nueva novedad</button>
           </div>
@@ -754,6 +754,7 @@
   };
   // Gestión humana trabaja con la fecha real de hoy (contratos, vacaciones, cumpleaños)
   function hoyRef() { return new Date(); }
+  const MES_INICIO = '2026-12';   // el sistema arranca en diciembre de 2026 (mes de prueba): primer mes de novedades
   const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const isoHoy = () => iso(hoyRef());
   const fecha = (f) => new Date(f + 'T00:00:00');
@@ -946,6 +947,7 @@
   function renderNovedades() {
     const inp = document.getElementById('novMes');
     if (!inp.value) inp.value = isoHoy().slice(0, 7);
+    if (inp.value < MES_INICIO) inp.value = MES_INICIO;   // no hay meses antes de diciembre de 2026
     const mes = inp.value, [y, m] = mes.split('-').map(Number);
     document.getElementById('novMesTxt').textContent = MESES_LARGO[m - 1] + ' ' + y;
     const l = deMios(novedades).filter(n => (n.fecha || '').startsWith(mes)).sort((a, b) => (a.fecha < b.fecha ? 1 : -1));

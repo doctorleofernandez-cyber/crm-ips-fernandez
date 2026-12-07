@@ -416,13 +416,14 @@
 
   let ordenes = [];
   let metasProc = {};
-  /* El módulo arranca en 2027 y ofrece 20 años. */
-  const ANIO_INICIO = 2027;
-  const enInicio = new Date().getFullYear() < ANIO_INICIO;
-  let anioActual = Math.max(new Date().getFullYear(), ANIO_INICIO);
-  let mesSel = enInicio ? 0 : new Date().getMonth();
-  let semSel = enInicio ? 0 : Math.floor((new Date().getDate() - 1) / 7);
-  function hoyRef() { return enInicio ? new Date(ANIO_INICIO, 0, 1) : new Date(); }
+  /* El módulo arranca en diciembre de 2026 y ofrece 20 años. */
+  const INICIO = { anio: 2026, mes: 11 };   // el sistema arranca en diciembre de 2026 (mes de prueba); mes 0-indexado
+  /* Fecha de referencia: hoy, o el 1 de diciembre de 2026 si aún no llega. */
+  function hoyRef() { const d = new Date(), i = new Date(INICIO.anio, INICIO.mes, 1); return d < i ? i : d; }
+  const mesMinimo = (a) => a === INICIO.anio ? INICIO.mes : 0;   // en 2026 solo se ofrece diciembre
+  let anioActual = hoyRef().getFullYear();
+  let mesSel = hoyRef().getMonth();
+  let semSel = Math.floor((hoyRef().getDate() - 1) / 7);
   let vista = 'mensual';
   let chartProc = null;
 
@@ -513,15 +514,16 @@
 
   /* ── Selectores ── */
   function pintarYear() {
-    const a = Math.max(new Date().getFullYear(), ANIO_INICIO);
+    const a = hoyRef().getFullYear();
     const set = new Set(Array.from({ length: 20 }, (_, k) => a + k));
     ordenes.forEach(o => { const y = new Date(o.fecha + 'T00:00:00').getFullYear(); if (y) set.add(y); });
-    const lista = Array.from(set).filter(x => x >= ANIO_INICIO).sort((x, y) => x - y);
+    const lista = Array.from(set).filter(x => x >= INICIO.anio).sort((x, y) => x - y);
     document.getElementById('yearSelect').innerHTML = lista.map(x => `<option value="${x}" ${x === anioActual ? 'selected' : ''}>${x}</option>`).join('');
   }
   function pintarMes() {
     const s = document.getElementById('mesSelect');
-    s.innerHTML = MESES_LARGO.map((m, i) => `<option value="${i}" ${i === mesSel ? 'selected' : ''}>${m}</option>`).join('');
+    if (mesSel < mesMinimo(anioActual)) mesSel = mesMinimo(anioActual);
+    s.innerHTML = MESES_LARGO.map((m, i) => i < mesMinimo(anioActual) ? '' : `<option value="${i}" ${i === mesSel ? 'selected' : ''}>${m}</option>`).join('');
     s.style.display = (vista === 'anual') ? 'none' : '';
   }
   function pintarSem() {
@@ -537,7 +539,7 @@
     s.value = val;
   }
   function cambiarVista(v) { vista = v; render(); }
-  function cambiarAnio(v) { anioActual = Number(v); render(); }
+  function cambiarAnio(v) { anioActual = Number(v); if (mesSel < mesMinimo(anioActual)) mesSel = mesMinimo(anioActual); render(); }
   function cambiarMes(v) { mesSel = Number(v); render(); }
   function cambiarSem(v) { semSel = Number(v); render(); }
 

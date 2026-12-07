@@ -28,7 +28,8 @@
   var quien = function () { try { var uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario'); var u = (JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).filter(function (x) { return x.id === uid; })[0]; return u ? u.nombre : ''; } catch (e) { return ''; } };
   var canal = function (id) { return CANALES_INV.filter(function (c) { return c[0] === id; })[0] || CANALES_INV[CANALES_INV.length - 1]; };
   function aviso(t) { if (typeof window.avisoFlotante === 'function') window.avisoFlotante(t); else if (typeof window.toast === 'function') window.toast(t); else alert(t); }
-  var MES = hoy().slice(0, 7);
+  var MES_INICIO = '2026-12';   // el sistema arranca en diciembre de 2026 (mes de prueba): no se ofrecen meses anteriores
+  var MES = hoy().slice(0, 7) < MES_INICIO ? MES_INICIO : hoy().slice(0, 7);
 
   /* Estado contable de una inversión (lo que decidió Contabilidad) */
   function estadoCon(x) {
@@ -47,6 +48,7 @@
     var porCanal = CANALES_INV.map(function (c) { var v = delMes.filter(function (x) { return x.canal === c[0]; }).reduce(function (s, x) { return s + (Number(x.valor) || 0); }, 0); return { c: c, v: v, p: Number(pres[c[0]]) || 0 }; }).filter(function (r) { return r.v || r.p; }).sort(function (a, b) { return b.v - a.v; });
     var max = Math.max(1, Math.max.apply(null, porCanal.map(function (r) { return Math.max(r.v, r.p); }).concat([1])));
     var ops = []; for (var i = -1; i < 18; i++) { var dt = new Date(Number(hoy().slice(0, 4)), Number(hoy().slice(5, 7)) - 1 - i, 1); ops.push(dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0')); }
+    ops = ops.filter(function (m) { return m >= MES_INICIO; }); if (ops.indexOf(MES) < 0) ops.unshift(MES);
     var mesTxt = function (m) { return MESES[Number(m.slice(5, 7)) - 1] + ' ' + m.slice(0, 4); };
     var h = '<div class="panel"><div class="panel-head" style="flex-wrap:wrap;gap:10px"><div class="ph-title">💸 Inversión en marketing por canal · ' + (ESPI === 'lab' ? 'Laboratorio Fernández' : 'IPS Fernández O&amp;M') + '</div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap"><select class="sel" onchange="InversionMkt.mes(this.value)">' + ops.map(function (m) { return '<option value="' + m + '"' + (m === MES ? ' selected' : '') + '>' + mesTxt(m) + '</option>'; }).join('') + '</select>' +
