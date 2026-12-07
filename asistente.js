@@ -252,11 +252,7 @@
         var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = function () { preguntar(t); }; s.appendChild(b);
       });
       caja.appendChild(s);
-      if (Reconocer) {
-        var g = document.createElement('button'); g.type = 'button'; g.className = 'hablar-grande';
-        g.innerHTML = '🎤<span>Hable</span>'; g.onclick = function () { escuchar(); };
-        caja.appendChild(g);
-      }
+      // (el micrófono pequeño junto a «Enviar» sirve para hablar; el botón grande «Hable» se quitó por sobrar)
     }
     mensajes.forEach(function (m) {
       burbuja('m ' + (m.rol === 'usuario' ? 'yo' : 'ia') + (m.error ? ' error' : ''), m.texto);
