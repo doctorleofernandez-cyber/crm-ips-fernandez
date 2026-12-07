@@ -127,8 +127,79 @@
     });
   }, 30000);
 
+  /* Temporizador para CUALQUIER directriz (también las del CEO al gerente, que guardan solo la fecha):
+     relojHtml(limite, estado) → <span> que se actualiza solo cada 30 s. Una fecha sin hora vence al final de ese día. */
+  function limiteMs(l) { l = String(l || ''); if (!l) return NaN; return new Date(/^\d{4}-\d{2}-\d{2}$/.test(l) ? l + 'T23:59:59-05:00' : l).getTime(); }
+  function relojHtml(limite, estado) {
+    css();
+    if (!limite) return '<span class="dz-reloj warn">⏱ Sin fecha límite</span>';
+    var r = reloj({ limite: new Date(limiteMs(limite)).toISOString(), estado: estado });
+    return '<span class="dz-reloj ' + r.c + '" data-dz-lim="' + String(limite).replace(/"/g, '') + '" data-dz-est="' + (estado || '') + '">' + r.t + '</span>';
+  }
+  setInterval(function () {
+    document.querySelectorAll('[data-dz-lim]').forEach(function (el) {
+      var r = reloj({ limite: new Date(limiteMs(el.getAttribute('data-dz-lim'))).toISOString(), estado: el.getAttribute('data-dz-est') });
+      el.textContent = r.t; el.className = 'dz-reloj ' + r.c;
+    });
+  }, 30000);
+
+  /* ── PANEL PRINCIPAL DEL CEO Y DEL GERENTE GENERAL: todas las directrices y observaciones del sistema,
+        enviadas y recibidas, con el área desde donde salieron, el temporizador y el tiempo de respuesta ── */
+  var AREA_ROL = { ceo: 'CEO', gerente: 'Gerente general', admin: 'Gerencia clínica', auditor_clin: 'Auditoría clínica', admin_gh: 'Gestión Humana', auxiliar_gh: 'Gestión Humana',
+    admin_con: 'Contabilidad', auxiliar_con: 'Contabilidad', admin_lab: 'Laboratorio', admin_fac: 'Facturación', auxiliar_fac: 'Facturación', admin_mkt: 'Marketing', auxiliar_mkt: 'Marketing', servicios_generales: 'Servicios generales' };
+  function areaDe(email) {
+    email = String(email || '').toLowerCase();
+    var u = usuarios().filter(function (x) { return String(x.email || '').toLowerCase() === email; })[0];
+    if (!u) return email === 'doctorleofernandez@gmail.com' ? 'Dr. Leo (dueño)' : '—';
+    if (u.owner) return 'Dr. Leo (dueño)';
+    var n = u.niveles || {};
+    return AREA_ROL[u.rol] || (n.gerclin === 'editar' ? 'Gerencia clínica' : n.talento === 'editar' ? 'Gestión Humana' : 'Equipo');
+  }
+  function dur(ms) { var a = Math.max(0, ms), d = Math.floor(a / 864e5), h = Math.floor(a % 864e5 / 36e5), m = Math.floor(a % 36e5 / 6e4); return d ? d + ' d ' + h + ' h' : h ? h + ' h ' + m + ' min' : m + ' min'; }
+  function respuestaDe(d) {
+    var ini = new Date(d.creado).getTime(), fin = d.respondido || d.cumplido;
+    if (fin) { var t = new Date(fin).getTime() - ini, aTiempo = !d.limite || new Date(fin).getTime() <= new Date(d.limite).getTime();
+      return { txt: (d.estado === 'cumplida' ? '✔ Cumplida en ' : '💬 Respondió en ') + dur(t), ok: aTiempo, ms: t }; }
+    return { txt: '⏳ Sin respuesta (lleva ' + dur(Date.now() - ini) + ')', ok: !d.limite || Date.now() <= new Date(d.limite).getTime(), ms: null };
+  }
+  var contRes = null, filtroRes = 'abiertas';
+  function pintarResumen(l) {
+    if (!contRes) return; css();
+    var ahora = Date.now(), venc = function (d) { return d.estado !== 'cumplida' && d.limite && new Date(d.limite).getTime() < ahora; };
+    var abiertas = l.filter(function (d) { return d.estado !== 'cumplida'; }), vencidas = l.filter(venc), cumplidas = l.filter(function (d) { return d.estado === 'cumplida'; });
+    var conResp = l.map(respuestaDe).filter(function (r) { return r.ms != null; });
+    var prom = conResp.length ? conResp.reduce(function (a, r) { return a + r.ms; }, 0) / conResp.length : null;
+    var aTiempo = cumplidas.length ? Math.round(cumplidas.filter(function (d) { return !d.limite || new Date(d.cumplido || d.respondido || 0).getTime() <= new Date(d.limite).getTime(); }).length / cumplidas.length * 100) : null;
+    var vis = filtroRes === 'vencidas' ? vencidas : filtroRes === 'cumplidas' ? cumplidas : filtroRes === 'todas' ? l : abiertas;
+    var kpi = function (t, v, c) { return '<div style="flex:1;min-width:120px;background:#fff;border:1px solid rgba(180,154,98,.22);border-radius:12px;padding:10px 12px"><div style="font-size:11.5px;color:#8a867c">' + t + '</div><div style="font:700 22px Georgia,serif;color:' + (c || '#6b5428') + '">' + v + '</div></div>'; };
+    var bot = function (k, t) { return '<button type="button" data-dzf="' + k + '" style="border:1px solid rgba(180,154,98,.35);background:' + (filtroRes === k ? 'linear-gradient(135deg,#d9b96f,#b49a62);color:#fff' : '#fff;color:#6b5a2e') + ';border-radius:18px;padding:6px 12px;font:600 12.5px Inter,sans-serif;cursor:pointer">' + t + '</button>'; };
+    contRes.innerHTML = '<div class="panel" style="border-color:#d9b96f"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3 style="margin:0">🎯 Directrices y observaciones de todo el sistema</h3><a href="directrices.html" style="font-size:12.5px;color:#8a6a2a;font-weight:600">Abrir directrices →</a></div>' +
+      '<div class="ph" style="margin:4px 0 10px">Todas las enviadas y recibidas en la clínica y el laboratorio: desde qué área salió, a quién, el tiempo que queda y cuánto tardaron en responder.</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">' + kpi('Abiertas', abiertas.length) + kpi('Vencidas', vencidas.length, vencidas.length ? '#a5372b' : '#2f7a2a') + kpi('Cumplidas', cumplidas.length, '#2f7a2a') +
+        kpi('Tiempo promedio de respuesta', prom == null ? '—' : dur(prom)) + kpi('Cumplidas a tiempo', aTiempo == null ? '—' : aTiempo + ' %', aTiempo != null && aTiempo < 70 ? '#a5372b' : '#2f7a2a') + '</div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">' + bot('abiertas', 'Abiertas (' + abiertas.length + ')') + bot('vencidas', 'Vencidas (' + vencidas.length + ')') + bot('cumplidas', 'Cumplidas (' + cumplidas.length + ')') + bot('todas', 'Todas (' + l.length + ')') + '</div>' +
+      (vis.length ? '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="text-align:left;color:#8a6a2a;background:#f6efdc"><th style="padding:7px">Directriz</th><th style="padding:7px">Desde (área)</th><th style="padding:7px">Para</th><th style="padding:7px">Enviada</th><th style="padding:7px">Temporizador</th><th style="padding:7px">Respuesta</th></tr></thead><tbody>' +
+        vis.slice(0, 60).map(function (d) {
+          var r = respuestaDe(d);
+          return '<tr style="border-top:1px solid rgba(180,154,98,.18)"><td style="padding:7px"><b>' + (d.tipo === 'observacion' ? '📌 ' : '🎯 ') + esc(d.titulo) + '</b>' + (d.respuesta ? '<div style="font-size:11.5px;color:#8a867c">💬 ' + esc(d.respuesta).slice(0, 140) + '</div>' : '') + '</td>' +
+            '<td style="padding:7px">' + esc(areaDe(d.de_email)) + '<div style="font-size:11.5px;color:#8a867c">' + esc(d.de_nombre || d.de_email) + '</div></td>' +
+            '<td style="padding:7px">' + esc(d.para_nombre || d.para_email) + '<div style="font-size:11.5px;color:#8a867c">' + esc(areaDe(d.para_email)) + '</div></td>' +
+            '<td style="padding:7px;white-space:nowrap">' + new Date(d.creado).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) + '</td>' +
+            '<td style="padding:7px">' + relojHtml(d.limite, d.estado) + '</td>' +
+            '<td style="padding:7px;color:' + (r.ok ? '#2f7a2a' : '#a5372b') + ';font-weight:600">' + r.txt + (r.ok ? '' : ' · fuera de tiempo') + '</td></tr>';
+        }).join('') + '</tbody></table></div>' : '<div style="color:#8a867c;font-size:13px;padding:14px;text-align:center">No hay directrices en esta lista.</div>') + '</div>';
+    contRes.querySelectorAll('[data-dzf]').forEach(function (b) { b.onclick = function () { filtroRes = b.getAttribute('data-dzf'); pintarResumen(l); }; });
+  }
+  function cargarResumen() {
+    if (!contRes) return;
+    api('GET', 'directrices?select=*&order=creado.desc&limit=300').then(function (l) { pintarResumen(l || []); },
+      function () { contRes.innerHTML = '<div class="panel"><div style="color:#a5372b;font-size:13px">No se pudieron traer las directrices. Revise su internet.</div></div>'; });
+  }
+
   window.Directrices = {
     _mias: [],
+    relojHtml: relojHtml,
+    montarResumen: function (cont) { if (!puedeDirigir()) { cont.innerHTML = ''; return; } contRes = cont; cargarResumen(); clearInterval(window.__dzRes); window.__dzRes = setInterval(cargarResumen, 120000); },
     puedeDirigir: puedeDirigir,
     puedeDar: puedeDar,
     montarTodas: function (cont, solo) { css(); contTodas = cont; soloYo = !!solo; cont.innerHTML = '<div style="color:#8a867c;font-size:13px">Cargando…</div>'; cargarTodas(); },

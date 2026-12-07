@@ -281,7 +281,7 @@ function pintarResumen() {
 function pintarDir() {
   const D = dirs().slice().sort((a, b) => (a.estado === 'cumplida') - (b.estado === 'cumplida') || (a.limite || '9') < (b.limite || '9') ? -1 : 1);
   $('v-dir').innerHTML = `<div class="panel"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h3>🧭 Directrices al gerente general</h3><div class="ph">Instrucciones y decisiones de la dirección. El gerente general las ve en su panel, responde qué hizo y las marca en proceso o cumplidas.</div></div><button class="btn" onclick="abrirDir()">＋ Nueva directriz</button></div>
-    ${D.length ? `<table><thead><tr><th>Directriz</th><th>Área</th><th>Prioridad</th><th>Fecha límite</th><th>Estado</th></tr></thead><tbody>${D.map(d => { const e = estadoDir(d); return `<tr class="clic" onclick="abrirDir('${d.id}')"><td><b>${esc(d.titulo)}</b>${d.respuesta ? `<div class="t-peq">💬 Gerente: ${esc(d.respuesta)}</div>` : ''}</td><td>${areaTxt(d.area)}</td><td class="p-${d.prioridad || 'media'}">${{ alta: 'Alta', media: 'Media', baja: 'Baja' }[d.prioridad || 'media']}</td><td>${fTxt(d.limite)}</td><td><span class="est ${e[0]}">${e[1]}</span></td></tr>`; }).join('')}</tbody></table>` : '<div class="vacio">Sin directrices todavía.</div>'}</div>`;
+    ${D.length ? `<table><thead><tr><th>Directriz</th><th>Área</th><th>Prioridad</th><th>Fecha límite</th><th>Estado</th></tr></thead><tbody>${D.map(d => { const e = estadoDir(d); return `<tr class="clic" onclick="abrirDir('${d.id}')"><td><b>${esc(d.titulo)}</b>${d.respuesta ? `<div class="t-peq">💬 Gerente: ${esc(d.respuesta)}</div>` : ''}</td><td>${areaTxt(d.area)}</td><td class="p-${d.prioridad || 'media'}">${{ alta: 'Alta', media: 'Media', baja: 'Baja' }[d.prioridad || 'media']}</td><td>${fTxt(d.limite)}<div style="margin-top:4px">${window.Directrices ? Directrices.relojHtml(d.limite, d.estado) : ''}</div></td><td><span class="est ${e[0]}">${e[1]}</span></td></tr>`; }).join('')}</tbody></table>` : '<div class="vacio">Sin directrices todavía.</div>'}</div>`;
 }
 function abrirDir(id) {
   const d = dirs().find(x => x.id === id) || {};
@@ -290,7 +290,7 @@ function abrirDir(id) {
     <div class="full"><label>Detalle</label><textarea id="dDet">${esc(d.detalle || '')}</textarea></div>
     <div><label>Área</label><select id="dArea">${AREAS.map(a => `<option value="${a[0]}"${(d.area || 'todas') === a[0] ? ' selected' : ''}>${a[1]}</option>`).join('')}</select></div>
     <div><label>Prioridad</label><select id="dPri">${[['alta', 'Alta'], ['media', 'Media'], ['baja', 'Baja']].map(p => `<option value="${p[0]}"${(d.prioridad || 'media') === p[0] ? ' selected' : ''}>${p[1]}</option>`).join('')}</select></div>
-    <div><label>Fecha límite</label><input type="date" id="dLim" value="${d.limite || ''}"></div>
+    <div><label>Fecha límite (temporizador)</label><input type="date" id="dLim" required value="${d.limite || new Date(Date.now() + 3 * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/Bogota' })}"></div>
     <div><label>Estado</label><select id="dEst">${[['pendiente', 'Pendiente'], ['proceso', 'En proceso'], ['cumplida', 'Cumplida']].map(p => `<option value="${p[0]}"${(d.estado || 'pendiente') === p[0] ? ' selected' : ''}>${p[1]}</option>`).join('')}</select></div>
     ${d.respuesta ? `<div class="full"><label>Respuesta del gerente</label><div class="resumen">${esc(d.respuesta)}${d.respondio ? '\n— ' + esc(d.respondio) + ', ' + fTxt(d.fechaResp) : ''}</div></div>` : ''}
     </div><div class="footer">${id ? `<button class="btn sec" style="color:#a5372b" onclick="borrarDir('${id}')">Eliminar</button>` : ''}<span style="flex:1"></span><button class="btn sec" onclick="$('ov').classList.remove('open')">Cancelar</button><button class="btn" onclick="guardarDir()">Guardar</button></div>`;
@@ -298,6 +298,7 @@ function abrirDir(id) {
 }
 function guardarDir() {
   const t = $('dTit').value.trim(); if (!t) { toast('Escriba la directriz'); return; }
+  if (!$('dLim').value) { toast('Toda directriz debe tener fecha límite (temporizador)'); return; }
   const l = dirs(), id = $('dId').value; let d = l.find(x => x.id === id);
   if (!d) { d = { id: nid(), fecha: new Date().toISOString(), por: (yo() || {}).nombre || 'CEO' }; l.push(d); }
   Object.assign(d, { titulo: t, detalle: $('dDet').value.trim(), area: $('dArea').value, prioridad: $('dPri').value, limite: $('dLim').value, estado: $('dEst').value });
@@ -455,8 +456,16 @@ window.addEventListener('storage', e => { if (e.key && /^(ceo_|ger_|usuarios_sis
 </script>
 <script src="habilitacion-gh.js?v=5"></script>
 <script src="tablero-empresas.js?v=1"></script>
-<script src="directrices.js?v=4"></script>
-<script src="sidebar.js?v=62"></script>
+<script src="directrices.js?v=5"></script>
+<script>
+  /* Panel principal del CEO: debajo, todas las directrices del sistema (enviadas y recibidas) con sus tiempos */
+  (function () {
+    const pp = pintarPanel;
+    pintarPanel = function () { pp.apply(this, arguments); const c = document.getElementById('v-panel'); if (!c || !window.Directrices) return; let d = document.getElementById('dzResumen'); if (!d) { d = document.createElement('div'); d.id = 'dzResumen'; } c.appendChild(d); Directrices.montarResumen(d); };
+    try { pintarPanel(); } catch (e) {}
+  })();
+</script>
+<script src="sidebar.js?v=63"></script>
 <script src="animo.js?v=17"></script>
 </body>
 </html>

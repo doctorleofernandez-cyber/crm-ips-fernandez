@@ -793,7 +793,7 @@ if ('serviceWorker' in navigator) {
     nav.appendChild(pf);
     var pedir = function () { if (window.Directrices && Directrices.insignia) Directrices.insignia(); };
     if (window.Directrices) pedir();
-    else { var sc = document.createElement('script'); sc.src = 'directrices.js?v=4'; sc.onload = pedir; document.head.appendChild(sc); }
+    else { var sc = document.createElement('script'); sc.src = 'directrices.js?v=5'; sc.onload = pedir; document.head.appendChild(sc); }
     // Reglamento interno: lo ve todo el equipo (solo lectura; lo publica Gestión Humana)
     var r = document.createElement('a');
     r.href = 'reglamento.html?esp=' + esp; r.className = 'nav-item'; r.setAttribute('data-reglamento', '1');
