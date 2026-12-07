@@ -876,7 +876,7 @@ if ('serviceWorker' in navigator) {
    (después de Permisos, Directrices, Profesionales, Reglamento, Estándares…). */
 (function () {
   function alFinal() {
-    var nav = document.querySelector('.sidebar .nav'); if (!nav) return;
+    var nav = document.querySelector('.sidebar .nav'); if (!nav || nav.hasAttribute('data-menu-completo')) return;   // el menú del CEO ya trae su orden
     var aj = nav.querySelector('a.nav-item[href^="ajustes"]'); if (!aj) return;
     var ult = nav.lastElementChild;
     if (ult === aj) return;

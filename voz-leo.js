@@ -26,7 +26,7 @@
     return String(t || '')
       .replace(/(?:\b(?:COP|US)\s?)?\$\s?(\d[\d.,]*)(\s*(?:mil millones|millones|millón|mil|M)\b)?(?:\s*(?:COP|pesos(?: colombianos)?)\b)?/gi, function (m, n, mag) { return dePesos(n, mag); })
       .replace(/\bCOP\s?(\d[\d.,]*)(\s*(?:mil millones|millones|millón|mil)\b)?/g, function (m, n, mag) { return dePesos(n, mag); })
-      .replace(/\bCOP\b/g, 'pesos').replace(/\bd[oó]lares\b/gi, 'pesos').replace(/\bUSD\b/g, 'pesos');
+      .replace(/\bCOP\b/g, 'pesos').replace(/\bd[oó]lar(?:es)?\b/gi, 'pesos').replace(/\bUSD\b/g, 'pesos');
   }
   function limpiar(t) { t = pesos(t); return String(t || '').replace(/[*#_`|>]/g, ' ').replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, '').replace(/\s+/g, ' ').trim(); }
 
