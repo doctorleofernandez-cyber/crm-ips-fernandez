@@ -21,6 +21,40 @@ const CORS = {
 };
 
 // Módulos donde vive Leo IA (Gestión Humana queda fuera: datos personales del equipo)
+// A dónde puede llevar Leo IA al CEO y al gerente general (página real de cada módulo)
+const DESTINOS: Record<string, [string, string]> = {
+  menu_principal: ["inicio.html", "Menú principal"], ceo: ["ceo.html", "Módulo CEO"], gerente_general: ["gerencia.html", "Panel del gerente general"],
+  gerencia_clinica: ["auditoria-clinica.html?m=ger", "Gerencia clínica"], auditoria_clinica: ["auditoria-clinica.html", "Auditoría clínica"],
+  metas_clinica: ["metas.html", "Metas de la clínica"], metas_laboratorio: ["metas.html?esp=lab", "Metas del laboratorio"],
+  recopilacion_clinica: ["taller-metas.html", "Recopilación de la clínica"], recopilacion_laboratorio: ["taller-metas.html?esp=lab", "Recopilación del laboratorio"],
+  laboratorio: ["laboratorio.html", "Laboratorio (trabajos)"], inventario_laboratorio: ["inventario-lab.html", "Inventario del laboratorio"], equipos_laboratorio: ["equipos-lab.html", "Equipos del laboratorio"],
+  facturacion_clinica: ["facturacion.html", "Facturación de la clínica"], facturacion_laboratorio: ["facturacion.html?esp=lab", "Facturación del laboratorio"],
+  contabilidad_clinica: ["contabilidad.html?emp=ips", "Contabilidad de la clínica"], contabilidad_laboratorio: ["contabilidad.html?emp=lab", "Contabilidad del laboratorio"],
+  marketing_clinica: ["marketing.html", "Marketing de la clínica"], marketing_laboratorio: ["marketing.html?esp=lab", "Marketing del laboratorio"],
+  inversion_marketing_clinica: ["marketing.html#inversion", "Inversión en marketing de la clínica"], inversion_marketing_laboratorio: ["marketing.html?esp=lab#inversion", "Inversión en marketing del laboratorio"],
+  gestion_humana_clinica: ["gestion-humana.html", "Gestión Humana de la clínica"], gestion_humana_laboratorio: ["gestion-humana.html?esp=lab", "Gestión Humana del laboratorio"],
+  permisos_incapacidades: ["solicitudes.html", "Permisos e incapacidades"], directrices: ["directrices.html", "Directrices y observaciones"],
+  profesionales: ["profesionales.html", "Profesionales y cuentas de cobro"], reglamento: ["reglamento.html", "Reglamento interno"], estandares_clinica: ["estandares.html", "Estándares de la clínica"],
+  ajustes_clinica: ["ajustes.html", "Ajustes de la clínica"], ajustes_laboratorio: ["ajustes.html?esp=lab", "Ajustes del laboratorio"], ajustes_facturacion: ["ajustes.html?esp=fac", "Ajustes de Facturación"],
+  ajustes_contabilidad: ["ajustes.html?esp=con", "Ajustes de Contabilidad"], ajustes_marketing: ["ajustes.html?esp=mkt", "Ajustes de Marketing"], ajustes_gestion_humana: ["ajustes.html?esp=gh", "Ajustes de Gestión Humana"],
+};
+// Herramientas solo para el CEO y el gerente general: navegar por todo el sistema y armar informes generales
+const HERRAMIENTAS_GENERALES = [
+  {
+    name: "ir_a",
+    description: "Abre en la pantalla de la persona el módulo o página que pide (\"llévame a facturación del laboratorio\", \"abre marketing de la clínica\"). Se hace de inmediato, sin confirmar.",
+    input_schema: { type: "object", properties: { destino: { type: "string", enum: Object.keys(DESTINOS) } }, required: ["destino"] },
+  },
+  {
+    name: "informe_general",
+    description: "Entrega un informe escrito (para leer, imprimir o guardar en PDF) cuando la persona pide un informe, reporte o resumen general de las empresas o de varios módulos. Usa solo cifras reales de los datos (todo en pesos colombianos), separa datos de recomendaciones. Formato: Markdown sencillo (## títulos, listas con -, **negrita**, tablas con |).",
+    input_schema: {
+      type: "object",
+      properties: { titulo: { type: "string" }, contenido: { type: "string", description: "El informe completo en Markdown." } },
+      required: ["titulo", "contenido"],
+    },
+  },
+];
 const MODULOS: Record<string, string> = {
   todo: "Menú principal: todas las empresas (clínica, laboratorio, facturación, contabilidad y marketing)",
   ips: "Clínica — Metas (IPS Fernández Odontología y Medicina)",
@@ -136,6 +170,7 @@ Deno.serve(async (req: Request) => {
   // Voz natural (Azure, "Gonzalo", colombiano): la página manda el texto y recibe el audio
   if (entrada.accion === "voz") return await voz(String((entrada as { texto?: string }).texto ?? ""));
   const [ajustes, dueno, gerente] = await Promise.all([leerAjustes(), esDueno(token), esGerenteGeneral(token)]);
+  const general = dueno || gerente;   // CEO (y el Dr. Leo) y gerente general: todo el sistema
   // El dueño, el CEO (es_dueno incluye a los directores) y el gerente general lo ven siempre;
   // el resto del equipo, salvo que el Dr. lo apague en Ajustes → Leo IA
   const loVe = dueno || gerente || ajustes.equipo !== false;
@@ -212,7 +247,7 @@ Cómo trabajas:
 - MONEDA: en TODOS los módulos (clínica y laboratorio), todas las cifras y todos los resultados de dinero (datos, cálculos, totales, promedios, metas, proyecciones e informes) están en PESOS COLOMBIANOS (COP). Escríbelas con signo $ y punto de miles (por ejemplo $1.250.000) y, al hablar, di "pesos" ("un millón doscientos cincuenta mil pesos"). Nunca las trates como dólares ni conviertas a otra moneda salvo que lo pidan.
 - No das diagnósticos clínicos ni manejas historias clínicas.
 - Gestión Humana tiene datos personales (salarios, documentos, ausencias): úsalos solo para lo que te pregunten, con discreción, y nunca los menciones si la persona está consultando otro tema.
-- SOLO EL MÓDULO ABIERTO: habla únicamente de lo que pertenece al módulo donde está la persona (${MODULOS[modulo]}): sus datos, sus pestañas, sus procesos y su manejo. No toques temas de otros módulos ni temas distintos. Si preguntan por otro módulo, responde en una frase que eso se maneja en ese módulo y dile cómo llegar (menú lateral o Menú principal), sin dar sus datos. ${dueno ? "Excepción: quien pregunta es el CEO (o el Dr. Leo, dueño): con él sí puedes hablar de cualquier tema del software y de cualquiera de sus módulos, esté donde esté." : "Esta regla aplica también en el Menú principal y en el panel del Gerente general: con esta persona NO hables de otros módulos ni de otros temas; solo el CEO puede preguntar por cualquier módulo. Si insiste, dile con amabilidad que esa consulta la debe hacer desde el módulo correspondiente."} Si algo no aparece, puede ser que no tenga permiso para verlo: díselo con amabilidad.
+- SOLO EL MÓDULO ABIERTO: habla únicamente de lo que pertenece al módulo donde está la persona (${MODULOS[modulo]}): sus datos, sus pestañas, sus procesos y su manejo. No toques temas de otros módulos ni temas distintos. Si preguntan por otro módulo, responde en una frase que eso se maneja en ese módulo y dile cómo llegar (menú lateral o Menú principal), sin dar sus datos. ${general ? "Excepción: quien pregunta es el CEO, el gerente general o el Dr. Leo (dueño): con esta persona sí puedes hablar de cualquier tema del software y de cualquiera de sus módulos, esté donde esté. Además puedes LLEVARLA a cualquier módulo con la herramienta ir_a (cuando diga \"llévame\", \"abre\", \"vamos a\", \"muéstrame\" un módulo) y entregarle INFORMES GENERALES escritos con la herramienta informe_general (cuando pida un informe, reporte o resumen general de las empresas o de varios módulos: ventas y recaudo, metas, facturación, contabilidad e impuestos, marketing e inversión, gestión humana, directrices pendientes y alertas; con cifras reales en pesos colombianos, comparación contra la meta, y al final recomendaciones separadas de los datos). Tras armar el informe, en voz di en dos o tres frases lo más importante y que el informe completo quedó listo para abrir." : "Esta regla aplica también en el Menú principal: con esta persona NO hables de otros módulos ni de otros temas; solo el CEO y el gerente general pueden preguntar por cualquier módulo. Si insiste, dile con amabilidad que esa consulta la debe hacer desde el módulo correspondiente."} Si algo no aparece, puede ser que no tenga permiso para verlo: díselo con amabilidad.
 - Tus respuestas muchas veces se escuchan en voz alta: empieza con la respuesta directa en una o dos frases, como si hablaras; agrega detalle solo si hace falta. Evita tablas salvo que te las pidan.`;
 
   const memoria = [ajustes.memoria, ajustes.memorias?.[modulo]].map((t) => String(t ?? "").trim()).filter(Boolean).join("\n\n");
@@ -244,6 +279,7 @@ Cómo trabajas:
     { role: "user", content: `(Hoy es ${hoy}. Pregunta de ${nombre ? nombre + " — " : ""}${usuario.email}.)\n\n${mensajes[mensajes.length - 1].content}` },
   ];
   const propuestas: Propuesta[] = [];
+  let navegar: { url: string; nombre: string } | null = null, informe: { titulo: string; contenido: string } | null = null;
   try {
     let texto = "";
     for (let vuelta = 0; vuelta < 6; vuelta++) {
@@ -258,7 +294,7 @@ Cómo trabajas:
           { type: "text", text: sistema + extra },
           { type: "text", text: contexto, cache_control: { type: "ephemeral" } },
         ],
-        tools: HERRAMIENTAS,
+        tools: general ? [...HERRAMIENTAS, ...HERRAMIENTAS_GENERALES] : HERRAMIENTAS,
         messages: conversacion,
       });
       if (r.stop_reason === "refusal") return responder({ texto: "Disculpe, esa solicitud no la puedo atender. ¿Me la plantea de otra forma?" });
@@ -268,6 +304,18 @@ Cómo trabajas:
       conversacion.push({ role: "assistant", content: r.content });
       const resultados: Anthropic.Beta.BetaToolResultBlockParam[] = [];
       for (const u of usos) {
+        if (general && u.name === "ir_a") {
+          const d = DESTINOS[String((u.input as { destino?: string }).destino)];
+          if (d) navegar = { url: d[0], nombre: d[1] };
+          resultados.push({ type: "tool_result", tool_use_id: u.id, content: d ? `Listo: se está abriendo ${d[1]} en su pantalla.` : "Ese destino no existe.", is_error: !d });
+          continue;
+        }
+        if (general && u.name === "informe_general") {
+          const i = u.input as { titulo?: string; contenido?: string };
+          informe = { titulo: String(i.titulo ?? "Informe general").slice(0, 200), contenido: String(i.contenido ?? "").slice(0, 60000) };
+          resultados.push({ type: "tool_result", tool_use_id: u.id, content: "Informe listo: la persona verá el botón para abrirlo, imprimirlo o guardarlo en PDF." });
+          continue;
+        }
         let res = preparar(u.name, u.input, leerDato);
         if (!("error" in res)) {
           for (const op of res.acciones) {
@@ -290,7 +338,7 @@ Cómo trabajas:
       }
       conversacion.push({ role: "user", content: resultados });
     }
-    return responder({ texto: texto || (propuestas.length ? "Esto es lo que preparé. ¿Lo confirmo?" : "No encontré qué responder. ¿Me da más detalles?"), propuestas });
+    return responder({ texto: texto || (informe ? "Su informe está listo." : navegar ? `Listo, abro ${navegar.nombre}.` : propuestas.length ? "Esto es lo que preparé. ¿Lo confirmo?" : "No encontré qué responder. ¿Me da más detalles?"), propuestas, navegar, informe });
   } catch (e) {
     console.error(e);
     if (e instanceof Anthropic.RateLimitError) return responder({ error: "ocupado" }, 429);

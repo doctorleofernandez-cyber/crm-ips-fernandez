@@ -431,7 +431,7 @@
           mensajes: lista.filter(function (m) { return !m.error; }).map(function (m) { return { rol: m.rol, texto: m.texto }; })
         })
       }).then(function (r) { return r.json().catch(function () { return {}; }); })
-        .then(function (d) { terminar(lista, d && d.texto, d && d.error, d && d.propuestas); })
+        .then(function (d) { if (d && d.informe) mostrarInforme(d.informe); terminar(lista, d && d.texto, d && d.error, d && d.propuestas); if (d && d.navegar) setTimeout(function () { irA(d.navegar.url); }, 400); })
         .catch(function () { terminar(lista, null, 'red'); });
     });
   }
@@ -451,6 +451,70 @@
     porVoz = false;
     ocupado = false;
     if (lista === mensajes) pintar();
+  }
+
+  /* ── CEO y gerente general: Leo IA los lleva a cualquier módulo ── */
+  function irA(url) {
+    url = String(url || ''); if (!/^[a-z-]+\.html([?#].*)?$/.test(url)) return;
+    var marco = document.getElementById('marco');
+    if (url === 'inicio.html') { location.href = 'inicio.html'; return; }
+    if (marco) { try { marco.contentWindow.location.href = url; } catch (e) { marco.src = url; } }
+    else location.href = 'modulo.html?p=' + encodeURIComponent(url);
+  }
+  /* ── Informe general: botón en el cuadro para abrirlo en otra pestaña (leer, imprimir o guardar en PDF) ── */
+  var ultimoInforme = null, cajaInforme = document.createElement('div');
+  cajaInforme.className = 'informe-listo'; cajaInforme.style.cssText = 'display:none;margin:8px 12px 0;padding:10px 12px;border:1px solid #e3d2a8;background:#fffaf0;border-radius:12px;font:600 13px Inter,Arial,sans-serif;color:#6b5428;align-items:center;gap:8px';
+  cajaInforme.innerHTML = '<span style="flex:1" class="inf-tit"></span><button type="button" class="libre" style="border:0;background:linear-gradient(135deg,#d9b96f,#b49a62);color:#fff;border-radius:10px;padding:8px 12px;font:700 12.5px Inter,Arial,sans-serif;cursor:pointer">📄 Abrir informe</button><button type="button" class="libre" aria-label="Quitar" style="border:0;background:none;color:#8a867c;cursor:pointer;font-size:15px">✕</button>';
+  form.parentNode.insertBefore(cajaInforme, form);
+  var bInf = cajaInforme.querySelectorAll('button');
+  bInf[0].onclick = function () { abrirInforme(ultimoInforme); };
+  bInf[1].onclick = function () { cajaInforme.style.display = 'none'; };
+  function mostrarInforme(inf) {
+    ultimoInforme = inf; cajaInforme.querySelector('.inf-tit').textContent = '📊 ' + (inf.titulo || 'Informe general');
+    cajaInforme.style.display = 'flex';
+  }
+  function mdAHtml(md) {
+    var e = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+    var linea = function (t) { return e(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*]+)\*/g, '$1<i>$2</i>'); };
+    var out = [], L = String(md || '').split(/\r?\n/), i = 0;
+    while (i < L.length) {
+      var l = L[i];
+      if (/^\s*\|/.test(l)) {
+        var filas = []; while (i < L.length && /^\s*\|/.test(L[i])) { filas.push(L[i]); i++; }
+        filas = filas.filter(function (f) { return !/^[\s|:-]+$/.test(f); });
+        out.push('<table>' + filas.map(function (f, k) { var c = f.trim().replace(/^\||\|$/g, '').split('|'); var t = k === 0 ? 'th' : 'td'; return '<tr>' + c.map(function (x) { return '<' + t + '>' + linea(x.trim()) + '</' + t + '>'; }).join('') + '</tr>'; }).join('') + '</table>');
+        continue;
+      }
+      var h = /^(#{1,4})\s+(.*)$/.exec(l);
+      if (h) { var n = Math.max(2, Math.min(4, h[1].length)); out.push('<h' + n + '>' + linea(h[2]) + '</h' + n + '>'); i++; continue; }
+      if (/^\s*([-*•]|\d+[.)])\s+/.test(l)) {
+        var num = /^\s*\d/.test(l), items = [];
+        while (i < L.length && /^\s*([-*•]|\d+[.)])\s+/.test(L[i]) && /^\s*\d/.test(L[i]) === num) { items.push('<li>' + linea(L[i].replace(/^\s*([-*•]|\d+[.)])\s+/, '')) + '</li>'); i++; }
+        out.push((num ? '<ol>' : '<ul>') + items.join('') + (num ? '</ol>' : '</ul>')); continue;
+      }
+      if (/^\s*(---|\*\*\*)\s*$/.test(l)) { out.push('<hr>'); i++; continue; }
+      if (!l.trim()) { i++; continue; }
+      var p = []; while (i < L.length && L[i].trim() && !/^(#{1,4}\s|\s*\||\s*([-*•]|\d+[.)])\s)/.test(L[i])) { p.push(linea(L[i])); i++; }
+      out.push('<p>' + p.join('<br>') + '</p>');
+    }
+    return out.join('\n');
+  }
+  function abrirInforme(inf) {
+    if (!inf) return;
+    var fecha = new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
+    var tit = String(inf.titulo || 'Informe general').replace(/[<>&"]/g, '');
+    var html = '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + tit + ' · Sistema de Gestión Empresas Fernández</title>' +
+      '<style>body{margin:0;background:#faf6ec;font:15px/1.6 Inter,Arial,sans-serif;color:#2b2a26}.hoja{max-width:820px;margin:24px auto;background:#fff;border:1px solid #ead9b0;border-radius:16px;overflow:hidden}' +
+      '.cab{background:linear-gradient(135deg,#e8cf8f,#b49a62);color:#fff;padding:22px 28px}.cab small{letter-spacing:2px;text-transform:uppercase;font-size:11.5px}.cab h1{margin:6px 0 2px;font:700 26px Georgia,serif}' +
+      '.cuerpo{padding:20px 28px 28px}h2{font:700 20px Georgia,serif;color:#6b5428;border-bottom:1px solid #eadcbf;padding-bottom:4px;margin-top:26px}h3,h4{color:#8a6a2a}' +
+      'table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13.5px}th{background:#f6efdc;color:#6b5428;text-align:left}th,td{border:1px solid #eadcbf;padding:6px 9px}' +
+      '.bar{max-width:820px;margin:16px auto 0;text-align:right}.bar button{border:0;background:#b49a62;color:#fff;border-radius:10px;padding:9px 16px;font:700 13px Inter,Arial,sans-serif;cursor:pointer}' +
+      '@media print{body{background:#fff}.bar{display:none}.hoja{border:0;margin:0;max-width:none}}</style></head><body>' +
+      '<div class="bar"><button onclick="print()">🖨️ Imprimir o guardar en PDF</button></div><div class="hoja"><div class="cab"><small>Sistema de Gestión Empresas Fernández</small><h1>' + tit + '</h1><div>Preparado por Leo IA · ' + fecha + '</div></div>' +
+      '<div class="cuerpo">' + mdAHtml(inf.contenido) + '<p style="color:#9a8a68;font-size:12px;margin-top:28px">Cifras en pesos colombianos (COP), tomadas de los datos del sistema al momento de generar el informe.</p></div></div></body></html>';
+    var w = window.open('', '_blank');
+    if (w) { w.document.open(); w.document.write(html); w.document.close(); }
+    else { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = tit + '.html'; a.click(); }
   }
 
   /* ── ¿En qué módulo está el usuario? (página dentro del marco) ── */

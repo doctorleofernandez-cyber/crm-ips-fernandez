@@ -715,4 +715,10 @@ MARKETING POR FORMATO (clínica y laboratorio, cada una con sus metas)
 LEO IA SOLO AUDIO Y LLAMADO POR NOMBRE (7 dic 2026)
 - Leo IA funciona solo con voz en todo el sistema: ya no existe el botón "Ver texto" (lo escrito no se muestra). Para aprobar acciones siguen apareciendo los botones.
 - Se activa al llamarlo por su nombre: "Leo", "Oye Leo", "Hola Leo", "Leo IA" o "Hola doctor Leo" (también "buenas tardes doctor Leo"; "doctor Leo" solo, sin saludo, no lo activa). Si después del nombre viene la pregunta ("Leo, ¿cómo va la meta?") la responde de una vez. Funciona después de tocar la pantalla una vez al entrar y con el permiso del micrófono. El botón 👂 del cuadro lo apaga o lo enciende.
+
+CEO Y GERENTE GENERAL CON LEO IA (7 dic 2026)
+- Con el CEO, el gerente general y el Dr. Leo, Leo IA habla de todos los módulos desde cualquier pantalla.
+- Navega por ellos: "Llévame a facturación del laboratorio", "Abre marketing de la clínica", "Vamos al panel del gerente" → abre el módulo de inmediato.
+- Informes generales: "Hazme un informe general del mes" → arma un informe escrito con cifras reales (COP), comparación con metas y recomendaciones; en el cuadro aparece "📄 Abrir informe", que lo abre en otra pestaña con el botón "Imprimir o guardar en PDF".
+- Los demás usuarios solo hablan del módulo donde están y no tienen estas dos funciones.
 `;
