@@ -714,5 +714,5 @@ MARKETING POR FORMATO (clínica y laboratorio, cada una con sus metas)
 
 LEO IA SOLO AUDIO Y LLAMADO POR NOMBRE (7 dic 2026)
 - Leo IA funciona solo con voz en todo el sistema: ya no existe el botón "Ver texto" (lo escrito no se muestra). Para aprobar acciones siguen apareciendo los botones.
-- Se activa al llamarlo por su nombre: "Leo", "Oye Leo", "Hola Leo" o "Leo IA". Si después del nombre viene la pregunta ("Leo, ¿cómo va la meta?") la responde de una vez. Funciona después de tocar la pantalla una vez al entrar y con el permiso del micrófono. El botón 👂 del cuadro lo apaga o lo enciende.
+- Se activa al llamarlo por su nombre: "Leo", "Oye Leo", "Hola Leo", "Leo IA" o "Hola doctor Leo" (también "buenas tardes doctor Leo"; "doctor Leo" solo, sin saludo, no lo activa). Si después del nombre viene la pregunta ("Leo, ¿cómo va la meta?") la responde de una vez. Funciona después de tocar la pantalla una vez al entrar y con el permiso del micrófono. El botón 👂 del cuadro lo apaga o lo enciende.
 `;

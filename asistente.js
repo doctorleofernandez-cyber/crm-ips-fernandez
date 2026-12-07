@@ -488,7 +488,7 @@
   new MutationObserver(function () { boton.classList.toggle('abierto-ya', panel.classList.contains('abierto')); }).observe(panel, { attributes: true, attributeFilter: ['class'] });
   /* ════════ «LEO»: SE ACTIVA CUANDO LO LLAMAN POR SU NOMBRE ════════
      Con el cuadro cerrado, el micrófono queda atento solo a su nombre: «Leo», «Oye Leo», «Hola Leo»
-     o «Leo IA». Al oírlo abre el cuadro y escucha; si después del nombre ya viene la pregunta
+     «Leo IA» u «Hola doctor Leo». Al oírlo abre el cuadro y escucha; si después del nombre ya viene la pregunta
      («Leo, ¿cuánto facturamos este mes?») la responde de una vez. Arranca después del primer toque
      en la pantalla (los navegadores lo exigen) y se apaga con el botón 👂 del cuadro. */
   var vigia = null, vigiaOn = true, vigiaListo = false;
@@ -496,7 +496,7 @@
   var botonNombre = panel.querySelector('.nombre-leo');
   function pintarNombre() {
     botonNombre.classList.toggle('apagado', !vigiaOn);
-    botonNombre.title = vigiaOn ? 'Atento a su nombre: diga «Leo» para llamarlo (toque para apagar)' : 'Toque para que Leo IA se active al decir «Leo»';
+    botonNombre.title = vigiaOn ? 'Atento a su nombre: diga «Hola doctor Leo» o «Leo» para llamarlo (toque para apagar)' : 'Toque para que Leo IA se active al decir «Leo»';
   }
   if (!Reconocer) botonNombre.style.display = 'none';
   pintarNombre();
@@ -504,7 +504,7 @@
     vigiaOn = !vigiaOn; try { localStorage.setItem('leoia_nombre', vigiaOn ? '1' : '0'); } catch (e) {}
     pintarNombre(); if (!vigiaOn) pararVigia();
   };
-  var LLAMADO = /^\s*(?:(?:oye|hola|hey|ey|ok|okey|buenas|buenos días)[\s,]+)?leo(?:\s*(?:ia|i\.?\s?a))?\b[\s,.:!¡¿?]*(.*)$/i;
+  var LLAMADO = /^\s*(?:(?:oye|hola|hey|ey|ok|okey|buenas|buenos días|buenas tardes|buenas noches)[\s,]+(?:(?:doctor|dr\.?)\s*)?)?leo(?:\s*(?:ia|i\.?\s?a))?\b[\s,.:!¡¿?]*(.*)$/i;
   function puedeVigilar() { return vigiaOn && vigiaListo && Reconocer && modulo && !panel.classList.contains('abierto') && !oyente && !ocupado && !document.hidden; }
   function pararVigia() { if (vigia) { var v = vigia; vigia = null; try { v.abort(); } catch (e) {} } }
   function vigilar() {
