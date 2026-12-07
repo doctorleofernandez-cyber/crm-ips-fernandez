@@ -236,8 +236,9 @@
     const u = id ? leer(KU, []).find(x => x.id === id) : {};
     $('modal').innerHTML = `<h3>${id ? 'Editar unidad' : 'Nueva unidad'}</h3><label>Nombre de la unidad</label><input id="uN" value="${esc(u.nombre || '')}" placeholder="Ej.: Unidad 1">
       <label>Cubículo o consultorio</label><input id="uC" value="${esc(u.cubiculo || '')}" placeholder="Ej.: Consultorio 1 – primer piso">
-      <label>Especialidad</label><select id="uE" onchange="$('uEotra').style.display = this.value === 'Otra' ? '' : 'none'"><option value="">Sin especialidad fija (uso general)</option>${ESPECIALIDADES.map(e => `<option${(ESPECIALIDADES.includes(u.especialidad) ? u.especialidad : (u.especialidad ? 'Otra' : '')) === e ? ' selected' : ''}>${e}</option>`).join('')}</select>
-      <input id="uEotra" style="margin-top:6px;${u.especialidad && !ESPECIALIDADES.includes(u.especialidad) ? '' : 'display:none'}" value="${esc(u.especialidad && !ESPECIALIDADES.includes(u.especialidad) ? u.especialidad : '')}" placeholder="Escriba la especialidad">
+      <label>Especialidades (puede marcar varias)</label>${(() => { const lista = Array.isArray(u.especialidades) ? u.especialidades : (u.especialidad ? String(u.especialidad).split(/\s*,\s*/) : []), base = ESPECIALIDADES.filter(e => e !== 'Otra'), otras = lista.filter(e => !base.includes(e));
+        return `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 10px">${base.map(e => `<label class="check" style="border:0;padding:4px 2px"><input type="checkbox" class="uEsp" value="${esc(e)}"${lista.includes(e) ? ' checked' : ''}> ${esc(e)}</label>`).join('')}</div>
+        <input id="uEotra" style="margin-top:6px" value="${esc(otras.join(', '))}" placeholder="Otras especialidades (separadas por coma)">`; })()}
       <label>Auxiliar o higienista oral encargada</label>${(() => { const P = personalAux(), en = P.some(x => x.n === u.encargada);
         return `<select id="uR" onchange="$('uRotra').style.display = this.value === '__otra' ? '' : 'none'"><option value="">Sin encargada fija</option>${P.map(x => `<option value="${esc(x.n)}"${x.n === u.encargada ? ' selected' : ''}>${esc(x.n)} · ${x.r}</option>`).join('')}<option value="__otra"${u.encargada && !en ? ' selected' : ''}>Otra persona (escribir el nombre)</option></select>
         <input id="uRotra" style="margin-top:6px;${u.encargada && !en ? '' : 'display:none'}" value="${esc(u.encargada && !en ? u.encargada : '')}" placeholder="Nombre de la auxiliar o higienista">${!P.length ? '<div class="ph" style="margin-top:4px">Para escogerla de la lista, créela en Ajustes → Usuarios con el rol «Auxiliar de odontología» o «Higienista oral».</div>' : ''}`; })()}
@@ -248,7 +249,7 @@
   function guardarUnidad(id) {
     if (!esGerente()) return;
     const n = $('uN').value.trim(); if (!n) { toast('Escriba el nombre'); return; }
-    const ev = $('uE').value, L = leer(KU, []), d = { nombre: n, cubiculo: $('uC').value.trim(), especialidad: ev === 'Otra' ? $('uEotra').value.trim() : ev, encargada: $('uR').value === '__otra' ? $('uRotra').value.trim() : $('uR').value, activa: $('uA').checked };
+    const esps = [...document.querySelectorAll('.uEsp:checked')].map(x => x.value).concat($('uEotra').value.split(',').map(x => x.trim()).filter(Boolean)), L = leer(KU, []), d = { nombre: n, cubiculo: $('uC').value.trim(), especialidades: esps, especialidad: esps.join(', '), encargada: $('uR').value === '__otra' ? $('uRotra').value.trim() : $('uR').value, activa: $('uA').checked };
     if (id) Object.assign(L.find(x => x.id === id), d); else L.push(Object.assign({ id: nid() }, d));
     guardar(KU, L); cerrar(); pintar();
   }
