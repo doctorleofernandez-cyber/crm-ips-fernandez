@@ -65,7 +65,7 @@
   <div class="wrap">
     <a class="volver" onclick="volver()">← Volver</a>
     <h1>🧹 Aseo y servicios generales · <span id="titEmp"></span></h1>
-    <div class="sub" id="subt">Horario de aseo con instrucciones por hora, día o semana. Al final del día, la persona de servicios generales anota todo lo que hizo, incluidos los mandados.</div>
+    <div class="sub" id="subt">El gerente general da las instrucciones de aseo (por hora, día o semana), revisa lo hecho y lo califica. Al final del día, la persona de servicios generales anota todo lo que hizo, incluidos los mandados.</div>
     <div class="emp" id="emp"></div>
     <div class="tabs" id="tabs"></div>
     <div id="vista"></div>
@@ -81,7 +81,7 @@
      El horario lo cambian el Dr. Leo, el CEO, el gerente general y los encargados (administradores). */
   const ESP = new URLSearchParams(location.search).get('esp') === 'lab' ? 'lab' : 'ips';
   const EMP = ESP === 'lab' ? 'Laboratorio Fernández' : 'IPS Fernández O&M (clínica)';
-  const KT = 'aseo_tareas_' + ESP, KR = 'aseo_registro_' + ESP, KC = 'aseo_cierre_' + ESP;
+  const KT = 'aseo_tareas_' + ESP, KR = 'aseo_registro_' + ESP, KC = 'aseo_cierre_' + ESP, KQ = 'aseo_calif_' + ESP;   // KQ: calificación del gerente tras revisar
   const DIAS = ['', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
   const $ = id => document.getElementById(id);
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -94,7 +94,9 @@
   const fLarga = f => new Date(f + 'T12:00:00').toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' });
   function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('ver'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('ver'), 3000); }
   function yo() { try { const uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario'); return (JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).find(x => x.id === uid) || {}; } catch (e) { return {}; } }
-  function puedeHorario() { const u = yo(); return !!(u.owner || u.rol === 'ceo' || u.rol === 'gerente' || /^admin/.test(u.rol || '')); }
+  // Las instrucciones de aseo las da el gerente general (y por encima de él, el CEO y el Dr. Leo); también califica lo hecho
+  function puedeHorario() { const u = yo(); return !!(u.owner || u.rol === 'ceo' || u.rol === 'gerente'); }
+  const puedeCalificar = puedeHorario;
   function volver() { (window.top || window).location.href = 'inicio.html'; }
   function cerrar() { $('ov').classList.remove('open'); }
 
@@ -115,6 +117,28 @@
   const registroDe = f => leer(KR, []).filter(r => r.fecha === f);
   const hecha = (f, tareaId, turno) => registroDe(f).find(r => r.tipo === 'tarea' && r.tareaId === tareaId && (r.turno || '') === (turno || ''));
   const cierreDe = f => leer(KC, []).find(c => c.fecha === f);
+  const califDe = f => leer(KQ, []).find(c => c.fecha === f);
+  const estrellas = n => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
+  /* Calificación del gerente general: revisa visualmente lo hecho y califica el día de 1 a 5 estrellas con su observación */
+  function bloqueCalif(f) {
+    const q = califDe(f);
+    if (q && !puedeCalificar()) return `<div class="card"><h3>⭐ Calificación del gerente</h3><div style="font-size:22px;color:#d4a62a">${estrellas(q.estrellas)}</div><div class="ph" style="margin-top:4px">${esc(q.por || 'Gerente general')} · ${esc(q.hora)}${q.comentario ? '<br>💬 ' + esc(q.comentario) : ''}</div></div>`;
+    if (!puedeCalificar()) return '';
+    const v = q ? q.estrellas : 0;
+    return `<div class="card"><h3>⭐ Calificar el aseo de ${f === hoy() ? 'hoy' : fLarga(f)}</h3><div class="ph">Después de revisar visualmente lo hecho por servicios generales, califique de 1 a 5 y deje su observación.</div>
+      <div id="estr" style="font-size:34px;letter-spacing:4px;cursor:pointer;color:#d4a62a;user-select:none">${[1, 2, 3, 4, 5].map(i => `<span data-e="${i}" onclick="elegirEstrella(${i})">${i <= v ? '★' : '☆'}</span>`).join('')}</div>
+      <label>Observación de la revisión</label><textarea id="qCom" placeholder="Ej.: Baños impecables; faltó limpiar los vidrios de la recepción.">${esc(q ? q.comentario : '')}</textarea>
+      <div style="margin-top:10px"><button class="btn" onclick="guardarCalif('${f}')">${q ? 'Actualizar calificación' : 'Guardar calificación'}</button>${q ? `<span class="ph" style="margin-left:10px">Calificado por ${esc(q.por)} a las ${esc(q.hora)}</span>` : ''}</div></div>`;
+  }
+  let ESTR = 0;
+  function elegirEstrella(i) { ESTR = i; document.querySelectorAll('#estr [data-e]').forEach(x => { x.textContent = Number(x.dataset.e) <= i ? '★' : '☆'; }); }
+  function guardarCalif(f) {
+    const q0 = califDe(f); const n = ESTR || (q0 && q0.estrellas) || 0;
+    if (!n) { toast('Toque las estrellas para calificar'); return; }
+    const Q = leer(KQ, []).filter(x => x.fecha !== f);
+    Q.push({ id: nid(), fecha: f, estrellas: n, comentario: $('qCom').value.trim(), por: yo().nombre || '', hora: ahoraHora(), creado: new Date().toISOString() });
+    guardar(KQ, Q); ESTR = 0; toast('⭐ Calificación guardada'); pintar();
+  }
   function frecTxt(t) {
     const dias = (t.dias || []).length && (t.dias || []).length < 7 ? ' · ' + t.dias.map(d => DIAS[d].slice(0, 3)).join(', ') : '';
     if (t.frecuencia === 'hora') return 'Varias veces al día: ' + turnosDe(t).join(', ') + dias;
@@ -145,7 +169,7 @@
   function vHoy() {
     const f = hoy(), P = programadas(f), hechas = P.filter(p => hecha(f, p.t.id, p.hora)).length;
     const pct = P.length ? Math.round(hechas / P.length * 100) : 0, ahora = ahoraHora();
-    $('vista').innerHTML = avisoCierre() + `<div class="kpis"><div class="kpi"><div class="l">Tareas de hoy</div><div class="v">${P.length}</div></div><div class="kpi"><div class="l">Hechas</div><div class="v" style="color:#2f7a2a">${hechas}</div></div><div class="kpi"><div class="l">Cumplimiento</div><div class="v">${pct} %</div></div><div class="kpi"><div class="l">Mandados y extras hoy</div><div class="v">${registroDe(f).filter(r => r.tipo !== 'tarea').length}</div></div></div>
+    $('vista').innerHTML = avisoCierre() + `<div class="kpis"><div class="kpi"><div class="l">Tareas de hoy</div><div class="v">${P.length}</div></div><div class="kpi"><div class="l">Hechas</div><div class="v" style="color:#2f7a2a">${hechas}</div></div><div class="kpi"><div class="l">Cumplimiento</div><div class="v">${pct} %</div></div><div class="kpi"><div class="l">Mandados y extras hoy</div><div class="v">${registroDe(f).filter(r => r.tipo !== 'tarea').length}</div></div><div class="kpi"><div class="l">Calificación del mes (gerente)</div><div class="v" style="color:#d4a62a">${(() => { const Q = leer(KQ, []).filter(q => q.fecha.slice(0, 7) === f.slice(0, 7)); return Q.length ? (Q.reduce((a, q) => a + q.estrellas, 0) / Q.length).toFixed(1).replace('.', ',') + ' ★' : '—'; })()}</div></div></div>
       <div class="card"><h3>✅ ${fLarga(f).replace(/^./, c => c.toUpperCase())}</h3><div class="ph">Toque el cuadrito cuando termine cada tarea; queda anotada con la hora. ${EMP}.</div>
       ${P.length ? P.map(p => { const h = hecha(f, p.t.id, p.hora), tarde = !h && p.hora && p.hora < ahora;
         return `<div class="fila ${h ? 'hecha' : ''}"><button class="chk ${h ? 'si' : ''}" onclick="marcar('${p.t.id}','${p.hora}')" aria-label="Marcar">${h ? '✔' : ''}</button><span class="hora">${p.hora || 'Hoy'}</span>
@@ -169,7 +193,7 @@
       <div class="card"><h3>Lo hecho hoy (${L.length})</h3>${L.length ? L.map(r => `<div class="fila"><span class="hora">${esc(r.hora)}</span><div class="n"><span class="etq ${r.tipo}">${ETQ[r.tipo] || r.tipo}</span> <b>${esc(r.texto)}</b>${r.por ? `<div>${esc(r.por)}</div>` : ''}</div>${r.tipo !== 'tarea' && !c ? `<button class="btn sec peq" onclick="borrarReg('${r.id}')">Quitar</button>` : ''}</div>`).join('') : '<div class="vacio">Todavía no hay nada anotado hoy.</div>'}</div>
       <div class="card"><h3>🔒 Cerrar el día</h3>${c ? `<div class="aviso verde">Cerrado a las ${esc(c.hora)}${c.por ? ' por ' + esc(c.por) : ''}.${c.notas ? '<br>Notas: ' + esc(c.notas) : ''}</div>` : `<div class="ph">Al final de la jornada: revise que esté todo anotado, escriba si algo quedó pendiente o hace falta (insumos, daños) y cierre el día.</div>
         <label>Notas del día (pendientes, insumos que faltan, daños)</label><textarea id="cNotas" placeholder="Ej.: Se acabó el jabón de manos del baño 2; quedó pendiente lavar el patio por lluvia."></textarea>
-        <div style="margin-top:10px"><button class="btn" onclick="cerrarDia()">🔒 Cerrar el día y enviar el reporte</button></div>`}</div>`;
+        <div style="margin-top:10px"><button class="btn" onclick="cerrarDia()">🔒 Cerrar el día y enviar el reporte</button></div>`}</div>` + bloqueCalif(f);
   }
   function anotar() {
     const texto = $('rTexto').value.trim(); if (!texto) { toast('Escriba qué hizo'); return; }
@@ -189,7 +213,7 @@
     const orden = { hora: 0, dia: 1, semana: 2, mes: 3 };
     $('vista').innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><h3>🗓️ Horario e instrucciones · ${ESP === 'lab' ? 'Laboratorio' : 'Clínica'}</h3><div class="ph" style="margin:0">Cada tarea dice la zona, qué hacer y cuándo: a ciertas horas, todos los días, ciertos días de la semana o un día del mes.</div></div>
       ${edita ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${!T.length ? '<button class="btn sec" onclick="ejemplo()">Cargar horario de ejemplo</button>' : ''}<button class="btn" onclick="formTarea()">＋ Nueva tarea</button></div>` : ''}</div>
-      ${!edita ? '<div class="aviso" style="margin-top:10px">El horario lo cambian el Dr. Leo, el CEO, el gerente general y los encargados.</div>' : ''}
+      ${!edita ? '<div class="aviso" style="margin-top:10px">Las instrucciones de aseo las da el gerente general.</div>' : ''}
       <div style="margin-top:8px">${T.length ? T.slice().sort((a, b) => (orden[a.frecuencia] - orden[b.frecuencia]) || ((a.horas || [''])[0] < (b.horas || [''])[0] ? -1 : 1)).map(t => `<div class="fila" style="${t.activa === false ? 'opacity:.5' : ''}"><div class="n"><b>${esc(t.zona)}</b>${t.activa === false ? ' <span class="etq otro">Pausada</span>' : ''}<div>${esc(t.instruccion)}</div><div style="color:#8a6a2a;font-weight:600">🕒 ${esc(frecTxt(t))}</div></div>${edita ? `<button class="btn sec peq" onclick="formTarea('${t.id}')">Editar</button>` : ''}</div>`).join('') : '<div class="vacio">Todavía no hay horario.</div>'}</div></div>`;
   }
   function formTarea(id) {
@@ -251,20 +275,20 @@
     for (let i = 0; i < 31; i++) {
       const d = new Date(d0.getTime() - i * 864e5).toLocaleDateString('en-CA'); if (d < '2026-12-01') break;
       const P = programadas(d), hechas = P.filter(p => hecha(d, p.t.id, p.hora)).length, R = registroDe(d), c = cierreDe(d);
-      if (!P.length && !R.length && !c) continue;
-      filas.push(`<tr style="cursor:pointer" onclick="detalleDia('${d}')"><td>${fLarga(d)}</td><td>${hechas} / ${P.length}${P.length ? ' (' + Math.round(hechas / P.length * 100) + ' %)' : ''}</td><td>${R.filter(r => r.tipo === 'mandado').length}</td><td>${R.filter(r => r.tipo === 'extra' || r.tipo === 'otro').length}</td><td>${c ? '✔ ' + esc(c.hora) + (c.por ? ' · ' + esc(c.por) : '') : '<span style="color:#a5372b;font-weight:600">✖ Sin cerrar</span>'}</td></tr>`);
+      if (!P.length && !R.length && !c && !califDe(d)) continue;
+      filas.push(`<tr style="cursor:pointer" onclick="detalleDia('${d}')"><td>${fLarga(d)}</td><td>${hechas} / ${P.length}${P.length ? ' (' + Math.round(hechas / P.length * 100) + ' %)' : ''}</td><td>${R.filter(r => r.tipo === 'mandado').length}</td><td>${R.filter(r => r.tipo === 'extra' || r.tipo === 'otro').length}</td><td>${c ? '✔ ' + esc(c.hora) + (c.por ? ' · ' + esc(c.por) : '') : '<span style="color:#a5372b;font-weight:600">✖ Sin cerrar</span>'}</td><td style="color:#d4a62a;white-space:nowrap">${califDe(d) ? estrellas(califDe(d).estrellas) : '<span style="color:#8a867c">Sin calificar</span>'}</td></tr>`);
     }
-    $('vista').innerHTML = `<div class="card"><h3>📊 Historial del último mes</h3><div class="ph">Toque un día para ver todo lo que se hizo.</div>${filas.length ? `<div style="overflow-x:auto"><table><thead><tr><th>Día</th><th>Tareas del horario</th><th>Mandados</th><th>Extras / novedades</th><th>Reporte del día</th></tr></thead><tbody>${filas.join('')}</tbody></table></div>` : '<div class="vacio">Todavía no hay historial.</div>'}</div><div id="detDia"></div>`;
+    $('vista').innerHTML = `<div class="card"><h3>📊 Historial del último mes</h3><div class="ph">Toque un día para ver todo lo que se hizo.</div>${filas.length ? `<div style="overflow-x:auto"><table><thead><tr><th>Día</th><th>Tareas del horario</th><th>Mandados</th><th>Extras / novedades</th><th>Reporte del día</th><th>Calificación</th></tr></thead><tbody>${filas.join('')}</tbody></table></div>` : '<div class="vacio">Todavía no hay historial.</div>'}</div><div id="detDia"></div>`;
   }
   function detalleDia(d) {
     const R = registroDe(d).sort((a, b) => (a.hora || '') < (b.hora || '') ? -1 : 1), c = cierreDe(d);
-    $('detDia').innerHTML = `<div class="card"><h3>${fLarga(d)}</h3>${R.map(r => `<div class="fila"><span class="hora">${esc(r.hora)}</span><div class="n"><span class="etq ${r.tipo}">${{ tarea: '✅ Tarea', extra: '➕ Extra', mandado: '🛵 Mandado', otro: '📌 Otro' }[r.tipo]}</span> <b>${esc(r.texto)}</b>${r.por ? `<div>${esc(r.por)}</div>` : ''}</div></div>`).join('') || '<div class="vacio">Sin anotaciones.</div>'}${c && c.notas ? `<div class="aviso" style="margin-top:10px">📝 Notas del cierre: ${esc(c.notas)}</div>` : ''}</div>`;
+    $('detDia').innerHTML = `<div class="card"><h3>${fLarga(d)}</h3>${R.map(r => `<div class="fila"><span class="hora">${esc(r.hora)}</span><div class="n"><span class="etq ${r.tipo}">${{ tarea: '✅ Tarea', extra: '➕ Extra', mandado: '🛵 Mandado', otro: '📌 Otro' }[r.tipo]}</span> <b>${esc(r.texto)}</b>${r.por ? `<div>${esc(r.por)}</div>` : ''}</div></div>`).join('') || '<div class="vacio">Sin anotaciones.</div>'}${c && c.notas ? `<div class="aviso" style="margin-top:10px">📝 Notas del cierre: ${esc(c.notas)}</div>` : ''}</div>` + bloqueCalif(d);
     $('detDia').scrollIntoView({ behavior: 'smooth' });
   }
 
   pintar();
   // Si otra persona (o Leo IA) cambia algo, se actualiza solo
-  window.addEventListener('storage', e => { if ([KT, KR, KC].includes(e.key)) pintar(); });
+  window.addEventListener('storage', e => { if ([KT, KR, KC, KQ].includes(e.key)) pintar(); });
   setInterval(() => { if (VISTA === 'hoy') pintar(); }, 60000);
 </script>
 </body>

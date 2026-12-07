@@ -40,8 +40,13 @@ export const HERRAMIENTAS: Anthropic.Beta.BetaTool[] = [
     input_schema: { type: "object", properties: { empresa: EMP, notas: { type: "string" } }, required: ["empresa"] },
   },
   {
+    name: "aseo_calificar",
+    description: "Aseo: el gerente general (o el CEO / el Dr. Leo) califica de 1 a 5 estrellas el aseo de un día después de revisarlo visualmente, con su observación.",
+    input_schema: { type: "object", properties: { empresa: EMP, estrellas: { type: "integer", minimum: 1, maximum: 5 }, comentario: { type: "string" }, fecha: FECHA }, required: ["empresa", "estrellas"] },
+  },
+  {
     name: "aseo_crear_tarea",
-    description: "Aseo: agrega una tarea al horario de aseo (SOLO si quien pide es el Dr. Leo, el CEO, el gerente general o un encargado/administrador). frecuencia: hora (varias horas al día), dia, semana (dias 1=lunes…7=domingo) o mes (dia_mes).",
+    description: "Aseo: agrega una instrucción al horario de aseo (SOLO el gerente general, el CEO o el Dr. Leo dan las instrucciones de aseo). frecuencia: hora (varias horas al día), dia, semana (dias 1=lunes…7=domingo) o mes (dia_mes).",
     input_schema: { type: "object", properties: { empresa: EMP, zona: { type: "string" }, instruccion: { type: "string" }, frecuencia: { type: "string", enum: ["hora", "dia", "semana", "mes"] }, horas: { type: "array", items: { type: "string" } }, dias: { type: "array", items: { type: "integer" } }, dia_mes: { type: "integer" } }, required: ["empresa", "zona", "instruccion", "frecuencia"] },
   },
   {
@@ -328,6 +333,13 @@ export function preparar(nombre: string, e: any, d: Datos): Res {
       if ((d("aseo_cierre_" + e.empresa) as any[] | undefined)?.some((c) => c.fecha === hoy())) return { error: "El reporte de hoy ya está cerrado." };
       const obj = { id: "a" + Date.now().toString(36), fecha: hoy(), hora: horaAhora(), notas: txt(e.notas, 1000), por: quienSoy(d), creado: new Date().toISOString() };
       return { resumen: `Cerrar el reporte de aseo de hoy de ${NOMBRE_EMP[e.empresa]}${obj.notas ? " con la nota: " + obj.notas : ""}.`, acciones: [{ clave: "aseo_cierre_" + e.empresa, op: "agregar", obj }] };
+    }
+    case "aseo_calificar": {
+      const fecha = esFecha(e.fecha) ? e.fecha : hoy();
+      const n = Math.min(5, Math.max(1, Math.round(Number(e.estrellas) || 0)));
+      const obj = { id: "a" + Date.now().toString(36), fecha, estrellas: n, comentario: txt(e.comentario, 800), por: quienSoy(d), hora: horaAhora(), creado: new Date().toISOString() };
+      const ya = (d("aseo_calif_" + e.empresa) as any[] | undefined)?.find((q) => q.fecha === fecha);
+      return { resumen: `Calificar el aseo de ${NOMBRE_EMP[e.empresa]} del ${fecha} con ${n} de 5 estrellas${obj.comentario ? ": " + obj.comentario : ""}.`, acciones: ya ? [{ clave: "aseo_calif_" + e.empresa, op: "actualizar", id: String(ya.id), campos: { estrellas: n, comentario: obj.comentario, por: obj.por, hora: obj.hora } }] : [{ clave: "aseo_calif_" + e.empresa, op: "agregar", obj }] };
     }
     case "aseo_crear_tarea": {
       const horas = (Array.isArray(e.horas) ? e.horas : []).map((h: unknown) => String(h).trim()).filter((h: string) => /^\d{1,2}:\d{2}$/.test(h)).map((h: string) => h.padStart(5, "0"));
