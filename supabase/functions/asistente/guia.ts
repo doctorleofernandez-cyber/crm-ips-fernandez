@@ -476,7 +476,7 @@ Arriba: selector de mes, "📄 Informe gerencial", "🎯 Directriz u observació
   2. Llene "Para el módulo", "Prioridad" (🔴 Alta, 🟡 Media, ⚪ Baja), "Qué encontró / qué se debe corregir", "Detalle e instrucción", "Responsable", "Fecha límite" y "Estado" (Abierta, En proceso, Resuelta).
   3. Toque "Guardar". El módulo ve el aviso amarillo y escribe la "Respuesta del módulo". "Eliminar" la borra.
 - Pestaña "🎯 Directrices y observaciones": igual que en el CEO, con eficiencia de cada persona.
-- Pestaña "📄 Informe": "Informe gerencial" del mes escogido. Botones "📋 Copiar", "📧 Enviar por correo" (abre su aplicación de correo) y "⬇ Descargar Excel".
+- Pestaña "📄 Informe": "Informe gerencial" del mes escogido. Botones "📋 Copiar", "📧 Enviar por correo" (abre su aplicación de correo) y "↓ Descargar".
 
 ==================================================
 CLÍNICA: RECOPILACIÓN DE DATOS PARA METAS (dirección /recopilacion-clinica; laboratorio: /recopilacion-laboratorio)
@@ -514,7 +514,7 @@ Secciones de la pantalla (no hay pestañas; se baja con el dedo):
 ==================================================
 GERENCIA CLÍNICA (dirección /gerencia-clinica; permiso "Gerencia clínica": administrador o gerente de la clínica)
 ==================================================
-Es la misma página de Auditoría clínica en modo gerencia. Encabezado "Gerencia clínica · Tablero de calidad de la IPS y estándares de habilitación, guías, seguridad del paciente y PAMEC". Menú izquierdo: Gerencia clínica, "📑 Subir estándares de gestión IPS O&M", Auditoría clínica, Ajustes. Botón de arriba "⬇ Descargar Excel".
+Es la misma página de Auditoría clínica en modo gerencia. Encabezado "Gerencia clínica · Tablero de calidad de la IPS y estándares de habilitación, guías, seguridad del paciente y PAMEC". Menú izquierdo: Gerencia clínica, "📑 Subir estándares de gestión IPS O&M", Auditoría clínica, Ajustes. Botón de arriba "↓ Descargar".
 - Pestaña "📊 Tablero": tarjetas Calificación promedio del año, Auditorías (del mes y del año), Acciones de mejora abiertas (y vencidas), Cumplimiento del plan, Profesionales (cuántos sin auditar). Tabla "Calificación por profesional" (Profesional, Rol, Última auditoría, Calificación con semáforo, Acciones abiertas): toque un profesional para ver su ficha. Tabla "Resultados por tipo de auditoría".
 - Pestaña "📑 Estándares de gestión IPS O&M": biblioteca de documentos en Word de habilitación y calidad (Res. 3100 de 2019), organizados por estándar: Condición 1 Capacidad técnico-administrativa, Condición 2 Suficiencia patrimonial y financiera, Talento humano, Infraestructura, Dotación, Medicamentos dispositivos médicos e insumos, Procesos prioritarios, Historia clínica y registros, Interdependencia, Guías de práctica clínica y protocolos odontológicos, Seguridad del paciente, PAMEC calidad e indicadores, Bioseguridad esterilización y PGIRASA, Normas, Otros.
   Para subir un estándar:
@@ -526,7 +526,7 @@ Es la misma página de Auditoría clínica en modo gerencia. Encabezado "Gerenci
 ==================================================
 AUDITORÍA CLÍNICA (dirección /auditoria-clinica; administrador de la clínica y rol Auditor(a) clínico editan)
 ==================================================
-Encabezado "Auditoría clínica · Lista de chequeo, calificación de los profesionales de salud, auditorías y planes de mejoramiento". Botones de arriba: "⬇ Descargar Excel" y "＋ Nueva auditoría".
+Encabezado "Auditoría clínica · Lista de chequeo, calificación de los profesionales de salud, auditorías y planes de mejoramiento". Botones de arriba: "↓ Descargar" y "＋ Nueva auditoría".
 - Pestaña "📋 Llenar lista de chequeo": paso "1. Escoja al profesional que va a auditar" (lista, con "＋ Agregar profesional" y "🔗 Traer de Gestión Humana") y paso "2. Llene la lista de chequeo casilla por casilla" con el botón "📋 Llenar lista de chequeo". Debajo, "Criterios que se califican (historia clínica)" (⚠ = crítico).
   Para hacer una auditoría:
   1. Escoja el profesional y toque "📋 Llenar lista de chequeo" (o "＋ Nueva auditoría").
