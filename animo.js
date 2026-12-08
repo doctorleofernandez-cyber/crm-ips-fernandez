@@ -51,6 +51,12 @@
 
   /* ── Sonido ── */
   var ctx = null;
+  // Despierta el audio y toca cuando esté listo; si tarda mucho, ese sonido se omite (mejor callar que sonar cortado)
+  function enAudio(tocar) {
+    if (ctx.state === 'running') { tocar(); return; }
+    var pedido = Date.now();
+    try { ctx.resume().then(function () { if (Date.now() - pedido < 300) tocar(); }).catch(function () {}); } catch (e) {}
+  }
   function activo() { try { return localStorage.getItem(KEY) !== 'off'; } catch (e) { return true; } }
   function notas(lista, paso, dur, vol, tipo) {
     if (!activo()) return;
@@ -58,16 +64,18 @@
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       ctx = ctx || new AC();
-      if (ctx.state === 'suspended') ctx.resume();
-      lista.forEach(function (f, k) {
-        var o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = tipo; o.frequency.value = f;
-        var t = ctx.currentTime + k * paso;
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.linearRampToValueAtTime(vol, t + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-        o.connect(g); g.connect(ctx.destination);
-        o.start(t); o.stop(t + dur + 0.04);
+      // Suena solo cuando el audio ya despertó (si no, arranca cortado y suena como un golpe)
+      enAudio(function () {
+        lista.forEach(function (f, k) {
+          var o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = tipo; o.frequency.value = f;
+          var t = ctx.currentTime + 0.015 + k * paso;
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(vol, t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(t); o.stop(t + dur + 0.04);
+        });
       });
     } catch (e) { /* si el navegador bloquea el audio, no pasa nada */ }
   }
@@ -80,16 +88,17 @@
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       ctx = ctx || new AC();
-      if (ctx.state === 'suspended') ctx.resume();
-      var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
-      o.type = 'sine';
-      o.frequency.setValueAtTime(f1, t);
-      o.frequency.exponentialRampToValueAtTime(f2, t + dur);
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(vol, t + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(t); o.stop(t + dur + 0.04);
+      enAudio(function () {
+        var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + 0.015;
+        o.type = 'sine';
+        o.frequency.setValueAtTime(f1, t);
+        o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t); o.stop(t + dur + 0.04);
+      });
     } catch (e) {}
   }
   var SONIDOS = {
