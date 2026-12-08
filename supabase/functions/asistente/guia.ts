@@ -744,7 +744,7 @@ ASEO Y SERVICIOS GENERALES (aseo.html = clínica; aseo.html?esp=lab = laboratori
 
 RESUMEN DE CAMBIOS DEL 7 DE DICIEMBRE DE 2026 (lo más reciente manda sobre lo anterior)
 - USUARIOS: los controlan el CEO (y el Dr. Leo) y el GERENTE GENERAL: crear y cambiar usuarios, roles, permisos y claves en Ajustes → Usuarios. El gerente no puede cambiar al Dr. Leo ni al CEO, ni nombrar CEO o gerente general (eso solo lo hace el CEO).
-- ASEO Y SERVICIOS GENERALES: módulo nuevo por empresa (Clínica / Laboratorio). Instrucciones y calificación: solo el gerente general. Rol "Servicios generales". Estrellas como en Marketing. Avance en los paneles del CEO y del gerente.
+- ASEO Y SERVICIOS GENERALES: módulo nuevo por empresa (Clínica / Laboratorio). Instrucciones y calificación: la gerente general (el CEO y el Dr. Leo también pueden). Rol "Servicios generales". Estrellas como en Marketing. Avance en los paneles del CEO y del gerente.
 - DIRECTRICES: también las dan los encargados de Contabilidad y Laboratorio. Todas con temporizador. En el panel principal del CEO y del gerente: todas las directrices con área de origen y tiempos de respuesta.
 - MARKETING: formatos por cuenta (Instagram principal / de respaldo / del laboratorio: Reels, Historias, Carruseles; TikTok: Post, Historias; YouTube: Videos, Shorts); la meta del canal es la suma de sus formatos; estrellas del equipo de marketing arriba a la izquierda; "Inversión por canal · Clínica / · Laboratorio" separada.
 - MENÚ: "Ajustes" siempre de último; el menú del CEO trae todos los módulos de las dos empresas.

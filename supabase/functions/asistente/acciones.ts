@@ -31,7 +31,7 @@ export const HERRAMIENTAS: Anthropic.Beta.BetaTool[] = [
   },
   {
     name: "unidades_calificar",
-    description: "Aseo de unidades y cubículos: SOLO la gerente general califica de 1 a 5 estrellas el día después de revisar visualmente, con su observación.",
+    description: "Aseo de unidades y cubículos: la gerente general (o el CEO / el Dr. Leo) califica de 1 a 5 estrellas el día después de revisar visualmente, con su observación.",
     input_schema: { type: "object", properties: { estrellas: { type: "integer", minimum: 1, maximum: 5 }, comentario: { type: "string" }, fecha: FECHA }, required: ["estrellas"] },
   },
   {

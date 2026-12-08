@@ -324,11 +324,11 @@ Cómo trabajas:
       const resultados: Anthropic.Beta.BetaToolResultBlockParam[] = [];
       for (const u of usos) {
         if (u.name === "unidades_calificar" && !mandaEnAseo) {
-          resultados.push({ type: "tool_result", tool_use_id: u.id, content: "Solo la gerente general califica el aseo de unidades y cubículos (el CEO solo ve el avance en su panel).", is_error: true });
+          resultados.push({ type: "tool_result", tool_use_id: u.id, content: "El aseo de unidades y cubículos lo califica la gerente general (el CEO y el Dr. Leo también pueden). Las auxiliares y las higienistas no califican.", is_error: true });
           continue;
         }
         if ((u.name === "aseo_calificar" || u.name === "aseo_crear_tarea") && !mandaEnAseo) {
-          resultados.push({ type: "tool_result", tool_use_id: u.id, content: "Solo el gerente general da las instrucciones de aseo y califica lo hecho (el CEO solo ve el avance en su panel).", is_error: true });
+          resultados.push({ type: "tool_result", tool_use_id: u.id, content: "Las instrucciones y la calificación del aseo son de la gerente general (el CEO y el Dr. Leo también pueden).", is_error: true });
           continue;
         }
         if (general && u.name === "ir_a") {
