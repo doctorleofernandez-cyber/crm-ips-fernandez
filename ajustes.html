@@ -1932,7 +1932,8 @@
 
     // Resumen corto de qué puede hacer: ✏️ módulos que edita · 👁 los que solo ve
     function resumenNiveles(x) {
-      if (x.owner || x.rol === 'ceo' || x.rol === 'gerente') return '✅ Acceso total';
+      if (x.owner || x.rol === 'ceo') return '✅ Acceso total';
+      if (x.rol === 'gerente') return '✅ Todos los módulos, menos el panel del CEO';
       const n = nivelesDeUsuario(x), corto = { facturacion:'Facturación', metas:'Metas', laboratorio:'Laboratorio', mkt:'Marketing', ajustes_mkt:'Ajustes', fac:'Facturación', ajustes_fac:'Ajustes', con:'Contabilidad', ajustes_con:'Ajustes', talento_ips:'Gestión humana', talento_lab:'Gestión humana', ajustes_ips:'Ajustes', ajustes_lab:'Ajustes', talento:'Gestión Humana', ajustes_gh:'Ajustes', mkt_lab:'Marketing' };
       const ed = MODULOS.filter(m => n[m.id] === 'editar').map(m => corto[m.id]);
       const ve = MODULOS.filter(m => n[m.id] === 'ver').map(m => corto[m.id]);
