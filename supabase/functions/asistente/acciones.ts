@@ -40,6 +40,16 @@ export const HERRAMIENTAS: Anthropic.Beta.BetaTool[] = [
     input_schema: { type: "object", properties: { empresa: EMP, tipo: { type: "string", enum: ["mandado", "extra", "otro"] }, texto: { type: "string" }, hora: { type: "string", description: "HH:MM (24 h). Si no la dicen, omítela y se usa la hora actual." } }, required: ["empresa", "tipo", "texto"] },
   },
   {
+    name: "aseo_sugerir_compra",
+    description: "Aseo y servicios generales o Aseo de unidades: sugiere comprar un insumo de aseo que se acabó o se está acabando (jabón, desinfectante, guantes, traperos, líquido para pisos…). Queda por revisar para la gerente general. lugar: 'ips' o 'lab' para Aseo y servicios generales; 'unidades' para las unidades odontológicas de la clínica.",
+    input_schema: { type: "object", properties: { lugar: { type: "string", enum: ["ips", "lab", "unidades"] }, item: { type: "string" }, cantidad: { type: "string" }, urgencia: { type: "string", enum: ["normal", "urgente", "agotado"], description: "normal = se está acabando; urgente = esta semana; agotado = ya se acabó" }, nota: { type: "string" } }, required: ["lugar", "item"] },
+  },
+  {
+    name: "aseo_registrar_ingreso",
+    description: "Registra el INGRESO (llegada) de suministros de aseo con su fecha de ingreso: traperos, escobas, líquidos para pisos, etc. Si corresponde a una compra aprobada, pasa compra_id (id en aseo_compras_<empresa> o unidades_compras); si no, item.",
+    input_schema: { type: "object", properties: { lugar: { type: "string", enum: ["ips", "lab", "unidades"] }, compra_id: { type: "string" }, item: { type: "string" }, cantidad: { type: "string" }, fecha_ingreso: { type: "string", description: "AAAA-MM-DD; si no la dicen, hoy." }, nota: { type: "string" } }, required: ["lugar"] },
+  },
+  {
     name: "aseo_marcar_tarea",
     description: "Aseo: marca como hecha una tarea del horario de hoy (usa el id de la tarea en aseo_tareas_<empresa> y, si tiene varias horas, el turno HH:MM).",
     input_schema: { type: "object", properties: { empresa: EMP, tarea_id: { type: "string" }, turno: { type: "string", description: "Hora del turno (HH:MM) si la tarea es varias veces al día." } }, required: ["empresa", "tarea_id"] },
@@ -362,6 +372,27 @@ export function preparar(nombre: string, e: any, d: Datos): Res {
       const obj = { id: "a" + Date.now().toString(36), fecha: hoy(), hora, tipo: e.tipo, texto: txt(e.texto, 500), por: quienSoy(d), creado: new Date().toISOString() };
       if (!obj.texto) return { error: "Falta qué hizo." };
       return { resumen: `Anotar en el reporte de aseo de ${NOMBRE_EMP[e.empresa]} (${hora}): ${({ mandado: "mandado", extra: "tarea extra", otro: "novedad" } as Record<string, string>)[e.tipo]} — ${obj.texto}.`, acciones: [{ clave: "aseo_registro_" + e.empresa, op: "agregar", obj }] };
+    }
+    case "aseo_sugerir_compra": {
+      const clave = e.lugar === "unidades" ? "unidades_compras" : "aseo_compras_" + (e.lugar === "lab" ? "lab" : "ips");
+      const item = txt(e.item, 200); if (!item) return { error: "Falta qué insumo hace falta." };
+      const urg = ["normal", "urgente", "agotado"].includes(e.urgencia) ? e.urgencia : "normal";
+      const obj = { id: "c" + Date.now().toString(36), fecha: hoy(), hora: horaAhora(), creado: new Date().toISOString(), item, cantidad: txt(e.cantidad, 120), urgencia: urg, nota: txt(e.nota, 400), por: quienSoy(d), estado: "pendiente" };
+      const lugar = e.lugar === "unidades" ? "las unidades de la clínica" : NOMBRE_EMP[e.lugar === "lab" ? "lab" : "ips"];
+      return { resumen: `Sugerir la compra de ${item}${obj.cantidad ? " (" + obj.cantidad + ")" : ""} para el aseo de ${lugar}${urg !== "normal" ? " — " + (urg === "agotado" ? "ya se acabó" : "urgente") : ""}. La gerente general la revisa.`, acciones: [{ clave, op: "agregar", obj }] };
+    }
+    case "aseo_registrar_ingreso": {
+      const clave = e.lugar === "unidades" ? "unidades_compras" : "aseo_compras_" + (e.lugar === "lab" ? "lab" : "ips");
+      const fecha = esFecha(e.fecha_ingreso) ? e.fecha_ingreso : hoy();
+      const campos = { estado: "comprada", fechaIngreso: fecha, cantIngreso: txt(e.cantidad, 120), recibio: quienSoy(d) };
+      if (e.compra_id) {
+        const c = (d(clave) as any[] | undefined)?.find((x) => String(x.id) === String(e.compra_id));
+        if (!c) return { error: "No encontré esa compra en la lista de insumos." };
+        return { resumen: `Registrar que ingresó ${c.item}${campos.cantIngreso ? " (" + campos.cantIngreso + ")" : ""} el ${fecha}.`, acciones: [{ clave, op: "actualizar", id: String(c.id), campos }] };
+      }
+      const item = txt(e.item, 200); if (!item) return { error: "Falta qué suministro ingresó." };
+      const obj = { id: "c" + Date.now().toString(36), fecha, creado: new Date().toISOString(), item, urgencia: "normal", por: quienSoy(d), origen: "ingreso", nota: txt(e.nota, 400), ...campos };
+      return { resumen: `Registrar el ingreso de ${item}${campos.cantIngreso ? " (" + campos.cantIngreso + ")" : ""} el ${fecha}.`, acciones: [{ clave, op: "agregar", obj }] };
     }
     case "aseo_marcar_tarea": {
       const t = (d("aseo_tareas_" + e.empresa) as any[] | undefined)?.find((x) => String(x.id) === String(e.tarea_id));
