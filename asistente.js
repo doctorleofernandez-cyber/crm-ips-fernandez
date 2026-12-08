@@ -16,12 +16,14 @@
     'marketing.html': 'mkt',
     'laboratorio.html': 'lab', 'inventario-lab.html': 'lab', 'equipos-lab.html': 'lab',
     'gestion-humana.html': 'gh',
-    'aseo.html': 'aseo', 'unidades.html': 'unidades'
+    'aseo.html': 'aseo', 'unidades.html': 'unidades',
+    'profesionales.html': 'prof'
   };
-  var NOMBRES = { todo: 'todas sus empresas', fac: 'Facturación', con: 'Contabilidad', ips: 'Metas de la clínica', mkt: 'Marketing', lab: 'Laboratorio', gh: 'Gestión Humana', aseo: 'Aseo y servicios generales', unidades: 'Aseo de unidades y cubículos' };
+  var NOMBRES = { todo: 'todas sus empresas', fac: 'Facturación', con: 'Contabilidad', ips: 'Metas de la clínica', mkt: 'Marketing', lab: 'Laboratorio', gh: 'Gestión Humana', aseo: 'Aseo y servicios generales', unidades: 'Aseo de unidades y cubículos', prof: 'Profesionales y especialistas' };
   var SUGERENCIAS = {
+    prof: ['¿Qué cuentas de cobro faltan por revisar?', '¿Cuánto le corresponde a cada profesional este mes?', '¿Quién no ha subido la planilla PILA?'],
     unidades: ['¿Qué unidades no tienen el cierre?', 'Terminé el inicio de jornada de la unidad 1', '¿Cómo va la calificación del mes?'],
-    aseo: ['¿Qué tareas de aseo faltan hoy?', 'Anota que fui al banco a consignar', 'Cierra el reporte del día'],
+    aseo: ['Recuérdeme el horario de hoy', '¿Qué tareas de aseo faltan hoy?', 'Anota que fui al banco a consignar', 'Cierra el reporte del día'],
     gh: ['¿Qué contratos vencen pronto?', '¿Quién está de vacaciones?', '¿Quién cumple años este mes?'],
     todo: ['¿Cómo van las ventas del mes?', '¿Qué trabajos del laboratorio están pendientes?', 'Deme un resumen general'],
     fac: ['¿Cuánto vendimos este mes?', '¿Qué proveedores tienen más gasto?', '¿Cómo va la caja menor?'],

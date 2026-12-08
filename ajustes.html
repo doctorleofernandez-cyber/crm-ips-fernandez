@@ -2490,7 +2490,7 @@
        Se guarda en "apariencia_leoia.ajustes": para Supabase es un dato personal que solo el dueño
        puede leer o cambiar; la función de Leo IA lo lee con su llave de servidor. */
     const LIA_CLAVE = 'apariencia_leoia.ajustes';
-    const LIA_MODS = [['todo','🏠 Menú principal (asistente general)'],['ips','🎯 Clínica — Metas'],['lab','🦷 Laboratorio'],['fac','🧾 Facturación'],['con','📒 Contabilidad'],['mkt','📣 Marketing'],['gh','🧑‍💼 Gestión Humana']];
+    const LIA_MODS = [['todo','🏠 Menú principal (asistente general)'],['ips','🎯 Clínica — Metas'],['lab','🦷 Laboratorio'],['fac','🧾 Facturación'],['con','📒 Contabilidad'],['mkt','📣 Marketing'],['gh','🧑‍💼 Gestión Humana'],['aseo','🧹 Aseo y servicios generales'],['unidades','🦷 Aseo de unidades y cubículos'],['prof','🧑‍⚕️ Profesionales y especialistas']];
     let liaDatos = {};
     function liaCargar() {
       try { liaDatos = JSON.parse(localStorage.getItem(LIA_CLAVE) || '{}') || {}; } catch (e) { liaDatos = {}; }
