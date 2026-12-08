@@ -1075,9 +1075,9 @@
           <div class="notif-row">
             <div class="notif-info">
               <div class="notif-name">Reporte semanal automático</div>
-              <div class="notif-desc">Envía un resumen de la semana al correo del administrador.</div>
+              <div class="notif-desc">Cada lunes a las 7:00 a. m. les llega por correo al CEO y a la gerente general, con lo de todos los módulos.</div>
             </div>
-            <label class="toggle"><input type="checkbox" /><span class="toggle-slider"></span></label>
+            <span style="font-size:12px;font-weight:700;color:#2f7a2a;white-space:nowrap">✔ Siempre activo</span>
           </div>
 
           <button class="btn-save" onclick="guardar('notificaciones')">✓ &nbsp;Guardar preferencias</button>
@@ -2494,7 +2494,7 @@
        Se guarda en "apariencia_leoia.ajustes": para Supabase es un dato personal que solo el dueño
        puede leer o cambiar; la función de Leo IA lo lee con su llave de servidor. */
     const LIA_CLAVE = 'apariencia_leoia.ajustes';
-    const LIA_MODS = [['todo','🏠 Menú principal (asistente general)'],['ips','🎯 Clínica — Metas'],['lab','🦷 Laboratorio'],['fac','🧾 Facturación'],['con','📒 Contabilidad'],['mkt','📣 Marketing'],['gh','🧑‍💼 Gestión Humana'],['aseo','🧹 Aseo y servicios generales'],['unidades','🦷 Aseo de unidades y cubículos'],['prof','🧑‍⚕️ Profesionales y especialistas']];
+    const LIA_MODS = [['todo','🏠 Menú principal (asistente general)'],['ips','🎯 Clínica — Metas'],['lab','🦷 Laboratorio'],['fac','🧾 Facturación'],['con','📒 Contabilidad'],['mkt','📣 Marketing'],['gh','🧑‍💼 Gestión Humana'],['aseo','🧹 Aseo y servicios generales'],['unidades','🦷 Aseo de unidades y cubículos'],['prof','🧑‍⚕️ Profesionales y especialistas'],['solic','🙋 Permisos e incapacidades'],['dir','🎯 Directrices y observaciones'],['regl','📘 Reglamento interno'],['est','📑 Estándares de la clínica']];
     let liaDatos = {};
     function liaCargar() {
       try { liaDatos = JSON.parse(localStorage.getItem(LIA_CLAVE) || '{}') || {}; } catch (e) { liaDatos = {}; }

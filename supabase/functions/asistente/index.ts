@@ -65,6 +65,10 @@ const MODULOS: Record<string, string> = {
   gh: "Gestión Humana: empleados, contratos, vacaciones, permisos, novedades y cursos",
   unidades: "Aseo de unidades odontológicas y cubículos (solo clínica): reportes de auxiliares de odontología e higienistas al inicio, entre pacientes, al cierre y desinfección profunda; calificación de la gerente",
   prof: "Profesionales y especialistas (clínica y laboratorio): directorio de profesionales, cuentas de cobro con planilla PILA y reporte, producción, forma de pago y honorarios por empresa",
+  solic: "Permisos e incapacidades (todo el equipo): pedir permisos y vacaciones, reportar incapacidades y ver la respuesta; las aprueba Gestión Humana",
+  dir: "Directrices y observaciones (todo el equipo): las que recibe o da cada persona, con su temporizador y su respuesta",
+  regl: "Reglamento interno de trabajo de la clínica y del laboratorio (consulta)",
+  est: "Estándares de la clínica: habilitación, guías y protocolos (consulta)",
   aseo: "Aseo y servicios generales: horario de aseo con instrucciones, tareas de hoy, mandados y reporte del final del día (clínica y laboratorio)",
 };
 

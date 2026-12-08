@@ -17,10 +17,15 @@
     'laboratorio.html': 'lab', 'inventario-lab.html': 'lab', 'equipos-lab.html': 'lab',
     'gestion-humana.html': 'gh',
     'aseo.html': 'aseo', 'unidades.html': 'unidades',
-    'profesionales.html': 'prof'
+    'profesionales.html': 'prof',
+    'solicitudes.html': 'solic', 'directrices.html': 'dir', 'reglamento.html': 'regl', 'estandares.html': 'est'
   };
-  var NOMBRES = { todo: 'todas sus empresas', fac: 'Facturación', con: 'Contabilidad', ips: 'Metas de la clínica', mkt: 'Marketing', lab: 'Laboratorio', gh: 'Gestión Humana', aseo: 'Aseo y servicios generales', unidades: 'Aseo de unidades y cubículos', prof: 'Profesionales y especialistas' };
+  var NOMBRES = { todo: 'todas sus empresas', fac: 'Facturación', con: 'Contabilidad', ips: 'Metas de la clínica', mkt: 'Marketing', lab: 'Laboratorio', gh: 'Gestión Humana', aseo: 'Aseo y servicios generales', unidades: 'Aseo de unidades y cubículos', prof: 'Profesionales y especialistas', solic: 'Permisos e incapacidades', dir: 'Directrices y observaciones', regl: 'Reglamento interno', est: 'Estándares de la clínica' };
   var SUGERENCIAS = {
+    solic: ['¿Cómo pido un permiso?', '¿Cómo va mi solicitud?', '¿Cómo reporto una incapacidad?'],
+    dir: ['¿Qué directrices tengo pendientes?', '¿Cuál vence primero?', '¿Cómo respondo una directriz?'],
+    regl: ['¿Cómo consulto el reglamento?', '¿Dónde está el reglamento del laboratorio?'],
+    est: ['¿Cómo consulto los estándares?', '¿Quién actualiza los estándares?'],
     prof: ['¿Qué cuentas de cobro faltan por revisar?', '¿Cuánto le corresponde a cada profesional este mes?', '¿Quién no ha subido la planilla PILA?'],
     unidades: ['¿Qué unidades no tienen el cierre?', 'Terminé el inicio de jornada de la unidad 1', '¿Cómo va la calificación del mes?'],
     aseo: ['Recuérdeme el horario de hoy', '¿Qué tareas de aseo faltan hoy?', 'Anota que fui al banco a consignar', 'Cierra el reporte del día'],

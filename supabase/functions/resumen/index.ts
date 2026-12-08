@@ -6,6 +6,7 @@
 // El dueño, el CEO o el gerente también lo pueden pedir a mano ("Enviar el resumen ahora" en el panel del CEO).
 // Secretos: CORREO_CLAVE (contraseña de aplicación de Google) y opcional CORREO_USUARIO.
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
+import { CLAVES_MODULOS, modulosHtml, porModulo } from "./modulos.ts";
 
 const URL_SB = Deno.env.get("SUPABASE_URL")!;
 const SERVICIO = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -37,7 +38,7 @@ const pagado = (f: Obj) => (f.pagos || []).reduce((a: number, p: Obj) => a + (Nu
 
 async function leerDatos(): Promise<Obj> {
   const claves = ["fac_ventas_ips", "lab_facturas", "facturas_ips", "fac_proveedores_lab", "mkt_inversion", "lab_mkt_inversion", "con_auditoria", "con_impuestos",
-    "lab_ordenes", "gh_empleados", "ceo_directrices", "usuarios_sistema", "audc_acciones", "correos_sistema"];
+    "lab_ordenes", "gh_empleados", "ceo_directrices", "usuarios_sistema", "audc_acciones", "correos_sistema", ...CLAVES_MODULOS];
   const r = await srv(`/rest/v1/datos?select=clave,valor&clave=in.(${claves.join(",")})`);
   const D: Obj = {}, filas = await r.json();
   if (!Array.isArray(filas)) throw new Error("datos: " + JSON.stringify(filas).slice(0, 200));
@@ -88,7 +89,22 @@ function calcular(D: Obj) {
 
 const CANAL: Record<string, string> = { meta: "Meta Ads", google: "Google Ads", tiktok: "TikTok Ads", youtube: "YouTube", influencer: "Influenciadores", agencia: "Agencia", foto: "Fotografía y video", web: "Página web y SEO", impresos: "Impresos", eventos: "Eventos y patrocinios", medios: "Radio, TV y prensa", otro: "Otro" };
 
-function correoHtml(R: ReturnType<typeof calcular>) {
+// Tablas propias; si una no se puede leer, su parte no sale en el correo (el resto sí)
+async function leerTabla(ruta: string): Promise<Obj[] | null> {
+  try { const r = await srv("/rest/v1/" + ruta); const d = r.ok ? await r.json() : null; return Array.isArray(d) ? d : null; } catch (_) { return null; }
+}
+async function htmlModulos(D: Obj, R: ReturnType<typeof calcular>): Promise<string> {
+  try {
+    const [solicitudes, cuentas, directrices] = await Promise.all([
+      leerTabla("solicitudes?select=estado,tipo,fisica_entregada&limit=1000&order=creado.desc"),
+      leerTabla("cuentas_cobro?select=estado,valor&estado=in.(pendiente,aprobada)"),
+      leerTabla("directrices?select=estado,limite,cumplido&limit=1000&order=creado.desc"),
+    ]);
+    return modulosHtml(porModulo(D, { solicitudes, cuentas, directrices }, R.H, R.iniSem, R.finSem));
+  } catch (_) { return ""; }   // el resumen general sale aunque esta parte falle
+}
+
+function correoHtml(R: ReturnType<typeof calcular>, modulos = "") {
   const mesTxt = MESES[Number(R.M.slice(5, 7)) - 1];
   const fila = (k: string, v: string, rojo = false) => `<tr><td style="padding:6px 0;color:#6b675e;font-size:13px">${k}</td><td style="padding:6px 0;font-size:14px;text-align:right;font-weight:bold;color:${rojo ? "#a5372b" : "#2b2a26"}">${v}</td></tr>`;
   const vari = (a: number, b: number) => b > 0 ? ` <span style="font-size:11px;color:${a >= b ? "#2f7a2a" : "#a5372b"}">${a >= b ? "▲" : "▼"} ${Math.abs(Math.round((a - b) / b * 100))} %</span>` : "";
@@ -126,6 +142,7 @@ ${bloque("🦷 Laboratorio Fernández", R.lab)}
 <div style="border:1px solid #ead9b0;border-radius:12px;padding:14px 16px;margin-top:14px"><div style="font-size:16px;font-weight:bold;color:#6b5428;margin-bottom:6px">Operación</div><table style="width:100%;border-collapse:collapse">
 ${fila("Trabajos del laboratorio recibidos la semana pasada", String(R.labProd.recibidosSem))}${fila("Trabajos del laboratorio en curso", String(R.labProd.enCurso))}
 ${fila("Personal activo", `Clínica ${R.gh.ips} · Laboratorio ${R.gh.lab}`)}${fila("Directrices del CEO abiertas", String(R.dir.abiertas), R.dir.vencidas > 0)}${fila("Planes de mejoramiento abiertos", String(R.planes), R.planesVenc > 0)}</table></div>
+${modulos}
 <div style="font-size:16px;font-weight:bold;color:#6b5428;margin:18px 0 6px">⚠️ Lo que requiere atención</div>
 ${al.length ? al.map((t) => `<div style="font-size:13.5px;line-height:1.5;padding:7px 0;border-top:1px solid #f1e7cf">${t}</div>`).join("") : `<div style="font-size:13.5px;color:#2f7a2a">✔ Nada urgente esta semana.</div>`}
 <div style="text-align:center;margin:22px 0 4px"><a href="${SITIO}ceo.html" style="background:#b49a62;color:#fff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:bold;font-size:14px;display:inline-block">Abrir el panel</a></div>
@@ -157,7 +174,7 @@ Deno.serve(async (req) => {
     let manual = false, quien = "";
     if (cron) {
       if (!cfg.clave || cron !== cfg.clave) return resp({ error: "clave" }, 401);
-      if (cuerpo.vista) { const D0 = await leerDatos(); const p0 = await destinatarios(D0); return resp({ html: correoHtml(calcular(D0)), para: p0, copia: copias(D0, p0) }); }
+      if (cuerpo.vista) { const D0 = await leerDatos(); const p0 = await destinatarios(D0); const R0 = calcular(D0); return resp({ html: correoHtml(R0, await htmlModulos(D0, R0)), para: p0, copia: copias(D0, p0) }); }
       if (cfg.ultimo === hoyCO()) return resp({ ok: true, ya: true });
     } else {
       // A mano: solo el dueño, un CEO o el gerente general
@@ -173,7 +190,7 @@ Deno.serve(async (req) => {
     const clave = Deno.env.get("CORREO_CLAVE");
     if (!clave) return resp({ error: "sin_clave", para }, 501);
     const R = calcular(D);
-    const html = correoHtml(R);
+    const html = correoHtml(R, await htmlModulos(D, R));
     const texto = `Resumen semanal de las Empresas Fernández (${fTxt(R.iniSem)} al ${fTxt(R.finSem)})\n` +
       `IPS O&M: ventas del mes ${plata(R.ips.ventasMes)}, publicidad ${plata(R.ips.pub)}, resultado ${plata(R.ips.resultado)}\n` +
       `Laboratorio: ventas del mes ${plata(R.lab.ventasMes)}, publicidad ${plata(R.lab.pub)}, resultado ${plata(R.lab.resultado)}\n` +
