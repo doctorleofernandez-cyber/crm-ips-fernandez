@@ -67,7 +67,7 @@
 <body>
   <div class="wrap">
     <a class="volver" onclick="volver()">← Volver</a>
-    <h1>👩‍⚕️ Profesionales <span>y especialistas</span></h1>
+    <h1>👩‍⚕️ Profesionales <span>y especialistas · <span id="tituloEmp"></span></span></h1>
     <div class="sub" id="sub"></div>
     <div class="barra"><div class="seg" id="segEmp"></div><select id="selMes" onchange="MES=this.value;pintar()"></select><a class="btn sec" id="lnkReg" style="text-decoration:none" href="reglamento.html">📘 Reglamento interno</a></div>
     <div class="tabs" id="tabs"></div>
@@ -197,7 +197,10 @@ function letras(n) {
 function pintarCabecera() {
   $('sub').textContent = 'Odontólogos, médicos, especialistas y demás profesionales de cada empresa: cuentas de cobro con la planilla de aportes a salud y pensión, directorio, producción y honorarios.';
   $('lnkReg').href = 'reglamento.html?esp=' + EMP;
-  $('segEmp').innerHTML = ['ips', 'lab'].map(e => `<button class="${EMP === e ? 'on' : ''}" onclick="EMP='${e}';pintar()">${EMPRESAS[e].icono} ${EMPRESAS[e].marca}</button>`).join('');
+  // Cada empresa tiene su propio módulo (menú lateral): sin selector, el título dice cuál es
+  $('segEmp').style.display = 'none';
+  $('tituloEmp').textContent = EMP === 'lab' ? 'Laboratorio' : 'Clínica';
+  document.title = 'Profesionales y especialistas · ' + (EMP === 'lab' ? 'Laboratorio' : 'Clínica') + ' | Sistema de Gestión Empresas Fernández';
   const ops = []; for (let i = -12; i <= 1; i++) { const d = new Date(hoy.getFullYear(), hoy.getMonth() + i, 1); ops.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')); }
   $('selMes').innerHTML = ops.filter(m => m >= MES_INICIO).reverse().map(m => `<option value="${m}"${m === MES ? ' selected' : ''}>${mesTxt(m).replace(/^./, c => c.toUpperCase())}</option>`).join('');
   const T = [['mias', '🧾 Mis cuentas de cobro']];
