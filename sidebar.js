@@ -310,6 +310,8 @@ window.paginaDeEntrada = function () {
 };
 /* ¿Ve el menú principal y pasa de una empresa a otra? El dueño y el gerente general */
 window.esGerenteActual = function () { var u = usuarioActual(); return !!(u && (u.rol === 'gerente' || u.rol === 'ceo')); };
+/* Regla de mando (Dr. Leo, 8 dic 2026): el CEO controla y ve todo; el gerente general administra todo, menos al CEO */
+window.dirigeTodo = function () { return window.esDuenoActual() || window.esGerenteActual(); };
 window.veMenuPrincipal = function () { return window.esDuenoActual() || window.esGerenteActual(); };
 if (!window.veMenuPrincipal()) {
   var cssMenu = document.createElement('style');

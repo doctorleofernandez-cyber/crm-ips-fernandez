@@ -28,7 +28,7 @@
   /* ¿Puede entregar dinero, configurar y cerrar períodos? El dueño, el administrador/gerente de esa empresa
      (rol 'admin' en la clínica, 'admin_lab' en el laboratorio) o quien tenga la casilla de caja menor en Ajustes → Usuarios. */
   function esGerente() {
-    if (esDueno()) return true;
+    if (esDueno() || (window.dirigeTodo && window.dirigeTodo())) return true;   // CEO y gerente general: las dos empresas
     var u = typeof usuarioActual === 'function' ? usuarioActual() : null; if (!u) return false;
     var emp = /_lab$/.test(cfg.clave) ? 'lab' : 'ips', rolAdm = emp === 'lab' ? 'admin_lab' : 'admin', mail = String(u.email || '').toLowerCase(), lista = [];
     try { lista = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]'); } catch (e) {}

@@ -1959,7 +1959,7 @@
             ${!x.owner && puedoAutorizar() && x.email ? `<button class="btn-sm" title="Copiar las instrucciones para entrar y crear su propia clave" onclick="copiarInvitacion('${x.id}')">📋 Invitación</button>` : ''}
             ${!x.owner && puedoAutorizar() && x.email && (x.nube || x.claveHash) ? `<button class="btn-sm" title="Le llega un correo para escoger una clave nueva" onclick="correoCambioClave('${x.id}')">📧 Cambio de clave</button>` : ''}
             <button class="btn-sm" onclick="abrirUsuario('${x.id}')">Editar</button>
-            ${x.owner ? '' : `<button class="btn-sm danger" onclick="eliminarUsuario('${x.id}')">Eliminar</button>`}
+            ${x.owner || (x.rol === 'ceo' && !(window.esDuenoActual && window.esDuenoActual())) ? '' : `<button class="btn-sm danger" onclick="eliminarUsuario('${x.id}')">Eliminar</button>`}
           </div>
         </div>`;
       }).join('');
@@ -2115,6 +2115,7 @@
       const u = cargarUsuarios();
       const x = u.find(y => y.id === id);
       if (x && x.owner) { showToast('No se puede eliminar al administrador principal'); return; }
+      if (x && x.rol === 'ceo' && !(window.esDuenoActual && window.esDuenoActual())) { showToast('🔒 Al Dr. Leo y al CEO solo los cambia el CEO'); return; }
       if (!confirm('¿Eliminar a ' + (x ? x.nombre : 'este usuario') + '?')) return;
       guardarUsuarios(u.filter(y => y.id !== id));
       renderUsuarios();
@@ -2656,7 +2657,7 @@
       setTimeout(() => t.classList.remove('show'), 2800);
     }
   </script>
-  <script src="sidebar.js?v=67"></script>
+  <script src="sidebar.js?v=68"></script>
   <script>cargarCorreos();</script>
   <script src="animo.js?v=18"></script>
 <script src="ojito.js?v=1"></script>

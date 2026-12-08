@@ -266,7 +266,7 @@
       if (x.tipo === 'incapacidad') h += `<label class="fis"><input type="checkbox" ${x.fisica_entregada ? 'checked' : ''} onchange="fisica('${x.id}', this.checked)"> Recibí la incapacidad física</label>`;
     } else if (x.estado === 'pendiente') h += `<button class="btn rojo peq" onclick="cancelar('${x.id}')">Cancelar solicitud</button>`;
     // El administrador principal puede eliminar cualquier solicitud (por ejemplo, una de prueba)
-    if (yo().owner && (revisar || x.estado !== 'pendiente')) h += `<button class="btn rojo peq" onclick="eliminar('${x.id}')">🗑 Eliminar</button>`;
+    if ((yo().owner || yo().rol === 'ceo') && (revisar || x.estado !== 'pendiente')) h += `<button class="btn rojo peq" onclick="eliminar('${x.id}')">🗑 Eliminar</button>`;
     return h + '</div></div>';
   }
   function pintarMias() {

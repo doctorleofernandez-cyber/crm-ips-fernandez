@@ -603,7 +603,7 @@
   const GH_CLAVE_ACTIVA = localStorage.getItem('gh_clave_activa') === '1';   // se activa en Ajustes de Gestión Humana → Clave de acceso
   if (!GH_CLAVE_ACTIVA) document.getElementById('candado').style.display = 'none';
   function hashGH(c) { return window.hashClave ? window.hashClave('gestion-humana', c) : c; }
-  function esDueno() { try { const uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario'); const l = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]'); return !l.length || l.some(u => u.id === uid && u.owner); } catch (e) { return false; } }
+  function esDueno() { try { const uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario'); const l = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]'); return !l.length || l.some(u => u.id === uid && (u.owner || u.rol === 'ceo' || u.rol === 'gerente')); } catch (e) { return false; } }
   function ghAbierto() { if (!GH_CLAVE_ACTIVA) return true; const t = Number(sessionStorage.getItem('gh_abierto') || 0); return t && (Date.now() - t) < GH_MIN * 60000; }
   function prepararCandado() {
     const hay = !!localStorage.getItem('gh_clave'), err = document.getElementById('ghError');
@@ -614,7 +614,7 @@
         document.getElementById('ghClave2').style.display = 'block';
         document.getElementById('ghBtn').textContent = 'Crear clave y entrar';
       } else {
-        document.getElementById('candadoSub').textContent = 'Gestión humana todavía no tiene clave. El Dr. Leo debe crearla primero.';
+        document.getElementById('candadoSub').textContent = 'Gestión humana todavía no tiene clave. El CEO o la gerente general deben crearla primero.';
         document.getElementById('ghClave').style.display = 'none'; document.getElementById('ghBtn').style.display = 'none';
       }
     }
@@ -684,7 +684,7 @@
       (GH_CLAVE_ACTIVA ? '<a href="#" class="nav-item" onclick="cerrarGH();return false"><span class="nav-icon">🔒</span> Cerrar Gestión humana</a>' : '');
   })();
   </script>
-  <script src="sidebar.js?v=67"></script>
+  <script src="sidebar.js?v=68"></script>
   <script>
     // Cuántas solicitudes del equipo (permisos e incapacidades) esperan respuesta
     (function contarSolicitudes() {

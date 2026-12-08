@@ -361,7 +361,7 @@
     <div class="modal">
       <button class="modal-close" onclick="cerrar('ovProy')">✕</button>
       <div class="modal-title">Base y <span>crecimiento</span></div>
-      <div class="aviso-dueno">🔒 Solo el administrador principal puede cambiar estas metas. Usted puede verlas.</div>
+      <div class="aviso-dueno">🔒 Estas metas las cambian el CEO y la gerente general. Usted puede verlas.</div>
       <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">La meta de ventas de cada año se calcula así: <b>venta mensual base × (1 + crecimiento)</b> por cada año desde 2027.</p>
       <div class="form-grid">
         <div class="form-group full"><label>Venta mensual base 2027 ($)</label><input type="number" id="prBase" min="0" step="any" /></div>
@@ -383,7 +383,7 @@
       <button class="modal-close" onclick="cerrar('ovMetas')">✕</button>
       <div class="modal-title">Metas <span>por canal y formato</span></div>
       <p style="font-size:12.5px;color:#6b675e;margin-bottom:14px;line-height:1.5">Escriba el <b>nombre</b> de cada canal como es en la realidad (por ejemplo, el @ de la cuenta) y cuántas piezas quiere publicar <b>al mes</b>. La meta de la semana y del año se calculan solas. En <b>Instagram, TikTok y YouTube</b> la meta es la <b>suma de sus formatos</b> (Reels, Historias, Carruseles, Post, Videos, Shorts), que se escriben abajo.</p>
-      <div class="aviso-dueno">🔒 Solo el administrador principal puede cambiar estas metas. Usted puede verlas.</div>
+      <div class="aviso-dueno">🔒 Estas metas las cambian el CEO y la gerente general. Usted puede verlas.</div>
       <div id="metasCanalCont"></div>
       <div class="modal-footer">
         <button type="button" class="btn-cancel" onclick="cerrar('ovMetas')">Cancelar</button>
@@ -412,7 +412,7 @@
     if (ESP === 'lab') document.getElementById('labProy').style.display = '';
   })();
   </script>
-  <script src="sidebar.js?v=67"></script>
+  <script src="sidebar.js?v=68"></script>
   <script src="campanas-mkt.js?v=1"></script>
   <script src="inversion-mkt.js?v=4"></script>
   <script src="animo.js?v=18"></script>
@@ -1169,8 +1169,8 @@
     contenido = contenido.filter(x => x.id !== id); guardar(); enlazarConGH(p, true); render();
   }
 
-  /* ── Las metas solo las cambia el administrador principal (el dueño) ── */
-  function soyDueno() { return !window.esDuenoActual || window.esDuenoActual(); }
+  /* ── Las metas las cambian el CEO y el gerente general ── */
+  function soyDueno() { return !window.dirigeTodo || window.dirigeTodo(); }
   function bloquearMetas(ovId) {
     const ov = document.getElementById(ovId), dueno = soyDueno();
     ov.classList.toggle('no-dueno', !dueno);
