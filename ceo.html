@@ -454,6 +454,7 @@ function pintarPanel() {
       <div class="pn-kpi"><div class="l">Personal activo</div><div class="v">${pers}</div><div class="s">${PE === 'ambas' ? 'Clínica ' + I.gh.ips + ' · Laboratorio ' + I.gh.lab : PE === 'ips' ? 'en la clínica' : 'en el laboratorio'}</div></div>
       <div class="pn-kpi"><div class="l">Alertas graves</div><div class="v" style="color:${graves.length ? '#a5372b' : '#2f7a2a'}">${graves.length}</div><div class="s">${AL.length} alertas en total</div></div>
     </div>
+    <div id="ceoViz"></div>
     ${bloqueEmpresas(I, AL)}
     <div class="pn-dos">
       <div class="panel"><h3>📊 Ventas y compras · últimos 6 meses</h3><div class="ph">${PE === 'ambas' ? 'Las dos empresas sumadas' : PE === 'ips' ? 'IPS Fernández O&amp;M' : 'Laboratorio Fernández'}. Pase el dedo o el ratón por un mes para ver las cifras; tóquelo para analizar ese mes.</div>
@@ -478,6 +479,7 @@ function pintarPanel() {
     <div class="panel"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3>⚠️ Lo más urgente</h3><a class="btn sec" style="text-decoration:none;padding:6px 12px" href="gerencia.html">Ver todo en el panel del gerente ›</a></div>
       ${AL.length ? AL.slice(0, 6).map(a => `<div class="pn-al"><span>${a.nivel === 'bad' ? '⛔' : '⚠️'}</span><div>${a.txt}${a.sub ? `<div class="t-peq">${a.sub}</div>` : ''}</div></div>`).join('') : '<div class="vacio">✔ Sin alertas. Todo en orden.</div>'}
     </div>`;
+  if (window.CeoGraficas) CeoGraficas.pintar($('ceoViz'), { PM, PE, mesMenos, mesTxt, mesCorto, plata, plataC, CANAL_PUB, alElegirMes: m => { PM = m; pintarPanel(); } });
   // Interacción de la gráfica
   const g = $('pnGraf'), tip = $('pnTip');
   g.querySelectorAll('rect.hit').forEach(r => {
@@ -505,6 +507,7 @@ window.addEventListener('storage', e => { if (e.key && /^(ceo_|ger_|usuarios_sis
 <script src="directrices.js?v=5"></script>
 <script src="aseo-resumen.js?v=3"></script>
 <script src="unidades-resumen.js?v=1"></script>
+<script src="ceo-graficas.js?v=1"></script>
 <script>
   /* Panel principal del CEO: debajo, todas las directrices del sistema (enviadas y recibidas) con sus tiempos */
   (function () {
