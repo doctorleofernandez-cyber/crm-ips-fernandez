@@ -8,7 +8,7 @@
   var FUNCION = 'https://wqgzgauhwlneozeoiflt.supabase.co/functions/v1/asistente';
   var CLAVE_PUBLICA = 'sb_publishable_wUuqTGnHEIaE4y1ukLFmKQ_Ic-3uIpu';
 
-  // Página del módulo → datos que consulta Leo IA (Gestión Humana y Ajustes quedan fuera)
+  // Página del módulo → datos que consulta Leo IA (Ajustes usa los del módulo al que pertenece: ajustes.html?esp=…)
   var PAGINAS = {
     'facturacion.html': 'fac', 'reportes-facturacion.html': 'fac', 'facturacion-lab.html': 'fac',
     'contabilidad.html': 'con',
@@ -601,10 +601,10 @@
 
   /* ── ¿En qué módulo está el usuario? (página dentro del marco) ── */
   function revisarModulo() {
-    var marco = document.getElementById('marco'), pagina = '';
-    if (marco) { try { pagina = marco.contentWindow.location.pathname.split('/').pop(); } catch (e) {} }
+    var marco = document.getElementById('marco'), pagina = '', query = '';
+    if (marco) { try { pagina = marco.contentWindow.location.pathname.split('/').pop(); query = marco.contentWindow.location.search; } catch (e) {} }
     var enMenu = !marco;   // fuera del marco = menú principal (inicio.html)   // menú principal: todos los módulos
-    var nuevo = enMenu ? 'todo' : (PAGINAS[pagina] || null);
+    var nuevo = enMenu ? 'todo' : (pagina === 'ajustes.html' ? ({ lab: 'lab', gh: 'gh', mkt: 'mkt', fac: 'fac', con: 'con' })[new URLSearchParams(query).get('esp')] || 'ips' : PAGINAS[pagina] || null);
     if (!permitido(nuevo)) nuevo = null;
     if (nuevo === modulo) return;
     if (modulo) conversaciones[modulo] = mensajes;
