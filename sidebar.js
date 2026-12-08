@@ -575,8 +575,12 @@ function avisoFlotante(msg) {
     hamburger.setAttribute('aria-label', 'Abrir menú');
   }
 
+  var ultimoCambioMenu = 0;
   function toggleMobileMenu(e) {
     if (e) { e.preventDefault(); e.stopPropagation(); }
+    // Un mismo toque puede llegar dos veces (touchend y click): sin esto, el menú se cerraba y se volvía a abrir
+    if (Date.now() - ultimoCambioMenu < 450) return;
+    ultimoCambioMenu = Date.now();
     if (sidebar.classList.contains('mobile-open')) {
       closeMobileMenu();
     } else {
