@@ -337,6 +337,14 @@ function alertas(I) {
   if (solicitudesPend && solicitudesPend.pend) add('warn', '🙋', 'gh', `<b>${solicitudesPend.pend} solicitud${solicitudesPend.pend > 1 ? 'es' : ''} del equipo</b> (permisos e incapacidades) esperando respuesta`, '');
   if (solicitudesPend && solicitudesPend.vencidas) add('bad', '⏱', 'gh', `<b>${solicitudesPend.vencidas} solicitud${solicitudesPend.vencidas > 1 ? 'es' : ''} con el plazo de respuesta vencido</b> (incapacidades 24 h · permisos 48 h)`, 'Gestión Humana debe responder en Permisos e incapacidades.');
   if (solicitudesPend && solicitudesPend.fisica) add('warn', '🤒', 'gh', `<b>${solicitudesPend.fisica} incapacidad${solicitudesPend.fisica > 1 ? 'es' : ''} sin entregar en físico</b>`, 'La incapacidad original se debe entregar a Gestión Humana.');
+  // Compras de insumos de aseo: las sugiere quien hace el aseo y las decide y compra la gerente general
+  [['aseo_compras_ips', 'Aseo · Clínica', 'aseo.html#insumos'], ['aseo_compras_lab', 'Aseo · Laboratorio', 'aseo.html?esp=lab#insumos'], ['unidades_compras', 'Unidades odontológicas · Clínica', 'unidades.html']].forEach(([k, n, url]) => {
+    let l = []; try { l = (JSON.parse(localStorage.getItem(k)) || []).filter(Boolean); } catch (e) {}
+    const pend = l.filter(x => x.estado === 'pendiente'), porComprar = l.filter(x => x.estado === 'aprobada');
+    const lista = xs => xs.slice(0, 4).map(x => esc(x.item) + (x.cantidad ? ' (' + esc(x.cantidad) + ')' : '')).join(', ') + (xs.length > 4 ? '…' : '');
+    if (pend.length) add(pend.some(x => x.urgencia === 'agotado') ? 'bad' : 'warn', '🛒', null, `<b>${pend.length} compra${pend.length > 1 ? 's' : ''} de insumos sugerida${pend.length > 1 ? 's' : ''}</b> en ${n}: ${lista(pend)} · <a href="${url}" style="color:#8a6a2a;font-weight:700">Revisar ›</a>`, 'Apruebe o rechace la compra; usted es la encargada de las compras de aseo.');
+    if (porComprar.length) add('warn', '📦', null, `<b>${porComprar.length} compra${porComprar.length > 1 ? 's' : ''} aprobada${porComprar.length > 1 ? 's' : ''} sin ingresar</b> en ${n}: ${lista(porComprar)} · <a href="${url}" style="color:#8a6a2a;font-weight:700">Ver ›</a>`, 'Cuando lleguen, registre la fecha de ingreso.');
+  });
   if (I.obs.vencidas) add('bad', '📌', null, `<b>${I.obs.vencidas} observación${I.obs.vencidas > 1 ? 'es' : ''} de gerencia vencida${I.obs.vencidas > 1 ? 's' : ''}</b> sin resolver`, '');
   return A.sort((a, b) => (a.nivel === 'bad' ? 0 : 1) - (b.nivel === 'bad' ? 0 : 1));
 }
