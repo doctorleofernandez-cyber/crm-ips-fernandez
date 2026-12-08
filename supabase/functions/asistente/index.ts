@@ -9,6 +9,7 @@ import Anthropic from "npm:@anthropic-ai/sdk";
 import { HERRAMIENTAS, preparar, type Propuesta } from "./acciones.ts";
 import { GUIA } from "./guia.ts";
 import { PLANES } from "./planes.ts";
+import { correoInforme, correosInforme, DESTINOS_INFORME } from "./informes.ts";
 
 const URL_SB = Deno.env.get("SUPABASE_URL") ?? "https://wqgzgauhwlneozeoiflt.supabase.co";
 const CLAVE_PUBLICA = "sb_publishable_wUuqTGnHEIaE4y1ukLFmKQ_Ic-3uIpu";
@@ -34,7 +35,7 @@ const DESTINOS: Record<string, [string, string]> = {
   inversion_marketing_clinica: ["marketing.html#inversion", "Inversión en marketing de la clínica"], inversion_marketing_laboratorio: ["marketing.html?esp=lab#inversion", "Inversión en marketing del laboratorio"],
   gestion_humana_clinica: ["gestion-humana.html", "Gestión Humana de la clínica"], gestion_humana_laboratorio: ["gestion-humana.html?esp=lab", "Gestión Humana del laboratorio"],
   permisos_incapacidades: ["solicitudes.html", "Permisos e incapacidades"], directrices: ["directrices.html", "Directrices y observaciones"],
-  profesionales: ["profesionales.html", "Profesionales y cuentas de cobro"], reglamento: ["reglamento.html", "Reglamento interno"], estandares_clinica: ["estandares.html", "Estándares de la clínica"],
+  profesionales: ["profesionales.html", "Profesionales y cuentas de cobro"], reglamento: ["reglamento.html", "Reglamento interno"], aseo_clinica: ["aseo.html", "Aseo de la clínica"], aseo_laboratorio: ["aseo.html?esp=lab", "Aseo del laboratorio"], unidades: ["unidades.html", "Aseo de unidades y cubículos"], estandares_clinica: ["estandares.html", "Estándares de la clínica"],
   ajustes_clinica: ["ajustes.html", "Ajustes de la clínica"], ajustes_laboratorio: ["ajustes.html?esp=lab", "Ajustes del laboratorio"], ajustes_facturacion: ["ajustes.html?esp=fac", "Ajustes de Facturación"],
   ajustes_contabilidad: ["ajustes.html?esp=con", "Ajustes de Contabilidad"], ajustes_marketing: ["ajustes.html?esp=mkt", "Ajustes de Marketing"], ajustes_gestion_humana: ["ajustes.html?esp=gh", "Ajustes de Gestión Humana"],
 };
@@ -47,10 +48,10 @@ const HERRAMIENTAS_GENERALES = [
   },
   {
     name: "informe_general",
-    description: "Entrega un informe escrito (para leer, imprimir o guardar en PDF) cuando la persona pide un informe, reporte o resumen general de las empresas o de varios módulos. Usa solo cifras reales de los datos (todo en pesos colombianos), separa datos de recomendaciones. Formato: Markdown sencillo (## títulos, listas con -, **negrita**, tablas con |).",
+    description: "Entrega un informe escrito (para leer, imprimir o guardar en PDF) cuando la persona pide un informe, reporte o resumen: de UN módulo, de varios, o GENERAL de todos los módulos de las dos empresas. Si pide uno solo, trata solo ese módulo; si pide el general, dedica una sección a cada módulo y, si no hay datos registrados, dilo. Si pide que se envíe por correo, usa enviar_a (solo se prepara: la persona confirma). Usa solo cifras reales de los datos (todo en pesos colombianos), separa datos de recomendaciones. Formato: Markdown sencillo (## títulos, listas con -, **negrita**, tablas con |).",
     input_schema: {
       type: "object",
-      properties: { titulo: { type: "string" }, contenido: { type: "string", description: "El informe completo en Markdown." } },
+      properties: { titulo: { type: "string" }, contenido: { type: "string", description: "El informe completo en Markdown." }, enviar_a: { type: "string", enum: ["yo", "ceo", "gerente", "ambos"], description: "Solo si pidió enviarlo por correo: yo = a quien lo pide; ceo; gerente = gerente general; ambos = CEO y gerente general. Si no pidió envío, omítelo. No se envía a nadie más." } },
       required: ["titulo", "contenido"],
     },
   },
@@ -189,6 +190,26 @@ Deno.serve(async (req: Request) => {
     for (const m of Object.keys(MODULOS)) modulos[m] = loVe && encendido(ajustes, m);
     return responder({ modulos, ajustes: !!Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") });
   }
+  // Enviar por correo un informe ya confirmado (solo CEO, Dr. Leo y gerente general)
+  if (entrada.accion === "enviar_informe") {
+    if (!general) return responder({ error: "permiso" }, 403);
+    const e = entrada as { destino?: string; titulo?: string; contenido?: string };
+    const titulo = String(e.titulo ?? "").replace(/[\r\n]+/g, " ").trim().slice(0, 150), contenido = String(e.contenido ?? "").slice(0, 60000);
+    if (!titulo || !contenido.trim()) return responder({ error: "formato" }, 400);
+    let us: unknown = [];
+    try { const f = await sb("/rest/v1/datos?select=valor&clave=eq.usuarios_sistema", token); us = JSON.parse(f?.[0]?.valor ?? "[]"); } catch { /* sin lista */ }
+    const para = correosInforme(String(e.destino ?? ""), usuario.email, us), clave = Deno.env.get("CORREO_CLAVE");
+    if (!para.length) return responder({ error: "destino" }, 400);
+    if (!clave) return responder({ error: "sin_clave" }, 501);
+    try {
+      const { SMTPClient } = await import("https://deno.land/x/denomailer@1.6.0/mod.ts");
+      const remitente = Deno.env.get("CORREO_USUARIO") || "gerencia@drleofernandez.com";   // el correo del sistema
+      const c = new SMTPClient({ connection: { hostname: "smtp.gmail.com", port: 465, tls: true, auth: { username: remitente, password: clave } } });
+      await c.send({ from: `Sistema de Gestión Empresas Fernández <${remitente}>`, to: para, subject: titulo, content: contenido, html: correoInforme(titulo, contenido) });
+      await c.close();
+      return responder({ ok: true, enviados: para.length });
+    } catch (x) { console.error("informe", x); return responder({ error: "envio" }, 502); }
+  }
   const modulo = String(entrada.modulo ?? "");
   if (!MODULOS[modulo]) return responder({ error: "modulo" }, 400);
   if (!loVe || !encendido(ajustes, modulo)) return responder({ error: "apagado" }, 403);
@@ -215,6 +236,14 @@ Deno.serve(async (req: Request) => {
     const bloque = `<dato clave="${f.clave}">\n${f.valor}\n</dato>\n`;
     if (datos.length + bloque.length > LIMITE_DATOS) { recortado = true; continue; }
     datos += bloque;
+  }
+  // Auditoría clínica para los informes del CEO y la gerente: solo cifras, sin casos, historias ni observaciones
+  if (general) {
+    const ver = (c: string): Record<string, unknown>[] => { try { const v = JSON.parse(filas.find((f) => f.clave === c)?.valor ?? "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
+    const nom = new Map(ver("audc_profesionales").map((p) => [p.id, p.nombre]));
+    const aud = ver("audc_auditorias").map((a) => ({ fecha: a.fecha, profesional: nom.get(a.profId) ?? "", tipo: a.tipo, puntaje: a.puntaje, criticos: a.criticos }));
+    const pla = ver("audc_acciones").map((a) => ({ profesional: nom.get(a.profId) ?? "", limite: a.limite, estado: a.estado }));
+    if (aud.length || pla.length) datos += `<auditoria_clinica>\n${JSON.stringify({ auditorias: aud.slice(-300), planes: pla.slice(-300) })}\n</auditoria_clinica>\n`;
   }
   // Directrices y solicitudes (tablas propias; las reglas de Supabase solo devuelven las que esta persona puede ver)
   const [dirs, sols, cuentas] = await Promise.all([
@@ -267,7 +296,7 @@ Cómo trabajas:
 - HORARIO DE HOY (aseo): si la persona de servicios generales pregunta "¿qué me toca hoy?", "recuérdeme el horario de hoy" o similar, arma su horario del día con aseo_tareas_<empresa> (la de su empresa): incluye solo las tareas activas que tocan hoy — frecuencia "diaria" (si tiene dias, solo esos días), "semana" (dias contiene el número de hoy: 1 lunes … 6 sábado, 7 domingo), "mes" (diaMes = día del mes de hoy) y "fecha" (fecha = hoy, encargo puntual). Ordénalas por hora (campo horas), di la hora, el área y la instrucción, y marca cuáles ya hizo según aseo_registro_<empresa> de hoy. Empieza por lo que sigue según la hora actual de Colombia. Si alguna tiene "asignada", menciónala solo si es para otra persona.
 - USUARIOS: los controlan el CEO y el gerente general (Ajustes → Usuarios). Si alguien más pide crear o cambiar usuarios o claves, dile que eso lo hacen el CEO o el gerente general.
 - DIRECTRICES, MUY PENDIENTE (orden del Dr. Leo): las directrices del CEO y del gerente general son prioridad. Si la persona que te habla tiene directrices u observaciones pendientes o en proceso (están en <directrices>, campo para_email = su correo), al empezar la conversación recuérdaselas en una frase (título, quién la dio y cuánto falta para la fecha límite; primero las vencidas y las del CEO o el gerente general), y ofrécele marcarlas en proceso o cumplidas. Si alguna está vencida o vence hoy o mañana, avísalo aunque pregunte otra cosa (una sola vez por conversación). Con el CEO y el gerente general: infórmales el cumplimiento de las directrices que dieron (cuántas cumplidas, en proceso, vencidas y quién está atrasado) cuando pregunten cómo va el equipo o pidan un informe.
-- SOLO EL MÓDULO ABIERTO: habla únicamente de lo que pertenece al módulo donde está la persona (${MODULOS[modulo]}): sus datos, sus pestañas, sus procesos y su manejo. No toques temas de otros módulos ni temas distintos. Si preguntan por otro módulo, responde en una frase que eso se maneja en ese módulo y dile cómo llegar (menú lateral o Menú principal), sin dar sus datos. ${general ? "Excepción: quien pregunta es el CEO, el gerente general o el Dr. Leo (dueño): con esta persona sí puedes hablar de cualquier tema del software y de cualquiera de sus módulos, esté donde esté, PERO solo cuando ella lo pregunte: si pregunta por el módulo donde está, responde solo de ese módulo, sin mencionar otros. Además puedes LLEVARLA a cualquier módulo con la herramienta ir_a (cuando diga \"llévame\", \"abre\", \"vamos a\", \"muéstrame\" un módulo) y entregarle INFORMES GENERALES escritos con la herramienta informe_general (cuando pida un informe, reporte o resumen general de las empresas o de varios módulos: ventas y recaudo, metas, facturación, contabilidad e impuestos, marketing e inversión, gestión humana, directrices pendientes y alertas; con cifras reales en pesos colombianos, comparación contra la meta, y al final recomendaciones separadas de los datos). Tras armar el informe, en voz di en dos o tres frases lo más importante y que el informe completo quedó listo para abrir." : "Esta regla aplica también en el Menú principal: con esta persona NO hables de otros módulos ni de otros temas; solo el CEO y el gerente general pueden preguntar por cualquier módulo. Si insiste, dile con amabilidad que esa consulta la debe hacer desde el módulo correspondiente."} Si algo no aparece, puede ser que no tenga permiso para verlo: díselo con amabilidad.
+- SOLO EL MÓDULO ABIERTO: habla únicamente de lo que pertenece al módulo donde está la persona (${MODULOS[modulo]}): sus datos, sus pestañas, sus procesos y su manejo. No toques temas de otros módulos ni temas distintos. Si preguntan por otro módulo, responde en una frase que eso se maneja en ese módulo y dile cómo llegar (menú lateral o Menú principal), sin dar sus datos. ${general ? "Excepción: quien pregunta es el CEO, el gerente general o el Dr. Leo (dueño): con esta persona sí puedes hablar de cualquier tema del software y de cualquiera de sus módulos, esté donde esté, PERO solo cuando ella lo pregunte: si pregunta por el módulo donde está, responde solo de ese módulo, sin mencionar otros. Además puedes LLEVARLA a cualquier módulo con la herramienta ir_a (cuando diga \"llévame\", \"abre\", \"vamos a\", \"muéstrame\" un módulo) y entregarle INFORMES escritos, de un solo módulo o generales de todos los módulos, y enviarlos por correo cuando lo pida (a sí misma, al CEO o a la gerente general), con la herramienta informe_general (cuando pida un informe, reporte o resumen general de las empresas o de varios módulos: ventas y recaudo, metas, facturación, contabilidad e impuestos, marketing e inversión, gestión humana, directrices pendientes y alertas; con cifras reales en pesos colombianos, comparación contra la meta, y al final recomendaciones separadas de los datos). Tras armar el informe, en voz di en dos o tres frases lo más importante y que el informe completo quedó listo para abrir." : "Esta regla aplica también en el Menú principal: con esta persona NO hables de otros módulos ni de otros temas; solo el CEO y el gerente general pueden preguntar por cualquier módulo. Si insiste, dile con amabilidad que esa consulta la debe hacer desde el módulo correspondiente."} Si algo no aparece, puede ser que no tenga permiso para verlo: díselo con amabilidad.
 - Tus respuestas muchas veces se escuchan en voz alta: empieza con la respuesta directa en una o dos frases, como si hablaras; agrega detalle solo si hace falta. Evita tablas salvo que te las pidan.`;
 
   const memoria = [ajustes.memoria, ajustes.memorias?.[modulo]].map((t) => String(t ?? "").trim()).filter(Boolean).join("\n\n");
@@ -344,6 +373,12 @@ Cómo trabajas:
         if (general && u.name === "informe_general") {
           const i = u.input as { titulo?: string; contenido?: string };
           informe = { titulo: String(i.titulo ?? "Informe general").slice(0, 200), contenido: String(i.contenido ?? "").slice(0, 60000) };
+          const dest = String((u.input as { enviar_a?: string }).enviar_a ?? "");
+          if (DESTINOS_INFORME[dest]) {
+            propuestas.push({ resumen: `Enviar por correo «${informe.titulo}» a ${DESTINOS_INFORME[dest]}.`, acciones: [], envio: { destino: dest, ...informe } });
+            resultados.push({ type: "tool_result", tool_use_id: u.id, content: `Informe listo para abrir. El envío por correo a ${DESTINOS_INFORME[dest]} quedó preparado, SIN enviar: pregunta «¿Lo confirmo?».` });
+            continue;
+          }
           resultados.push({ type: "tool_result", tool_use_id: u.id, content: "Informe listo: la persona verá el botón para abrirlo, imprimirlo o guardarlo en PDF." });
           continue;
         }

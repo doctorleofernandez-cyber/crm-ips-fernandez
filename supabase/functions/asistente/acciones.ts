@@ -16,7 +16,7 @@ export type Op =
   | { clave: string; op: "auditar"; llave: string; estado: string; comentario: string }
   | { clave: "_tabla"; op: "tabla"; tabla: "directrices" | "solicitudes"; metodo: "POST" | "PATCH"; id?: string; fila: Record<string, unknown>; aviso?: "directriz" | "avisos" };
 
-export type Propuesta = { resumen: string; acciones: Op[]; correo?: { para: string; asunto: string; cuerpo: string } };
+export type Propuesta = { resumen: string; acciones: Op[]; correo?: { para: string; asunto: string; cuerpo: string }; envio?: { destino: string; titulo: string; contenido: string } };
 type Res = Propuesta | { error: string };
 type Datos = (clave: string) => unknown;
 

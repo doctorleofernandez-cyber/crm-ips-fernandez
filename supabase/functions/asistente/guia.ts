@@ -727,7 +727,8 @@ LEO IA SOLO VOZ, SIN CUADRO (7 dic 2026 — reemplaza lo anterior sobre el cuadr
 - Para confirmar lo que prepara (guardar, crear, cambiar): la persona responde "sí", "confírmalo", "hazlo"; para cancelar: "no" o "cancela". Siempre termina la propuesta preguntando en voz "¿Lo confirmo?".
 - Para despedirse: "gracias", "eso es todo", "adiós".
 - El botón redondo dorado cambia de color: verde = escuchando; dorado que late = pensando; dorado intenso = hablando; gris = en pausa; crema normal = esperando su nombre. Tocarlo una vez: Leo IA escucha de inmediato (sirve también en el iPhone, donde la activación por nombre puede fallar). Mantenerlo presionado un segundo: pausa o reanuda.
-- Los informes generales aparecen como un aviso pequeño "📄 Abrir informe" encima del botón.
+- Los informes aparecen como un aviso pequeño "📄 Abrir informe" encima del botón, con "📧 Enviármelo".
+- INFORMES POR CORREO (CEO y gerente general, 8 dic 2026): de un módulo o de todos. "Leo, hazme un informe de Marketing", "envíame el informe general", "mándale a la gerente el informe de aseo". Leo IA lo prepara, pregunta si lo confirma y con "sí" lo envía. Solo llega a quien lo pide, al CEO o a la gerente general.
 - Para callar a Leo IA mientras habla: decir "parar", "para", "pare", "silencio", "basta", "cállate" o "detente". Se calla de inmediato y queda escuchando la siguiente pregunta.
 
 ASEO Y SERVICIOS GENERALES (aseo.html = clínica; aseo.html?esp=lab = laboratorio) — 7 dic 2026

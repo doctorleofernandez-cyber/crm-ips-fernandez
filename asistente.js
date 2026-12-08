@@ -427,14 +427,34 @@
     a.href = 'mailto:' + encodeURIComponent(c.para).replace(/%2C/g, ',') + '?subject=' + encodeURIComponent(c.asunto) + '&body=' + encodeURIComponent(c.cuerpo);
     a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove();
   }
+  /* Informe por correo: solo CEO, Dr. Leo y gerente general (lo revisa la función segura) */
+  function enviarInforme(v, fin) {
+    Nube.renovarSiHaceFalta(function (ok) {
+      var s = Nube.sesion(); if (!ok || !s || !s.access_token) { fin('No pude enviarlo: su sesión venció o no hay internet.'); return; }
+      fetch(FUNCION, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CLAVE_PUBLICA, Authorization: 'Bearer ' + s.access_token }, body: JSON.stringify({ accion: 'enviar_informe', destino: v.destino, titulo: v.titulo, contenido: v.contenido }) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { fin(d && d.ok ? null : d && d.error === 'permiso' ? 'Solo el CEO y la gerente general pueden enviar informes.' : d && d.error === 'destino' ? 'No encontré el correo de esa persona en el sistema.' : 'No pude enviar el informe. Intente de nuevo.'); })
+        .catch(function () { fin('No pude enviarlo: no hay conexión.'); });
+    });
+  }
   function confirmar(m) {
-    var ops = [], correos = [];
-    m.propuestas.forEach(function (p) { ops = ops.concat(p.acciones || []); if (p.correo) correos.push(p.correo); });
+    var ops = [], correos = [], envios = [];
+    m.propuestas.forEach(function (p) { ops = ops.concat(p.acciones || []); if (p.correo) correos.push(p.correo); if (p.envio) envios.push(p.envio); });
     var total = ops.length;
     var listo = function (err) {
       if (err) { m.estadoProp = 'error'; mensajes.push({ rol: 'asistente', texto: '⚠️ No pude guardar: ' + err, error: true }); pintar(); hablar('No pude guardar. ' + err); return; }
       m.estadoProp = 'hecho';
       correos.forEach(abrirCorreo);
+      if (envios.length) {
+        var falta = envios.length, malo = '';
+        envios.forEach(function (v) { enviarInforme(v, function (err) {
+          if (err) malo = err;
+          if (--falta) return;
+          mensajes.push({ rol: 'asistente', texto: malo ? '⚠️ ' + malo : '📧 Listo, el informe quedó enviado.', error: !!malo }); pintar();
+          hablar(malo || 'Listo, el informe quedó enviado.', function () { if (manosLibres && panel.classList.contains('abierto')) { atentoHasta = Date.now() + 120000; escuchar(); } });
+        }); });
+        if (!total && !correos.length) { pintar(); return; }
+      }
       var t = (total ? '✅ Listo, quedó guardado: ' : '📧 Le abrí el correo listo para enviar: ') + m.propuestas.map(function (p) { return p.resumen; }).join(' ');
       mensajes.push({ rol: 'asistente', texto: t });
       pintar(); hablar(total ? 'Listo, quedó guardado.' : 'Le abrí el correo. Solo toque enviar.', function () { if (manosLibres && panel.classList.contains('abierto')) { atentoHasta = Date.now() + 120000; escuchar(); } });
@@ -556,9 +576,15 @@
   var bInf = cajaInforme.querySelectorAll('button');
   bInf[0].onclick = function () { abrirInforme(ultimoInforme); };
   bInf[1].onclick = function () { cajaInforme.style.display = 'none'; };
+  var bEnv = bInf[0].cloneNode(false); bEnv.textContent = '📧 Enviármelo'; cajaInforme.insertBefore(bEnv, bInf[1]);
+  bEnv.onclick = function () {
+    if (!ultimoInforme || bEnv.disabled) return;
+    bEnv.disabled = true; bEnv.textContent = 'Enviando…';
+    enviarInforme({ destino: 'yo', titulo: ultimoInforme.titulo, contenido: ultimoInforme.contenido }, function (err) { bEnv.disabled = false; bEnv.textContent = err ? '⚠️ Reintentar' : '✔ Enviado'; if (err) hablar(err); });
+  };
   function mostrarInforme(inf) {
     ultimoInforme = inf; cajaInforme.querySelector('.inf-tit').textContent = '📊 ' + (inf.titulo || 'Informe general');
-    cajaInforme.style.display = 'flex';
+    bEnv.textContent = '📧 Enviármelo'; cajaInforme.style.display = 'flex';
   }
   function mdAHtml(md) {
     var e = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
