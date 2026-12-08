@@ -92,3 +92,12 @@ Todo quedó publicado en empresasfernandez.co. GitHub se trabó unos 30 minutos 
 
 ## 🤖 Informes de agentes
 Hoy no se usaron agentes. Todo se hizo y se probó directamente, en una copia de prueba del sistema.
+
+---
+
+## ➕ Cambios de la tarde (7 de diciembre)
+- **El CEO puede todo**: ve y hace cualquier cosa en cualquier módulo de las dos empresas, incluido el panel de la gerente, el aseo, las unidades, la habilitación y los estándares.
+- **Panel del CEO interactivo por empresa**: bloque "🏢 Todo por empresa", con una tarjeta por módulo, sus cifras, su semáforo y un filtro por empresa.
+- **Menú completo para la gerente general**, igual al del CEO.
+- **Unidades odontológicas**: cada una puede tener **varias especialidades** y una **auxiliar o higienista encargada**.
+- **Resumen semanal por correo**: le llega **siempre al CEO** (doctorleofernandez@gmail.com) y a la gerente, cada lunes a las 7 a. m., **con copia al correo de cada módulo**. Los correos de los módulos se configuran en Ajustes → Correos del sistema; todavía no hay ninguno guardado.

@@ -1,5 +1,5 @@
 // ════════ Resumen semanal por correo — Sistema de Gestión Empresas Fernández ════════
-// Cada lunes a las 7:00 a. m. (hora de Colombia) le llega al CEO y al Gerente general un correo con
+// Cada lunes a las 7:00 a. m. (hora de Colombia) le llega al CEO y al Gerente general (con copia al correo de cada módulo) un correo con
 // cómo van las dos empresas, cada una por separado: ventas, compras, publicidad, resultado, cartera,
 // pendientes de Contabilidad, impuestos, laboratorio, personal y directrices del CEO.
 // Lo dispara pg_cron (supabase/resumen-semanal.sql) con la clave guardada en la tabla privada resumen_config.
@@ -37,7 +37,7 @@ const pagado = (f: Obj) => (f.pagos || []).reduce((a: number, p: Obj) => a + (Nu
 
 async function leerDatos(): Promise<Obj> {
   const claves = ["fac_ventas_ips", "lab_facturas", "facturas_ips", "fac_proveedores_lab", "mkt_inversion", "lab_mkt_inversion", "con_auditoria", "con_impuestos",
-    "lab_ordenes", "gh_empleados", "ceo_directrices", "usuarios_sistema", "audc_acciones"];
+    "lab_ordenes", "gh_empleados", "ceo_directrices", "usuarios_sistema", "audc_acciones", "correos_sistema"];
   const r = await srv(`/rest/v1/datos?select=clave,valor&clave=in.(${claves.join(",")})`);
   const D: Obj = {}, filas = await r.json();
   if (!Array.isArray(filas)) throw new Error("datos: " + JSON.stringify(filas).slice(0, 200));
@@ -133,6 +133,13 @@ ${al.length ? al.map((t) => `<div style="font-size:13.5px;line-height:1.5;paddin
 <div style="text-align:center;color:#a39a86;font-size:11px;margin-top:12px">Resumen automático de cada lunes · Sistema de Gestión Empresas Fernández</div></div>`;
 }
 
+// Copia: el correo propio de cada módulo (Ajustes → Correos del sistema), para que cada encargado vea cómo va
+function copias(D: Obj, para: string[]): string[] {
+  const c = (D.correos_sistema && typeof D.correos_sistema === "object") ? D.correos_sistema : {};
+  const set = new Set<string>();
+  for (const k of ["ips", "lab", "fac", "con", "mkt", "gh"]) { const v = String(c[k] || "").trim().toLowerCase(); if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) && !para.includes(v)) set.add(v); }
+  return [...set];
+}
 async function destinatarios(D: Obj): Promise<string[]> {
   const set = new Set<string>();
   try { const l = await (await srv("/rest/v1/directores?select=email")).json(); if (Array.isArray(l)) for (const x of l) if (x.email) set.add(String(x.email).toLowerCase()); } catch (_) { /* sin tabla */ }
@@ -150,7 +157,7 @@ Deno.serve(async (req) => {
     let manual = false, quien = "";
     if (cron) {
       if (!cfg.clave || cron !== cfg.clave) return resp({ error: "clave" }, 401);
-      if (cuerpo.vista) { const D0 = await leerDatos(); return resp({ html: correoHtml(calcular(D0)), para: await destinatarios(D0) }); }
+      if (cuerpo.vista) { const D0 = await leerDatos(); const p0 = await destinatarios(D0); return resp({ html: correoHtml(calcular(D0)), para: p0, copia: copias(D0, p0) }); }
       if (cfg.ultimo === hoyCO()) return resp({ ok: true, ya: true });
     } else {
       // A mano: solo el dueño, un CEO o el gerente general
@@ -172,10 +179,11 @@ Deno.serve(async (req) => {
       `Laboratorio: ventas del mes ${plata(R.lab.ventasMes)}, publicidad ${plata(R.lab.pub)}, resultado ${plata(R.lab.resultado)}\n` +
       `Ver el panel: ${SITIO}ceo.html`;
     const cliente = new SMTPClient({ connection: { hostname: "smtp.gmail.com", port: 465, tls: true, auth: { username: REMITENTE, password: clave } } });
-    await cliente.send({ from: `Sistema de Gestión Empresas Fernández <${REMITENTE}>`, to: para, subject: `Resumen semanal · ${fTxt(R.iniSem)} al ${fTxt(R.finSem)}`, content: texto, html });
+    const cc = copias(D, para);
+    await cliente.send({ from: `Sistema de Gestión Empresas Fernández <${REMITENTE}>`, to: para, ...(cc.length ? { cc } : {}), subject: `Resumen semanal · ${fTxt(R.iniSem)} al ${fTxt(R.finSem)}`, content: texto, html });
     await cliente.close();
     if (!manual) await srv("/rest/v1/resumen_config?id=eq.1", { method: "PATCH", body: JSON.stringify({ ultimo: hoyCO() }) });
-    return resp({ ok: true, para });
+    return resp({ ok: true, para, copia: cc });
   } catch (e) {
     return resp({ error: "envio", detalle: String((e as Error)?.message || e).slice(0, 300) }, 502);
   }
