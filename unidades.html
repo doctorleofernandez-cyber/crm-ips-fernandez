@@ -61,7 +61,11 @@
 </head>
 <body>
   <div class="wrap">
-    <a class="volver" onclick="volver()">← Volver</a>
+    <div style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:14px">
+      <a class="volver" id="btnVolver" onclick="volver()" style="margin:0">← Volver</a>
+      <a class="volver" href="directrices.html?esp=ips" style="margin:0">🎯 Mis directrices y observaciones</a>
+      <a class="volver" href="solicitudes.html?esp=ips" style="margin:0">🙋 Permisos e incapacidades</a>
+    </div>
     <div id="califUni"></div>
     <h1>🦷 Aseo de unidades y cubículos · <span>Clínica</span></h1>
     <div class="sub">Las auxiliares de odontología y las higienistas reportan el aseo y la desinfección de cada unidad odontológica y su cubículo: al iniciar la jornada, entre pacientes, al cerrar y la desinfección profunda semanal. La gerente general revisa y califica.</div>
@@ -92,6 +96,8 @@
   function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('ver'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('ver'), 3000); }
   function yo() { try { const uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario'); return (JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).find(x => x.id === uid) || {}; } catch (e) { return {}; } }
   function volver() { (window.top || window).location.href = 'inicio.html'; }
+  // Las higienistas solo tienen este módulo: «Volver» no lleva a ninguna parte
+  try { if (yo().rol === 'higienista') document.getElementById('btnVolver').style.display = 'none'; } catch (e) {}
   function cerrar() { $('ov').classList.remove('open'); }
   // SOLO la gerente general organiza las unidades y califica; el CEO solo ve
   const esGerente = () => { const u = yo(); return u.rol === 'gerente' || u.rol === 'ceo' || !!u.owner || !(localStorage.getItem('usuarios_sistema') || '').length; };   // la gerente, y el CEO / Dr. Leo (pueden todo)
