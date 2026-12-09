@@ -216,6 +216,7 @@
       </div>
       <div class="topbar-actions">
         <select class="sel" id="vistaSelect" onchange="cambiarVista(this.value)">
+          <option value="diaria">☀️ Diario</option>
           <option value="semanal">📆 Semanal</option>
           <option value="mensual" selected>🗓️ Mensual</option>
           <option value="anual">📅 Anual</option>
@@ -223,6 +224,7 @@
         <select class="sel" id="yearSelect" onchange="cambiarAnio(this.value)"></select>
         <select class="sel" id="mesSelect" onchange="cambiarMes(this.value)"></select>
         <select class="sel" id="semSelect" onchange="cambiarSem(this.value)" style="display:none"></select>
+        <select class="sel" id="diaSelect" onchange="cambiarDia(this.value)" style="display:none"></select>
         <button class="btn-descarga" onclick="bajarExcel()" title="Descargar en Excel, Word o Google Drive lo que está viendo">↓ Descargar</button>
         <button class="btn-sec" onclick="abrirModalMetas()">🎯 Metas por canal y formato</button>
         <button class="btn-primary" onclick="abrirModalPieza()">＋ Nueva publicación</button>
@@ -232,7 +234,7 @@
     <!-- KPIs -->
     <div class="stats-grid">
       <div class="stat-card"><div class="stat-label">Publicado <span id="lblPer1">este mes</span></div><div class="stat-value" id="kPub">0</div></div>
-      <div class="stat-card"><div class="stat-label">Cumplimiento</div><div class="stat-value" id="kCump">0%</div></div>
+      <div class="stat-card"><div class="stat-label">Cumplimiento</div><div class="stat-value" id="kCump">0%</div><div id="kCumpHoy" style="font-size:11.5px;color:#8a6a2a;margin-top:2px"></div></div>
       <div class="stat-card"><div class="stat-label">Canales al día</div><div class="stat-value ok" id="kCanales">0</div></div>
       <div class="stat-card"><div class="stat-label">Pendientes (planeadas)</div><div class="stat-value warn" id="kPend">0</div></div>
     </div>
@@ -499,6 +501,7 @@
   let anioActual = hoyRef().getFullYear();
   let mesSel = hoyRef().getMonth();
   let semSel = Math.floor((hoyRef().getDate() - 1) / 7);
+  let diaSel = hoyRef().getDate();
   /* Año base de las proyecciones comerciales (venta mensual base de 2027); no cambia con el mes de prueba. */
   const ANIO_BASE_PROY = 2027;
   let vista = 'mensual';
@@ -575,6 +578,7 @@
     if (vista === 'anual') return true;
     if (f.getMonth() !== mesSel) return false;
     if (vista === 'mensual') return true;
+    if (vista === 'diaria') return f.getDate() === diaSel;
     return Math.floor((f.getDate() - 1) / 7) === semSel;
   }
   // En Instagram, TikTok y YouTube la meta del canal es la suma de sus formatos (si se pusieron)
@@ -587,11 +591,37 @@
     const mm = metaMes(canalId);
     if (vista === 'anual') return mm * 12;
     if (vista === 'mensual') return mm;
-    return Math.max(1, Math.round(mm / semanasDelMes(anioActual, mesSel)));
+    if (vista === 'diaria') return Math.round(mm / new Date(anioActual, mesSel + 1, 0).getDate() * 10) / 10;
+    return mm ? Math.max(1, Math.round(mm / semanasDelMes(anioActual, mesSel))) : 0;
+  }
+  /* Lo que ya se debería llevar a hoy (pedido del Dr. Leo, 9 dic 2026): parte del período que ya pasó, de 0 a 1 */
+  function avancePeriodo() {
+    const dm = new Date(anioActual, mesSel + 1, 0).getDate();
+    let ini, fin;
+    if (vista === 'anual') { ini = new Date(anioActual, 0, 1); fin = new Date(anioActual, 11, 31); }
+    else if (vista === 'mensual') { ini = new Date(anioActual, mesSel, 1); fin = new Date(anioActual, mesSel, dm); }
+    else if (vista === 'diaria') { ini = fin = new Date(anioActual, mesSel, diaSel); }
+    else { ini = new Date(anioActual, mesSel, semSel * 7 + 1); fin = new Date(anioActual, mesSel, Math.min(dm, semSel * 7 + 7)); }
+    const h = new Date(); h.setHours(0, 0, 0, 0);
+    if (h < ini) return 0; if (h > fin) return 1;
+    return (Math.round((h - ini) / 864e5) + 1) / (Math.round((fin - ini) / 864e5) + 1);
+  }
+  const fmtN = x => Number.isInteger(x) ? String(x) : x.toLocaleString('es-CO', { maximumFractionDigits: 1 });
+  // Texto y estado de una meta: % de la meta y, si el período va en curso, cómo va frente a lo que debería llevar hoy
+  function estadoMeta(pub, mp) {
+    const pct = mp > 0 ? Math.round(pub / mp * 100) : 0, av = avancePeriodo(), esp = Math.round(mp * av);
+    if (!mp) return { pct, txt: 'Sin meta', est: '', ok: false };
+    if (pub >= mp) return { pct, txt: pct + '% de la meta', est: '● Meta cumplida', ok: true };
+    if (av > 0 && av < 1) {
+      const pctHoy = esp > 0 ? Math.round(pub / esp * 100) : 100;
+      return { pct, txt: pct + '% de la meta' + (esp > 0 ? ' · a hoy ' + pctHoy + '% (debería llevar ' + esp + ')' : ''), est: pub >= esp ? '● Al día' : '● Atrasado: faltan ' + (esp - pub), ok: pub >= esp };
+    }
+    return { pct, txt: pct + '% de la meta', est: av === 0 ? '● Aún no empieza' : vista === 'diaria' ? '● Sin publicar este día' : '● Faltan ' + Math.ceil(mp - pub), ok: false };
   }
   function etiquetaPeriodo() {
     if (vista === 'anual') return String(anioActual);
     if (vista === 'mensual') return MESES_LARGO[mesSel] + ' ' + anioActual;
+    if (vista === 'diaria') return diaSel + ' de ' + MESES_LARGO[mesSel] + ' ' + anioActual;
     return 'Semana ' + (semSel + 1) + ' de ' + MESES_LARGO[mesSel] + ' ' + anioActual;
   }
 
@@ -616,6 +646,10 @@
     if (semSel >= n) semSel = n - 1;
     s.innerHTML = Array.from({ length: n }, (_, i) => `<option value="${i}" ${i === semSel ? 'selected' : ''}>Semana ${i + 1}</option>`).join('');
     s.style.display = (vista === 'semanal') ? '' : 'none';
+    const d = document.getElementById('diaSelect'), dm = new Date(anioActual, mesSel + 1, 0).getDate();
+    if (diaSel > dm) diaSel = dm;
+    d.innerHTML = Array.from({ length: dm }, (_, i) => `<option value="${i + 1}" ${i + 1 === diaSel ? 'selected' : ''}>Día ${i + 1}</option>`).join('');
+    d.style.display = (vista === 'diaria') ? '' : 'none';
   }
   function pintarFiltroCanal() {
     const s = document.getElementById('filtroCanal');
@@ -627,6 +661,7 @@
   function cambiarAnio(v) { anioActual = Number(v); if (mesSel < mesMinimo(anioActual)) mesSel = mesMinimo(anioActual); render(); }
   function cambiarMes(v) { mesSel = Number(v); render(); }
   function cambiarSem(v) { semSel = Number(v); render(); }
+  function cambiarDia(v) { diaSel = Number(v); render(); }
 
   /* ── KPIs ── */
   function renderKPIs() {
@@ -641,9 +676,11 @@
       if (mp > 0 && pc >= mp) alDia++;
     });
     const cump = metaTot > 0 ? Math.round((pub / metaTot) * 100) : 0;
-    document.getElementById('lblPer1').textContent = vista === 'anual' ? 'este año' : (vista === 'mensual' ? 'este mes' : 'esta semana');
+    document.getElementById('lblPer1').textContent = vista === 'anual' ? 'este año' : (vista === 'mensual' ? 'este mes' : vista === 'diaria' ? 'este día' : 'esta semana');
     document.getElementById('kPub').textContent = pub;
     document.getElementById('kCump').textContent = cump + '%';
+    const av = avancePeriodo(), esp = Math.round(metaTot * av), kh = document.getElementById('kCumpHoy');
+    if (kh) kh.textContent = metaTot > 0 && av > 0 && av < 1 && esp > 0 ? 'A hoy: ' + (esp > 0 ? Math.round(pub / esp * 100) : 100) + '% (debería llevar ' + esp + ')' : '';
     document.getElementById('kCanales').textContent = alDia + '/' + CANALES.length;
     document.getElementById('kPend').textContent = pend;
   }
@@ -655,19 +692,18 @@
     CANALES.forEach(c => {
       const mp = metaPeriodo(c.id);
       const pub = piezas.filter(p => p.canal === c.id && p.estado === 'publicado').length;
-      const pct = mp > 0 ? Math.round((pub / mp) * 100) : 0;
-      const ok = mp > 0 && pub >= mp;
+      const pct = mp > 0 ? Math.round((pub / mp) * 100) : 0, em = estadoMeta(pub, mp);
       html += `
         <div class="canal-card">
           <div class="canal-top">
             ${iconoCanal(c)}
             <div class="canal-nom">${c.label}</div>
-            <div class="canal-num">${pub} / ${mp}</div>
+            <div class="canal-num">${pub} / ${fmtN(mp)}</div>
           </div>
           <div class="canal-bar"><div class="canal-bar-fill" style="width:${Math.min(100,pct)}%;background:${c.color}"></div></div>
           <div class="canal-meta">
-            <span>${pct}% de la meta</span>
-            <span class="canal-estado ${ok?'ok':'bad'}">${ok?'● Al día':'● Faltan '+Math.max(0,mp-pub)}</span>
+            <span>${em.txt}</span>
+            <span class="canal-estado ${em.ok?'ok':'bad'}">${em.est}</span>
           </div>
         </div>`;
     });
@@ -711,11 +747,11 @@
       const items = formatosDe(c.id).map(f => {
         const mp = metaPeriodo(claveFmt(c.id, f.id));
         const pub = piezas.filter(p => p.canal === c.id && p.formato === f.id).length;
-        const pct = mp > 0 ? Math.round(pub / mp * 100) : 0, ok = mp > 0 && pub >= mp;
+        const pct = mp > 0 ? Math.round(pub / mp * 100) : 0, em = estadoMeta(pub, mp);
         return `<div style="margin-top:10px">
-            <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#3a362e"><span>${f.icon} ${f.label}</span><span>${pub} / ${mp}</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#3a362e"><span>${f.icon} ${f.label}</span><span>${pub} / ${fmtN(mp)}</span></div>
             <div class="canal-bar"><div class="canal-bar-fill" style="width:${Math.min(100, pct)}%;background:${c.color}"></div></div>
-            <div class="canal-meta"><span>${mp ? pct + '% de la meta' : 'Sin meta'}</span><span class="canal-estado ${ok ? 'ok' : 'bad'}">${!mp ? '' : ok ? '● Al día' : '● Faltan ' + Math.max(0, mp - pub)}</span></div>
+            <div class="canal-meta"><span>${em.txt}</span><span class="canal-estado ${em.ok ? 'ok' : 'bad'}">${em.est}</span></div>
           </div>`;
       }).join('');
       return `<div class="canal-card"><div class="canal-top">${iconoCanal(c)}<div class="canal-nom">${escM(c.label)}</div></div>${items}</div>`;
@@ -1241,7 +1277,7 @@
       filas: CANALES.map(c => {
         const mp = metaPeriodo(c.id), delCanal = piezas.filter(p => p.canal === c.id);
         const pub = delCanal.filter(p => p.estado === 'publicado').length;
-        return [c.label, per, mp, pub, delCanal.length - pub, mp > 0 ? Math.round(pub / mp * 100) : 0, mp > 0 && pub >= mp ? 'Al día' : 'Faltan ' + Math.max(0, mp - pub)];
+        return [c.label, per, mp, pub, delCanal.length - pub, mp > 0 ? Math.round(pub / mp * 100) : 0, estadoMeta(pub, mp).est.replace('● ', '')];
       }) });
 
     // 3) Seguimiento por responsable
