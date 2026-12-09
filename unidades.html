@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
   <script>if (!(localStorage.getItem('crm_sesion') || sessionStorage.getItem('crm_sesion'))) (window.top || window).location.replace('index.html');</script>
   <script src="ambiente.js?v=16"></script>
-  <script src="unidades-resumen.js?v=1"></script>
+  <script src="unidades-resumen.js?v=2"></script>
   <script src="insumos-aseo.js?v=1"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -82,7 +82,11 @@
        'unidades_reg'   = [ {id, fecha, hora, unidad, momento:'inicio'|'entre'|'cierre'|'profunda', hechos:[claves], total, obs, por, rol, creado} ]
        'unidades_calif' = [ {id, fecha, estrellas, comentario, por, hora, creado} ]   ← la gerente, tras revisar */
   const KU = 'unidades_lista', KR = 'unidades_reg', KQ = 'unidades_calif';
-  const MOM = UnidadesResumen.MOMENTOS, KP = 'unidades_protocolo';
+  const MOM = new Proxy({}, {   // momentos fijos + protocolos nuevos (se leen cada vez)
+    get: (_, k) => UnidadesResumen.momentos()[k] || { ic: '📋', n: 'Protocolo borrado', d: '' },
+    ownKeys: () => Object.keys(UnidadesResumen.momentos()),
+    getOwnPropertyDescriptor: (_, k) => ({ enumerable: true, configurable: true, value: UnidadesResumen.momentos()[k] })
+  }), KP = 'unidades_protocolo';
   const proto = () => UnidadesResumen.protocolo();   // el que ajustó la gerente o el de referencia
   const $ = id => document.getElementById(id);
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -128,7 +132,7 @@
       <div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3 style="margin:0">✅ ${fLarga(f).replace(/^./, c => c.toUpperCase())}</h3>${rep ? '<button class="btn" onclick="formReporte()">＋ Reportar aseo</button>' : ''}</div>
       <div class="ph" style="margin-top:4px">Cada auxiliar o higienista reporta su unidad y cubículo en cada momento, marcando los pasos del protocolo.</div>
       <div class="uni">${U.map(u => { const e = estadoUnidad(f, u);
-        const lin = (m, x) => `<div>${MOM[m].ic} ${MOM[m].n}: ${x ? `<span class="si">✔ ${esc(x.hora)} · ${esc(x.por || '')}</span>${x.total && x.hechos.length < x.total ? ` <span class="no">(${x.hechos.length}/${x.total})</span>` : ''}` : '<span class="pend">pendiente</span>'}</div>`;
+        const lin = (m, x) => `<div>${esc(MOM[m].ic)} ${esc(MOM[m].n)}: ${x ? `<span class="si">✔ ${esc(x.hora)} · ${esc(x.por || '')}</span>${x.total && x.hechos.length < x.total ? ` <span class="no">(${x.hechos.length}/${x.total})</span>` : ''}` : '<span class="pend">pendiente</span>'}</div>`;
         return `<div class="u"><b>${esc(u.nombre)}</b> <span class="etq">${esc(u.cubiculo || '')}</span>${u.especialidad || u.encargada ? `<div style="font-size:12px;color:#8a6a2a;margin-top:3px">${[u.especialidad ? '🩺 ' + esc(u.especialidad) : '', u.encargada ? '👤 ' + esc(u.encargada) : ''].filter(Boolean).join(' · ')}</div>` : ''}<div class="m">${lin('inicio', e.inicio)}<div>${MOM.entre.ic} Entre pacientes: <b>${e.entre}</b></div>${lin('cierre', e.cierre)}${e.profunda ? lin('profunda', e.profunda) : ''}</div>
           ${rep ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sec peq" onclick="formReporte('${u.id}','${e.inicio ? (e.cierre ? 'entre' : 'entre') : 'inicio'}')">Reportar</button><button class="btn sec peq" onclick="rapidoEntre('${u.id}')">＋ Entre pacientes</button></div>` : ''}</div>`; }).join('')}</div></div>` +
       listaReportes(f) + bloqueCalif(f);
@@ -136,13 +140,13 @@
   function listaReportes(f) {
     const R = regDe(f).slice().sort((a, b) => b.hora.localeCompare(a.hora)), U = leer(KU, []);
     return `<div class="card"><h3>📝 Reportes del día</h3>${R.length ? R.map(r => { const u = U.find(x => x.id === r.unidad) || {};
-      return `<div class="fila"><span class="hora">${esc(r.hora)}</span><div class="n"><b>${MOM[r.momento].ic} ${MOM[r.momento].n} · ${esc(u.nombre || 'Unidad')}</b><div>${esc(r.por || '')} · ${r.hechos.length} de ${r.total} pasos${r.hechos.length < r.total ? ' <span class="no">· incompleto</span>' : ' <span class="si">· completo</span>'}</div>${r.obs ? `<div>📝 ${esc(r.obs)}</div>` : ''}</div></div>`; }).join('') : '<div class="vacio">Sin reportes todavía.</div>'}</div>`;
+      return `<div class="fila"><span class="hora">${esc(r.hora)}</span><div class="n"><b>${esc(MOM[r.momento].ic)} ${esc(MOM[r.momento].n)} · ${esc(u.nombre || 'Unidad')}</b><div>${esc(r.por || '')} · ${r.hechos.length} de ${r.total} pasos${r.hechos.length < r.total ? ' <span class="no">· incompleto</span>' : ' <span class="si">· completo</span>'}</div>${r.obs ? `<div>📝 ${esc(r.obs)}</div>` : ''}</div></div>`; }).join('') : '<div class="vacio">Sin reportes todavía.</div>'}</div>`;
   }
   function formReporte(uid, mom) {
     const U = unidades(); if (!U.length) return;
     $('modal').innerHTML = `<h3>Reportar aseo de unidad y cubículo</h3>
       <label>Unidad</label><select id="rU">${U.map(u => `<option value="${u.id}"${u.id === uid || (!uid && u.encargada && u.encargada === yo().nombre) ? ' selected' : ''}>${esc(u.nombre)}${u.cubiculo ? ' · ' + esc(u.cubiculo) : ''}${u.especialidad ? ' · ' + esc(u.especialidad) : ''}</option>`).join('')}</select>
-      <label>Momento</label><select id="rM" onchange="pintarChecks()">${Object.keys(MOM).map(m => `<option value="${m}"${m === (mom || 'inicio') ? ' selected' : ''}>${MOM[m].ic} ${MOM[m].n}</option>`).join('')}</select>
+      <label>Momento</label><select id="rM" onchange="pintarChecks()">${Object.keys(MOM).map(m => `<option value="${m}"${m === (mom || 'inicio') ? ' selected' : ''}>${esc(MOM[m].ic)} ${esc(MOM[m].n)}</option>`).join('')}</select>
       <div id="rChecks"></div>
       <label>Novedades (opcional)</label><textarea id="rObs" placeholder="Ej.: falta desinfectante; la escupidera está goteando; se cambió el filtro de succión."></textarea>
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap"><button class="btn sec" onclick="todos()">Marcar todo</button><button class="btn sec" onclick="cerrar()">Cancelar</button><button class="btn" onclick="guardarReporte()">Guardar reporte</button></div>`;
@@ -191,10 +195,34 @@
   /* ── Protocolo ── */
   // El protocolo lo editan la gerente (y el CEO / Dr. Leo) y las higienistas (pedido del Dr. Leo, 9 dic 2026)
   const editaProto = () => esGerente() || yo().rol === 'higienista';
+  const guardarP = (P, nv) => { P._nuevos = nv || UnidadesResumen.nuevos(); guardar(KP, P); };
+  // Protocolo nuevo (ej.: «Esterilización del instrumental», «Rayos X»): nombre, ícono y cuándo se hace
+  function formProto(id) {
+    if (!editaProto()) return;
+    const x = id ? UnidadesResumen.nuevos().find(n => n.id === id) || {} : {};
+    $('modal').innerHTML = `<h3>${id ? 'Editar protocolo' : 'Nuevo protocolo'}</h3>
+      <label>Nombre</label><input id="nN" value="${esc(x.n || '')}" placeholder="Ej.: Esterilización del instrumental">
+      <label>Ícono (opcional)</label><input id="nI" value="${esc(x.ic || '')}" placeholder="📋" maxlength="4">
+      <label>Cuándo se hace</label><input id="nD" value="${esc(x.d || '')}" placeholder="Ej.: Después de cada paciente con instrumental">
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn sec" onclick="cerrar()">Cancelar</button><button class="btn" onclick="guardarProto('${id || ''}')">Guardar</button></div>`;
+    $('ov').classList.add('open');
+  }
+  function guardarProto(id) {
+    if (!editaProto()) return;
+    const n = $('nN').value.trim(); if (!n) { toast('Escriba el nombre del protocolo'); return; }
+    const L = UnidadesResumen.nuevos(), dato = { n, ic: $('nI').value.trim() || '📋', d: $('nD').value.trim() };
+    if (id) Object.assign(L.find(x => x.id === id) || {}, dato); else L.push({ id: 'p' + Date.now().toString(36), ...dato });
+    guardarP(proto(), L); cerrar(); toast(id ? '✔ Protocolo actualizado' : '✔ Protocolo creado: agréguele los pasos'); pintar();
+  }
+  function borrarProto(id) {
+    if (!editaProto() || !confirm('¿Borrar este protocolo con todos sus pasos? Los reportes ya hechos se conservan.')) return;
+    const P = proto(); delete P[id]; guardarP(P, UnidadesResumen.nuevos().filter(x => x.id !== id)); toast('Protocolo borrado'); pintar();
+  }
   function vProto() {
     const P = proto(), ed = editaProto();
     $('vista').innerHTML = (ed ? '<div class="aviso">Usted puede crear, editar o borrar los pasos de cada momento. Los cambios aplican a los reportes nuevos.' + (localStorage.getItem(KP) ? ' <a style="cursor:pointer;font-weight:700;color:#8a6a2a" onclick="restaurarProto()">Volver al protocolo de referencia</a>' : '') + '</div>' : '') +
-      Object.keys(MOM).map(m => `<div class="card"><h3>${MOM[m].ic} ${MOM[m].n}</h3><div class="ph">${MOM[m].d}</div>` +
+      (ed ? '<div style="margin:0 0 12px"><button class="btn" onclick="formProto()">＋ Nuevo protocolo</button></div>' : '') +
+      Object.keys(MOM).map(m => `<div class="card"><h3>${esc(MOM[m].ic)} ${esc(MOM[m].n)}${ed && MOM[m].nuevo ? ` <button class="btn sec peq" onclick="formProto('${m}')">Editar</button> <button class="btn sec peq" onclick="borrarProto('${m}')">Borrar protocolo</button>` : ''}</h3><div class="ph">${esc(MOM[m].d)}</div>` +
       ['unidad', 'cubiculo'].map(z => `<h4>${z === 'unidad' ? '🦷 Unidad odontológica' : '🚪 Cubículo'}</h4>` +
         (P[m][z].length ? P[m][z].map((t, i) => `<div class="fila" style="padding:7px 0"><span class="hora" style="min-width:34px">${i + 1}</span><div class="n" style="font-size:13.5px">${esc(t)}</div>${ed ? `<button class="btn sec peq" onclick="formPaso('${m}','${z}',${i})">Editar</button><button class="btn sec peq" onclick="borrarPaso('${m}','${z}',${i})">Borrar</button>` : ''}</div>`).join('') : '<div class="ph">Sin pasos.</div>') +
         (ed ? `<button class="btn sec peq" style="margin-top:6px" onclick="formPaso('${m}','${z}',-1)">＋ Agregar paso</button>` : '')).join('') + '</div>').join('') +
@@ -203,7 +231,7 @@
   function formPaso(m, z, i) {
     if (!editaProto()) return;
     const t = i >= 0 ? proto()[m][z][i] : '';
-    $('modal').innerHTML = `<h3>${i >= 0 ? 'Editar paso' : 'Nuevo paso'} · ${MOM[m].n}</h3><div class="ph">${z === 'unidad' ? '🦷 Unidad odontológica' : '🚪 Cubículo'}</div><label>Qué debe hacer</label><textarea id="pT" placeholder="Ej.: Desinfectar el negatoscopio">${esc(t)}</textarea>
+    $('modal').innerHTML = `<h3>${i >= 0 ? 'Editar paso' : 'Nuevo paso'} · ${esc(MOM[m].n)}</h3><div class="ph">${z === 'unidad' ? '🦷 Unidad odontológica' : '🚪 Cubículo'}</div><label>Qué debe hacer</label><textarea id="pT" placeholder="Ej.: Desinfectar el negatoscopio">${esc(t)}</textarea>
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn sec" onclick="cerrar()">Cancelar</button><button class="btn" onclick="guardarPaso('${m}','${z}',${i})">Guardar</button></div>`;
     $('ov').classList.add('open');
   }
@@ -211,11 +239,11 @@
     if (!editaProto()) return;
     const t = $('pT').value.trim(); if (!t) { toast('Escriba el paso'); return; }
     const P = proto(); if (i >= 0) P[m][z][i] = t; else P[m][z].push(t);
-    guardar(KP, P); cerrar(); toast('✔ Protocolo actualizado'); pintar();
+    guardarP(P); cerrar(); toast('✔ Protocolo actualizado'); pintar();
   }
   function borrarPaso(m, z, i) {
     if (!editaProto() || !confirm('¿Borrar este paso del protocolo?')) return;
-    const P = proto(); P[m][z].splice(i, 1); guardar(KP, P); pintar();
+    const P = proto(); P[m][z].splice(i, 1); guardarP(P); pintar();
   }
   function restaurarProto() { if (!editaProto() || !confirm('¿Volver al protocolo de referencia? Se pierden los cambios.')) return; localStorage.removeItem(KP); if (window.Nube && Nube.borrar) Nube.borrar(KP); guardar(KP, UnidadesResumen.PROTOCOLO); pintar(); }
 

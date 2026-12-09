@@ -91,8 +91,11 @@
   // Protocolo vigente: el que ajustó la gerente ('unidades_protocolo') o el de referencia
   function protocolo() {
     var o = leer('unidades_protocolo', null) || {}, r = {};
-    Object.keys(PROTOCOLO).forEach(function (m) { r[m] = { unidad: (o[m] && Array.isArray(o[m].unidad)) ? o[m].unidad : PROTOCOLO[m].unidad.slice(), cubiculo: (o[m] && Array.isArray(o[m].cubiculo)) ? o[m].cubiculo : PROTOCOLO[m].cubiculo.slice() }; });
+    Object.keys(momentos()).forEach(function (m) { if (!PROTOCOLO[m]) { r[m] = { unidad: (o[m] && Array.isArray(o[m].unidad)) ? o[m].unidad : [], cubiculo: (o[m] && Array.isArray(o[m].cubiculo)) ? o[m].cubiculo : [] }; return; } r[m] = { unidad: (o[m] && Array.isArray(o[m].unidad)) ? o[m].unidad : PROTOCOLO[m].unidad.slice(), cubiculo: (o[m] && Array.isArray(o[m].cubiculo)) ? o[m].cubiculo : PROTOCOLO[m].cubiculo.slice() }; });
     return r;
   }
-  window.UnidadesResumen = { MOMENTOS: MOMENTOS, PROTOCOLO: PROTOCOLO, protocolo: protocolo, dia: dia, mes: mes, tarjeta: tarjeta, panel: panel };
+  // Protocolos nuevos que crean la gerente o las higienistas: 'unidades_protocolo'._nuevos = [ {id, n, ic, d} ]
+  function nuevos() { var o = leer('unidades_protocolo', null) || {}; return Array.isArray(o._nuevos) ? o._nuevos.filter(function (x) { return x && x.id && x.n; }) : []; }
+  function momentos() { var r = {}; Object.keys(MOMENTOS).forEach(function (k) { r[k] = MOMENTOS[k]; }); nuevos().forEach(function (x) { r[x.id] = { ic: x.ic || '📋', n: x.n, d: x.d || '', nuevo: true }; }); return r; }
+  window.UnidadesResumen = { MOMENTOS: MOMENTOS, momentos: momentos, nuevos: nuevos, PROTOCOLO: PROTOCOLO, protocolo: protocolo, dia: dia, mes: mes, tarjeta: tarjeta, panel: panel };
 })();
