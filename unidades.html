@@ -189,8 +189,10 @@
   }
 
   /* ── Protocolo ── */
+  // El protocolo lo editan la gerente (y el CEO / Dr. Leo) y las higienistas (pedido del Dr. Leo, 9 dic 2026)
+  const editaProto = () => esGerente() || yo().rol === 'higienista';
   function vProto() {
-    const P = proto(), ed = esGerente();
+    const P = proto(), ed = editaProto();
     $('vista').innerHTML = (ed ? '<div class="aviso">Usted puede crear, editar o borrar los pasos de cada momento. Los cambios aplican a los reportes nuevos.' + (localStorage.getItem(KP) ? ' <a style="cursor:pointer;font-weight:700;color:#8a6a2a" onclick="restaurarProto()">Volver al protocolo de referencia</a>' : '') + '</div>' : '') +
       Object.keys(MOM).map(m => `<div class="card"><h3>${MOM[m].ic} ${MOM[m].n}</h3><div class="ph">${MOM[m].d}</div>` +
       ['unidad', 'cubiculo'].map(z => `<h4>${z === 'unidad' ? '🦷 Unidad odontológica' : '🚪 Cubículo'}</h4>` +
@@ -199,23 +201,23 @@
       '<div class="aviso">Protocolo de bioseguridad de referencia (Resolución 3100 de 2019 y manual de bioseguridad de la clínica). Use los desinfectantes y tiempos de contacto indicados por el fabricante.</div>';
   }
   function formPaso(m, z, i) {
-    if (!esGerente()) return;
+    if (!editaProto()) return;
     const t = i >= 0 ? proto()[m][z][i] : '';
     $('modal').innerHTML = `<h3>${i >= 0 ? 'Editar paso' : 'Nuevo paso'} · ${MOM[m].n}</h3><div class="ph">${z === 'unidad' ? '🦷 Unidad odontológica' : '🚪 Cubículo'}</div><label>Qué debe hacer</label><textarea id="pT" placeholder="Ej.: Desinfectar el negatoscopio">${esc(t)}</textarea>
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn sec" onclick="cerrar()">Cancelar</button><button class="btn" onclick="guardarPaso('${m}','${z}',${i})">Guardar</button></div>`;
     $('ov').classList.add('open');
   }
   function guardarPaso(m, z, i) {
-    if (!esGerente()) return;
+    if (!editaProto()) return;
     const t = $('pT').value.trim(); if (!t) { toast('Escriba el paso'); return; }
     const P = proto(); if (i >= 0) P[m][z][i] = t; else P[m][z].push(t);
     guardar(KP, P); cerrar(); toast('✔ Protocolo actualizado'); pintar();
   }
   function borrarPaso(m, z, i) {
-    if (!esGerente() || !confirm('¿Borrar este paso del protocolo?')) return;
+    if (!editaProto() || !confirm('¿Borrar este paso del protocolo?')) return;
     const P = proto(); P[m][z].splice(i, 1); guardar(KP, P); pintar();
   }
-  function restaurarProto() { if (!esGerente() || !confirm('¿Volver al protocolo de referencia? Se pierden los cambios.')) return; localStorage.removeItem(KP); if (window.Nube && Nube.borrar) Nube.borrar(KP); guardar(KP, UnidadesResumen.PROTOCOLO); pintar(); }
+  function restaurarProto() { if (!editaProto() || !confirm('¿Volver al protocolo de referencia? Se pierden los cambios.')) return; localStorage.removeItem(KP); if (window.Nube && Nube.borrar) Nube.borrar(KP); guardar(KP, UnidadesResumen.PROTOCOLO); pintar(); }
 
   /* ── Historial ── */
   function vHist() {
