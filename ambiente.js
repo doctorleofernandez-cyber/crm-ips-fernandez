@@ -13,6 +13,14 @@
   window.__ambiente = true;
 
   var pagina = location.pathname.split('/').pop() || 'index.html';
+  /* Higienistas: solo «Aseo de unidades y cubículos», más sus Permisos y Directrices (pedido del Dr. Leo, 9 dic 2026) */
+  try {
+    var uidH = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario');
+    var yoH = (JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).filter(function (x) { return x && x.id === uidH; })[0];
+    if (yoH && yoH.rol === 'higienista' && ['unidades.html', 'solicitudes.html', 'directrices.html', 'modulo.html', 'index.html', 'inicio.html'].indexOf(pagina) === -1) {
+      var abajo = window.self !== window.top; (abajo ? window : window.top).location.replace(abajo ? 'unidades.html' : 'modulo.html?p=unidades.html'); return;
+    }
+  } catch (e) {}
   var FUERA = /^(index|inicio)\.html$/;                    // páginas sin música
   function moduloDe(pag, query) {
     if (/gestion-humana/.test(pag) || /esp=gh/.test(query || '')) return 'gh';

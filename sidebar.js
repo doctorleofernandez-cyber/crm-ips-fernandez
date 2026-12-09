@@ -51,7 +51,7 @@ var NIVELES_ROL = {
   // Profesionales de la salud de la clínica (Odontología y Medicina; los médicos quedan listos para el futuro)
   odontologo_ips: { metas:'ver' },
   odontologo_esp: { metas:'ver' },
-  higienista: { metas:'ver' },
+  higienista: {},   // solo «Aseo de unidades y cubículos» (pedido del Dr. Leo, 9 dic 2026); además Permisos y Directrices, que son personales
   aux_odonto: { metas:'ver' },
   medico_general: { metas:'ver' },
   medico_esp: { metas:'ver' },
@@ -148,6 +148,7 @@ var ADMIN_DE = { admin: 'ips', admin_lab: 'lab', admin_gh: 'gh', admin_mkt: 'mkt
 function nivelDeUsuario(u, k) {
   if (u.owner || u.rol === 'ceo') return 'editar';
   if (u.rol === 'gerente') return NIVELES_ROL.gerente[k] || '';
+  if (u.rol === 'higienista') return '';
   var nr = NIVELES_ROL[u.rol] || {};
   if (!(u.permisos ? u.permisos[k] : nr[k])) return '';
   if (ADMIN_DE[u.rol] && ADMIN_DE[u.rol] === ESPACIO_MODULO[k]) return 'editar';
@@ -224,6 +225,7 @@ function permisosActuales() {
       for (var i = 0; i < users.length; i++) {
         if (users[i].id === uid && users[i].rol === 'ceo') return TODOS_MODULOS.concat(['gerencia', 'ceo']);
         if (users[i].id === uid && users[i].rol === 'gerente') return TODOS_MODULOS.concat(['gerencia']);
+        if (users[i].id === uid && users[i].rol === 'higienista') return [];   // solo Aseo de unidades y cubículos
         if (users[i].id === uid && users[i].permisos) {
           return Object.keys(users[i].permisos).filter(function (k) { return users[i].permisos[k]; });
         }
@@ -304,6 +306,7 @@ window.puedeAdministrarUsuarios = function () {
 window.esAdminPrincipal = function () { var u = usuarioActual(); try { var l = JSON.parse(localStorage.getItem('usuarios_sistema') || '[]'); if (!l.length) return true; } catch (e) {} return !!(u && u.owner); };
 /* Página de entrada del módulo de cada usuario (la primera que puede ver) */
 window.paginaDeEntrada = function () {
+  var yoE = usuarioActual(); if (yoE && yoE.rol === 'higienista') return 'unidades.html';
   var orden = [['metas', 'metas.html'], ['gerclin', 'auditoria-clinica.html?m=ger'], ['audclin', 'auditoria-clinica.html'], ['fac', 'facturacion.html'], ['laboratorio', 'laboratorio.html'], ['mkt', 'marketing.html'], ['talento', 'gestion-humana.html'], ['con', 'contabilidad.html'], ['ajustes_ips', 'ajustes.html'], ['ajustes_lab', 'ajustes.html?esp=lab'], ['ajustes_gh', 'ajustes.html?esp=gh'], ['ajustes_mkt', 'ajustes.html?esp=mkt'], ['ajustes_fac', 'ajustes.html?esp=fac'], ['ajustes_con', 'ajustes.html?esp=con']];
   for (var i = 0; i < orden.length; i++) if (puedeAcceder(orden[i][0])) return orden[i][1];
   return null;
@@ -800,6 +803,10 @@ if ('serviceWorker' in navigator) {
     dz.href = 'directrices.html?esp=' + esp; dz.className = 'nav-item'; dz.setAttribute('data-directrices', '1');
     dz.innerHTML = '<span class="nav-icon">🎯</span> Directrices y observaciones <span data-dz-insignia style="display:none;margin-left:auto;color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;font-weight:700"></span>';
     nav.appendChild(dz);
+    var yoH = usuarioActual(); if (yoH && yoH.rol === 'higienista') {   // higienistas: solo Aseo de unidades y cubículos
+      var uh = document.createElement('a'); uh.href = 'unidades.html'; uh.className = 'nav-item'; uh.setAttribute('data-unidades', '1');
+      uh.innerHTML = '<span class="nav-icon">🦷</span> Aseo de unidades y cubículos'; nav.appendChild(uh); return;
+    }
     // Profesionales y especialistas: cuentas de cobro con la planilla de aportes (todos), directorio y honorarios (dirección)
     var pf = document.createElement('a');
     pf.href = 'profesionales.html?esp=' + esp; pf.className = 'nav-item'; pf.setAttribute('data-profesionales', '1');
