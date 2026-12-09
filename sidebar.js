@@ -801,7 +801,7 @@ if ('serviceWorker' in navigator) {
     // Mis directrices: las que el CEO, el gerente general o el Dr. Leo le dieron a esta persona (con temporizador)
     var dz = document.createElement('a');
     dz.href = 'directrices.html?esp=' + esp; dz.className = 'nav-item'; dz.setAttribute('data-directrices', '1');
-    dz.innerHTML = '<span class="nav-icon">🎯</span> Directrices y observaciones <span data-dz-insignia style="display:none;margin-left:auto;color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;font-weight:700"></span>';
+    dz.innerHTML = '<span class="nav-icon" data-dz-campana style="color:#b49a62"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" style="vertical-align:-3px"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6v-5a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z"/></svg></span> Directrices y observaciones <span data-dz-insignia style="display:none;margin-left:auto;color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;font-weight:700"></span>';
     nav.appendChild(dz);
     var yoH = usuarioActual(); if (yoH && yoH.rol === 'higienista') {   // higienistas: solo Aseo de unidades y cubículos
       var uh = document.createElement('a'); uh.href = 'unidades.html'; uh.className = 'nav-item'; uh.setAttribute('data-unidades', '1');
@@ -814,7 +814,7 @@ if ('serviceWorker' in navigator) {
     nav.appendChild(pf);
     var pedir = function () { if (window.Directrices && Directrices.insignia) Directrices.insignia(); };
     if (window.Directrices) pedir();
-    else { var sc = document.createElement('script'); sc.src = 'directrices.js?v=5'; sc.onload = pedir; document.head.appendChild(sc); }
+    else { var sc = document.createElement('script'); sc.src = 'directrices.js?v=6'; sc.onload = pedir; document.head.appendChild(sc); }
     // Reglamento interno: lo ve todo el equipo (solo lectura; lo publica Gestión Humana)
     var r = document.createElement('a');
     r.href = 'reglamento.html?esp=' + esp; r.className = 'nav-item'; r.setAttribute('data-reglamento', '1');

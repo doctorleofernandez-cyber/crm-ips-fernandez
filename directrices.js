@@ -266,6 +266,8 @@
     api('GET', 'directrices?select=id,tipo,titulo,limite,estado&estado=neq.cumplida&para_email=ilike.' + encodeURIComponent(u.email)).then(function (l) {
       l = l || []; var venc = l.filter(function (d) { return new Date(d.limite) < new Date(); }).length;
       document.querySelectorAll('[data-dz-insignia]').forEach(function (b) { b.textContent = l.length || ''; b.style.display = l.length ? '' : 'none'; b.style.background = venc ? '#c0392b' : '#b49a62'; });
+      // Campana: dorada si no hay nada; roja y moviéndose si hay directrices u observaciones pendientes
+      document.querySelectorAll('[data-dz-campana]').forEach(function (c) { c.style.color = l.length ? '#c0392b' : '#b49a62'; c.classList.toggle('dz-suena', !!l.length); c.title = l.length ? l.length + ' pendiente' + (l.length > 1 ? 's' : '') : 'Sin pendientes'; });
       alerta(l, venc);
     }).catch(function () {});
   }
@@ -287,4 +289,12 @@
     document.body.appendChild(e);
   }
   window.Directrices.insignia = actualizarInsignia;
+  (function () {
+    var st = document.createElement('style');
+    st.textContent = '@keyframes dzCampana{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(14deg)}20%,40%{transform:rotate(-14deg)}}[data-dz-campana]{display:inline-block}.dz-suena{animation:dzCampana 2.4s ease-in-out infinite;transform-origin:50% 10%}@media (prefers-reduced-motion:reduce){.dz-suena{animation:none}}';
+    document.head.appendChild(st);
+    var ir = function () { if (document.querySelector('[data-dz-campana]')) actualizarInsignia(); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(ir, 800); }); else setTimeout(ir, 800);
+    setInterval(ir, 300000);
+  })();
 })();
