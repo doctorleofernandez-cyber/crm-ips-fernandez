@@ -219,13 +219,30 @@
     if (!editaProto() || !confirm('¿Borrar este protocolo con todos sus pasos? Los reportes ya hechos se conservan.')) return;
     const P = proto(); delete P[id]; guardarP(P, UnidadesResumen.nuevos().filter(x => x.id !== id)); toast('Protocolo borrado'); pintar();
   }
+  /* Pasos realizados hoy: se escoge la unidad y cada paso muestra ✔ (hecho) o ○ (pendiente).
+     Quien reporta puede tocar el círculo para marcarlo: queda en el reporte de hoy de esa unidad y ese momento. */
+  let PU = '';
+  const ultimoDe = (uid, m) => regDe(hoy()).filter(r => r.unidad === uid && r.momento === m).sort((a, b) => String(a.hora).localeCompare(String(b.hora))).pop();
+  function marcarPaso(m, clave) {
+    if (!puedeReportar() || !PU) return;
+    const P = proto()[m], L = leer(KR, []), u = yo(), ult = ultimoDe(PU, m), x = ult && L.find(r => r.id === ult.id);
+    if (x) { const k = x.hechos.indexOf(clave); if (k >= 0) x.hechos.splice(k, 1); else x.hechos.push(clave); x.total = P.unidad.length + P.cubiculo.length; x.hora = ahoraHora(); x.por = u.nombre || x.por; }
+    else L.push({ id: nid(), fecha: hoy(), hora: ahoraHora(), unidad: PU, momento: m, hechos: [clave], total: P.unidad.length + P.cubiculo.length, obs: '', por: u.nombre || '', rol: u.rol || '', creado: new Date().toISOString() });
+    guardar(KR, L.filter(r => !(r.hechos && !r.hechos.length))); vProto();
+  }
   function vProto() {
-    const P = proto(), ed = editaProto();
-    $('vista').innerHTML = (ed ? '<div class="aviso">Usted puede crear, editar o borrar los pasos de cada momento. Los cambios aplican a los reportes nuevos.' + (localStorage.getItem(KP) ? ' <a style="cursor:pointer;font-weight:700;color:#8a6a2a" onclick="restaurarProto()">Volver al protocolo de referencia</a>' : '') + '</div>' : '') +
+    const P = proto(), ed = editaProto(), U = unidades(), rep = puedeReportar();
+    if (!U.some(u => u.id === PU)) PU = (U.find(u => u.encargada && u.encargada === yo().nombre) || U[0] || {}).id || '';
+    const selU = U.length ? `<div class="card" style="padding:12px 16px"><label style="margin:0 0 4px">Ver lo realizado hoy en</label><select onchange="PU=this.value;vProto()">${U.map(u => `<option value="${u.id}"${u.id === PU ? ' selected' : ''}>${esc(u.nombre)}${u.cubiculo ? ' · ' + esc(u.cubiculo) : ''}</option>`).join('')}</select><div class="ph" style="margin:6px 0 0">✔ = hecho hoy · ○ = pendiente${rep ? ' · Toque el círculo para marcar el paso' : ''}</div></div>` : '';
+    const est = m => { const x = PU && ultimoDe(PU, m); const tot = P[m].unidad.length + P[m].cubiculo.length;
+      return x ? `<div style="margin:2px 0 6px"><span class="${x.hechos.length >= tot ? 'si' : 'no'}">${x.hechos.length >= tot ? '✔ Realizado' : '◐ Incompleto'} hoy · ${esc(x.hora)} · ${esc(x.por || '')} (${Math.min(x.hechos.length, tot)} de ${tot})</span></div>` : (PU ? '<div style="margin:2px 0 6px" class="pend">○ Pendiente hoy</div>' : ''); };
+    const marca = (m, z, i) => { if (!PU) return ''; const x = ultimoDe(PU, m), ok = !!(x && x.hechos.includes(z + i));
+      return `<span ${rep ? `onclick="marcarPaso('${m}','${z}${i}')" ` : ''}title="${ok ? 'Hecho hoy' : 'Pendiente'}" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;flex:0 0 26px;font-weight:700;${rep ? 'cursor:pointer;' : ''}${ok ? 'background:#2f7a2a;color:#fff' : 'border:2px solid #d8cba8;color:transparent'}">✔</span>`; };
+    $('vista').innerHTML = selU + (ed ? '<div class="aviso">Usted puede crear, editar o borrar los pasos de cada momento. Los cambios aplican a los reportes nuevos.' + (localStorage.getItem(KP) ? ' <a style="cursor:pointer;font-weight:700;color:#8a6a2a" onclick="restaurarProto()">Volver al protocolo de referencia</a>' : '') + '</div>' : '') +
       (ed ? '<div style="margin:0 0 12px"><button class="btn" onclick="formProto()">＋ Nuevo protocolo</button></div>' : '') +
-      Object.keys(MOM).map(m => `<div class="card"><h3>${esc(MOM[m].ic)} ${esc(MOM[m].n)}${ed && MOM[m].nuevo ? ` <button class="btn sec peq" onclick="formProto('${m}')">Editar</button> <button class="btn sec peq" onclick="borrarProto('${m}')">Borrar protocolo</button>` : ''}</h3><div class="ph">${esc(MOM[m].d)}</div>` +
+      Object.keys(MOM).map(m => `<div class="card"><h3>${esc(MOM[m].ic)} ${esc(MOM[m].n)}${ed && MOM[m].nuevo ? ` <button class="btn sec peq" onclick="formProto('${m}')">Editar</button> <button class="btn sec peq" onclick="borrarProto('${m}')">Borrar protocolo</button>` : ''}</h3><div class="ph">${esc(MOM[m].d)}</div>` + est(m) +
       ['unidad', 'cubiculo'].map(z => `<h4>${z === 'unidad' ? '🦷 Unidad odontológica' : '🚪 Cubículo'}</h4>` +
-        (P[m][z].length ? P[m][z].map((t, i) => `<div class="fila" style="padding:7px 0"><span class="hora" style="min-width:34px">${i + 1}</span><div class="n" style="font-size:13.5px">${esc(t)}</div>${ed ? `<button class="btn sec peq" onclick="formPaso('${m}','${z}',${i})">Editar</button><button class="btn sec peq" onclick="borrarPaso('${m}','${z}',${i})">Borrar</button>` : ''}</div>`).join('') : '<div class="ph">Sin pasos.</div>') +
+        (P[m][z].length ? P[m][z].map((t, i) => `<div class="fila" style="padding:7px 0;align-items:center">${marca(m, z, i)}<span class="hora" style="min-width:34px">${i + 1}</span><div class="n" style="font-size:13.5px">${esc(t)}</div>${ed ? `<button class="btn sec peq" onclick="formPaso('${m}','${z}',${i})">Editar</button><button class="btn sec peq" onclick="borrarPaso('${m}','${z}',${i})">Borrar</button>` : ''}</div>`).join('') : '<div class="ph">Sin pasos.</div>') +
         (ed ? `<button class="btn sec peq" style="margin-top:6px" onclick="formPaso('${m}','${z}',-1)">＋ Agregar paso</button>` : '')).join('') + '</div>').join('') +
       '<div class="aviso">Protocolo de bioseguridad de referencia (Resolución 3100 de 2019 y manual de bioseguridad de la clínica). Use los desinfectantes y tiempos de contacto indicados por el fabricante.</div>';
   }
