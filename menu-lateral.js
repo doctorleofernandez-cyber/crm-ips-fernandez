@@ -32,9 +32,10 @@
       ['reglamento.html?esp=' + esp, '📘', 'Reglamento interno', false],
       ['#perfil', '👤', 'Mi perfil y clave', false]
     ];
-    if (u.rol === 'higienista' || u.rol === 'aux_odonto') items = items.filter(function (x) { return !/^aseo\.html/.test(x[0]); });   // ellas solo reportan unidades
+    // Cada módulo de aseo va aparte: en su menú solo aparece él mismo (pedido del Dr. Leo, 10 dic 2026)
+    items = items.filter(function (x) { return !(/^aseo\.html/.test(x[0]) && pag !== 'aseo.html') && !(/^unidades\.html/.test(x[0]) && pag !== 'unidades.html'); });
     var a = document.createElement('aside'); a.className = 'ml-side'; a.id = 'mlSide';
-    a.innerHTML = '<div class="ml-logo"><b>' + (esp === 'lab' ? 'Laboratorio Fernández' : 'IPS Fernández O&amp;M') + '</b><span>Aseo</span></div><nav class="ml-nav">' +
+    a.innerHTML = '<div class="ml-logo"><b>' + (esp === 'lab' ? 'Laboratorio Fernández' : 'IPS Fernández O&amp;M') + '</b><span>' + (pag === 'unidades.html' ? 'Aseo de unidades' : 'Servicios generales') + '</span></div><nav class="ml-nav">' +
       items.map(function (x) {
         if (x[0] === 'div') return '<div class="ml-div"></div>';
         var href = x[0] === 'inicio.html' ? '#inicio' : x[0];
