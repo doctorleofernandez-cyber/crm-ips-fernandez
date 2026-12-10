@@ -191,14 +191,14 @@
   }
   function avisoTeclas(t) {
     var a = document.getElementById('animoTeclasAviso');
-    if (!a) { a = document.createElement('div'); a.id = 'animoTeclasAviso'; a.style.cssText = 'position:fixed;right:128px;bottom:31px;z-index:2147482999;background:rgba(26,18,8,.9);color:#efece5;font:600 12.5px Inter,sans-serif;padding:7px 12px;border-radius:16px;pointer-events:none;transition:opacity .3s'; document.body.appendChild(a); }
+    if (!a) { a = document.createElement('div'); a.id = 'animoTeclasAviso'; a.style.cssText = 'position:fixed;left:'+((document.getElementById('animoTeclas')||{}).offsetLeft+50||70)+'px;bottom:31px;z-index:2147482999;background:rgba(26,18,8,.9);color:#efece5;font:600 12.5px Inter,sans-serif;padding:7px 12px;border-radius:16px;pointer-events:none;transition:opacity .3s'; document.body.appendChild(a); }
     a.textContent = t; a.style.opacity = '1'; clearTimeout(a._t); a._t = setTimeout(function () { a.style.opacity = '0'; }, 1600);
   }
   function ponerBotonTeclas() {
     if (!document.body || document.getElementById('animoTeclas')) return;
     var b = document.createElement('button');
     b.type = 'button'; b.id = 'animoTeclas';
-    b.style.cssText = 'position:fixed;right:80px;bottom:24px;z-index:2147482999;width:40px;height:40px;border-radius:50%;border:1px solid rgba(180,154,98,.45);background:#fffaf0;box-shadow:0 4px 14px rgba(70,60,40,.18);font-size:18px;line-height:1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center';
+    b.style.cssText = 'position:fixed;left:20px;bottom:24px;z-index:2147482999;width:40px;height:40px;border-radius:50%;border:1px solid rgba(180,154,98,.45);background:#fffaf0;box-shadow:0 4px 14px rgba(70,60,40,.18);font-size:18px;line-height:1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center';
     b.onclick = function () {
       var on = teclasActivas();
       try { localStorage.setItem(KEY, on ? 'sin_teclas' : 'on'); } catch (e) {}
@@ -208,6 +208,9 @@
     };
     pintarTeclas(b);
     document.body.appendChild(b);
+    // Al otro extremo de Leo IA: abajo a la izquierda, justo después del menú lateral (sin tapar «Cerrar sesión»)
+    var ubicar = function () { var sb = document.querySelector('.sidebar'), r = sb && sb.getBoundingClientRect(), x = (r && r.width > 0 && r.right > 0 && getComputedStyle(sb).display !== 'none' && r.right < innerWidth * 0.6) ? r.right + 20 : 20; b.style.left = Math.round(x) + 'px'; };
+    ubicar(); window.addEventListener('resize', ubicar); setTimeout(ubicar, 600);
     window.addEventListener('storage', function (e) { if (e.key === KEY) pintarTeclas(b); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ponerBotonTeclas); else ponerBotonTeclas();
