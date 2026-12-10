@@ -821,6 +821,9 @@ if ('serviceWorker' in navigator) {
     r.href = 'reglamento.html?esp=' + esp; r.className = 'nav-item'; r.setAttribute('data-reglamento', '1');
     r.innerHTML = '<span class="nav-icon">📘</span> Reglamento interno';
     nav.appendChild(r);
+    // En Marketing no van los módulos de aseo (pedido del Dr. Leo, 10 dic 2026)
+    var sinAseo = /marketing\.html/.test(location.pathname) || (/ajustes\.html/.test(location.pathname) && /(^|[?&])esp=mkt/.test(q));
+    if (sinAseo) { poner2(); return; }
     // Aseo y servicios generales: horario de aseo y reporte diario (lo ve todo el equipo de la empresa)
     var ase = document.createElement('a');
     ase.href = 'aseo.html' + (esp === 'lab' ? '?esp=lab' : ''); ase.className = 'nav-item'; ase.setAttribute('data-aseo', '1');
@@ -833,12 +836,15 @@ if ('serviceWorker' in navigator) {
       uni.innerHTML = '<span class="nav-icon">🦷</span> Aseo de unidades y cubículos';
       nav.appendChild(uni);
     }
+    poner2();
+    function poner2() {
     // Estándares de la clínica: los consulta todo el equipo de la clínica (solo lectura; los cambia Gerencia clínica)
     if (esp === 'ips' && !/estandares\.html/.test(location.pathname)) {
       var s2 = document.createElement('a');
       s2.href = 'estandares.html'; s2.className = 'nav-item'; s2.setAttribute('data-estandares', '1');
       s2.innerHTML = '<span class="nav-icon">📑</span> Estándares de la clínica';
       nav.appendChild(s2);
+    }
     }
   }
   if (document.readyState === 'complete') setTimeout(poner, 300); else window.addEventListener('load', function () { setTimeout(poner, 300); });
