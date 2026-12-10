@@ -32,7 +32,7 @@
       '.pf-x{position:absolute;top:12px;right:14px;background:none;border:0;font-size:18px;color:#8a867c;cursor:pointer}' +
       '.pf-foto{display:flex;align-items:center;gap:16px;margin-bottom:18px}.pf-av{width:84px;height:84px;border-radius:50%;flex-shrink:0;background:rgba(180,154,98,.15);border:2px solid rgba(180,154,98,.45);display:flex;align-items:center;justify-content:center;font:700 26px Inter,sans-serif;color:#8a7444;overflow:hidden}' +
       '.pf-av img{width:100%;height:100%;object-fit:cover}.pf-b{border:1px solid rgba(180,154,98,.4);background:#fff;color:#7a6234;border-radius:9px;padding:8px 12px;font:600 12.5px Inter,sans-serif;cursor:pointer;margin:0 6px 6px 0}' +
-      '.pf-b.p{background:linear-gradient(135deg,#b49a62,#d4c39a);color:#2b2a26;border-color:transparent}.pf-sec{border-top:1px solid rgba(180,154,98,.22);padding-top:14px;margin-top:4px}' +
+      '.pf-ops{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}.pf-ops .pf-b{margin:0}.pf-b.p{background:linear-gradient(135deg,#b49a62,#d4c39a);color:#2b2a26;border-color:transparent}.pf-sec{border-top:1px solid rgba(180,154,98,.22);padding-top:14px;margin-top:4px}' +
       '.pf-sec b{font-size:13.5px;color:#6b5428}.pf-md label{display:block;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#8a7444;margin:10px 0 4px}' +
       '.pf-md input[type=password]{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid rgba(0,0,0,.14);border-radius:9px;font:14px Inter,sans-serif;background:#fff}' +
       '.pf-msg{font-size:12.5px;margin-top:8px;min-height:16px}.pf-ab{position:fixed;top:12px;right:14px;z-index:2147482990;width:40px;height:40px;border-radius:50%;border:2px solid rgba(180,154,98,.5);background:#fffaf0;cursor:pointer;padding:0;overflow:hidden;font:700 13px Inter,sans-serif;color:#8a7444;box-shadow:0 3px 10px rgba(70,60,40,.15)}' +
@@ -112,9 +112,21 @@
       (s && s.access_token
         ? '<label>Clave actual</label><input type="password" id="pfA" autocomplete="current-password"><label>Clave nueva (mínimo 6)</label><input type="password" id="pfN" autocomplete="new-password"><label>Repita la clave nueva</label><input type="password" id="pfN2" autocomplete="new-password">' +
           '<div class="pf-msg" id="pfMsg"></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px"><a href="#" data-a="olvide" style="font-size:12px;color:#8a7444">¿Olvidó su clave actual?</a><button type="button" class="pf-b p" data-a="clave" style="margin:0">Cambiar clave</button></div>'
-        : '<div style="font-size:12.5px;color:#8a867c;margin-top:8px">Para cambiar la clave debe haber entrado con su correo y tener internet.</div>') + '</div></div>';
+        : '<div style="font-size:12.5px;color:#8a867c;margin-top:8px">Para cambiar la clave debe haber entrado con su correo y tener internet.</div>') + '</div>' +
+      '<div class="pf-sec"><b>🎨 Apariencia y sonido</b><div style="font-size:11.5px;color:#9a968c;margin:2px 0 6px">Solo cambia para usted.</div>' +
+        '<label>Modo de color</label><div class="pf-ops" data-g="tema">' + [['claro', '☀️ Claro'], ['oscuro', '🌙 Oscuro'], ['sistema', '🖥 Sistema']].map(function (o) { return '<button type="button" class="pf-b" data-a="tema" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' +
+        '<label>Tamaño de letra</label><div class="pf-ops" data-g="letra">' + [['pequena', 10.5], ['normal', 12], ['grande', 14], ['muy', 16]].map(function (o) { return '<button type="button" class="pf-b" data-a="letra" data-v="' + o[0] + '" style="font-size:' + o[1] + 'px">A</button>'; }).join('') + '</div>' +
+        '<label>Sonidos</label><div class="pf-ops"><button type="button" class="pf-b" data-a="sonido" id="pfSon"></button><button type="button" class="pf-b" data-a="teclas" id="pfTec"></button></div>' +
+      '</div></div>';
     document.body.appendChild(ov);
     var av = ov.querySelector('.pf-av'), inp = ov.querySelector('input[type=file]');
+    var verAp = function () {
+      var p = window.Apariencia ? Apariencia.leer() : {};
+      ov.querySelectorAll('[data-a=tema],[data-a=letra]').forEach(function (b) { var on = p[b.dataset.a] === b.dataset.v; b.classList.toggle('p', on); });
+      var A = window.Animo; ov.querySelector('#pfSon').textContent = (!A || A.activo()) ? '🔊 Sonidos activados' : '🔇 Sonidos apagados';
+      ov.querySelector('#pfTec').textContent = (!A || !A.teclasActivas || A.teclasActivas()) ? '⌨️ Teclas con sonido' : '🔇 Teclas sin sonido';
+    };
+    verAp();
     var verAv = function () { var f = foto(u.id); av.innerHTML = f ? '<img src="' + f + '" alt="">' : esc(iniciales(u.nombre)); ov.querySelector('[data-a=quitar]').style.display = f ? '' : 'none'; ov.querySelector('[data-a=elegir]').textContent = '📷 ' + (f ? 'Cambiar foto' : 'Subir foto'); };
     verAv();
     inp.onchange = function () {
@@ -130,6 +142,9 @@
       if (e.target === ov) { ov.remove(); return; }
       var a = e.target.dataset && e.target.dataset.a; if (!a) return;
       if (a === 'cerrar') ov.remove();
+      else if (a === 'tema' || a === 'letra') { if (window.Apariencia) { var c = {}; c[a] = e.target.dataset.v; Apariencia.guardar(c); } verAp(); }
+      else if (a === 'sonido') { if (window.Animo) Animo.alternar(); verAp(); }
+      else if (a === 'teclas') { if (window.Animo && Animo.alternarTeclas) Animo.alternarTeclas(); verAp(); }
       else if (a === 'elegir') { inp.value = ''; inp.click(); }
       else if (a === 'quitar') { try { localStorage.removeItem(clave(u.id)); } catch (x) {} if (window.Nube && Nube.subirYa) Nube.subirYa(); verAv(); pintar(); aviso('Foto quitada'); }
       else if (a === 'olvide') {

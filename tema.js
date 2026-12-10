@@ -106,6 +106,7 @@
   /* Apariencia y sonido viven en Ajustes → Apariencia. Solo quien NO puede entrar a
      Ajustes de su módulo los conserva al pie del menú (para no quedarse sin ellos). */
   window.controlesEnAjustes = function () {
+    return true;   // 10 dic 2026: ya no van al pie del menú; están en «Mi perfil y clave» (Menú principal) y en Ajustes
     if (/ajustes\.html$/.test(location.pathname)) return true;
     try {
       var esp = window.espacioDePagina && window.espacioDePagina();

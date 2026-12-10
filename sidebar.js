@@ -937,7 +937,7 @@ if ('serviceWorker' in navigator) {
 /* Mi perfil (foto y clave de cada usuario): perfil.js, en todas las pantallas con menú */
 (function () {
   if (window.Perfil || document.getElementById('perfilJs')) return;
-  var s = document.createElement('script'); s.id = 'perfilJs'; s.src = 'perfil.js?v=3'; s.async = true;
+  var s = document.createElement('script'); s.id = 'perfilJs'; s.src = 'perfil.js?v=4'; s.async = true;
   s.onload = function () { if (typeof window.renderUsuarios === 'function') try { window.renderUsuarios(); } catch (e) {} };
   (document.head || document.documentElement).appendChild(s);
 })();
