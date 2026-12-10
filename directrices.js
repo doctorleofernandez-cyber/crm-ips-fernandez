@@ -7,6 +7,9 @@
   var URL_SB = 'https://wqgzgauhwlneozeoiflt.supabase.co', CLAVE = 'sb_publishable_wUuqTGnHEIaE4y1ukLFmKQ_Ic-3uIpu';
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var PRIO = { alta: ['🔴', 'Alta'], media: ['🟡', 'Media'], baja: ['🟢', 'Baja'] };
+  /* Módulos a los que se puede enviar una directriz completa (la reciben todas sus personas y se ve en ese módulo) */
+  var MODS = [['fac', 'Facturación'], ['con', 'Contabilidad'], ['mkt', 'Marketing'], ['gh', 'Gestión Humana'], ['lab', 'Laboratorio'], ['ips', 'Clínica']];
+  var AREA_DE_ESP = { fac: 'Facturación', con: 'Contabilidad', mkt: 'Marketing', gh: 'Gestión Humana', lab: 'Laboratorio', ips: 'Clínica' };
   var AREAS = ['General', 'Clínica', 'Laboratorio', 'Facturación', 'Contabilidad', 'Marketing', 'Gestión Humana', 'Gerencia clínica', 'Auditoría clínica'];
 
   function aviso(t) {
@@ -28,6 +31,8 @@
     });
   }
   function usuarios() { try { return (JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).filter(function (u) { return u && u.email && u.activo !== false; }); } catch (e) { return []; } }
+  // Personas de un módulo (por su espacio); no incluye al CEO, al gerente general ni a quien envía
+  function deModulo(U, esp, me) { return U.filter(function (u) { return !u.owner && u.espacio === esp && u.rol !== 'ceo' && u.rol !== 'gerente' && u.email !== (me && me.email); }); }
   function yo() { try { var uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario'); return usuarios().filter(function (u) { return u.id === uid; })[0] || {}; } catch (e) { return {}; } }
   var ROL_TXT = { ceo: 'CEO', gerente: 'Gerente general', admin: 'Administrador', admin_lab: 'Admin. laboratorio', admin_fac: 'Facturación', auxiliar_fac: 'Aux. facturación', asistente_adm_fac: 'Asist. adm. y facturación', asistente_adm: 'Asist. administrativa', admin_con: 'Contabilidad', auxiliar_con: 'Aux. contable', admin_mkt: 'Marketing', auxiliar_mkt: 'Aux. marketing', admin_gh: 'Gestión Humana', auxiliar_gh: 'Aux. Gestión Humana', auditor_clin: 'Auditoría clínica', asistente: 'Asistente', recepcionista: 'Recepción', odontologo_ips: 'Odontólogo(a) general', odontologo_esp: 'Odontólogo(a) especialista', higienista: 'Higienista oral', aux_odonto: 'Aux. odontología', medico_general: 'Médico(a) general', medico_esp: 'Médico(a) especialista', enfermero: 'Enfermero(a)', aux_enfermeria: 'Aux. enfermería', otro_salud: 'Profesional de la salud', odontologo: 'Odontólogo(a)', disenador: 'Diseñador(a) digital', tecnico: 'Técnico(a) dental', ceramista: 'Ceramista dental' };
   function puedeDirigir() { var u = yo(); return !!(u.owner || u.rol === 'ceo' || u.rol === 'gerente'); }
@@ -206,7 +211,10 @@
   function cargarModulo() {
     if (!contMod) return;
     var u = yo(); if (!u.email) { contMod.innerHTML = ''; return; }
-    var dirige = puedeDar(), q = dirige ? 'or=(para_email.ilike.' + encodeURIComponent(u.email) + ',area.eq.' + encodeURIComponent(areaMod) + ')' : 'para_email=ilike.' + encodeURIComponent(u.email);
+    // Se ven: las suyas, las del área del módulo y las dirigidas a las personas de ese módulo (aunque tengan otra área)
+    var esp = Object.keys(AREA_DE_ESP).filter(function (k) { return AREA_DE_ESP[k] === areaMod; })[0];
+    var gente = esp ? deModulo(usuarios(), esp, null).map(function (x) { return String(x.email).toLowerCase().replace(/[,()"]/g, ''); }) : [];
+    var dirige = puedeDar(), q = 'or=(' + ['para_email.ilike.' + u.email, 'area.eq.' + areaMod].concat(gente.length ? ['para_email.in.(' + gente.map(function (e) { return '"' + e + '"'; }).join(',') + ')'] : []).map(encodeURIComponent).join(',') + ')';
     api('GET', 'directrices?select=*&' + q + '&order=estado.asc,limite.asc&limit=200').then(function (l) { pintarModulo(l || [], u, dirige); },
       function () { contMod.innerHTML = '<div class="dz-panel"><div style="color:#a5372b;font-size:13px">No se pudieron traer las directrices. Revise su internet.</div></div>'; });
   }
@@ -246,7 +254,9 @@
       var loc = function (d) { var z = new Date(d.getTime() - d.getTimezoneOffset() * 6e4); return z.toISOString().slice(0, 16); };
       var o = modal('<h3 id="dzH">Nueva <span style="color:#b49a62">' + (tipo === 'directriz' ? 'directriz' : 'observación') + '</span></h3>' +
         (dirige ? '<label>Tipo</label><select id="dzTipo"><option value="directriz"' + (tipo === 'directriz' ? ' selected' : '') + '>🎯 Directriz (una instrucción que debe cumplir)</option><option value="observacion"' + (tipo === 'observacion' ? ' selected' : '') + '>📌 Observación (algo que debe corregir o tener en cuenta)</option></select>' : '') +
-        '<label>Para</label><select id="dzPara"><option value="">Escoja la persona…</option>' + U.filter(function (u) { return u.email !== me.email; }).map(function (u) { return '<option value="' + esc(u.email) + '"' + (u.email === paraEmail ? ' selected' : '') + '>' + esc(nombreU(u)) + '</option>'; }).join('') + '</select>' +
+        '<label>Para</label><select id="dzPara"><option value="">Escoja un módulo o una persona…</option>' +
+          '<optgroup label="Todo un módulo (la reciben sus personas y se ve en ese módulo)">' + MODS.map(function (m) { var n = deModulo(U, m[0], me).length; return '<option value="mod:' + m[0] + '"' + (n ? '' : ' disabled') + '>🏢 ' + m[1] + ' · ' + (n ? n + ' persona' + (n > 1 ? 's' : '') : 'sin personas') + '</option>'; }).join('') + '</optgroup>' +
+          '<optgroup label="Una persona">' + U.filter(function (u) { return u.email !== me.email; }).map(function (u) { return '<option value="' + esc(u.email) + '"' + (u.email === paraEmail ? ' selected' : '') + '>' + esc(nombreU(u)) + '</option>'; }).join('') + '</optgroup></select>' +
         '<label id="dzTitL">' + (tipo === 'directriz' ? 'Directriz' : 'Observación') + '</label><input id="dzTit" maxlength="140" placeholder="' + (tipo === 'directriz' ? 'Ej: Entregar el informe de cartera del laboratorio' : 'Ej: Falta adjuntar la factura del pedido 123') + '">' +
         '<label>Detalle (opcional)</label><textarea id="dzDet" rows="3" placeholder="Qué se espera, cómo y cualquier indicación"></textarea>' +
         '<div class="dz-g2"><div><label>Área</label><select id="dzArea">' + AREAS.map(function (a) { return '<option>' + a + '</option>'; }).join('') + '</select></div>' +
@@ -257,22 +267,33 @@
         '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button class="dz-b" data-cancelar>Cancelar</button><button class="dz-b p" id="dzEnviar">Enviar</button></div>');
       o.querySelector('[data-cancelar]').onclick = function () { o.remove(); };
       var selT = o.querySelector('#dzTipo'); if (selT) selT.onchange = function () { tipo = selT.value; var t = tipo === 'directriz' ? 'directriz' : 'observación'; o.querySelector('#dzH').innerHTML = 'Nueva <span style="color:#b49a62">' + t + '</span>'; o.querySelector('#dzTitL').textContent = t.charAt(0).toUpperCase() + t.slice(1); };
+      // El área se pone sola según el módulo o la persona escogida (así se ve en el módulo que corresponde)
+      var selP = o.querySelector('#dzPara'), selA = o.querySelector('#dzArea');
+      var ponerArea = function () { var v = selP.value, a = ''; if (/^mod:/.test(v)) a = AREA_DE_ESP[v.slice(4)]; else { var pu0 = U.filter(function (u) { return u.email === v; })[0]; if (pu0) a = AREA_DE_ESP[pu0.espacio] || ''; } if (a) selA.value = a; };
+      selP.onchange = ponerArea; ponerArea();
       o.querySelectorAll('[data-dzr]').forEach(function (b) { b.onclick = function () { var v = b.dataset.dzr, d; if (v === 'hoy') { d = new Date(); d.setHours(18, 0, 0, 0); } else d = new Date(Date.now() + Number(v) * 864e5); o.querySelector('#dzLim').value = loc(d); }; });
       o.querySelector('#dzEnviar').onclick = function () {
         var para = o.querySelector('#dzPara').value, tit = o.querySelector('#dzTit').value.trim(), lim = o.querySelector('#dzLim').value;
         if (!para) { aviso('Escoja a quién va dirigida.'); return; }
         if (!tit) { aviso('Escriba el texto.'); return; }
         if (!lim || new Date(lim) < new Date()) { aviso('La fecha límite debe ser en el futuro.'); return; }
-        var pu = U.filter(function (u) { return u.email === para; })[0] || {};
-        var copia = Array.prototype.map.call(o.querySelectorAll('.dz-cc input:checked'), function (i) { return i.value; }).filter(function (e) { return e !== para; });
-        var b = this; b.disabled = true; b.textContent = 'Enviando…';
-        api('POST', 'directrices', { de_email: me.email, de_nombre: me.nombre || '', para_email: para, para_nombre: pu.nombre || '', titulo: tit, detalle: o.querySelector('#dzDet').value.trim(), area: o.querySelector('#dzArea').value, prioridad: o.querySelector('#dzPrio').value, limite: new Date(lim).toISOString(), copia: copia, tipo: tipo }, 'return=representation')
-          .then(function (r) {
-            o.remove(); cargarTodas();
-            var nom = tipo === 'directriz' ? '🎯 Directriz' : '📌 Observación';
-            var id = r && r[0] && r[0].id; if (!id) { aviso(nom + ' guardada'); return; }
-            return api('POST', '/functions/v1/directriz', { id: id }).then(function (x) { aviso(x && x.ok ? nom + ' enviada a ' + (pu.nombre || para) + (copia.length ? ' con copia a ' + copia.length : '') + ' · llegó al correo' : nom + ' guardada'); }, function (e) { aviso(/sin_clave/.test(String(e.message)) ? nom + ' guardada. El correo no salió: falta configurar la clave del correo del sistema.' : nom + ' guardada. No se pudo enviar el correo.'); });
-          }, function (e) { b.disabled = false; b.textContent = 'Enviar'; aviso(e.status === 403 || /row-level/.test(String(e.message)) ? 'Las directrices las dan el CEO, el gerente general, la gerencia clínica y los encargados de Gestión Humana, Contabilidad y Laboratorio; usted puede enviar observaciones.' : 'No se pudo guardar. Revise su internet.'); });
+        var mod = /^mod:/.test(para) ? para.slice(4) : '', destinos = mod ? deModulo(U, mod, me) : U.filter(function (u) { return u.email === para; });
+        if (!destinos.length) { aviso(mod ? 'Ese módulo no tiene personas todavía.' : 'Escoja a quién va dirigida.'); return; }
+        var copia = Array.prototype.map.call(o.querySelectorAll('.dz-cc input:checked'), function (i) { return i.value; });
+        var base = { de_email: me.email, de_nombre: me.nombre || '', titulo: tit, detalle: o.querySelector('#dzDet').value.trim(), area: o.querySelector('#dzArea').value, prioridad: o.querySelector('#dzPrio').value, limite: new Date(lim).toISOString(), tipo: tipo };
+        var nom = tipo === 'directriz' ? '🎯 Directriz' : '📌 Observación', b = this; b.disabled = true; b.textContent = 'Enviando…';
+        var correos = 0, sinClave = false;
+        Promise.all(destinos.map(function (pu) {
+          var fila = Object.assign({}, base, { para_email: pu.email, para_nombre: pu.nombre || '', copia: mod ? [] : copia.filter(function (e) { return e !== pu.email; }) });
+          return api('POST', 'directrices', fila, 'return=representation').then(function (r) {
+            var id = r && r[0] && r[0].id; if (!id) return;
+            return api('POST', '/functions/v1/directriz', { id: id }).then(function (x) { if (x && x.ok) correos++; }, function (e) { if (/sin_clave/.test(String(e.message))) sinClave = true; });
+          });
+        })).then(function () {
+          o.remove(); cargarTodas();
+          var a = mod ? nom + ' enviada a ' + AREA_DE_ESP[mod] + ' (' + destinos.length + ' persona' + (destinos.length > 1 ? 's' : '') + ')' : nom + ' enviada a ' + (destinos[0].nombre || destinos[0].email);
+          aviso(a + (correos ? ' · llegó al correo' : sinClave ? '. El correo no salió: falta configurar la clave del correo del sistema.' : ''));
+        }, function (e) { b.disabled = false; b.textContent = 'Enviar'; aviso(e.status === 403 || /row-level/.test(String(e.message)) ? '🔒 Las directrices las envían el CEO y el gerente general.' : 'No se pudo guardar. Revise su internet.'); });
       };
     },
     responder: function (id, estado) {
