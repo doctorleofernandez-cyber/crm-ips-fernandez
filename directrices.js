@@ -32,7 +32,8 @@
   var ROL_TXT = { ceo: 'CEO', gerente: 'Gerente general', admin: 'Administrador', admin_lab: 'Admin. laboratorio', admin_fac: 'Facturación', auxiliar_fac: 'Aux. facturación', asistente_adm_fac: 'Asist. adm. y facturación', asistente_adm: 'Asist. administrativa', admin_con: 'Contabilidad', auxiliar_con: 'Aux. contable', admin_mkt: 'Marketing', auxiliar_mkt: 'Aux. marketing', admin_gh: 'Gestión Humana', auxiliar_gh: 'Aux. Gestión Humana', auditor_clin: 'Auditoría clínica', asistente: 'Asistente', recepcionista: 'Recepción', odontologo_ips: 'Odontólogo(a) general', odontologo_esp: 'Odontólogo(a) especialista', higienista: 'Higienista oral', aux_odonto: 'Aux. odontología', medico_general: 'Médico(a) general', medico_esp: 'Médico(a) especialista', enfermero: 'Enfermero(a)', aux_enfermeria: 'Aux. enfermería', otro_salud: 'Profesional de la salud', odontologo: 'Odontólogo(a)', disenador: 'Diseñador(a) digital', tecnico: 'Técnico(a) dental', ceramista: 'Ceramista dental' };
   function puedeDirigir() { var u = yo(); return !!(u.owner || u.rol === 'ceo' || u.rol === 'gerente'); }
   // También dan directrices el gerente en salud (administrador de la clínica / Gerencia clínica) y Gestión Humana
-  function puedeDar() { var u = yo(), n = u.niveles || {}; return puedeDirigir() || ['admin', 'admin_gh', 'admin_con', 'admin_lab'].indexOf(u.rol) >= 0 || n.gerclin === 'editar' || n.talento === 'editar'; }
+  // Solo el CEO y el gerente general (y el Dr. Leo) envían directrices, observaciones y tareas; los demás las ven y las ejecutan
+  function puedeDar() { return puedeDirigir(); }
   var TIPO = { directriz: '🎯 Directriz', observacion: '📌 Observación' };
   function nombreU(u) { return (u.owner ? 'Dr. ' : '') + (u.nombre || u.email) + (ROL_TXT[u.rol] ? ' · ' + ROL_TXT[u.rol] : u.owner ? ' · Administrador principal' : ''); }
 
@@ -217,9 +218,9 @@
     var V = (verCumplidasMod ? l : ab).slice().sort(function (a, b) { return (a.estado === 'cumplida') - (b.estado === 'cumplida') || new Date(a.limite) - new Date(b.limite); });
     contMod.innerHTML = '<div class="dz-panel"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start;margin-bottom:6px">' +
       '<div><div style="font-family:\'Playfair Display\',serif;font-size:18px;font-weight:700;color:#2b2a26">🎯 Directrices y tareas · ' + esc(areaMod) + '</div>' +
-      '<div style="font-size:12.5px;color:#8a867c;margin-top:3px">' + (dirige ? 'Las suyas y todas las de ' + esc(areaMod) + ', con su temporizador.' : 'Lo que le han pedido, con su temporizador. Márquelo en proceso o cumplido al terminar.') + '</div></div>' +
+      '<div style="font-size:12.5px;color:#8a867c;margin-top:3px">' + (dirige ? 'Todas las de ' + esc(areaMod) + ', con su temporizador. Para enviar una nueva, use el módulo del CEO o del Gerente general.' : 'Lo que le pidieron el CEO o el gerente general, con su temporizador. Márquelo en proceso o cumplido al terminar.') + '</div></div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="dz-reloj ' + (venc ? 'bad' : ab.length ? 'warn' : 'ok') + '">' + (ab.length ? ab.length + ' abierta' + (ab.length > 1 ? 's' : '') + (venc ? ' · ' + venc + ' vencida' + (venc > 1 ? 's' : '') : '') : '✔ Al día') + '</span>' +
-      (dirige ? '<button class="dz-b p" onclick="Directrices.nuevaEnModulo()">＋ Nueva directriz</button>' : '') + '</div></div>' +
+      '</div></div>' +
       (V.length ? V.map(function (d) { return tarjeta(d, mia(d) ? 'mias' : (puedeDirigir() || String(d.de_email || '').toLowerCase() === mail) ? 'todas' : 'ver'); }).join('')
         : '<div style="color:#8a867c;font-size:13.5px;padding:18px;text-align:center">✔ No hay directrices ni tareas abiertas' + (dirige ? ' en ' + esc(areaMod) : '') + '.</div>') +
       (cu.length ? '<div style="text-align:center;margin-top:4px"><button class="dz-b" onclick="Directrices.cumplidasModulo()">' + (verCumplidasMod ? 'Ocultar las cumplidas' : 'Ver también las cumplidas (' + cu.length + ')') + '</button></div>' : '') + '</div>';
@@ -238,7 +239,8 @@
     montarMias: function (cont) { css(); contMias = cont; cont.innerHTML = '<div style="color:#8a867c;font-size:13px">Cargando…</div>'; cargarMias(); },
     filtrar: function (f) { filtro = f; pintarTodas(); },
     nueva: function (paraEmail, tipo) {
-      var dirige = puedeDar(); tipo = dirige ? (tipo || 'directriz') : 'observacion';
+      if (!puedeDirigir()) { aviso('🔒 Las directrices, observaciones y tareas las envían el CEO y el gerente general'); return; }
+      var dirige = true; tipo = tipo || 'directriz';
       var U = usuarios().sort(function (a, b) { return (a.nombre || '') < (b.nombre || '') ? -1 : 1; }), me = yo();
       var manana = new Date(Date.now() + 864e5); manana.setHours(17, 0, 0, 0);
       var loc = function (d) { var z = new Date(d.getTime() - d.getTimezoneOffset() * 6e4); return z.toISOString().slice(0, 16); };
