@@ -195,7 +195,8 @@
         '<td data-l="Beneficiario"><div>' + (esc(x.beneficiario) || '—') + '</div><div class="peq">' + esc(x.doc) + '</div></td>' +
         '<td data-l="Concepto">' + esc(x.concepto) + '</td><td data-l="Categoría">' + esc(x.categoria) + '</td>' +
         '<td data-l="Valor" class="num"><b>' + pesos(x.valor) + '</b></td>' +
-        '<td data-l="Soporte">' + (x.soporte ? '<button class="cm-mini libre" title="Ver soporte" data-ver="' + x.id + '">📎</button>' : '<span style="color:#b07a1f;font-size:11.5px">Sin soporte</span>') + '</td>' +
+        '<td data-l="Soporte">' + (x.soporte ? '<button class="cm-mini libre" title="Ver la factura y las firmas" data-ver="' + x.id + '">📎' + (x.firmas ? ' ✍️' + Object.keys(x.firmas).length : '') + '</button>'
+          : (edita ? '<button class="cm-mini libre" title="Adjuntar la factura y las firmas" data-ver="' + x.id + '" style="width:auto;padding:0 8px;font-size:11.5px;color:#b07a1f">＋ Adjuntar</button>' : '<span style="color:#b07a1f;font-size:11.5px">Sin soporte</span>')) + '</td>' +
         '<td data-l="Registró" class="peq">' + esc(x.por) + '</td>' +
         '<td style="white-space:nowrap">' + (edita ? '<button class="cm-mini libre" title="Editar" data-editar="' + x.id + '">✎</button> <button class="cm-mini libre" title="Borrar" data-borrar="' + x.id + '">🗑</button>' : '') + '</td></tr>';
     }).join('') : '<tr><td colspan="9" class="cm-vacio">💵 No hay gastos de caja menor en este período.</td></tr>';
@@ -312,12 +313,20 @@
     var c = leer(), g = c.gastos.filter(function (x) { return x.id === id; })[0]; if (!g) return;
     if (mesCerrado(g.fecha)) { aviso(AVISO_CERRADO); return; }
     if (!confirm('¿Borrar el gasto "' + (g.concepto || g.beneficiario) + '" por ' + pesos(g.valor) + '?')) return;
-    if (g.soporte && g.soporte.ruta && window.Nube && Nube.archivos) Nube.archivos.borrar(g.soporte.ruta).catch(function () {});
+    if (window.Nube && Nube.archivos) [g.soporte].concat(Object.keys(g.firmas || {}).map(function (k) { return g.firmas[k]; })).forEach(function (a) { if (a && a.ruta) Nube.archivos.borrar(a.ruta).catch(function () {}); });
     c.gastos = c.gastos.filter(function (x) { return x.id !== id; }); guardar(c); render();
   }
   function verSoporte(id) {
     var c = leer(), todos = c.gastos.slice(); c.periodos.forEach(function (p) { todos = todos.concat(p.gastos || []); });
-    var g = todos.filter(function (x) { return x.id === id; })[0]; if (!g || !g.soporte) return;
+    var g = todos.filter(function (x) { return x.id === id; })[0]; if (!g) return;
+    var abierto = c.gastos.some(function (x) { return x.id === id; });   // los de períodos cerrados solo se ven
+    if (window.Adjuntos) {
+      Adjuntos.visor({ titulo: 'Caja menor · ' + (g.concepto || g.beneficiario || 'gasto'), archivo: g.soporte, firmas: g.firmas, carpeta: cfg.carpeta, id: g.id,
+        editar: abierto && puedeEditar() && !mesCerrado(g.fecha),
+        alGuardar: function (archivo, firmas) { var c2 = leer(), x = c2.gastos.filter(function (y) { return y.id === id; })[0]; if (!x) return; if (archivo) x.soporte = archivo; if (firmas) x.firmas = firmas; else delete x.firmas; guardar(c2); render(); } });
+      return;
+    }
+    if (!g.soporte) return;
     if (!(window.Nube && Nube.archivos)) { aviso('Sin conexión con la nube'); return; }
     Nube.archivos.abrir(g.soporte.ruta, g.soporte.nombre).catch(function () { aviso('No se pudo abrir el soporte'); });
   }

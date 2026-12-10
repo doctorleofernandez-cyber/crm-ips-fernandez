@@ -5,7 +5,8 @@
   <meta charset="UTF-8" />
   <script src="nube.js?v=13"></script>
   <script src="descargas.js?v=4"></script>
-  <script src="caja-menor.js?v=6"></script>
+  <script src="firmas-factura.js?v=1"></script>
+  <script src="caja-menor.js?v=7"></script>
   <script src="fac-ventas.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Facturación | Empresas Fernández</title>
@@ -941,10 +942,8 @@
             <label for="fCat">Categoría</label>
             <select id="fCat"><option>Papelería y oficina</option><option>Aseo y cafetería</option><option>Transporte y mensajería</option><option>Insumos menores</option><option>Mantenimiento y reparaciones</option><option>Atención a pacientes</option><option>Otros</option></select>
           </div>
-          <div class="form-group full solo-menor" style="display:none">
-            <label for="fSop">Soporte (foto o PDF del recibo · opcional)</label>
-            <input type="file" id="fSop" accept="image/*,.pdf" />
-          </div>
+          <!-- Factura (vista previa) y firmas: firmas-factura.js -->
+          <div class="form-group full" id="fAdj"></div>
           <div class="form-group full solo-mayor">
             <label>Estado</label>
             <select id="fEstado">
@@ -1164,6 +1163,7 @@
             </td>
             <td data-label="Acciones" class="td-actions-cell">
               <div class="td-actions" onclick="event.stopPropagation()">
+                <button class="btn-action" title="Ver la factura y las firmas" onclick="verAdjuntos('${f.id}')" style="${f.archivo ? '' : 'opacity:.55'}">📎${f.firmas ? '<span style="font-size:10px;color:#2f7a2a;margin-left:2px">✍️' + Object.keys(f.firmas).length + '</span>' : ''}</button>
                 <button class="btn-action" onclick="editarFactura('${f.id}')">✎</button>
                 <button class="btn-action danger" onclick="eliminarFactura('${f.id}')">✕</button>
               </div>
@@ -1187,9 +1187,20 @@
     }
 
     // ── MODAL ──
+    /* Factura adjunta con vista previa y firmas (firmas-factura.js) */
+    let ADJ = null;
+    const adj = () => ADJ || (ADJ = Adjuntos.form(document.getElementById('fAdj')));
+    const CARPETA_PROV = 'proveedores-' + EMP;
+    function verAdjuntos(id) {
+      const f = facturas.find(x => x.id === id); if (!f) return;
+      const editar = (typeof puedeEditar !== 'function' || puedeEditar('fac')) && !conMesCerrado(f.fecha);
+      Adjuntos.visor({ titulo: 'Factura ' + (f.numero || '') + ' · ' + (f.proveedor || f.paciente || ''), archivo: f.archivo, firmas: f.firmas, carpeta: CARPETA_PROV, id: f.id, editar,
+        alGuardar: (archivo, firmas) => { const g = facturas.find(x => x.id === id); if (!g) return; g.archivo = archivo || undefined; g.firmas = firmas || undefined; localStorage.setItem(K_PROV, JSON.stringify(facturas)); renderTabla(); } });
+    }
     function abrirModal() {
       editandoId = null;
       document.getElementById('facturaForm').reset();
+      adj().reset();
       inicializarFecha();
       document.getElementById('facModalTit').innerHTML = 'Nueva <span>Factura</span>';
       document.getElementById('fCajaWrap').style.display = '';
@@ -1240,11 +1251,18 @@
     function guardarComoCajaMenor() {
       // Se guarda como gasto de la caja menor de esta empresa (con soporte en la nube)
       const v = id => document.getElementById(id).value.trim();
-      const sop = document.getElementById('fSop').files;
       const btn = document.getElementById('fGuardarBtn'); btn.disabled = true;
-      const ok = CajaMenor.agregarGasto({ fecha: v('fFecha'), numero: v('fNumero'), beneficiario: v('fProveedor'), doc: v('fDocumento'), concepto: v('fConcepto'), categoria: document.getElementById('fCat').value, valor: v('fValor') },
-        sop && sop.length ? sop[0] : null, null, () => { btn.disabled = false; cerrarModal(); mostrarTab('caja'); });
-      if (!ok) btn.disabled = false;
+      const datos = { fecha: v('fFecha'), numero: v('fNumero'), beneficiario: v('fProveedor'), doc: v('fDocumento'), concepto: v('fConcepto'), categoria: document.getElementById('fCat').value, valor: v('fValor') };
+      const seguir = (soporte, firmas) => {
+        if (firmas) datos.firmas = firmas;
+        if (soporte) datos.soporte = soporte;
+        const ok = CajaMenor.agregarGasto(datos, null, null, () => { btn.disabled = false; cerrarModal(); mostrarTab('caja'); });
+        if (!ok) btn.disabled = false;
+      };
+      if (!adj().listo()) { seguir(null, null); return; }
+      btn.textContent = 'Subiendo factura y firmas…';
+      adj().subir('caja-' + EMP, 'cj' + Date.now()).then(r => { btn.textContent = 'Guardar en caja menor'; seguir(r.archivo, r.firmas); },
+        err => { btn.disabled = false; btn.textContent = 'Guardar en caja menor'; avisoFlotante(err && err.message || 'No se pudo subir la factura. Revise la conexión.'); });
     }
 
     function guardarFactura(e) {
@@ -1267,6 +1285,20 @@
       if (conMesCerrado(factura.fecha)) { avisoFlotante(AVISO_CERRADO); return; }
       if (editandoId) { const ant = facturas.find(f => f.id === editandoId); if (ant) { if (ant.revisado) factura.revisado = ant.revisado; if (ant.corregida) factura.corregida = ant.corregida; if (conPorCorregir(ant)) factura.corregida = new Date().toISOString(); } }
 
+      const previa = editandoId ? facturas.find(f => f.id === editandoId) : null;
+      if (previa) { if (previa.archivo) factura.archivo = previa.archivo; if (previa.firmas) factura.firmas = previa.firmas; }
+      if (adj().listo()) {
+        const btn = document.getElementById('fGuardarBtn'); btn.disabled = true; btn.textContent = 'Subiendo factura y firmas…';
+        adj().subir(CARPETA_PROV, factura.id).then(r => {
+          btn.disabled = false; btn.textContent = 'Guardar Factura';
+          if (r.archivo) factura.archivo = r.archivo; if (r.firmas) factura.firmas = r.firmas;
+          terminarGuardado(factura);
+        }, err => { btn.disabled = false; btn.textContent = 'Guardar Factura'; avisoFlotante(err && err.message || 'No se pudo subir la factura. Revise la conexión.'); });
+        return;
+      }
+      terminarGuardado(factura);
+    }
+    function terminarGuardado(factura) {
       const anterior = editandoId ? facturas.find(f => f.id === editandoId) : null;
       const vencidasAntes = facturas.filter(f => f.estado === 'vencido').length;
       if (editandoId) {
@@ -1314,6 +1346,7 @@
       document.getElementById('fValor').value     = f.valor;
       document.getElementById('fEstado').value    = f.estado;
       document.getElementById('facModalTit').innerHTML = 'Editar <span>Factura</span>';
+      adj().cargar(f.archivo, f.firmas);
       elegirCaja('mayor'); document.getElementById('fCajaWrap').style.display = 'none';   // una factura ya guardada es de caja mayor
       document.getElementById('overlay').classList.add('open');
     }
@@ -1338,6 +1371,7 @@
       const fx = facturas.find(x => x.id === id);
       if (fx && conMesCerrado(fx.fecha)) { avisoFlotante(AVISO_CERRADO); return; }
       if (!confirm('¿Eliminar esta factura?')) return;
+      if (fx && window.Nube && Nube.archivos) [fx.archivo].concat(Object.values(fx.firmas || {})).forEach(a => { if (a && a.ruta) Nube.archivos.borrar(a.ruta).catch(() => {}); });   // su factura y firmas en la nube
       facturas = facturas.filter(f => f.id !== id);
       localStorage.setItem(K_PROV, JSON.stringify(facturas));
       actualizarStats();
