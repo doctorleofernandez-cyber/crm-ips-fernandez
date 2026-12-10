@@ -79,11 +79,19 @@
     if (info && !info.dataset.pf) {
       info.dataset.pf = '1'; info.style.cursor = 'pointer'; info.title = 'Mi perfil: foto y clave';
       info.addEventListener('click', abrir);
-      var pie = info.parentNode, b = document.createElement('button');
-      b.type = 'button'; b.className = 'pf-link'; b.textContent = '👤 Mi perfil y clave'; b.onclick = abrir;
-      var salir = pie.querySelector('.logout-btn'); pie.insertBefore(b, salir || null);
+      // El botón «Mi perfil y clave» ya no va en el menú de cada módulo: está en el Menú principal (pedido del Dr. Leo, 10 dic 2026)
     }
-    if (!info && window.top === window && !document.getElementById('pfAb')) {   // pantallas sin menú lateral (p. ej. el menú principal)
+    var enInicio = /inicio\.html$/.test(location.pathname);
+    if (enInicio && !document.getElementById('pfInicio')) {
+      var sal = document.querySelector('.salir');
+      if (sal) {
+        var l = document.createElement('a'); l.href = '#'; l.id = 'pfInicio'; l.textContent = '👤 Mi perfil y clave';
+        l.onclick = function (e) { e.preventDefault(); abrir(); };
+        sal.insertBefore(l, sal.firstChild);
+        sal.style.display = 'flex'; sal.style.justifyContent = 'center'; sal.style.gap = '22px'; sal.style.flexWrap = 'wrap';
+      }
+    }
+    if (!info && !enInicio && window.top === window && !document.getElementById('pfAb')) {   // pantallas sin menú lateral (p. ej. el menú principal)
       var ab = document.createElement('button'); ab.type = 'button'; ab.id = 'pfAb'; ab.className = 'pf-ab'; ab.title = 'Mi perfil: foto y clave';
       ab.onclick = abrir; document.body.appendChild(ab);
     }
