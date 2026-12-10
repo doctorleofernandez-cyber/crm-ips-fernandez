@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8" />
-  <script src="nube.js?v=13"></script>
+  <script src="nube.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Ajustes | IPS Fernández O&M</title>
   <script src="tema.js?v=4"></script>
@@ -1989,7 +1989,7 @@
           <span class="u-niveles">${resumenNiveles(x)} · ${(x.owner || x.nube || x.claveHash) ? '🔒 puede entrar' : '<b style="color:#b07a1f">⏳ falta crear su clave</b>'}</span>
           <div class="u-actions">
             ${!x.owner && puedoAutorizar() && x.email ? `<button class="btn-sm" title="Copiar las instrucciones para entrar y crear su propia clave" onclick="copiarInvitacion('${x.id}')">📋 Invitación</button>` : ''}
-            ${!x.owner && puedoAutorizar() && x.email && (x.nube || x.claveHash) ? `<button class="btn-sm" title="Le llega un correo para escoger una clave nueva" onclick="correoCambioClave('${x.id}')">📧 Cambio de clave</button>` : ''}
+            ${!x.owner && puedoAutorizar() && x.email ? ((x.nube || x.claveHash) ? `<button class="btn-sm" title="Le llega un correo para escoger una clave nueva" onclick="correoCambioClave('${x.id}')">📧 Cambio de clave</button>` : `<button class="btn-sm" title="Le llega un correo desde gerencia con las instrucciones para crear su clave" onclick="correoCambioClave('${x.id}')">📧 Enviar acceso</button>`) : ''}
             <button class="btn-sm" onclick="abrirUsuario('${x.id}')">Editar</button>
             ${x.owner || (x.rol === 'ceo' && !(window.esDuenoActual && window.esDuenoActual())) ? '' : `<button class="btn-sm danger" onclick="eliminarUsuario('${x.id}')">Eliminar</button>`}
           </div>
@@ -2128,8 +2128,17 @@
     /* Le llega un correo para escoger una clave nueva (el mismo de «¿Olvidó su clave?») */
     function correoCambioClave(id) {
       const x = cargarUsuarios().find(y => y.id === id); if (!x || !window.Nube || !Nube.recuperar) return;
-      if (!confirm('¿Enviar a ' + x.email + ' un correo para que escoja una clave nueva?')) return;
-      Nube.recuperar(x.email.toLowerCase().trim(), err => showToast(err ? 'No se pudo enviar el correo. Intente de nuevo en unos minutos.' : '📧 Correo enviado a ' + x.email + '. Que revise también la carpeta de spam.'));
+      if (!confirm('¿Enviar a ' + x.email + ' un correo para entrar al sistema y escoger su clave?')) return;
+      const email = x.email.toLowerCase().trim();
+      if (Nube.permitir) Nube.permitir(email, x.nombre);   // por si aún no estaba autorizado en la nube
+      setTimeout(() => Nube.recuperar(email, (err, d) => {
+        if (err) { showToast('No se pudo enviar el correo. Intente de nuevo en unos minutos.'); return; }
+        if (d && d.sinCuenta) {   // todavía no tiene cuenta: le llega la invitación para crear su clave
+          Nube.clave('invitar', { email, nombre: x.nombre }, e2 => showToast(e2 ? 'No se pudo enviar el correo (' + e2 + ').' : '📧 Invitación enviada a ' + x.email + ' desde gerencia. Que revise también spam o promociones.'));
+          return;
+        }
+        showToast('📧 Correo enviado a ' + x.email + ' desde gerencia para escoger su clave. Que revise también spam o promociones.');
+      }), 800);
     }
     /* Pregunta a la nube quién ya creó su clave (también los que la crearon solos con «¿Primera vez?») */
     function revisarClavesNube() {

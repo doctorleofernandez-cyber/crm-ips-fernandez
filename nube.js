@@ -326,7 +326,7 @@
       if (window.Nube && Nube.renovarSiHaceFalta && accion !== 'recuperar') Nube.renovarSiHaceFalta(hacer); else hacer();
     },
     recuperar: function (email, cb) {
-      window.Nube.clave('recuperar', { email: email }, function (err) { cb(err ? 'error' : null); });
+      window.Nube.clave('recuperar', { email: email }, function (err, datos) { cb(err ? 'error' : null, datos || {}); });
     },
     cambiarClave: function (clave, cb) {
       pedir('PUT', URL_SB + '/auth/v1/user', { password: clave }, null, false, function (r) { cb(r.ok ? null : ((r.datos && (r.datos.error_code || r.datos.msg)) || 'error')); });

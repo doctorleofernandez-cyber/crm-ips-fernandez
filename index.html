@@ -3,7 +3,7 @@
 <head>
   <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8" />
-  <script src="nube.js?v=13"></script>
+  <script src="nube.js?v=14"></script>
   <script src="voz-leo.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Sistema de Gestión Empresas Fernández</title>
@@ -407,9 +407,10 @@
           /* El correo automático de Supabase casi nunca llega: el de activación sale desde gerencia@drleofernandez.com
              (un enlace para escoger la clave; al tocarlo la cuenta queda activa). */
           function correoActivacion(email, t) {
-            Nube.recuperar(email, function (err) {
+            Nube.recuperar(email, function (err, d) {
               ocupado(false, t); ponerModo('entrar');
               if (err) error('No se pudo enviar el correo de activación. Intente de nuevo en unos minutos.');
+              else if (d && d.sinCuenta) error('No se pudo activar la cuenta en este momento. Pida al CEO o al gerente general que le envíe el acceso desde «Usuarios y permisos» (botón 📧 Enviar acceso).');
               else ok('📧 Le enviamos un correo desde gerencia@drleofernandez.com. Ábralo, toque «Escoger mi clave nueva», escriba su clave y quedará dentro. Revise también la carpeta de spam o promociones.');
             });
           }
@@ -432,7 +433,7 @@
               });
             } else if (modo === 'crear') {
               Nube.crearAcceso(email, clave, function (err, datos) {
-                if (err && /email_not_confirmed|already/i.test(String(err))) { correoActivacion(email, t); return; }
+                if (err && /email_not_confirmed|already|rate_limit|sending/i.test(String(err))) { correoActivacion(email, t); return; }
                 if (err) { ocupado(false, t); error(msg(err)); return; }
                 if (datos && !datos.access_token) { correoActivacion(email, t); return; }   // Supabase pide confirmar el correo: lo mandamos nosotros
                 Nube.entrar(email, clave, mantener, function (err2) { if (err2) { ocupado(false, t); error(msg(err2)); } else terminarEntrada(); });
