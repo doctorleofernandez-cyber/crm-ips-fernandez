@@ -258,6 +258,12 @@
           <div class="modulo-sub">Leo Fernández NU SAS</div>
           <div class="modulo-desc">Solicitudes del equipo; se aprueban en Gestión Humana.</div>
         </a>
+        <a class="modulo" id="moduloUnidadesLab" href="modulo.html?p=unidades.html%3Fesp%3Dlab">
+          <div class="modulo-icon">🦷</div>
+          <div class="modulo-nombre">Aseo de unidades y cubículos</div>
+          <div class="modulo-sub">Leo Fernández NU SAS</div>
+          <div class="modulo-desc">Reportes del aseo y la desinfección de cada puesto de trabajo del laboratorio: inicio, durante el día, cierre y limpieza profunda.</div>
+        </a>
         <a class="modulo" id="moduloAseoLab" href="modulo.html?p=aseo.html%3Fesp%3Dlab">
           <div class="modulo-icon">🧹</div>
           <div class="modulo-nombre">Aseo y servicios generales</div>
@@ -285,7 +291,7 @@
   ponerFondo(localStorage.getItem('fondo_inicio') || 'seda');
   document.addEventListener('click', e => { const p = document.getElementById('fondoPop'); if (p.classList.contains('open') && !p.contains(e.target) && !e.target.classList.contains('fondo-btn')) p.classList.remove('open'); });
   </script>
-  <script src="sidebar.js?v=79"></script>
+  <script src="sidebar.js?v=80"></script>
   <script src="animo.js?v=22"></script>
   <script>
     // Exige sesión (si no hay, sidebar.js ya redirige; reforzamos por si acaso)

@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
   <script>if (!(localStorage.getItem('crm_sesion') || sessionStorage.getItem('crm_sesion'))) (window.top || window).location.replace('index.html');</script>
   <script src="ambiente.js?v=17"></script>
-  <script src="unidades-resumen.js?v=2"></script>
+  <script src="unidades-resumen.js?v=3"></script>
   <script src="insumos-aseo.js?v=1"></script>
   <script src="directrices.js?v=10"></script>
   <style>
@@ -63,12 +63,13 @@
 <body>
   <div class="wrap">
     <div style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:14px">
-      <a class="volver" id="btnVolver" onclick="volver()" style="margin:0">← Volver</a>
-      <a class="volver" href="directrices.html?esp=ips" style="margin:0"><span data-dz-campana style="color:#b49a62"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" style="vertical-align:-3px"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6v-5a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z"/></svg></span> Mis directrices y observaciones <span data-dz-insignia style="display:none;color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;font-weight:700"></span></a>
-      <a class="volver" href="solicitudes.html?esp=ips" style="margin:0">🙋 Permisos e incapacidades</a>
+      <a class="volver" id="btnVolver" onclick="volver()" style="margin:0">🏠 Menú principal</a>
+      <a class="volver" id="lnkDz" href="directrices.html?esp=ips" style="margin:0"><span data-dz-campana style="color:#b49a62"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" style="vertical-align:-3px"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6v-5a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z"/></svg></span> Mis directrices y observaciones <span data-dz-insignia style="display:none;color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;font-weight:700"></span></a>
+      <a class="volver" id="lnkSol" href="solicitudes.html?esp=ips" style="margin:0">🙋 Permisos e incapacidades</a>
     </div>
     <div id="califUni"></div>
-    <h1>🦷 Aseo de unidades y cubículos · <span>Clínica</span></h1>
+    <h1>🦷 Aseo de unidades y cubículos · <span id="titEmpU">Clínica</span></h1>
+    <div class="emp" id="empU"></div>
     <div class="sub">Las auxiliares de odontología y las higienistas reportan el aseo y la desinfección de cada unidad odontológica y su cubículo: al iniciar la jornada, entre pacientes, al cerrar y la desinfección profunda semanal. La gerente general revisa y califica.</div>
     <div class="tabs" id="tabs"></div>
     <div id="vista"></div>
@@ -76,19 +77,28 @@
   <div class="ov" id="ov" onclick="if (event.target === this) cerrar()"><div class="modal" id="modal"></div></div>
   <div class="toast" id="toast"></div>
 <script>
-  /* ════════ ASEO DE UNIDADES ODONTOLÓGICAS Y CUBÍCULOS (solo clínica) ════════
+  /* ════════ ASEO DE UNIDADES ODONTOLÓGICAS Y CUBÍCULOS (clínica y laboratorio) ════════
      Reportan: auxiliares de odontología (aux_odonto) e higienistas (higienista); también odontólogos si lo hacen ellos.
      Programa unidades y califica: SOLO la gerente general (el CEO solo ve el avance en su panel).
        'unidades_lista' = [ {id, nombre, cubiculo, activa} ]
        'unidades_reg'   = [ {id, fecha, hora, unidad, momento:'inicio'|'entre'|'cierre'|'profunda', hechos:[claves], total, obs, por, rol, creado} ]
        'unidades_calif' = [ {id, fecha, estrellas, comentario, por, hora, creado} ]   ← la gerente, tras revisar */
-  const KU = 'unidades_lista', KR = 'unidades_reg', KQ = 'unidades_calif';
+  // Una por empresa: unidades.html = clínica; unidades.html?esp=lab = laboratorio (datos aparte: 'unidades_lab_*')
+  const ESP = /(^|[?&])esp=lab/.test(location.search) ? 'lab' : 'ips', EMPN = ESP === 'lab' ? 'Laboratorio' : 'Clínica';
+  const KX = k => ESP === 'lab' ? k.replace(/^unidades_/, 'unidades_lab_') : k;
+  const KU = KX('unidades_lista'), KR = KX('unidades_reg'), KQ = KX('unidades_calif');
   const MOM = new Proxy({}, {   // momentos fijos + protocolos nuevos (se leen cada vez)
     get: (_, k) => UnidadesResumen.momentos()[k] || { ic: '📋', n: 'Protocolo borrado', d: '' },
     ownKeys: () => Object.keys(UnidadesResumen.momentos()),
     getOwnPropertyDescriptor: (_, k) => ({ enumerable: true, configurable: true, value: UnidadesResumen.momentos()[k] })
-  }), KP = 'unidades_protocolo';
-  const proto = () => UnidadesResumen.protocolo();   // el que ajustó la gerente o el de referencia
+  }), KP = KX('unidades_protocolo');
+  const proto = () => UnidadesResumen.protocolo();
+  (function () {
+    $('titEmpU').textContent = EMPN;
+    $('lnkDz').href = 'directrices.html?esp=' + ESP; $('lnkSol').href = 'solicitudes.html?esp=' + ESP;
+    const u = yo(), ambas = u.owner || ['ceo', 'gerente'].includes(u.rol) || u.espacio === 'gh';
+    if (ambas) $('empU').innerHTML = [['ips', '🏥 Clínica'], ['lab', '🦷 Laboratorio']].map(e => `<a href="unidades.html${e[0] === 'lab' ? '?esp=lab' : ''}" class="tab ${ESP === e[0] ? 'on' : ''}" style="text-decoration:none;display:inline-block;margin:0 6px 10px 0">${e[1]}</a>`).join('');
+  })();   // el que ajustó la gerente o el de referencia
   const $ = id => document.getElementById(id);
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const leer = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
@@ -107,17 +117,17 @@
   // SOLO la gerente general organiza las unidades y califica; el CEO solo ve
   const esGerente = () => { const u = yo(); return u.rol === 'gerente' || u.rol === 'ceo' || !!u.owner || !(localStorage.getItem('usuarios_sistema') || '').length; };   // la gerente, y el CEO / Dr. Leo (pueden todo)
   // Reportan las auxiliares, las higienistas y el personal clínico (la gerente y el CEO solo revisan)
-  const puedeReportar = () => { const u = yo(); return !(localStorage.getItem('usuarios_sistema') || '').length || ['aux_odonto', 'higienista', 'odontologo_ips', 'odontologo_esp', 'asistente', 'aux_enfermeria', 'admin'].includes(u.rol); };
+  const puedeReportar = () => { const u = yo(); return !(localStorage.getItem('usuarios_sistema') || '').length || (ESP === 'lab' ? ['admin_lab', 'disenador', 'tecnico', 'ceramista', 'odontologo', 'servicios_generales'] : ['aux_odonto', 'higienista', 'odontologo_ips', 'odontologo_esp', 'asistente', 'aux_enfermeria', 'admin']).includes(u.rol); };
   const unidades = () => leer(KU, []).filter(u => u.activa !== false);
   const regDe = f => leer(KR, []).filter(r => r.fecha === f);
   const califDe = f => leer(KQ, []).find(c => c.fecha === f);
 
   let VISTA = 'hoy';
   const TABS = [['hoy', '✅ Reporte de hoy'], ['protocolo', '📋 Protocolo'], ['historial', '📊 Historial'], ['insumos', '🛒 Insumos y compras'], ['unidades', '🦷 Unidades y cubículos']];
-  function pintarTabs() { const np = InsumosAseo.pendientes('unidades_compras'); $('tabs').innerHTML = TABS.map(t => `<button class="tab ${VISTA === t[0] ? 'on' : ''}" onclick="ver('${t[0]}')">${t[1]}${t[0] === 'insumos' && np ? ' (' + np + ')' : ''}</button>`).join(''); }
+  function pintarTabs() { const np = InsumosAseo.pendientes(KX('unidades_compras')); $('tabs').innerHTML = TABS.map(t => `<button class="tab ${VISTA === t[0] ? 'on' : ''}" onclick="ver('${t[0]}')">${t[1]}${t[0] === 'insumos' && np ? ' (' + np + ')' : ''}</button>`).join(''); }
   function ver(v) { VISTA = v; pintar(); }
   function pintar() { $('califUni').innerHTML = UnidadesResumen.tarjeta(); pintarTabs(); ({ hoy: vHoy, protocolo: vProto, historial: vHist, unidades: vUnidades, insumos: vInsumos })[VISTA](); }
-  function vInsumos() { InsumosAseo.vista({ clave: 'unidades_compras', lugar: 'Unidades y cubículos · Clínica', puedeAprobar: esGerente(), nombre: yo().nombre || '', toast, guardar, leer, repintar: pintar }); }
+  function vInsumos() { InsumosAseo.vista({ clave: KX('unidades_compras'), lugar: 'Unidades y cubículos · ' + EMPN, puedeAprobar: esGerente(), nombre: yo().nombre || '', toast, guardar, leer, repintar: pintar }); }
 
   /* ── Reporte de hoy ── */
   function estadoUnidad(f, u) {
@@ -287,7 +297,7 @@
   }
   const ESPECIALIDADES = ['Odontología general', 'Ortodoncia', 'Endodoncia', 'Periodoncia', 'Rehabilitación oral', 'Cirugía oral y maxilofacial', 'Implantología', 'Odontopediatría', 'Estética dental / diseño de sonrisa', 'Higiene oral', 'Medicina general', 'Medicina estética', 'Otra'];
   // Auxiliares de odontología e higienistas orales de la clínica (Ajustes → Usuarios)
-  function personalAux() { try { return (JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).filter(x => x && ['aux_odonto', 'higienista'].includes(x.rol) && x.activo !== false).map(x => ({ n: x.nombre, r: x.rol === 'higienista' ? 'Higienista oral' : 'Auxiliar de odontología' })).filter(x => x.n); } catch (e) { return []; } }
+  function personalAux() { try { return (JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).filter(x => x && (ESP === 'lab' ? ['tecnico', 'ceramista', 'disenador', 'admin_lab', 'servicios_generales'] : ['aux_odonto', 'higienista']).includes(x.rol) && x.activo !== false).map(x => ({ n: x.nombre, r: ({ higienista: 'Higienista oral', aux_odonto: 'Auxiliar de odontología', tecnico: 'Técnico dental', ceramista: 'Ceramista', disenador: 'Diseñador', admin_lab: 'Administrador del laboratorio', servicios_generales: 'Servicios generales' })[x.rol] || x.rol })).filter(x => x.n); } catch (e) { return []; } }
   function formUnidad(id) {
     const u = id ? leer(KU, []).find(x => x.id === id) : {};
     $('modal').innerHTML = `<h3>${id ? 'Editar unidad' : 'Nueva unidad'}</h3><label>Nombre de la unidad</label><input id="uN" value="${esc(u.nombre || '')}" placeholder="Ej.: Unidad 1">

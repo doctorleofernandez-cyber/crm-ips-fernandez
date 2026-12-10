@@ -1,4 +1,4 @@
-/* ════════ ASEO DE UNIDADES Y CUBÍCULOS · PROTOCOLO, CALIFICACIÓN Y AVANCE (solo clínica) ════════
+/* ════════ ASEO DE UNIDADES Y CUBÍCULOS · PROTOCOLO, CALIFICACIÓN Y AVANCE (clínica y laboratorio) ════════
    Lo usan unidades.html (tarjeta de estrellas arriba a la izquierda) y los paneles del CEO y de la gerente.
    Calificación de 1 a 5 estrellas, como en Marketing:
      · Cada día: mitad el cumplimiento (inicio y cierre reportados en cada unidad + pasos del protocolo marcados)
@@ -30,7 +30,11 @@
       cubiculo: ['Lavar paredes, puertas y manijas', 'Limpiar el interior de gabinetes y cajones', 'Lavar canecas', 'Revisar fechas de vencimiento de insumos']
     }
   };
-  function leer(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  // Una por empresa: clínica ('unidades_*') y laboratorio ('unidades_lab_*'). unidades.html?esp=lab usa el laboratorio.
+  var ESPU = /(^|[?&])esp=lab/.test(location.search) && /unidades\.html/.test(location.pathname) ? 'lab' : 'ips';
+  function K(k) { return ESPU === 'lab' ? k.replace(/^unidades_/, 'unidades_lab_') : k; }
+  function leer(k, d) { k = K(k); try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function con(esp, fn) { var antes = ESPU; ESPU = esp || ESPU; try { return fn(); } finally { ESPU = antes; } }
   function hoy() { return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Bogota' }); }
   var aCinco = function (p) { return Math.max(1, Math.min(5, 1 + 4 * p)); };
   function dia(f) {
@@ -78,9 +82,10 @@
       '<div style="display:flex;align-items:center;gap:8px;padding-right:10px;border-right:1px solid #ead9b0"><div style="font:700 26px \'Playfair Display\',serif;color:#8a6a2a;line-height:1">' + (m.equipo == null ? '—' : f1(m.equipo)) + '</div><div><div style="color:#d4a62a;font-size:14px;letter-spacing:1px">' + (m.equipo == null ? '☆☆☆☆☆' : est(m.equipo)) + '</div><div style="font-size:11px;color:#8a867c;line-height:1.3">Auxiliares e higienistas · este mes<br>' + (m.completitud == null ? '' : 'protocolo ' + Math.round(m.completitud * 100) + '%') + (m.gerente == null ? ' · sin calificar' : ' · gerente ' + f1(m.gerente) + '★') + '</div></div></div>' +
       m.personas.map(function (p) { return '<span style="display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #eee3c8;border-radius:20px;padding:4px 10px;font-size:12px;color:#3a362e" title="' + p.reportes + ' reportes en ' + p.dias + ' días">👤 ' + esc(p.nombre) + ' <b style="color:#8a6a2a">' + f1(p.nota) + '</b> <span style="color:#d4a62a;font-size:11px">' + est(p.nota) + '</span></span>'; }).join('') + '</div>';
   }
-  function panel() {
+  function panel(esp) { if (esp && esp !== ESPU) return con(esp, function () { return panel(); }); if (!esp && ESPU === 'ips' && !/unidades\.html/.test(location.pathname)) return panel('ips') + panel('lab');
     var m = mes(), h = m.hoy;
-    return '<div class="panel"><h3>🦷 Aseo de unidades y cubículos · Clínica</h3><div class="ph">Reportes de las auxiliares de odontología y las higienistas; la calificación combina el protocolo cumplido y la revisión de la gerente general.</div>' +
+    if (ESPU === 'lab' && !h.unidades && m.equipo == null) return '';   // el laboratorio aún no tiene puestos registrados
+    return '<div class="panel"><h3>🦷 Aseo de unidades y cubículos · ' + (ESPU === 'lab' ? 'Laboratorio' : 'Clínica') + '</h3><div class="ph">Reportes del personal' + (ESPU === 'lab' ? ' del laboratorio' : ': auxiliares de odontología e higienistas') + '; la calificación combina el protocolo cumplido y la revisión de la gerente general.</div>' +
       '<div style="background:#fff;border:1px solid rgba(180,154,98,.22);border-radius:14px;padding:12px 14px">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="color:#d4a62a;font-size:18px">' + (m.equipo == null ? '☆☆☆☆☆ <span style="font-size:12px;color:#8a867c">sin datos aún</span>' : est(m.equipo) + ' <b style="color:#8a6a2a;font-size:15px">' + f1(m.equipo) + '</b>') + '</div><a href="unidades.html" style="font-size:12px;color:#8a6a2a;font-weight:600">Abrir →</a></div>' +
       '<div style="font-size:12.5px;color:#5a564d;line-height:1.7;margin-top:4px">Hoy: inicio <b>' + h.inicios + '/' + h.unidades + '</b> · entre pacientes <b>' + h.entre + '</b> · cierre <b>' + h.cierres + '/' + h.unidades + '</b>' + (h.completitud != null ? ' · protocolo ' + Math.round(h.completitud * 100) + ' %' : '') + (h.calif ? ' · gerente ' + est(h.calif.estrellas) : '') + '<br>' +
@@ -97,5 +102,5 @@
   // Protocolos nuevos que crean la gerente o las higienistas: 'unidades_protocolo'._nuevos = [ {id, n, ic, d} ]
   function nuevos() { var o = leer('unidades_protocolo', null) || {}; return Array.isArray(o._nuevos) ? o._nuevos.filter(function (x) { return x && x.id && x.n; }) : []; }
   function momentos() { var r = {}; Object.keys(MOMENTOS).forEach(function (k) { r[k] = MOMENTOS[k]; }); nuevos().forEach(function (x) { r[x.id] = { ic: x.ic || '📋', n: x.n, d: x.d || '', nuevo: true }; }); return r; }
-  window.UnidadesResumen = { MOMENTOS: MOMENTOS, momentos: momentos, nuevos: nuevos, PROTOCOLO: PROTOCOLO, protocolo: protocolo, dia: dia, mes: mes, tarjeta: tarjeta, panel: panel };
+  window.UnidadesResumen = { esp: function () { return ESPU; }, clave: K, con: con, MOMENTOS: MOMENTOS, momentos: momentos, nuevos: nuevos, PROTOCOLO: PROTOCOLO, protocolo: protocolo, dia: dia, mes: mes, tarjeta: tarjeta, panel: panel };
 })();

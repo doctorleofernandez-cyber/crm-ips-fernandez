@@ -832,9 +832,9 @@ if ('serviceWorker' in navigator) {
     ase.innerHTML = '<span class="nav-icon">🧹</span> Aseo y servicios generales';
     nav.appendChild(ase);
     // Aseo de unidades odontológicas y cubículos (solo clínica): auxiliares, higienistas y personal clínico
-    if (esp === 'ips') {
+    if (esp === 'ips' || esp === 'lab') {
       var uni = document.createElement('a');
-      uni.href = 'unidades.html'; uni.className = 'nav-item'; uni.setAttribute('data-unidades', '1');
+      uni.href = 'unidades.html' + (esp === 'lab' ? '?esp=lab' : ''); uni.className = 'nav-item'; uni.setAttribute('data-unidades', '1');
       uni.innerHTML = '<span class="nav-icon">🦷</span> Aseo de unidades y cubículos';
       nav.appendChild(uni);
     }

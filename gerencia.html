@@ -340,7 +340,7 @@ function alertas(I) {
   if (solicitudesPend && solicitudesPend.vencidas) add('bad', '⏱', 'gh', `<b>${solicitudesPend.vencidas} solicitud${solicitudesPend.vencidas > 1 ? 'es' : ''} con el plazo de respuesta vencido</b> (incapacidades 24 h · permisos 48 h)`, 'Gestión Humana debe responder en Permisos e incapacidades.');
   if (solicitudesPend && solicitudesPend.fisica) add('warn', '🤒', 'gh', `<b>${solicitudesPend.fisica} incapacidad${solicitudesPend.fisica > 1 ? 'es' : ''} sin entregar en físico</b>`, 'La incapacidad original se debe entregar a Gestión Humana.');
   // Compras de insumos de aseo: las sugiere quien hace el aseo y las decide y compra la gerente general
-  [['aseo_compras_ips', 'Aseo · Clínica', 'aseo.html#insumos'], ['aseo_compras_lab', 'Aseo · Laboratorio', 'aseo.html?esp=lab#insumos'], ['unidades_compras', 'Unidades odontológicas · Clínica', 'unidades.html']].forEach(([k, n, url]) => {
+  [['aseo_compras_ips', 'Aseo · Clínica', 'aseo.html#insumos'], ['aseo_compras_lab', 'Aseo · Laboratorio', 'aseo.html?esp=lab#insumos'], ['unidades_compras', 'Unidades odontológicas · Clínica', 'unidades.html'], ['unidades_lab_compras', 'Puestos y cubículos · Laboratorio', 'unidades.html?esp=lab']].forEach(([k, n, url]) => {
     let l = []; try { l = (JSON.parse(localStorage.getItem(k)) || []).filter(Boolean); } catch (e) {}
     const pend = l.filter(x => x.estado === 'pendiente'), porComprar = l.filter(x => x.estado === 'aprobada');
     const lista = xs => xs.slice(0, 4).map(x => esc(x.item) + (x.cantidad ? ' (' + esc(x.cantidad) + ')' : '')).join(', ') + (xs.length > 4 ? '…' : '');
@@ -521,10 +521,10 @@ window.addEventListener('storage', () => render());
 </script>
 <script src="directrices.js?v=10"></script>
 <script src="aseo-resumen.js?v=3"></script>
-<script src="unidades-resumen.js?v=2"></script>
+<script src="unidades-resumen.js?v=3"></script>
 <script>(function () { const p = () => { const a = document.getElementById('aseoResumen'); if (a && window.AseoResumen) a.innerHTML = AseoResumen.panel(); const b = document.getElementById('uniResumen'); if (b && window.UnidadesResumen) b.innerHTML = UnidadesResumen.panel(); }; p(); setInterval(p, 60000); window.addEventListener('storage', e => { if (/^(aseo|unidades)_/.test(e.key || '')) p(); }); })();</script>
 <script>if (window.Directrices && Directrices.montarResumen) Directrices.montarResumen(document.getElementById('dzResumen'));</script>
-<script src="sidebar.js?v=79"></script>
+<script src="sidebar.js?v=80"></script>
 <script src="animo.js?v=22"></script>
 </body>
 </html>
