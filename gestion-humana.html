@@ -406,6 +406,8 @@
         <div id="cumplesCont"></div>
       </div>
     </div>
+    <!-- Directrices y observaciones de Gestión Humana con temporizador (directrices.js) -->
+    <div id="ghDirectrices" style="margin-top:24px"></div>
   </main>
 
   <!-- Modal empleado -->
@@ -1520,5 +1522,7 @@
 <script src="reglamento-gh.js?v=2"></script>
 <script>try { renderAlertas(); renderKPIs(); } catch (e) {}</script>
 <script src="ojito.js?v=1"></script>
+<script src="directrices.js?v=10"></script>
+<script>window.addEventListener('load', function () { if (window.Directrices) Directrices.montarModulo(document.getElementById('ghDirectrices'), 'Gestión Humana'); });</script>
 </body>
 </html>
