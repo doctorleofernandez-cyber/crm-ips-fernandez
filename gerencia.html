@@ -518,7 +518,7 @@ render();
 cargarSolicitudes();
 window.addEventListener('storage', () => render());
 </script>
-<script src="directrices.js?v=7"></script>
+<script src="directrices.js?v=8"></script>
 <script src="aseo-resumen.js?v=3"></script>
 <script src="unidades-resumen.js?v=2"></script>
 <script>(function () { const p = () => { const a = document.getElementById('aseoResumen'); if (a && window.AseoResumen) a.innerHTML = AseoResumen.panel(); const b = document.getElementById('uniResumen'); if (b && window.UnidadesResumen) b.innerHTML = UnidadesResumen.panel(); }; p(); setInterval(p, 60000); window.addEventListener('storage', e => { if (/^(aseo|unidades)_/.test(e.key || '')) p(); }); })();</script>

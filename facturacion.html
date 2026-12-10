@@ -893,6 +893,9 @@
     <!-- ── CAJA MENOR (caja-menor.js) ── -->
     <div id="tabCaja" style="display:none"></div>
 
+    <!-- Directrices y tareas de Facturación con temporizador (directrices.js) -->
+    <div id="facDirectrices"></div>
+
   </main>
 
   <!-- ── MODAL NUEVA FACTURA ── -->
@@ -1528,6 +1531,8 @@
   })();
   </script>
   <script src="sidebar.js?v=71"></script>
+  <script src="directrices.js?v=8"></script>
+  <script>window.addEventListener('load', function () { if (window.Directrices) Directrices.montarModulo(document.getElementById('facDirectrices'), 'Facturación'); });</script>
   <script src="animo.js?v=20"></script>
 </body>
 </html>

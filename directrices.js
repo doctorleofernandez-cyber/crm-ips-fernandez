@@ -57,6 +57,7 @@
       '.dz-ov{position:fixed;inset:0;background:rgba(40,30,12,.45);z-index:9800;display:flex;align-items:center;justify-content:center;padding:14px}.dz-mod{background:#fdfcfa;border:1px solid rgba(180,154,98,.35);border-radius:16px;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;padding:24px;font-family:Inter,sans-serif;position:relative}' +
       '.dz-mod h3{font-family:"Playfair Display",serif;font-size:21px;margin:0 0 14px}.dz-mod label{display:block;font-size:12px;font-weight:600;color:#6b5a2e;margin:10px 0 4px}.dz-mod input,.dz-mod select,.dz-mod textarea{width:100%;box-sizing:border-box;border:1px solid rgba(180,154,98,.4);border-radius:10px;padding:9px 10px;font:14px Inter,sans-serif;background:#fff}' +
       '.dz-g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dz-cc{max-height:150px;overflow-y:auto;border:1px solid rgba(180,154,98,.3);border-radius:10px;padding:6px 10px;background:#fff}.dz-cc label{display:flex;gap:8px;align-items:center;font-weight:500;color:#2b2a26;margin:5px 0}.dz-cc input{width:auto}' +
+      '.dz-panel{background:#fff;border:1px solid rgba(180,154,98,.22);border-radius:14px;padding:18px 20px;margin-top:22px;box-shadow:0 2px 10px rgba(70,60,40,.05)}' +
       '.dz-x{position:absolute;top:12px;right:14px;border:0;background:none;font-size:18px;cursor:pointer;color:#8a867c}@media(max-width:560px){.dz-g2{grid-template-columns:1fr}}';
     document.head.appendChild(s);
   }
@@ -108,8 +109,9 @@
       (L.length ? L.map(function (d) { return tarjeta(d, 'todas'); }).join('') : '<div style="color:#8a867c;font-size:13.5px;padding:18px;text-align:center">No hay nada en esta lista.</div>');
   }
   var soloYo = false;
-  function cargarTodas() { if (!contTodas) return; var me = yo(); api('GET', 'directrices?select=*' + (soloYo ? '&de_email=ilike.' + encodeURIComponent(me.email || '-') : '') + '&order=estado.asc,limite.asc').then(function (l) { cacheTodas = l || []; pintarTodas(); }, function () { contTodas.innerHTML = '<div style="color:#a5372b;font-size:13px">No se pudieron traer las directrices. Revise su internet.</div>'; }); }
+  function cargarTodas() { cargarModulo(); if (!contTodas) return; var me = yo(); api('GET', 'directrices?select=*' + (soloYo ? '&de_email=ilike.' + encodeURIComponent(me.email || '-') : '') + '&order=estado.asc,limite.asc').then(function (l) { cacheTodas = l || []; pintarTodas(); }, function () { contTodas.innerHTML = '<div style="color:#a5372b;font-size:13px">No se pudieron traer las directrices. Revise su internet.</div>'; }); }
   function cargarMias() {
+    cargarModulo();
     if (!contMias) return;
     var u = yo(); if (!u.email) { contMias.innerHTML = '<div style="color:#8a867c">Entre con su usuario para ver sus directrices.</div>'; return; }
     api('GET', 'directrices?select=*&para_email=ilike.' + encodeURIComponent(u.email) + '&order=estado.asc,limite.asc').then(function (l) {
@@ -196,7 +198,37 @@
       function () { contRes.innerHTML = '<div class="panel"><div style="color:#a5372b;font-size:13px">No se pudieron traer las directrices. Revise su internet.</div></div>'; });
   }
 
+  /* ── Al pie de cada módulo: directrices y tareas con temporizador ──
+     Cada persona ve las suyas (y responde). El dueño, el CEO, el gerente y quienes dan directrices
+     ven además todas las de esa área del módulo. Directrices.montarModulo(contenedor, 'Facturación') */
+  var contMod = null, areaMod = '', verCumplidasMod = false;
+  function cargarModulo() {
+    if (!contMod) return;
+    var u = yo(); if (!u.email) { contMod.innerHTML = ''; return; }
+    var dirige = puedeDar(), q = dirige ? 'or=(para_email.ilike.' + encodeURIComponent(u.email) + ',area.eq.' + encodeURIComponent(areaMod) + ')' : 'para_email=ilike.' + encodeURIComponent(u.email);
+    api('GET', 'directrices?select=*&' + q + '&order=estado.asc,limite.asc&limit=200').then(function (l) { pintarModulo(l || [], u, dirige); },
+      function () { contMod.innerHTML = '<div class="dz-panel"><div style="color:#a5372b;font-size:13px">No se pudieron traer las directrices. Revise su internet.</div></div>'; });
+  }
+  function pintarModulo(l, u, dirige) {
+    css();
+    var mail = String(u.email).toLowerCase(), mia = function (d) { return String(d.para_email || '').toLowerCase() === mail; };
+    var ab = l.filter(function (d) { return d.estado !== 'cumplida'; }), cu = l.filter(function (d) { return d.estado === 'cumplida'; });
+    var venc = ab.filter(function (d) { return new Date(d.limite) < new Date(); }).length;
+    var V = (verCumplidasMod ? l : ab).slice().sort(function (a, b) { return (a.estado === 'cumplida') - (b.estado === 'cumplida') || new Date(a.limite) - new Date(b.limite); });
+    contMod.innerHTML = '<div class="dz-panel"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start;margin-bottom:6px">' +
+      '<div><div style="font-family:\'Playfair Display\',serif;font-size:18px;font-weight:700;color:#2b2a26">🎯 Directrices y tareas · ' + esc(areaMod) + '</div>' +
+      '<div style="font-size:12.5px;color:#8a867c;margin-top:3px">' + (dirige ? 'Las suyas y todas las de ' + esc(areaMod) + ', con su temporizador.' : 'Lo que le han pedido, con su temporizador. Márquelo en proceso o cumplido al terminar.') + '</div></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="dz-reloj ' + (venc ? 'bad' : ab.length ? 'warn' : 'ok') + '">' + (ab.length ? ab.length + ' abierta' + (ab.length > 1 ? 's' : '') + (venc ? ' · ' + venc + ' vencida' + (venc > 1 ? 's' : '') : '') : '✔ Al día') + '</span>' +
+      (dirige ? '<button class="dz-b p" onclick="Directrices.nuevaEnModulo()">＋ Nueva directriz</button>' : '') + '</div></div>' +
+      (V.length ? V.map(function (d) { return tarjeta(d, mia(d) ? 'mias' : (puedeDirigir() || String(d.de_email || '').toLowerCase() === mail) ? 'todas' : 'ver'); }).join('')
+        : '<div style="color:#8a867c;font-size:13.5px;padding:18px;text-align:center">✔ No hay directrices ni tareas abiertas' + (dirige ? ' en ' + esc(areaMod) : '') + '.</div>') +
+      (cu.length ? '<div style="text-align:center;margin-top:4px"><button class="dz-b" onclick="Directrices.cumplidasModulo()">' + (verCumplidasMod ? 'Ocultar las cumplidas' : 'Ver también las cumplidas (' + cu.length + ')') + '</button></div>' : '') + '</div>';
+  }
+
   window.Directrices = {
+    montarModulo: function (cont, area) { css(); contMod = cont; areaMod = area || 'General'; cargarModulo(); clearInterval(window.__dzMod); window.__dzMod = setInterval(cargarModulo, 120000); },
+    cumplidasModulo: function () { verCumplidasMod = !verCumplidasMod; cargarModulo(); },
+    nuevaEnModulo: function () { window.Directrices.nueva(); setTimeout(function () { var a = document.getElementById('dzArea'); if (a && areaMod) a.value = areaMod; }, 0); },
     _mias: [],
     relojHtml: relojHtml,
     montarResumen: function (cont) { if (!puedeDirigir()) { cont.innerHTML = ''; return; } contRes = cont; cargarResumen(); clearInterval(window.__dzRes); window.__dzRes = setInterval(cargarResumen, 120000); },
