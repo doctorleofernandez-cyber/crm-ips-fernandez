@@ -1028,6 +1028,13 @@
             </div>
             <button type="button" id="btnSonido" class="libre" onclick="alternarSonido()" style="min-width:200px;font-size:13px;font-weight:600;padding:10px 16px;border-radius:9px;border:1px solid rgba(180,154,98,0.4);background:rgba(255,255,255,0.85);color:#6b5a2e;cursor:pointer"></button>
           </div>
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid rgba(0,0,0,0.06)">
+            <div style="flex:1;min-width:200px">
+              <div style="font-size:13px;font-weight:600">Sonido de las teclas</div>
+              <p class="tema-desc" style="margin-top:4px">El clic suave al escribir. Puede apagarlo y dejar los demás sonidos. Solo cambia en este aparato.</p>
+            </div>
+            <button type="button" id="btnTeclas" class="libre" onclick="alternarTeclas()" style="min-width:200px;font-size:13px;font-weight:600;padding:10px 16px;border-radius:9px;border:1px solid rgba(180,154,98,0.4);background:rgba(255,255,255,0.85);color:#6b5a2e;cursor:pointer"></button>
+          </div>
         </div>
       </div>
 
@@ -2478,6 +2485,13 @@
       const b = document.getElementById('btnSonido'); if (!b) return;
       const on = !window.Animo || Animo.activo();
       b.textContent = on ? '🔊 Sonidos activados' : '🔇 Sonidos apagados';
+      const t = document.getElementById('btnTeclas');
+      if (t) t.textContent = (!window.Animo || Animo.teclasActivas()) ? '⌨️ Teclas con sonido' : '🔇 Teclas sin sonido';
+    }
+    function alternarTeclas() {
+      if (window.Animo && Animo.alternarTeclas) Animo.alternarTeclas();
+      pintarSonido();
+      showToast(window.Animo && Animo.teclasActivas() ? 'Sonido de las teclas prendido' : 'Sonido de las teclas apagado');
     }
     function alternarSonido() {
       if (window.Animo) Animo.alternar();
@@ -2695,7 +2709,7 @@
   </script>
   <script src="sidebar.js?v=74"></script>
   <script>cargarCorreos();</script>
-  <script src="animo.js?v=21"></script>
+  <script src="animo.js?v=22"></script>
 <script src="ojito.js?v=1"></script>
 </body>
 </html>

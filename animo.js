@@ -164,6 +164,7 @@
 
   /* ── Botón 🔊 en la barra lateral ── */
   function pintarBoton(b) { b.textContent = activo() ? '🔊 Sonidos activados' : '🔇 Sonidos apagados'; }
+  function alternarTeclas() { try { localStorage.setItem(KEY, teclasActivas() ? 'sin_teclas' : 'on'); } catch (e) {} if (teclasActivas()) SONIDOS.tecla(); }
   function alternar() {
     try { localStorage.setItem(KEY, activo() ? 'off' : 'on'); } catch (e) {}
     document.querySelectorAll('.animo-btn-sonido').forEach(pintarBoton);
@@ -213,7 +214,7 @@
     ubicar(); window.addEventListener('resize', ubicar); setTimeout(ubicar, 600);
     window.addEventListener('storage', function (e) { if (e.key === KEY) pintarTeclas(b); });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ponerBotonTeclas); else ponerBotonTeclas();
+  // El botón flotante ⌨️ se quitó (estorbaba, 10 dic 2026): las teclas se prenden o apagan en Ajustes → Apariencia y sonido
 
   /* ════════ INTERACCIÓN EN TODO EL SISTEMA ════════ */
 
@@ -310,5 +311,5 @@
   /* Música de ambiente (reproductor de YouTube), en todas las páginas del sistema */
   (function () { var sc = document.createElement('script'); sc.src = 'ambiente.js?v=16'; sc.defer = true; document.head.appendChild(sc); })();
 
-  window.Animo = { clic: clic, exito: exito, celebrar: celebrar, frase: frase, activo: activo, teclasActivas: teclasActivas, alternar: alternar, sonido: SONIDOS };
+  window.Animo = { clic: clic, exito: exito, celebrar: celebrar, frase: frase, activo: activo, teclasActivas: teclasActivas, alternarTeclas: alternarTeclas, alternar: alternar, sonido: SONIDOS };
 })();
