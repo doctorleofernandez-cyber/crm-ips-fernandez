@@ -404,6 +404,15 @@
             });
           };
 
+          /* El correo automático de Supabase casi nunca llega: el de activación sale desde gerencia@drleofernandez.com
+             (un enlace para escoger la clave; al tocarlo la cuenta queda activa). */
+          function correoActivacion(email, t) {
+            Nube.recuperar(email, function (err) {
+              ocupado(false, t); ponerModo('entrar');
+              if (err) error('No se pudo enviar el correo de activación. Intente de nuevo en unos minutos.');
+              else ok('📧 Le enviamos un correo desde gerencia@drleofernandez.com. Ábralo, toque «Escoger mi clave nueva», escriba su clave y quedará dentro. Revise también la carpeta de spam o promociones.');
+            });
+          }
           form.addEventListener('submit', function (e) {
             e.preventDefault();
             desbloquearVoz();   // dentro del toque: así el navegador deja hablar después
@@ -423,16 +432,14 @@
               });
             } else if (modo === 'crear') {
               Nube.crearAcceso(email, clave, function (err, datos) {
+                if (err && /email_not_confirmed|already/i.test(String(err))) { correoActivacion(email, t); return; }
                 if (err) { ocupado(false, t); error(msg(err)); return; }
-                if (datos && !datos.access_token) {   // Supabase pide confirmar el correo primero
-                  ocupado(false, t); ponerModo('entrar');
-                  ok('Clave creada. Le llegó un correo para confirmar: tóquelo y luego ingrese aquí.');
-                  return;
-                }
+                if (datos && !datos.access_token) { correoActivacion(email, t); return; }   // Supabase pide confirmar el correo: lo mandamos nosotros
                 Nube.entrar(email, clave, mantener, function (err2) { if (err2) { ocupado(false, t); error(msg(err2)); } else terminarEntrada(); });
               });
             } else {
               Nube.entrar(email, clave, mantener, function (err) {
+                if (err === 'email_not_confirmed' || /not confirmed/i.test(String(err))) { correoActivacion(email, t); return; }
                 if (err) { ocupado(false, t); error(msg(err)); $('loginClave').value = ''; $('loginClave').focus(); return; }
                 terminarEntrada();
               });
