@@ -92,11 +92,6 @@
     getOwnPropertyDescriptor: (_, k) => ({ enumerable: true, configurable: true, value: UnidadesResumen.momentos()[k] })
   }), KP = KX('unidades_protocolo');
   const proto = () => UnidadesResumen.protocolo();
-  (function () {
-    $('titEmpU').textContent = EMPN;
-    const u = yo(), ambas = u.owner || ['ceo', 'gerente'].includes(u.rol) || u.espacio === 'gh';
-    if (ambas) $('empU').innerHTML = [['ips', '🏥 Clínica'], ['lab', '🦷 Laboratorio']].map(e => `<a href="unidades.html${e[0] === 'lab' ? '?esp=lab' : ''}" class="tab ${ESP === e[0] ? 'on' : ''}" style="text-decoration:none;display:inline-block;margin:0 6px 10px 0">${e[1]}</a>`).join('');
-  })();   // el que ajustó la gerente o el de referencia
   const $ = id => document.getElementById(id);
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const leer = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
@@ -108,6 +103,12 @@
   const estrellas = n => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
   function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('ver'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('ver'), 3000); }
   function yo() { try { const uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario'); return (JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).find(x => x.id === uid) || {}; } catch (e) { return {}; } }
+  // Título de la empresa y botones Clínica / Laboratorio (corre cuando la página ya cargó)
+  window.addEventListener('DOMContentLoaded', function () { try {
+    $('titEmpU').textContent = EMPN;
+    const u = yo(), ambas = u.owner || ['ceo', 'gerente'].includes(u.rol) || u.espacio === 'gh';
+    if (ambas) $('empU').innerHTML = [['ips', '🏥 Clínica'], ['lab', '🦷 Laboratorio']].map(e => `<a href="unidades.html${e[0] === 'lab' ? '?esp=lab' : ''}" class="tab ${ESP === e[0] ? 'on' : ''}" style="text-decoration:none;display:inline-block;margin:0 6px 10px 0">${e[1]}</a>`).join('');
+  } catch (e) {} });
   function volver() { (window.top || window).location.href = 'inicio.html'; }
   // Las higienistas solo tienen este módulo: «Volver» no lleva a ninguna parte
   try { if (yo().rol === 'higienista') document.getElementById('btnVolver').style.display = 'none'; } catch (e) {}
