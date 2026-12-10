@@ -70,7 +70,9 @@
     });
     var ab = document.getElementById('pfAb'); if (ab) ab.innerHTML = f ? '<img src="' + f + '" alt="">' : esc(iniciales(u.nombre));
   }
+  var enEntrada = function () { return /^(index\.html)?$/.test(location.pathname.split('/').pop() || ''); };   // la pantalla de entrada no lleva perfil
   function montar() {
+    if (enEntrada()) return;
     var u = yo(); if (!u) return;
     css();
     var info = document.querySelector('.sidebar-footer .user-info');
