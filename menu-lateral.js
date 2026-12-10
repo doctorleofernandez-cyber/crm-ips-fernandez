@@ -31,9 +31,11 @@
       ['solicitudes.html?esp=' + esp, '🙋', 'Permisos e incapacidades', false],
       ['directrices.html?esp=' + esp, '🔔', 'Mis directrices y observaciones', false],
       ['reglamento.html?esp=' + esp, '📘', 'Reglamento interno', false],
+      ['estandares.html', '📑', 'Estándares de la clínica', false],
       ['#perfil', '👤', 'Mi perfil y clave', false]
     ];
     // Cada módulo de aseo va aparte: en su menú solo aparece él mismo (pedido del Dr. Leo, 10 dic 2026)
+    if (esp !== 'ips') items = items.filter(function (x) { return x[0] !== 'estandares.html'; });   // los estándares son de la clínica
     items = items.filter(function (x) { return !(/^aseo\.html/.test(x[0]) && pag !== 'aseo.html') && !(/^unidades\.html/.test(x[0]) && pag !== 'unidades.html'); });
     var a = document.createElement('aside'); a.className = 'ml-side'; a.id = 'mlSide';
     a.innerHTML = '<div class="ml-logo"><b>' + (esp === 'lab' ? 'Laboratorio Fernández' : 'IPS Fernández O&amp;M') + '</b><span>' + (pag === 'unidades.html' ? 'Aseo de unidades' : 'Servicios generales') + '</span></div><nav class="ml-nav">' +
