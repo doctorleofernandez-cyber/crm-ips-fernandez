@@ -58,6 +58,13 @@
   const leerLocal = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
   let DATOS = { ips: leerLocal('gh_reglamento_ips'), lab: leerLocal('gh_reglamento_lab') };
   let emp = new URLSearchParams(location.search).get('esp') === 'lab' ? 'lab' : 'ips';
+  /* Cada empresa ve solo su reglamento: desde la clínica, el de la clínica; desde el laboratorio, el del laboratorio.
+     Las dos pestañas solo las ven el Dr. Leo, el CEO, el gerente general y Gestión Humana. */
+  (function () {
+    const u = yo(), ambas = u.owner || ['ceo', 'gerente', 'admin_gh', 'auxiliar_gh', 'gh'].indexOf(u.rol) !== -1 || u.espacio === 'gh';
+    if (!ambas && (u.espacio === 'ips' || u.espacio === 'lab')) emp = u.espacio;   // su propia empresa
+    if (!ambas) document.querySelector('.tabs').style.display = 'none';
+  })();
 
   function ver(e) {
     emp = e; document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.e === e));
