@@ -524,7 +524,7 @@ window.addEventListener('storage', () => render());
 <script src="unidades-resumen.js?v=2"></script>
 <script>(function () { const p = () => { const a = document.getElementById('aseoResumen'); if (a && window.AseoResumen) a.innerHTML = AseoResumen.panel(); const b = document.getElementById('uniResumen'); if (b && window.UnidadesResumen) b.innerHTML = UnidadesResumen.panel(); }; p(); setInterval(p, 60000); window.addEventListener('storage', e => { if (/^(aseo|unidades)_/.test(e.key || '')) p(); }); })();</script>
 <script>if (window.Directrices && Directrices.montarResumen) Directrices.montarResumen(document.getElementById('dzResumen'));</script>
-<script src="sidebar.js?v=76"></script>
+<script src="sidebar.js?v=77"></script>
 <script src="animo.js?v=22"></script>
 </body>
 </html>
