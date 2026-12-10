@@ -1491,6 +1491,9 @@
        ajustes.html?esp=lab (Laboratorio · Leo Fernández NU SAS). Cada uno tiene
        su perfil, sus usuarios con sus roles y sus datos de prueba. */
     const ESP = ({ lab: 'lab', gh: 'gh', mkt: 'mkt', fac: 'fac', con: 'con' })[new URLSearchParams(location.search).get('esp')] || 'ips';
+    /* Usuarios y permisos de TODO el equipo: solo se abren desde los módulos del CEO y del Gerente general
+       (ajustes.html?usuarios=todos). En los Ajustes de cada módulo la sección Usuarios no aparece. */
+    const USR_GLOBAL = new URLSearchParams(location.search).get('usuarios') === 'todos';
     const ESPACIOS = {
       ips: { nombre: 'IPS Fernández O&M', marca: 'IPS Fernández <span>O&M</span>', icon: '🏥',
              menu: [['taller-metas.html', '🧭', 'Recopilación de datos para metas'], ['metas.html', '🎯', 'Metas'], ['auditoria-clinica.html?m=ger', '🏥', 'Gerencia clínica'], ['auditoria-clinica.html', '🩺', 'Auditoría clínica']] },
@@ -1532,18 +1535,28 @@
         const grp = document.querySelector('.msel-group'); if (grp) grp.textContent = 'Empresa';
       } else if (ESP === 'con') {
         document.getElementById('usuariosSub').textContent = 'Quién puede entrar a Contabilidad (revisa las facturas de la clínica y del laboratorio): el contador o encargado, sus auxiliares y quienes solo consultan.';
-        if (!location.hash || location.hash === '#clinica' || location.hash === '#integraciones') history.replaceState(null, '', location.pathname + location.search + '#usuarios');
+        if (!location.hash || location.hash === '#clinica' || location.hash === '#integraciones') history.replaceState(null, '', location.pathname + location.search + '#apariencia');
       } else if (ESP === 'fac') {
         document.getElementById('usuariosSub').textContent = 'Quién puede entrar a Facturación (de la clínica y del laboratorio): el encargado, sus auxiliares y quienes solo consultan (por ejemplo, el contador).';
-        if (!location.hash || location.hash === '#clinica' || location.hash === '#integraciones') history.replaceState(null, '', location.pathname + location.search + '#usuarios');
+        if (!location.hash || location.hash === '#clinica' || location.hash === '#integraciones') history.replaceState(null, '', location.pathname + location.search + '#apariencia');
       } else if (ESP === 'mkt') {
         document.getElementById('usuariosSub').textContent = 'Quién puede entrar a Marketing (de la clínica y del laboratorio): el encargado de marketing, sus auxiliares y quienes solo consultan.';
-        if (!location.hash || location.hash === '#clinica' || location.hash === '#integraciones') history.replaceState(null, '', location.pathname + location.search + '#usuarios');
+        if (!location.hash || location.hash === '#clinica' || location.hash === '#integraciones') history.replaceState(null, '', location.pathname + location.search + '#apariencia');
       } else if (ESP === 'gh') {
         document.getElementById('usuariosSub').textContent = 'Quién puede entrar a Gestión Humana: su administrador, auxiliares y personas que solo consultan.';
-        if (!location.hash || location.hash === '#clinica' || location.hash === '#integraciones') history.replaceState(null, '', location.pathname + location.search + '#usuarios');
+        if (!location.hash || location.hash === '#clinica' || location.hash === '#integraciones') history.replaceState(null, '', location.pathname + location.search + '#apariencia');
       } else {
         document.getElementById('usuariosSub').textContent = 'Gestiona el equipo de la IPS: administrador, asistentes y recepción.';
+      }
+      if (USR_GLOBAL) {
+        document.title = 'Usuarios y permisos · Empresas Fernández';
+        document.getElementById('espChip').textContent = '👥 Todo el equipo · todas las empresas y módulos';
+        document.getElementById('usuariosSub').textContent = 'Todas las personas del sistema, de todos los módulos y de las dos empresas. Solo el CEO y el gerente general crean usuarios y cambian roles o permisos.';
+        if (!location.hash || location.hash !== '#usuarios') history.replaceState(null, '', location.pathname + location.search + '#usuarios');
+      } else {
+        // En los Ajustes de cada módulo no se ven ni se manejan los usuarios
+        document.querySelectorAll('.s-tab[onclick*="\'usuarios\'"], .msel-opt[data-id="usuarios"]').forEach(el => el.style.display = 'none');
+        const su = document.getElementById('sec-usuarios'); if (su) su.remove();
       }
     })();
 
@@ -1555,6 +1568,7 @@
        para entrar se pide la clave de entrada al sistema (la revisa Supabase). */
     let datosAbierto = false;
     function activateSection(id) {
+      if (id === 'usuarios' && !USR_GLOBAL) id = 'apariencia';
       if (id === 'datos' && ESP !== 'ips' && ESP !== 'lab') {
         if (!document.querySelector('.section.active')) activateSection('apariencia');
         showToast('Borrar y limpiar datos está en Ajustes de la Clínica o del Laboratorio');
@@ -1610,7 +1624,7 @@
     // celular ya marca la sección actual con su palomita.
     (function() {
       const hash = location.hash.replace('#', '');
-      const id = (hash && document.getElementById('sec-' + hash)) ? hash : 'clinica';
+      const id = (hash && document.getElementById('sec-' + hash)) ? hash : (USR_GLOBAL ? 'usuarios' : 'clinica');
       activateSection(id);
     })();
 
@@ -1725,7 +1739,7 @@
         { id: 'ajustes_gh',   label: 'Ajustes de Gestión Humana' },
       ],
     };
-    const MODULOS = MODULOS_POR_ESP[ESP];
+    const MODULOS = USR_GLOBAL ? [].concat(...Object.values(MODULOS_POR_ESP)) : MODULOS_POR_ESP[ESP];   // todo el equipo: todos los módulos
     const ROLES_POR_ESP = {
       ips: [['ceo', 'CEO de las Empresas Fernández — por encima del gerente general; todos los permisos y modificaciones (solo lo asigna el administrador principal)'], ['gerente', 'Gerente general — entra a todas las empresas y módulos para revisar, analizar, observar, corregir e informar'], ['admin', 'Administrador / gerente de la clínica — edita toda la clínica y entrega la caja menor'], ['auditor_clin', 'Auditor(a) clínico / coordinador(a) de calidad — auditorías de los profesionales y planes de mejoramiento'], ['asistente', 'Asistente — metas y bonos del equipo'], ['recepcionista', 'Recepcionista — metas y bonos del equipo'], ['servicios_generales', 'Servicios generales — aseo, horario de aseo y mandados (reporte diario)'], ['odontologo_ips', '🦷 Odontólogo(a) general — ve las metas y bonos del equipo'], ['odontologo_esp', '🦷 Odontólogo(a) especialista (ortodoncia, endodoncia, periodoncia, rehabilitación, cirugía oral…) — ve las metas y bonos del equipo'], ['higienista', '🦷 Higienista oral — ve las metas y bonos del equipo'], ['aux_odonto', '🦷 Auxiliar de odontología — ve las metas y bonos del equipo'], ['medico_general', '🩺 Médico(a) general — ve las metas y bonos del equipo'], ['medico_esp', '🩺 Médico(a) especialista (dermatología, medicina estética, pediatría, ginecología, medicina interna…) — ve las metas y bonos del equipo'], ['enfermero', '💉 Enfermero(a) profesional — ve las metas y bonos del equipo'], ['aux_enfermeria', '💉 Auxiliar de enfermería — ve las metas y bonos del equipo'], ['otro_salud', '➕ Otro profesional de la salud (psicología, nutrición, fisioterapia, fonoaudiología…) — ve las metas y bonos del equipo']],
       fac: [['admin_fac', 'Encargado de facturación — edita todo y sus ajustes'], ['auxiliar_fac', 'Auxiliar de facturación — registra facturas y pagos'], ['asistente_adm_fac', 'Asistente administrativa y de facturación — registra facturas y pagos'], ['asistente_adm', 'Asistente administrativa — apoyo administrativo de las dos empresas; trabaja en Facturación'], ['consulta_fac', 'Consulta (contador) — solo ve la información']],
@@ -1755,7 +1769,9 @@
     const ROLES_GENERALES = ROLES_POR_ESP.ips.filter(r => r[0] === 'ceo' || r[0] === 'gerente');
     // La asistente administrativa trabaja para las dos empresas: también se asigna desde los Ajustes de la clínica y del laboratorio
     const ROL_ADM = ROLES_POR_ESP.fac.filter(r => r[0] === 'asistente_adm');
-    const rolesDelEspacio = () => ESP === 'ips' ? ROLES_POR_ESP.ips.slice(0, 3).concat(ROL_ADM, ROLES_POR_ESP.ips.slice(3)) : ROLES_GENERALES.concat(ESP === 'lab' ? ROL_ADM : [], ROLES_POR_ESP[ESP]);
+    const AREA_ESP = { lab: 'Laboratorio', gh: 'Gestión Humana', mkt: 'Marketing', fac: 'Facturación', con: 'Contabilidad' };
+    const rolesTodos = () => ROLES_POR_ESP.ips.concat(...['fac', 'con', 'mkt', 'gh', 'lab'].map(e => ROLES_POR_ESP[e].map(r => [r[0], AREA_ESP[e] + ' · ' + r[1]])));
+    const rolesDelEspacio = () => USR_GLOBAL ? rolesTodos() : ESP === 'ips' ? ROLES_POR_ESP.ips.slice(0, 3).concat(ROL_ADM, ROLES_POR_ESP.ips.slice(3)) : ROLES_GENERALES.concat(ESP === 'lab' ? ROL_ADM : [], ROLES_POR_ESP[ESP]);
     renderRolesGrid();
     const espacioDeRolA = (rol) => ['lab', 'gh', 'mkt', 'fac', 'con'].find(e => ROLES_POR_ESP[e].some(r => r[0] === rol)) || 'ips';
     // Opciones del selector de rol: solo las del espacio
@@ -1945,10 +1961,15 @@
     }
 
     // Personas de este espacio (el dueño aparece en los dos)
-    const delEspacio = (x) => x.owner || x.espacio === ESP || x.espacio === 'ambos' || (x.rol === 'asistente_adm' && (ESP === 'ips' || ESP === 'lab'));
+    const delEspacio = (x) => USR_GLOBAL || x.owner || x.espacio === ESP || x.espacio === 'ambos' || (x.rol === 'asistente_adm' && (ESP === 'ips' || ESP === 'lab'));
     function renderUsuarios() {
       const cont = document.getElementById('usuariosLista');
       if (!cont) return;
+      if (USR_GLOBAL && typeof window.puedeAdministrarUsuarios === 'function' && !soyDueno()) {   // la lista de todo el equipo es del CEO y del gerente general
+        cont.innerHTML = '<div style="padding:18px;text-align:center;color:#8a867c;font-size:13.5px">🔒 Los usuarios los ven y controlan el CEO y el gerente general.</div>';
+        const g = document.getElementById('rolesGrid'); if (g) g.closest('.config-card').style.display = 'none';
+        return;
+      }
       cont.innerHTML = cargarUsuarios().filter(delEspacio).map(x => {
         const r = x.owner ? { label: 'Dueño · IPS y laboratorio', badge: 'admin', color: '201,168,76' } : (ROLES_INFO[x.rol] || ROLES_INFO.recepcionista);
         return `<div class="user-row">
@@ -2039,13 +2060,13 @@
         if (i !== -1) {
           u[i].nombre = nombre; u[i].email = email; u[i].especialidad = especialidad;
           if (u[i].owner) { /* el dueño mantiene acceso total a los dos espacios */ }
-          else { if (rol === 'gerente' || rol === 'ceo') u[i].espacio = 'ambos'; u[i].rol = rol; u[i].niveles = Object.assign({}, u[i].niveles, niveles); u[i].permisos = Object.assign({}, u[i].permisos, permisos); }
+          else { u[i].espacio = (rol === 'gerente' || rol === 'ceo') ? 'ambos' : espacioDeRolA(rol); u[i].rol = rol; u[i].niveles = Object.assign({}, u[i].niveles, niveles); u[i].permisos = Object.assign({}, u[i].permisos, permisos); }
           if (clave) u[i].claveHash = window.hashClave(u[i].id, clave);
           if (puedeCaja && !u[i].owner) u[i].entregaCaja = entregaCaja;
         }
       } else {
         const id = 'u_' + Date.now() + Math.random().toString(36).slice(2, 6);
-        u.push(Object.assign({ id, nombre, email, rol, niveles, permisos, especialidad, espacio: (rol === 'gerente' || rol === 'ceo') ? 'ambos' : ESP }, clave ? { claveHash: window.hashClave(id, clave) } : {}, puedeCaja && entregaCaja.length ? { entregaCaja } : {}));
+        u.push(Object.assign({ id, nombre, email, rol, niveles, permisos, especialidad, espacio: (rol === 'gerente' || rol === 'ceo') ? 'ambos' : (USR_GLOBAL ? espacioDeRolA(rol) : ESP) }, clave ? { claveHash: window.hashClave(id, clave) } : {}, puedeCaja && entregaCaja.length ? { entregaCaja } : {}));
       }
       guardarUsuarios(u);
       renderUsuarios();

@@ -188,7 +188,7 @@
       <a href="ajustes.html?esp=con" class="nav-item"><span class="nav-icon">📒</span> Ajustes de Contabilidad</a>
       <a href="ajustes.html?esp=mkt" class="nav-item"><span class="nav-icon">📣</span> Ajustes de Marketing</a>
       <a href="ajustes.html?esp=gh" class="nav-item"><span class="nav-icon">🧑‍💼</span> Ajustes de Gestión Humana</a>
-      <a href="ajustes.html" class="nav-item"><span class="nav-icon">👥</span> Usuarios y permisos</a>
+      <a href="ajustes.html?usuarios=todos#usuarios" class="nav-item"><span class="nav-icon">👥</span> Usuarios y permisos</a>
     </nav>
     <div class="sidebar-footer">
       <div class="user-info"><div class="user-avatar">C</div><div><div class="user-name" id="quienSoy">CEO</div><div class="user-role">CEO</div></div></div>
@@ -322,7 +322,7 @@ const EMP_TXT = { ips: 'Clínica', lab: 'Laboratorio', ambos: 'Todas', gh: 'Gest
 function pintarEquipo() {
   const orden = u => u.owner ? 0 : u.rol === 'ceo' ? 1 : u.rol === 'gerente' ? 2 : /^admin/.test(u.rol || '') ? 3 : 4;
   const U = usuarios().slice().sort((a, b) => orden(a) - orden(b) || (a.nombre || '').localeCompare(b.nombre || ''));
-  $('v-equipo').innerHTML = `<div class="panel"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h3>👥 Equipo y permisos</h3><div class="ph">Todas las personas con acceso al sistema, en orden de jerarquía. Para crear usuarios, cambiar roles o permisos, entre a Usuarios y permisos.</div></div><a class="btn" style="text-decoration:none" href="ajustes.html">⚙️ Usuarios y permisos</a></div>
+  $('v-equipo').innerHTML = `<div class="panel"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h3>👥 Equipo y permisos</h3><div class="ph">Todas las personas con acceso al sistema, en orden de jerarquía. Para crear usuarios, cambiar roles o permisos, entre a Usuarios y permisos.</div></div><a class="btn" style="text-decoration:none" href="ajustes.html?usuarios=todos#usuarios">⚙️ Usuarios y permisos</a></div>
     ${U.length ? `<table><thead><tr><th>Persona</th><th>Rol</th><th>Empresa</th><th>Acceso</th></tr></thead><tbody>${U.map(u => { const acc = u.owner || u.rol === 'ceo' ? 'Todo (modifica)' : u.rol === 'gerente' ? 'Todas las empresas (Ajustes solo ver)' : Object.keys(u.niveles || {}).filter(k => u.niveles[k]).length + ' sección(es)'; return `<tr><td><b>${esc(u.nombre)}</b><div class="t-peq">${esc(u.email || '')}</div></td><td>${u.owner ? '⭐ Administrador principal' : ROL_TXT[u.rol] || esc(u.rol || '')}</td><td>${EMP_TXT[u.owner ? 'ambos' : u.espacio || 'ips'] || esc(u.espacio)}</td><td>${acc}</td></tr>`; }).join('')}</tbody></table>` : '<div class="vacio">Sin usuarios registrados.</div>'}</div>`;
 }
 
