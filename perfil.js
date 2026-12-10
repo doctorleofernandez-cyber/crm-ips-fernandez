@@ -82,7 +82,7 @@
       // El botón «Mi perfil y clave» ya no va en el menú de cada módulo: está en el Menú principal (pedido del Dr. Leo, 10 dic 2026)
     }
     var enInicio = /inicio\.html$/.test(location.pathname);
-    if (enInicio && !document.getElementById('pfInicio')) {
+    if (false && enInicio && !document.getElementById('pfInicio')) {   // quitado: al Dr. no le gustó abajo del Menú principal
       var sal = document.querySelector('.salir');
       if (sal) {
         var l = document.createElement('a'); l.href = '#'; l.id = 'pfInicio'; l.textContent = '👤 Mi perfil y clave';
@@ -91,7 +91,7 @@
         sal.style.display = 'flex'; sal.style.justifyContent = 'center'; sal.style.gap = '22px'; sal.style.flexWrap = 'wrap';
       }
     }
-    if (!info && !enInicio && window.top === window && !document.getElementById('pfAb')) {   // pantallas sin menú lateral (p. ej. el menú principal)
+    if (!info && !enInicio && !document.getElementById('mlSide') && window.top === window && !document.getElementById('pfAb')) {   // pantallas sin menú lateral (p. ej. el menú principal)
       var ab = document.createElement('button'); ab.type = 'button'; ab.id = 'pfAb'; ab.className = 'pf-ab'; ab.title = 'Mi perfil: foto y clave';
       ab.onclick = abrir; document.body.appendChild(ab);
     }

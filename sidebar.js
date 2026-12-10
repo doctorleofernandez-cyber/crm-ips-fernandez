@@ -804,6 +804,12 @@ if ('serviceWorker' in navigator) {
     dz.href = 'directrices.html?esp=' + esp; dz.className = 'nav-item'; dz.setAttribute('data-directrices', '1');
     dz.innerHTML = '<span class="nav-icon" data-dz-campana style="color:#b49a62"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" style="vertical-align:-3px"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6v-5a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z"/></svg></span> Directrices y observaciones <span data-dz-insignia style="display:none;margin-left:auto;color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;font-weight:700"></span>';
     nav.appendChild(dz);
+    // Mi perfil y clave: renglón del menú lateral (foto y clave de cada usuario)
+    var mp = document.createElement('a');
+    mp.href = '#'; mp.className = 'nav-item'; mp.setAttribute('data-miperfil', '1');
+    mp.innerHTML = '<span class="nav-icon">👤</span> Mi perfil y clave';
+    mp.onclick = function (e) { e.preventDefault(); if (window.Perfil) Perfil.abrir(); };
+    nav.appendChild(mp);
     var yoH = usuarioActual(); if (yoH && yoH.rol === 'higienista') {   // higienistas: solo Aseo de unidades y cubículos
       var uh = document.createElement('a'); uh.href = 'unidades.html'; uh.className = 'nav-item'; uh.setAttribute('data-unidades', '1');
       uh.innerHTML = '<span class="nav-icon">🦷</span> Aseo de unidades y cubículos'; nav.appendChild(uh);
@@ -937,7 +943,7 @@ if ('serviceWorker' in navigator) {
 /* Mi perfil (foto y clave de cada usuario): perfil.js, en todas las pantallas con menú */
 (function () {
   if (window.Perfil || document.getElementById('perfilJs')) return;
-  var s = document.createElement('script'); s.id = 'perfilJs'; s.src = 'perfil.js?v=4'; s.async = true;
+  var s = document.createElement('script'); s.id = 'perfilJs'; s.src = 'perfil.js?v=5'; s.async = true;
   s.onload = function () { if (typeof window.renderUsuarios === 'function') try { window.renderUsuarios(); } catch (e) {} };
   (document.head || document.documentElement).appendChild(s);
 })();
