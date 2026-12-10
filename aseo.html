@@ -14,6 +14,7 @@
   <script src="aseo-resumen.js?v=3"></script>
   <script src="insumos-aseo.js?v=1"></script>
   <script src="menu-lateral.js?v=2"></script>
+  <script src="directrices.js?v=10"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: #faf9f6; font-family: 'Inter', sans-serif; color: #2b2a26; min-height: 100vh; }
@@ -73,6 +74,8 @@
     <div class="emp" id="emp"></div>
     <div class="tabs" id="tabs"></div>
     <div id="vista"></div>
+    <!-- Directrices, observaciones y tareas con temporizador (directrices.js) -->
+    <div id="aseoDirectrices" style="margin-top:24px"></div>
   </div>
   <div class="ov" id="ov" onclick="if (event.target === this) cerrar()"><div class="modal" id="modal"></div></div>
   <div class="toast" id="toast"></div>
@@ -307,5 +310,6 @@
   window.addEventListener('storage', e => { if ([KT, KR, KC, KQ].includes(e.key)) pintar(); });
   setInterval(() => { if (VISTA === 'hoy') pintar(); }, 60000);
 </script>
+<script>window.addEventListener('load', function () { if (window.Directrices && Directrices.montarModulo) Directrices.montarModulo(document.getElementById('aseoDirectrices'), /(^|[?&])esp=lab/.test(location.search) ? 'Laboratorio' : 'Clínica'); });</script>
 </body>
 </html>

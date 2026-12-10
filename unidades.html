@@ -73,6 +73,8 @@
     <div class="sub">Las auxiliares de odontología y las higienistas reportan el aseo y la desinfección de cada unidad odontológica y su cubículo: al iniciar la jornada, entre pacientes, al cerrar y la desinfección profunda semanal. La gerente general revisa y califica.</div>
     <div class="tabs" id="tabs"></div>
     <div id="vista"></div>
+    <!-- Directrices, observaciones y tareas con temporizador (directrices.js) -->
+    <div id="aseoDirectrices" style="margin-top:24px"></div>
   </div>
   <div class="ov" id="ov" onclick="if (event.target === this) cerrar()"><div class="modal" id="modal"></div></div>
   <div class="toast" id="toast"></div>
@@ -326,5 +328,6 @@
   setInterval(() => { if (VISTA === 'hoy' && !$('ov').classList.contains('open')) pintar(); }, 60000);
   window.addEventListener('storage', e => { if (/^unidades_/.test(e.key || '')) pintar(); });
 </script>
+<script>window.addEventListener('load', function () { if (window.Directrices && Directrices.montarModulo) Directrices.montarModulo(document.getElementById('aseoDirectrices'), /(^|[?&])esp=lab/.test(location.search) ? 'Laboratorio' : 'Clínica'); });</script>
 </body>
 </html>
