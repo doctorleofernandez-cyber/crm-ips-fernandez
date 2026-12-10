@@ -443,6 +443,13 @@
     }
 
     .overlay.open { display: flex; }
+    /* La ventana nunca se sale de la pantalla: se desplaza por dentro y los botones de guardar quedan siempre a la vista */
+    .overlay { padding: 16px; }
+    #overlay .modal { max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; }
+    #overlay .modal-footer { position: sticky; bottom: 0; background: #fdfcfa; padding-bottom: 6px; z-index: 2; box-shadow: 0 -8px 12px -10px rgba(70,60,40,.25); }
+    #fAdj input[type=file] { padding: 8px; }
+    #fAdj .adj-prev { min-height: 54px; }
+    @media (max-width: 760px) { .overlay { padding: 8px; } #overlay .modal { padding: 22px 18px; max-height: calc(100dvh - 16px); } }
 
     .modal {
       background: #fdfcfa;
