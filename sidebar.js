@@ -821,8 +821,8 @@ if ('serviceWorker' in navigator) {
     r.href = 'reglamento.html?esp=' + esp; r.className = 'nav-item'; r.setAttribute('data-reglamento', '1');
     r.innerHTML = '<span class="nav-icon">📘</span> Reglamento interno';
     nav.appendChild(r);
-    // En Marketing no van los módulos de aseo (pedido del Dr. Leo, 10 dic 2026)
-    var sinAseo = /marketing\.html/.test(location.pathname) || (/ajustes\.html/.test(location.pathname) && /(^|[?&])esp=mkt/.test(q));
+    // En Marketing y Facturación no van los módulos de aseo (pedido del Dr. Leo, 10 dic 2026)
+    var sinAseo = /marketing\.html|facturacion(-lab)?\.html|reportes-facturacion\.html/.test(location.pathname) || (/ajustes\.html/.test(location.pathname) && /(^|[?&])esp=(mkt|fac)/.test(q));
     if (sinAseo) { poner2(); return; }
     // Aseo y servicios generales: horario de aseo y reporte diario (lo ve todo el equipo de la empresa)
     var ase = document.createElement('a');
