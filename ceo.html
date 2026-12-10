@@ -379,10 +379,46 @@ function estProf() {
 /* ════════ TODO POR EMPRESA (interactivo) ════════
    Una tarjeta por módulo de cada empresa con sus cifras y semáforo; se filtra con «Las dos / IPS / Laboratorio»
    y cada tarjeta lleva a su módulo, donde el CEO puede hacer cualquier cosa. */
+const filaCorr = e => { const L = correccionesDe(e); if (!L.length) return ''; const r = L.filter(c => c.estado === 'corregida').length, a = L.filter(c => c.abierta), v = a.filter(c => c.vencida).length;
+  return filaE('Correcciones corregidas · por revisar', r, r ? 'ambar-t' : '') + filaE('Correcciones por hacer', a.length + (v ? ' · ' + v + ' vencida' + (v > 1 ? 's' : '') : ''), v ? 'rojo-t' : a.length ? 'ambar-t' : 'verde-t'); };
 const filaE = (l, v, cls) => `<div class="tj-fila"><span>${l}</span><b class="${cls || ''}">${v}</b></div>`;
 function tjE(mod, ic, tit, filas, AL, href, emp) {
   const l = AL.filter(a => a.mod === mod && (!emp || !a.emp || a.emp === emp)), est = l.some(a => a.nivel === 'bad') ? 'bad' : l.length ? 'warn' : 'ok';
   return `<div class="tj" style="cursor:pointer" onclick="if(!event.target.closest('a,button'))location.href='${href}'"><div class="tj-cab"><div class="tj-tit"><span class="tj-ic">${ic}</span>${tit}</div><span class="estado-pt ${est}" title="Semáforo según las alertas"></span></div>${filas}<div class="tj-pie"><a class="btn peq" href="${href}" style="text-decoration:none">Entrar →</a></div></div>`;
+}
+/* Correcciones con PDF que se envían a Marketing (correcciones-mkt.js): cuáles ya corrigieron y cuáles faltan */
+function correccionesDe(e) {
+  let L = []; try { L = JSON.parse(localStorage.getItem(e === 'lab' ? 'lab_mkt_correcciones' : 'mkt_correcciones')) || []; } catch (x) {}
+  const lim = l => { l = String(l || ''); return l ? new Date(/^\d{4}-\d{2}-\d{2}$/.test(l) ? l + 'T23:59:59-05:00' : l).getTime() : NaN; };
+  const abierta = c => c.estado === 'pendiente' || c.estado === 'devuelta';
+  return L.map(c => Object.assign({ emp: e, vencida: abierta(c) && !!c.limite && lim(c.limite) < Date.now(), limMs: lim(c.limite), abierta: abierta(c) }, c));
+}
+function bloqueCorrecciones() {
+  const L = (PE === 'ambas' ? ['ips', 'lab'] : [PE]).flatMap(correccionesDe);
+  if (!L.length) return '';
+  const lapso = a => { const d = Math.floor(a / 864e5), h = Math.floor(a % 864e5 / 36e5), m = Math.floor(a % 36e5 / 6e4); return d ? d + ' d ' + h + ' h' : h ? h + ' h ' + m + ' min' : Math.max(1, m) + ' min'; };
+  const rev = L.filter(c => c.estado === 'corregida'), ab = L.filter(c => c.abierta), ven = ab.filter(c => c.vencida), ok = L.filter(c => c.estado === 'aprobada');
+  const orden = { corregida: 0, devuelta: 1, pendiente: 2, aprobada: 3 };
+  const V = L.filter(c => c.estado !== 'aprobada').sort((a, b) => (orden[a.estado] - orden[b.estado]) || ((a.limMs || 9e15) - (b.limMs || 9e15)));
+  const pill = (t, bg, co) => `<span style="font-size:12px;font-weight:700;border-radius:10px;padding:3px 9px;white-space:nowrap;background:${bg};color:${co}">${t}</span>`;
+  const reloj = c => {
+    if (c.estado === 'corregida') { const t = c.fechaCorr ? new Date(c.fechaCorr) - new Date(c.creado) : 0, tarde = c.fechaCorr && c.limMs && new Date(c.fechaCorr) > c.limMs; return pill('✔ Corregida' + (t ? ' en ' + lapso(t) : '') + (tarde ? ' (tarde)' : '') + ' · falta que usted revise', '#eef3fb', '#3a6aa8'); }
+    if (!c.limite) return pill('⏱ Sin fecha límite', '#fff1d6', '#9a6b0c');
+    const ms = c.limMs - Date.now();
+    if (ms < 0) return pill('⛔ Vencida hace ' + lapso(-ms), '#f6e1de', '#a5372b');
+    return pill('⏱ Quedan ' + lapso(ms), ms < 864e5 ? '#f6e1de' : ms < 3 * 864e5 ? '#fff1d6' : '#e3f3e1', ms < 864e5 ? '#a5372b' : ms < 3 * 864e5 ? '#9a6b0c' : '#2f7a2a');
+  };
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const link = e => 'marketing.html' + (e === 'lab' ? '?esp=lab' : '') + '#correcciones';
+  return `<div class="panel"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3>✏️ Correcciones enviadas a Marketing</h3><a class="btn sec" style="text-decoration:none;padding:6px 12px" href="${link(PE === 'lab' ? 'lab' : 'ips')}">Ir a Correcciones ›</a></div>
+    <div class="ph">Los PDF con indicaciones que usted envió: cuáles ya corrigieron (para que las apruebe o devuelva) y cuáles faltan, con su temporizador.</div>
+    <div class="pn-kpis" style="margin:4px 0 10px">
+      <div class="pn-kpi"><div class="l">Ya corrigieron · por revisar</div><div class="v" style="color:${rev.length ? '#3a6aa8' : '#2b2a26'}">${rev.length}</div><div class="s">${rev.length ? 'toque una para revisarla' : 'nada esperando su revisión'}</div></div>
+      <div class="pn-kpi"><div class="l">Por corregir</div><div class="v" style="color:${ven.length ? '#a5372b' : ab.length ? '#9a6b0c' : '#2f7a2a'}">${ab.length}</div><div class="s">${ven.length ? '<b class="down">' + ven.length + ' vencida' + (ven.length > 1 ? 's' : '') + '</b>' : 'ninguna vencida'}</div></div>
+      <div class="pn-kpi"><div class="l">Aprobadas</div><div class="v" style="color:#2f7a2a">${ok.length}</div><div class="s">de ${L.length} enviadas</div></div>
+    </div>
+    ${V.length ? V.map(c => `<a href="${link(c.emp)}" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;padding:9px 0;border-bottom:1px solid rgba(180,154,98,.14);text-decoration:none;color:inherit"><span style="font-size:13.5px"><b>${esc(c.titulo)}</b><span class="t-peq" style="display:block">${PE === 'ambas' ? (c.emp === 'lab' ? '🦷 Laboratorio · ' : '🏥 Clínica · ') : ''}${c.estado === 'corregida' ? 'corrigió ' + esc(c.corrigio || 'Marketing') + (c.respuesta ? ': ' + esc(String(c.respuesta).slice(0, 90)) : '') : c.estado === 'devuelta' ? 'devuelta, la están corrigiendo de nuevo' : 'enviada el ' + new Date(c.creado).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' })}</span></span>${reloj(c)}</a>`).join('') : '<div class="vacio">✔ Todas las correcciones están aprobadas.</div>'}
+  </div>`;
 }
 function campanasDe(e, m) { let L = []; try { L = JSON.parse(localStorage.getItem(e === 'lab' ? 'lab_mkt_campanas' : 'mkt_campanas')) || []; } catch (x) {} L = L.filter(c => c.mes === m); const inv = L.reduce((s, c) => s + (Number(c.inversion) || 0), 0), r = L.reduce((s, c) => s + (Number(c.resultados) || 0), 0); return { n: L.length, inv, r, pend: L.filter(c => c.mejoras && c.mejoraEstado !== 'aplicada').length }; }
 function bloqueEmpresas(I, AL) {
@@ -394,7 +430,7 @@ function bloqueEmpresas(I, AL) {
     h += tjE('fac', '🧾', 'Facturación', filaE('Ventas facturadas del mes', plata(I.ips.ventasMes)) + filaE('Compras del mes', plata(I.ips.compras) + ' · ' + I.ips.nCompras) + filaE('Por pagar a proveedores', plata(I.ips.pendValor)) + filaE('Cartera por cobrar', plata(I.ips.cartera) + (I.ips.carteraVenc ? ' · vencida ' + plata(I.ips.carteraVenc) : ''), I.ips.carteraVenc ? 'rojo-t' : ''), AL, 'facturacion.html?esp=ips', 'ips');
     h += tjE('con', '📒', 'Contabilidad', filaE('Facturas sin revisar', I.ips.sinRev, I.ips.sinRev ? 'ambar-t' : 'verde-t') + filaE('Devueltas a Facturación', I.ips.obsCon, I.ips.obsCon ? 'ambar-t' : '') + filaE('Retenciones del mes', plata(I.ips.ret)) + filaE('Mes cerrado', I.con.cierreIps ? 'Sí 🔒' : 'No', I.con.cierreIps ? 'verde-t' : ''), AL, 'contabilidad.html?emp=ips', 'ips');
     const ci = campanasDe('ips', PM);
-    h += tjE('mkt', '📣', 'Marketing', filaE('Publicado / planeado', I.mkt.ips.pub + ' de ' + I.mkt.ips.plan) + filaE('Atrasadas', I.mkt.ips.atrasadas, I.mkt.ips.atrasadas ? 'rojo-t' : 'verde-t') + filaE('Campañas (trafficker)', ci.n + (ci.n ? ' · ' + plataC(ci.inv) + ' · ' + ci.r + ' resultados' : '')) + filaE('Mejoras sin aplicar', ci.pend, ci.pend ? 'ambar-t' : ''), AL, 'marketing.html', 'ips');
+    h += tjE('mkt', '📣', 'Marketing', filaE('Publicado / planeado', I.mkt.ips.pub + ' de ' + I.mkt.ips.plan) + filaE('Atrasadas', I.mkt.ips.atrasadas, I.mkt.ips.atrasadas ? 'rojo-t' : 'verde-t') + filaE('Campañas (trafficker)', ci.n + (ci.n ? ' · ' + plataC(ci.inv) + ' · ' + ci.r + ' resultados' : '')) + filaE('Mejoras sin aplicar', ci.pend, ci.pend ? 'ambar-t' : '') + filaCorr('ips'), AL, 'marketing.html', 'ips');
     h += tjE('gh', '🧑‍💼', 'Gestión Humana', filaE('Personal activo', I.gh.ips) + filaE('Ausentes hoy (las dos)', I.gh.ausentesHoy) + filaE('Contratos por vencer (45 días)', I.gh.contratos.length, I.gh.contratos.length ? 'ambar-t' : 'verde-t'), AL, 'gestion-humana.html?esp=ips');
     const pi = cc('ips'); h += tjE('prof', '👩‍⚕️', 'Profesionales y cuentas de cobro', filaE('Por revisar', pi == null ? '…' : pi.filter(c => c.estado === 'pendiente').length) + filaE('Por pagar', pi == null ? '…' : pi.filter(c => c.estado === 'aprobada').length) + filaE('Sin planilla o reporte', pi == null ? '…' : pi.filter(c => !c.planilla || !c.reporte).length, pi && pi.some(c => !c.planilla || !c.reporte) ? 'rojo-t' : ''), AL, 'profesionales.html?esp=ips');
     if (window.AseoResumen) { const a = AseoResumen.mes('ips'), d = a.hoy; h += tjE('aseo', '🧹', 'Aseo y servicios generales', filaE('Hoy', d.hechas + ' de ' + d.prog + ' tareas' + (d.cerrado ? ' · ✔ cerrado' : '')) + filaE('Cumplimiento del mes', a.cumplimiento == null ? '—' : Math.round(a.cumplimiento * 100) + ' %') + filaE('Calificación del mes', est5(a.equipo), a.equipo == null ? '' : a.equipo >= 4 ? 'verde-t' : a.equipo >= 3 ? 'ambar-t' : 'rojo-t') + filaE('Días por calificar', a.porCalificar, a.porCalificar ? 'ambar-t' : '') + filaE('Compras de insumos por revisar', (()=>{ try { return (JSON.parse(localStorage.getItem('aseo_compras_ips'))||[]).filter(x=>x&&x.estado==='pendiente').length; } catch(e) { return 0; } })()), AL, 'aseo.html'); }
@@ -407,7 +443,7 @@ function bloqueEmpresas(I, AL) {
     h += tjE('fac', '🧾', 'Facturación', filaE('Ventas facturadas del mes', plata(I.lab.ventasMes) + ' · ' + I.lab.nVentas) + filaE('Compras del mes', plata(I.lab.compras)) + filaE('Cartera por cobrar', plata(I.lab.cartera)) + filaE('Cartera vencida', plata(I.lab.carteraVenc), I.lab.carteraVenc ? 'rojo-t' : 'verde-t'), AL, 'facturacion.html?esp=lab', 'lab');
     h += tjE('con', '📒', 'Contabilidad', filaE('Facturas sin revisar', I.lab.sinRev, I.lab.sinRev ? 'ambar-t' : 'verde-t') + filaE('Devueltas a Facturación', I.lab.obsCon) + filaE('Retenciones del mes', plata(I.lab.ret)) + filaE('Mes cerrado', I.con.cierreLab ? 'Sí 🔒' : 'No', I.con.cierreLab ? 'verde-t' : ''), AL, 'contabilidad.html?emp=lab', 'lab');
     const cl = campanasDe('lab', PM);
-    h += tjE('mkt', '📣', 'Marketing', filaE('Publicado / planeado', I.mkt.lab.pub + ' de ' + I.mkt.lab.plan) + filaE('Atrasadas', I.mkt.lab.atrasadas, I.mkt.lab.atrasadas ? 'rojo-t' : 'verde-t') + filaE('Campañas (trafficker)', cl.n + (cl.n ? ' · ' + plataC(cl.inv) + ' · ' + cl.r + ' resultados' : '')) + filaE('Mejoras sin aplicar', cl.pend, cl.pend ? 'ambar-t' : ''), AL, 'marketing.html?esp=lab', 'lab');
+    h += tjE('mkt', '📣', 'Marketing', filaE('Publicado / planeado', I.mkt.lab.pub + ' de ' + I.mkt.lab.plan) + filaE('Atrasadas', I.mkt.lab.atrasadas, I.mkt.lab.atrasadas ? 'rojo-t' : 'verde-t') + filaE('Campañas (trafficker)', cl.n + (cl.n ? ' · ' + plataC(cl.inv) + ' · ' + cl.r + ' resultados' : '')) + filaE('Mejoras sin aplicar', cl.pend, cl.pend ? 'ambar-t' : '') + filaCorr('lab'), AL, 'marketing.html?esp=lab', 'lab');
     h += tjE('gh', '🧑‍💼', 'Gestión Humana', filaE('Personal activo', I.gh.lab) + filaE('Contratos por vencer (las dos)', I.gh.contratos.length, I.gh.contratos.length ? 'ambar-t' : 'verde-t'), AL, 'gestion-humana.html?esp=lab');
     const pl = cc('lab'); h += tjE('prof', '👩‍⚕️', 'Profesionales y cuentas de cobro', filaE('Por revisar', pl == null ? '…' : pl.filter(c => c.estado === 'pendiente').length) + filaE('Por pagar', pl == null ? '…' : pl.filter(c => c.estado === 'aprobada').length), AL, 'profesionales.html?esp=lab');
     h += tjE('inv', '📦', 'Inventario y equipos', filaE('Inventario de materiales', 'ver stock') + filaE('Equipos y mantenimiento', 'ver equipos'), AL, 'inventario-lab.html');
@@ -455,6 +491,7 @@ function pintarPanel() {
       <div class="pn-kpi"><div class="l">Personal activo</div><div class="v">${pers}</div><div class="s">${PE === 'ambas' ? 'Clínica ' + I.gh.ips + ' · Laboratorio ' + I.gh.lab : PE === 'ips' ? 'en la clínica' : 'en el laboratorio'}</div></div>
       <div class="pn-kpi"><div class="l">Alertas graves</div><div class="v" style="color:${graves.length ? '#a5372b' : '#2f7a2a'}">${graves.length}</div><div class="s">${AL.length} alertas en total</div></div>
     </div>
+    ${bloqueCorrecciones()}
     <div id="ceoViz"></div>
     ${bloqueEmpresas(I, AL)}
     <div class="pn-dos">
