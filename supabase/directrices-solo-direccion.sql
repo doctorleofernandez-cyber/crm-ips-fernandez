@@ -22,3 +22,14 @@ create policy "dir_ver" on public.directrices for select to authenticated
          or lower(para_email) = lower(public.mi_email())
          or lower(de_email) = lower(public.mi_email())
          or public.area_modulo(area) = any(public.mis_modulos('leer')));
+
+-- 3) Usuarios: saber quién ya creó su clave (para que Ajustes → Usuarios no diga «falta crear su clave»
+--    a quien ya entra). Solo lo pueden consultar el Dr. Leo, el CEO y el gerente general.
+create or replace function public.cuentas_con_clave() returns setof text
+language sql stable security definer set search_path = public, auth as $$
+  select lower(u.email)::text from auth.users u
+  where u.encrypted_password is not null and u.encrypted_password <> ''
+    and (public.puede_dirigir() or public.es_dueno())
+$$;
+revoke all on function public.cuentas_con_clave() from public, anon;
+grant execute on function public.cuentas_con_clave() to authenticated;

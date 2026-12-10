@@ -2124,6 +2124,17 @@
       if (!confirm('¿Enviar a ' + x.email + ' un correo para que escoja una clave nueva?')) return;
       Nube.recuperar(x.email.toLowerCase().trim(), err => showToast(err ? 'No se pudo enviar el correo. Intente de nuevo en unos minutos.' : '📧 Correo enviado a ' + x.email + '. Que revise también la carpeta de spam.'));
     }
+    /* Pregunta a la nube quién ya creó su clave (también los que la crearon solos con «¿Primera vez?») */
+    function revisarClavesNube() {
+      if (!soyDueno() || !window.Nube || !Nube.rpc) return;
+      Nube.rpc('cuentas_con_clave', {}, (err, lista) => {
+        if (err || !Array.isArray(lista)) return;
+        const con = new Set(lista.map(e => String(typeof e === 'object' && e ? Object.values(e)[0] : e).toLowerCase().trim()));
+        const u = cargarUsuarios(); let cambio = false;
+        u.forEach(x => { const e = (x.email || '').toLowerCase().trim(); if (e && con.has(e) && !x.nube) { x.nube = true; cambio = true; } });
+        if (cambio) { guardarUsuarios(u); renderUsuarios(); }
+      });
+    }
     function marcarNube(email) {
       const u = cargarUsuarios(); let cambio = false;
       u.forEach(x => { if ((x.email || '').toLowerCase().trim() === email && !x.nube) { x.nube = true; cambio = true; } });
@@ -2151,7 +2162,7 @@
 
     renderUsuarios();
     window.addEventListener('load', () => { renderUsuarios(); setTimeout(autorizarExistentes, 1500);
-      if (!soyDueno()) { const b = document.getElementById('btnNuevoUsuario'); if (b) b.style.display = 'none'; } });   // al cargar ya se sabe quién es el dueño (botones de invitación)
+      if (!soyDueno()) { const b = document.getElementById('btnNuevoUsuario'); if (b) b.style.display = 'none'; } if (USR_GLOBAL) revisarClavesNube(); });   // al cargar ya se sabe quién es el dueño (botones de invitación)
 
     // ── LOGO PREVIEW ──
     function previewLogo(input) {
