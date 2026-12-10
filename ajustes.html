@@ -1939,8 +1939,8 @@
       if (x.owner || x.rol === 'ceo') return '✅ Acceso total';
       if (x.rol === 'gerente') return '✅ Todos los módulos, menos el panel del CEO';
       const n = nivelesDeUsuario(x), corto = { facturacion:'Facturación', metas:'Metas', laboratorio:'Laboratorio', mkt:'Marketing', ajustes_mkt:'Ajustes', fac:'Facturación', ajustes_fac:'Ajustes', con:'Contabilidad', ajustes_con:'Ajustes', talento_ips:'Gestión humana', talento_lab:'Gestión humana', ajustes_ips:'Ajustes', ajustes_lab:'Ajustes', talento:'Gestión Humana', ajustes_gh:'Ajustes', mkt_lab:'Marketing' };
-      const ed = MODULOS.filter(m => n[m.id] === 'editar').map(m => corto[m.id]);
-      const ve = MODULOS.filter(m => n[m.id] === 'ver').map(m => corto[m.id]);
+      const ed = MODULOS.filter(m => n[m.id] === 'editar').map(m => corto[m.id] || m.label.split(' (')[0]);
+      const ve = MODULOS.filter(m => n[m.id] === 'ver').map(m => corto[m.id] || m.label.split(' (')[0]);
       return (ed.length ? '✏️ ' + ed.join(', ') : '') + (ed.length && ve.length ? ' · ' : '') + (ve.length ? '👁 ' + ve.join(', ') : '') || '🚫 Sin acceso';
     }
 
@@ -1952,7 +1952,7 @@
       cont.innerHTML = cargarUsuarios().filter(delEspacio).map(x => {
         const r = x.owner ? { label: 'Dueño · IPS y laboratorio', badge: 'admin', color: '201,168,76' } : (ROLES_INFO[x.rol] || ROLES_INFO.recepcionista);
         return `<div class="user-row">
-          <div class="u-avatar" style="background:rgba(${r.color},0.1);border-color:rgba(${r.color},0.25);color:rgb(${r.color})">${inicialesDe(x.nombre)}</div>
+          <div class="u-avatar" style="background:rgba(${r.color},0.1);border-color:rgba(${r.color},0.25);color:rgb(${r.color});overflow:hidden">${(window.Perfil && Perfil.foto(x.id)) ? `<img src="${Perfil.foto(x.id)}" alt="" style="width:100%;height:100%;object-fit:cover">` : inicialesDe(x.nombre)}</div>
           <div class="u-info">
             <div class="u-name">${escapeHtmlU(x.nombre)}</div>
             <div class="u-email">${escapeHtmlU(x.email)}</div>
@@ -2661,7 +2661,7 @@
       setTimeout(() => t.classList.remove('show'), 2800);
     }
   </script>
-  <script src="sidebar.js?v=71"></script>
+  <script src="sidebar.js?v=72"></script>
   <script>cargarCorreos();</script>
   <script src="animo.js?v=20"></script>
 <script src="ojito.js?v=1"></script>

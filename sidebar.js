@@ -925,3 +925,11 @@ if ('serviceWorker' in navigator) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', revisar); else revisar();
   [300, 900, 2000, 4000].forEach(function (t) { setTimeout(revisar, t); });
 })();
+
+/* Mi perfil (foto y clave de cada usuario): perfil.js, en todas las pantallas con menú */
+(function () {
+  if (window.Perfil || document.getElementById('perfilJs')) return;
+  var s = document.createElement('script'); s.id = 'perfilJs'; s.src = 'perfil.js?v=1'; s.async = true;
+  s.onload = function () { if (typeof window.renderUsuarios === 'function') try { window.renderUsuarios(); } catch (e) {} };
+  (document.head || document.documentElement).appendChild(s);
+})();
