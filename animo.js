@@ -58,6 +58,9 @@
     try { ctx.resume().then(function () { if (Date.now() - pedido < 300) tocar(); }).catch(function () {}); } catch (e) {}
   }
   function activo() { try { return localStorage.getItem(KEY) !== 'off'; } catch (e) { return true; } }
+  /* Sonido de las teclas (al escribir y al entrar a una casilla): se apaga aparte con el botón ⌨️ de cada pantalla.
+     Se guarda en la misma preferencia de este aparato: 'sin_teclas' = los demás sonidos sí, las teclas no. */
+  function teclasActivas() { try { var v = localStorage.getItem(KEY); return v !== 'off' && v !== 'sin_teclas'; } catch (e) { return true; } }
   function notas(lista, paso, dur, vol, tipo) {
     if (!activo()) return;
     try {
@@ -109,8 +112,8 @@
     borrar:  function () { notas([440, 330], 0.09, 0.16, 0.07, 'triangle'); },
     navegar: function () { notas([659.25, 880], 0.07, 0.14, 0.06, 'sine'); },
     caja:    function () { notas([783.99, 1174.66], 0.05, 0.12, 0.05, 'sine'); },
-    enfocar: function () { notas([1318.5], 0, 0.07, 0.035, 'sine'); },
-    tecla:   function () { notas([1600 + Math.random() * 300], 0, 0.025, 0.018, 'square'); }
+    enfocar: function () { if (teclasActivas()) notas([1318.5], 0, 0.07, 0.035, 'sine'); },
+    tecla:   function () { if (teclasActivas()) notas([1600 + Math.random() * 300], 0, 0.025, 0.018, 'square'); }
   };
   // Cajas (tarjetas de cifras, canales, retos, bono…) que suenan y "laten" al tocarlas
   var CAJAS = '.stat-card, .canal-card, .reto, .bono-cifra, .ingresos-banner, .metas-canal-row, .danger-row, .int-card, .notif-row';
@@ -178,6 +181,37 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ponerBoton); else ponerBoton();
 
+  /* ── Botón ⌨️ flotante (abajo a la derecha, junto a Leo IA, en todas las pantallas): prende o apaga el sonido de las teclas ── */
+  function pintarTeclas(b) {
+    var on = teclasActivas();
+    b.innerHTML = '⌨️' + (on ? '' : '<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;color:#c0392b;pointer-events:none">⃠</span>');
+    b.title = on ? 'Sonido de las teclas: prendido (toque para apagarlo)' : 'Sonido de las teclas: apagado (toque para prenderlo)';
+    b.setAttribute('aria-label', b.title);
+    b.style.opacity = on ? '0.75' : '1';
+  }
+  function avisoTeclas(t) {
+    var a = document.getElementById('animoTeclasAviso');
+    if (!a) { a = document.createElement('div'); a.id = 'animoTeclasAviso'; a.style.cssText = 'position:fixed;right:128px;bottom:31px;z-index:2147482999;background:rgba(26,18,8,.9);color:#efece5;font:600 12.5px Inter,sans-serif;padding:7px 12px;border-radius:16px;pointer-events:none;transition:opacity .3s'; document.body.appendChild(a); }
+    a.textContent = t; a.style.opacity = '1'; clearTimeout(a._t); a._t = setTimeout(function () { a.style.opacity = '0'; }, 1600);
+  }
+  function ponerBotonTeclas() {
+    if (!document.body || document.getElementById('animoTeclas')) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.id = 'animoTeclas';
+    b.style.cssText = 'position:fixed;right:80px;bottom:24px;z-index:2147482999;width:40px;height:40px;border-radius:50%;border:1px solid rgba(180,154,98,.45);background:#fffaf0;box-shadow:0 4px 14px rgba(70,60,40,.18);font-size:18px;line-height:1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center';
+    b.onclick = function () {
+      var on = teclasActivas();
+      try { localStorage.setItem(KEY, on ? 'sin_teclas' : 'on'); } catch (e) {}
+      pintarTeclas(b); document.querySelectorAll('.animo-btn-sonido').forEach(pintarBoton);
+      avisoTeclas(on ? '🔇 Sonido de las teclas apagado' : '🔊 Sonido de las teclas prendido');
+      if (!on) SONIDOS.tecla();
+    };
+    pintarTeclas(b);
+    document.body.appendChild(b);
+    window.addEventListener('storage', function (e) { if (e.key === KEY) pintarTeclas(b); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ponerBotonTeclas); else ponerBotonTeclas();
+
   /* ════════ INTERACCIÓN EN TODO EL SISTEMA ════════ */
 
   /* Toque suave en cada botón, casilla, selector o tarjeta.
@@ -194,7 +228,7 @@
       caja.classList.remove('animo-latido'); void caja.offsetWidth; caja.classList.add('animo-latido');
       return;
     }
-    if (!el || el.classList.contains('animo-btn-sonido')) return;
+    if (!el || el.classList.contains('animo-btn-sonido') || el.id === 'animoTeclas') return;
     if ((el.tagName === 'INPUT' && !/checkbox|radio|button|submit/.test(el.type)) || el.tagName === 'TEXTAREA') return; // las suena el foco
     if (Date.now() - ultimoToque < 60) return;
     ultimoToque = Date.now();
@@ -273,5 +307,5 @@
   /* Música de ambiente (reproductor de YouTube), en todas las páginas del sistema */
   (function () { var sc = document.createElement('script'); sc.src = 'ambiente.js?v=16'; sc.defer = true; document.head.appendChild(sc); })();
 
-  window.Animo = { clic: clic, exito: exito, celebrar: celebrar, frase: frase, activo: activo, alternar: alternar, sonido: SONIDOS };
+  window.Animo = { clic: clic, exito: exito, celebrar: celebrar, frase: frase, activo: activo, teclasActivas: teclasActivas, alternar: alternar, sonido: SONIDOS };
 })();
