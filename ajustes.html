@@ -1753,7 +1753,9 @@
     const ROL_INICIAL = { ips: 'recepcionista', lab: 'tecnico', gh: 'auxiliar_gh', mkt: 'auxiliar_mkt', fac: 'auxiliar_fac', con: 'auxiliar_con' };
     // CEO y Gerente general cubren todas las empresas y áreas: se pueden asignar desde los Ajustes de cualquier espacio
     const ROLES_GENERALES = ROLES_POR_ESP.ips.filter(r => r[0] === 'ceo' || r[0] === 'gerente');
-    const rolesDelEspacio = () => ESP === 'ips' ? ROLES_POR_ESP.ips : ROLES_GENERALES.concat(ROLES_POR_ESP[ESP]);
+    // La asistente administrativa trabaja para las dos empresas: también se asigna desde los Ajustes de la clínica y del laboratorio
+    const ROL_ADM = ROLES_POR_ESP.fac.filter(r => r[0] === 'asistente_adm');
+    const rolesDelEspacio = () => ESP === 'ips' ? ROLES_POR_ESP.ips.slice(0, 3).concat(ROL_ADM, ROLES_POR_ESP.ips.slice(3)) : ROLES_GENERALES.concat(ESP === 'lab' ? ROL_ADM : [], ROLES_POR_ESP[ESP]);
     renderRolesGrid();
     const espacioDeRolA = (rol) => ['lab', 'gh', 'mkt', 'fac', 'con'].find(e => ROLES_POR_ESP[e].some(r => r[0] === rol)) || 'ips';
     // Opciones del selector de rol: solo las del espacio
@@ -1806,7 +1808,7 @@
     function nivelesDeRol(rol) {
       const guardados = permisosRolesGuardados(), base = NIVELES_POR_ROL[rol] || {}, o = {};
       MODULOS.forEach(m => {
-        let v = guardados[rol] ? guardados[rol][m.id] : base[m.id];
+        let v = guardados[rol] && m.id in guardados[rol] ? guardados[rol][m.id] : base[m.id];   // módulo que no se ha tocado: el nivel por defecto
         if (v === true) v = base[m.id] || 'ver';
         o[m.id] = (v === 'ver' || v === 'editar') ? v : '';
       });
@@ -1919,7 +1921,7 @@
       const niveles = leerNiveles('rPermisos');
       // Guardar los niveles del rol
       const guardados = permisosRolesGuardados();
-      guardados[rolEditando] = niveles;
+      guardados[rolEditando] = Object.assign({}, guardados[rolEditando], niveles);   // cada Ajustes guarda solo sus módulos (la asistente administrativa se edita desde varios)
       localStorage.setItem('permisos_roles', JSON.stringify(guardados));
       // Aplicar a todos los usuarios con ese rol (excepto el admin principal)
       const u = cargarUsuarios();
@@ -1943,7 +1945,7 @@
     }
 
     // Personas de este espacio (el dueño aparece en los dos)
-    const delEspacio = (x) => x.owner || x.espacio === ESP || x.espacio === 'ambos';
+    const delEspacio = (x) => x.owner || x.espacio === ESP || x.espacio === 'ambos' || (x.rol === 'asistente_adm' && (ESP === 'ips' || ESP === 'lab'));
     function renderUsuarios() {
       const cont = document.getElementById('usuariosLista');
       if (!cont) return;
