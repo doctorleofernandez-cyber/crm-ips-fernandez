@@ -69,7 +69,6 @@
     </div>
     <div id="califUni"></div>
     <h1>🦷 Aseo de unidades y cubículos · <span id="titEmpU">Clínica</span></h1>
-    <div class="emp" id="empU"></div>
     <div class="sub">Las auxiliares de odontología y las higienistas reportan el aseo y la desinfección de cada unidad odontológica y su cubículo: al iniciar la jornada, entre pacientes, al cerrar y la desinfección profunda semanal. La gerente general revisa y califica.</div>
     <div class="tabs" id="tabs"></div>
     <div id="vista"></div>
@@ -109,8 +108,7 @@
   // Título de la empresa y botones Clínica / Laboratorio (corre cuando la página ya cargó)
   window.addEventListener('DOMContentLoaded', function () { try {
     $('titEmpU').textContent = EMPN;
-    const u = yo(), ambas = u.owner || ['ceo', 'gerente'].includes(u.rol) || u.espacio === 'gh';
-    if (ambas) $('empU').innerHTML = [['ips', '🏥 Clínica'], ['lab', '🦷 Laboratorio']].map(e => `<a href="unidades.html${e[0] === 'lab' ? '?esp=lab' : ''}" class="tab ${ESP === e[0] ? 'on' : ''}" style="text-decoration:none;display:inline-block;margin:0 6px 10px 0">${e[1]}</a>`).join('');
+    // Clínica y Laboratorio van aparte: sin botones para pasar de una a otra (cada una entra por su tarjeta)
   } catch (e) {} });
   function volver() { (window.top || window).location.href = 'inicio.html'; }
   // Las higienistas solo tienen este módulo: «Volver» no lleva a ninguna parte
