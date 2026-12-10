@@ -587,6 +587,8 @@
         <div style="overflow-x:auto"><table class="tbl cifras" id="cifrasTbl"></table></div>
       </div>
     </section>
+    <!-- Directrices y observaciones del módulo con temporizador (directrices.js) -->
+    <div id="modDirectrices" style="margin-top:24px"></div>
   </main>
 
   <!-- ── MODAL: SUBIR DOCUMENTO DE ESTADOS FINANCIEROS ── -->
@@ -1526,5 +1528,7 @@
 
   render();
   </script>
+<script src="directrices.js?v=10"></script>
+<script>window.addEventListener('load', function () { if (window.Directrices) Directrices.montarModulo(document.getElementById('modDirectrices'), 'Contabilidad'); });</script>
 </body>
 </html>

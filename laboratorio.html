@@ -265,6 +265,8 @@
         </table>
       </div>
     </div>
+    <!-- Directrices y observaciones del módulo con temporizador (directrices.js) -->
+    <div id="modDirectrices" style="margin-top:24px"></div>
   </main>
 
   <!-- Modal trabajo -->
@@ -1040,5 +1042,7 @@
   cargar();
   render();
   </script>
+<script src="directrices.js?v=10"></script>
+<script>window.addEventListener('load', function () { if (window.Directrices) Directrices.montarModulo(document.getElementById('modDirectrices'), 'Laboratorio'); });</script>
 </body>
 </html>
