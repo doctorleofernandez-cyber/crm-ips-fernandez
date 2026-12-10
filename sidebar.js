@@ -947,3 +947,13 @@ if ('serviceWorker' in navigator) {
   s.onload = function () { if (typeof window.renderUsuarios === 'function') try { window.renderUsuarios(); } catch (e) {} };
   (document.head || document.documentElement).appendChild(s);
 })();
+
+/* ════════ «Volver» regresa al módulo que abrió la página ════════
+   Cada pantalla de módulo se recuerda; Permisos, Directrices, Reglamento, Estándares y Profesionales
+   vuelven a ella (no al Menú principal). */
+(function () {
+  var pag = location.pathname.split('/').pop() || '';
+  if (pag === 'inicio.html') { try { sessionStorage.removeItem('ultimo_modulo'); } catch (e) {} return; }   // desde el Menú principal, «Volver» regresa a él
+  if (/^(index|inicio|modulo|solicitudes|directrices|reglamento|estandares|profesionales)\.html$/.test(pag) || !pag) return;
+  try { sessionStorage.setItem('ultimo_modulo', pag + location.search); } catch (e) {}
+})();

@@ -139,11 +139,7 @@
   function yo() {
     try { const uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario'); return (JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).find(x => x.id === uid) || {}; } catch (e) { return {}; }
   }
-  function volver() {
-    const u = yo();
-    if (u.owner || !document.referrer || !/\.html/.test(document.referrer)) (window.top || window).location.href = 'inicio.html';
-    else history.back();
-  }
+  function volver() { var r = ''; try { r = sessionStorage.getItem('ultimo_modulo') || ''; } catch (e) {} if (r) location.href = r; else (window.top || window).location.href = 'inicio.html'; }   // vuelve al módulo que la abrió
 
   // ── Conexión con la nube (tabla "solicitudes", reglas en supabase/solicitudes.sql) ──
   function api(metodo, ruta, cuerpo, prefer) {

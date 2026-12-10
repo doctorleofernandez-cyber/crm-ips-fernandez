@@ -54,7 +54,7 @@
   const fTxt = f => f ? new Date(String(f).slice(0, 10) + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
   function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('ver'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('ver'), 3200); }
   function yo() { try { const uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario'); return (JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).find(x => x.id === uid) || {}; } catch (e) { return {}; } }
-  function volver() { if (yo().owner || !document.referrer || !/\.html/.test(document.referrer)) (window.top || window).location.href = 'inicio.html'; else history.back(); }
+  function volver() { var r = ''; try { r = sessionStorage.getItem('ultimo_modulo') || ''; } catch (e) {} if (r) location.href = r; else (window.top || window).location.href = 'inicio.html'; }   // vuelve al módulo que la abrió
   const leerLocal = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
   let DATOS = { ips: leerLocal('gh_reglamento_ips'), lab: leerLocal('gh_reglamento_lab') };
   let emp = new URLSearchParams(location.search).get('esp') === 'lab' ? 'lab' : 'ips';

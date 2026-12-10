@@ -5,6 +5,7 @@
   if (window.__menuLateral) return; window.__menuLateral = true;
   var esp = /(^|[?&])esp=lab/.test(location.search) ? 'lab' : 'ips';
   var pag = location.pathname.split('/').pop();
+  try { sessionStorage.setItem('ultimo_modulo', pag + location.search); } catch (e) {}   // para que «Volver» regrese aquí
   function yo() { try { var uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario'); return (JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).filter(function (x) { return x && x.id === uid; })[0] || {}; } catch (e) { return {}; } }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var css = document.createElement('style');

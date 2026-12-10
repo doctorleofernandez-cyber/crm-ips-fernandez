@@ -35,7 +35,7 @@
 <script src="directrices.js?v=10"></script>
 <script>
   function yo() { try { const uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario'); return (JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).find(x => x.id === uid) || {}; } catch (e) { return {}; } }
-  function volver() { if (!document.referrer || !/\.html/.test(document.referrer)) (window.top || window).location.href = 'inicio.html'; else history.back(); }
+  function volver() { var r = ''; try { r = sessionStorage.getItem('ultimo_modulo') || ''; } catch (e) {} if (r) location.href = r; else (window.top || window).location.href = 'inicio.html'; }   // vuelve al módulo que la abrió
   Directrices.montarMias(document.getElementById('mias'));
   const u = yo();
   const dirige = Directrices.puedeDirigir(), da = Directrices.puedeDar();

@@ -97,7 +97,7 @@ function L(k, def) { try { const v = JSON.parse(localStorage.getItem(k)); return
 function guardarLocal(k, v) { localStorage.setItem(k, JSON.stringify(v)); if (window.Nube && Nube.subirYa) Nube.subirYa(); }
 function usuarios() { return (L('usuarios_sistema', []) || []).filter(u => u && u.activo !== false); }
 function yo() { const uid = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario'); return usuarios().find(x => x.id === uid) || {}; }
-function volver() { if (!document.referrer || !/\.html/.test(document.referrer)) (window.top || window).location.href = 'inicio.html'; else history.back(); }
+function volver() { var r = ''; try { r = sessionStorage.getItem('ultimo_modulo') || ''; } catch (e) {} if (r) location.href = r; else (window.top || window).location.href = 'inicio.html'; }   // vuelve al módulo que la abrió
 const U = yo();
 const DIRIGE = !!(U.owner || U.rol === 'ceo' || U.rol === 'gerente');
 const edita = m => typeof window.puedeEditar === 'function' ? window.puedeEditar(m) : DIRIGE;
@@ -464,7 +464,7 @@ function descargarProd() {
 document.addEventListener('DOMContentLoaded', pintar);
 window.addEventListener('storage', e => { if (e.key && /^(audc_profesionales|lab_|con_prof_|usuarios_sistema)/.test(e.key)) pintar(); });
 </script>
-<script src="sidebar.js?v=81"></script>
+<script src="sidebar.js?v=82"></script>
 <script src="animo.js?v=22"></script>
 </body>
 </html>
