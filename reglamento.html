@@ -58,12 +58,13 @@
   const leerLocal = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
   let DATOS = { ips: leerLocal('gh_reglamento_ips'), lab: leerLocal('gh_reglamento_lab') };
   let emp = new URLSearchParams(location.search).get('esp') === 'lab' ? 'lab' : 'ips';
-  /* Cada empresa ve solo su reglamento: desde la clínica, el de la clínica; desde el laboratorio, el del laboratorio.
-     Las dos pestañas solo las ven el Dr. Leo, el CEO, el gerente general y Gestión Humana. */
+  /* Clínica y Laboratorio van aparte (pedido del Dr. Leo): sin pestañas; se ve el de la empresa por la que entró.
+     Si la persona es de una sola empresa, ve siempre la suya. */
   (function () {
-    const u = yo(), ambas = u.owner || ['ceo', 'gerente', 'admin_gh', 'auxiliar_gh', 'gh'].indexOf(u.rol) !== -1 || u.espacio === 'gh';
-    if (!ambas && (u.espacio === 'ips' || u.espacio === 'lab')) emp = u.espacio;   // su propia empresa
-    if (!ambas) document.querySelector('.tabs').style.display = 'none';
+    const u = yo();
+    if (!u.owner && (u.espacio === 'ips' || u.espacio === 'lab') && !['ceo', 'gerente'].includes(u.rol)) emp = u.espacio;
+    document.querySelector('.tabs').style.display = 'none';
+    const h = document.querySelector('h1'); if (h) h.insertAdjacentHTML('beforeend', ' <span style="font-size:.6em;color:#8a867c">· ' + (emp === 'lab' ? 'Laboratorio Fernández' : 'IPS Fernández O&amp;M') + '</span>');
   })();
 
   function ver(e) {
