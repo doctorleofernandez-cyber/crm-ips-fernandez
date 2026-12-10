@@ -806,7 +806,9 @@ if ('serviceWorker' in navigator) {
     nav.appendChild(dz);
     var yoH = usuarioActual(); if (yoH && yoH.rol === 'higienista') {   // higienistas: solo Aseo de unidades y cubículos
       var uh = document.createElement('a'); uh.href = 'unidades.html'; uh.className = 'nav-item'; uh.setAttribute('data-unidades', '1');
-      uh.innerHTML = '<span class="nav-icon">🦷</span> Aseo de unidades y cubículos'; nav.appendChild(uh); return;
+      uh.innerHTML = '<span class="nav-icon">🦷</span> Aseo de unidades y cubículos'; nav.appendChild(uh);
+      var rh = document.createElement('a'); rh.href = 'reglamento.html?esp=' + esp; rh.className = 'nav-item'; rh.setAttribute('data-reglamento', '1');
+      rh.innerHTML = '<span class="nav-icon">📘</span> Reglamento interno'; nav.appendChild(rh); return;   // el reglamento lo ve todo el equipo
     }
     // Profesionales y especialistas: cuentas de cobro con la planilla de aportes (todos), directorio y honorarios (dirección)
     var pf = document.createElement('a');

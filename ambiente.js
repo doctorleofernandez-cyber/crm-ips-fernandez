@@ -17,7 +17,7 @@
   try {
     var uidH = localStorage.getItem('crm_usuario') || sessionStorage.getItem('crm_usuario');
     var yoH = (JSON.parse(localStorage.getItem('usuarios_sistema') || '[]') || []).filter(function (x) { return x && x.id === uidH; })[0];
-    if (yoH && yoH.rol === 'higienista' && ['unidades.html', 'solicitudes.html', 'directrices.html', 'modulo.html', 'index.html', 'inicio.html'].indexOf(pagina) === -1) {
+    if (yoH && yoH.rol === 'higienista' && ['unidades.html', 'solicitudes.html', 'directrices.html', 'reglamento.html', 'modulo.html', 'index.html', 'inicio.html'].indexOf(pagina) === -1) {
       var abajo = window.self !== window.top; (abajo ? window : window.top).location.replace(abajo ? 'unidades.html' : 'modulo.html?p=unidades.html'); return;
     }
   } catch (e) {}
