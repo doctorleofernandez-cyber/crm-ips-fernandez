@@ -26,7 +26,7 @@
       ['inicio.html', '🏠', 'Menú principal', false],
       ['div'],
       ['aseo.html' + (esp === 'lab' ? '?esp=lab' : ''), '🧹', 'Aseo y servicios generales', pag === 'aseo.html'],
-      ['unidades.html' + (esp === 'lab' ? '?esp=lab' : ''), '🦷', 'Aseo de unidades y cubículos', pag === 'unidades.html'],
+      ['unidades.html', '🦷', 'Aseo de unidades y cubículos', pag === 'unidades.html'],
       ['div'],
       ['solicitudes.html?esp=' + esp, '🙋', 'Permisos e incapacidades', false],
       ['directrices.html?esp=' + esp, '🔔', 'Mis directrices y observaciones', false],
