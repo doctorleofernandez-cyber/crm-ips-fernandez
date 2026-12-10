@@ -31,7 +31,28 @@
     aprobada:  ['✔ Aprobada', '#2f7a2a', '#eef6ea']
   };
   var abierta = function (x) { return x.estado === 'pendiente' || x.estado === 'devuelta'; };
-  var vencida = function (x) { return abierta(x) && x.limite && x.limite < hoy(); };
+  /* Temporizador (igual al de las directrices). Una fecha sin hora vence al final de ese día. */
+  function limiteMs(l) { l = String(l || ''); if (!l) return NaN; return new Date(/^\d{4}-\d{2}-\d{2}$/.test(l) ? l + 'T23:59:59-05:00' : l).getTime(); }
+  var vencida = function (x) { return abierta(x) && !!x.limite && limiteMs(x.limite) < Date.now(); };
+  function lapso(a) { var dd = Math.floor(a / 864e5), hh = Math.floor(a % 864e5 / 36e5), mm = Math.floor(a % 36e5 / 6e4); return dd ? dd + ' d ' + hh + ' h' : hh ? hh + ' h ' + mm + ' min' : Math.max(1, mm) + ' min'; }
+  var RCOL = { ok: ['#e3f3e1', '#2f7a2a'], warn: ['#fff1d6', '#9a6b0c'], bad: ['#f6e1de', '#a5372b'], info: ['#eef3fb', '#3a6aa8'] };
+  function reloj(x) {
+    if (!abierta(x)) {
+      var hecho = x.fechaCorr ? new Date(x.fechaCorr).getTime() : 0, t0 = new Date(x.creado).getTime();
+      var tarde = hecho && x.limite && hecho > limiteMs(x.limite);
+      return { t: hecho ? '⏱ Corregida en ' + lapso(hecho - t0) + (tarde ? ' (tarde)' : '') : '⏱ —', c: tarde ? 'warn' : x.estado === 'aprobada' ? 'ok' : 'info' };
+    }
+    if (!x.limite) return { t: '⏱ Sin fecha límite', c: 'warn' };
+    var ms = limiteMs(x.limite) - Date.now();
+    if (ms < 0) return { t: '⛔ Vencida hace ' + lapso(-ms), c: 'bad' };
+    return { t: '⏱ Quedan ' + lapso(ms), c: ms < 864e5 ? 'bad' : ms < 3 * 864e5 ? 'warn' : 'ok' };
+  }
+  function relojHtml(x) { var r = reloj(x), c = RCOL[r.c]; return '<span data-co-reloj="' + x.id + '" style="font-weight:700;font-size:12.5px;border-radius:10px;padding:4px 10px;white-space:nowrap;background:' + c[0] + ';color:' + c[1] + '">' + r.t + '</span>'; }
+  var loc = function (d) { var z = new Date(d.getTime() - d.getTimezoneOffset() * 6e4); return z.toISOString().slice(0, 16); };
+  function rapidos() {
+    return '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">' + [['2 horas', 2 / 24], ['Hoy 6 p. m.', 'hoy'], ['1 día', 1], ['3 días', 3], ['1 semana', 7]].map(function (b) {
+      return '<button type="button" class="btn-sec" style="padding:4px 10px;font-size:12px" onclick="CorreccionesMkt.rapido(\'' + b[1] + '\')">' + b[0] + '</button>'; }).join('') + '</div>';
+  }
 
   /* Número rojo en la pestaña: lo que le toca a cada quien */
   function porHacer() {
@@ -78,8 +99,8 @@
       var e = EST[x.estado] || EST.pendiente, v = vencida(x);
       h += '<div style="border:1px solid ' + (v ? '#e5b4ad' : '#eee3c8') + ';border-radius:14px;padding:12px 14px;margin-bottom:10px;background:#fff">' +
         '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start"><div><div style="font-weight:700;font-size:14.5px">' + esc(x.titulo) + '</div>' +
-        '<div style="font-size:12px;color:#8a867c">Envió ' + esc(x.envia || '—') + ' · ' + fTxt(x.creado) + (x.limite ? ' · <span style="color:' + (v ? '#a5372b;font-weight:700' : 'inherit') + '">corregir antes del ' + fTxt(x.limite) + (v ? ' (vencida)' : '') + '</span>' : '') + '</div></div>' +
-        '<span style="font-size:12px;font-weight:700;color:' + e[1] + ';background:' + e[2] + ';padding:4px 10px;border-radius:12px;white-space:nowrap">' + e[0] + '</span></div>' +
+        '<div style="font-size:12px;color:#8a867c">Envió ' + esc(x.envia || '—') + ' · ' + fTxt(x.creado) + (x.limite ? ' · límite ' + new Date(limiteMs(x.limite)).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '') + '</div></div>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' + relojHtml(x) + '<span style="font-size:12px;font-weight:700;color:' + e[1] + ';background:' + e[2] + ';padding:4px 10px;border-radius:12px;white-space:nowrap">' + e[0] + '</span></div></div>' +
         (x.archivo ? '<button class="btn-sec" style="margin-top:8px;padding:6px 12px;font-size:12.5px" onclick="CorreccionesMkt.abrir(\'' + x.id + '\',\'archivo\')">📄 Abrir PDF de indicaciones</button>' : '') +
         (x.nota ? '<div style="font-size:13px;margin-top:8px"><b>📝 Nota:</b> ' + esc(x.nota) + '</div>' : '') +
         (x.historial && x.historial.length ? '<div style="margin-top:8px;border-left:3px solid #eee3c8;padding-left:10px">' + x.historial.map(function (m) { return '<div style="font-size:12.5px;margin:4px 0"><b>' + esc(m.quien || '—') + '</b> <span style="color:#8a867c">· ' + fTxt(m.fecha) + '</span><br>' + esc(m.texto) + '</div>'; }).join('') + '</div>' : '') +
@@ -89,6 +110,7 @@
         '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">' +
           (puede() && abierta(x) ? '<button class="btn-primary" style="padding:7px 14px" onclick="CorreccionesMkt.corregir(\'' + x.id + '\')">✔ Ya corregí</button>' : '') +
           (envia() && puede() && x.estado === 'corregida' ? '<button class="btn-primary" style="padding:7px 14px" onclick="CorreccionesMkt.aprobar(\'' + x.id + '\')">✔ Aprobar</button><button class="btn-sec" style="padding:7px 14px" onclick="CorreccionesMkt.devolver(\'' + x.id + '\')">↩ Devolver con observación</button>' : '') +
+          (envia() && puede() && x.estado !== 'aprobada' ? '<button class="btn-sec" style="padding:7px 14px" onclick="CorreccionesMkt.plazo(\'' + x.id + '\')">⏱ ' + (x.limite ? 'Cambiar plazo' : 'Poner plazo') + '</button>' : '') +
           (envia() && puede() ? '<button class="btn-sec" style="padding:7px 14px;color:#a5372b" onclick="CorreccionesMkt.borrar(\'' + x.id + '\')">Eliminar</button>' : '') +
         '</div></div>';
     });
@@ -111,6 +133,22 @@
   window.CorreccionesMkt = {
     pintar: pintar,
     marcar: marcarPestana,
+    rapido: function (v) {
+      var d = new Date();
+      if (v === 'hoy') { d.setHours(18, 0, 0, 0); if (d < new Date()) d.setDate(d.getDate() + 1); }
+      else d = new Date(Date.now() + Number(v) * 864e5);
+      var i = g('co_limite'); if (i) i.value = loc(d);
+    },
+    plazo: function (id) {
+      if (!envia()) return;
+      var x = leer().filter(function (y) { return y.id === id; })[0]; if (!x) return;
+      var ini = x.limite && !isNaN(limiteMs(x.limite)) ? new Date(limiteMs(x.limite)) : new Date(Date.now() + 864e5);
+      modal('<div class="modal-title">⏱ Plazo <span>para corregir</span></div><div class="form-group"><label>Fecha y hora límite</label><input id="co_limite" type="datetime-local" value="' + loc(ini) + '">' + rapidos() + '</div>' + pie('CorreccionesMkt.guardarPlazo(\'' + id + '\')', 'Guardar plazo'));
+    },
+    guardarPlazo: function (id) {
+      var v = g('co_limite').value; if (!v) { aviso('Elija la fecha y hora'); return; }
+      mover(id, function () { return { limite: new Date(v).toISOString() }; }); ov.classList.remove('open'); aviso('⏱ Plazo actualizado');
+    },
     abrir: function (id, campo) { var x = leer().filter(function (y) { return y.id === id; })[0]; if (x) abrirArchivo(x[campo]); },
     nueva: function () {
       if (!envia() || !puede()) return;
@@ -118,7 +156,7 @@
         '<div class="form-group full"><label>¿Qué hay que corregir?</label><input id="co_titulo" placeholder="Ej.: Reel de carillas, textos y logo"></div>' +
         '<div class="form-group full"><label>PDF con las indicaciones</label><input id="co_pdf" type="file" accept=".pdf,image/*"><div class="enlace-ayuda">PDF o foto, hasta ' + MAX_MB + ' MB.</div></div>' +
         '<div class="form-group full"><label>Nota (opcional)</label><textarea id="co_nota" rows="3" placeholder="Algo más que deba saber"></textarea></div>' +
-        '<div class="form-group"><label>Corregir antes del (opcional)</label><input id="co_limite" type="date" min="' + hoy() + '"></div>' +
+        '<div class="form-group full"><label>Fecha y hora límite para corregir (temporizador)</label><input id="co_limite" type="datetime-local" value="' + loc(new Date(Date.now() + 864e5)) + '">' + rapidos() + '</div>' +
         '</div>' + pie('CorreccionesMkt.enviar()', 'Enviar'));
     },
     enviar: function () {
@@ -127,7 +165,7 @@
       if (!f) { aviso('Elija el PDF con las indicaciones'); return; }
       var id = nid(); ocupado('Enviar', true);
       subirArchivo(f, id).then(function (a) {
-        var d = leer(); d.push({ id: id, titulo: t, nota: g('co_nota').value.trim(), limite: g('co_limite').value || '', archivo: a, estado: 'pendiente', envia: yo().nombre || 'Dr. Leo', creado: new Date().toISOString(), historial: [] });
+        var d = leer(); d.push({ id: id, titulo: t, nota: g('co_nota').value.trim(), limite: g('co_limite').value ? new Date(g('co_limite').value).toISOString() : '', archivo: a, estado: 'pendiente', envia: yo().nombre || 'Dr. Leo', creado: new Date().toISOString(), historial: [] });
         guardar(d); ov.classList.remove('open'); pintar(); aviso('✏️ Corrección enviada a Marketing');
       }, function (e) { ocupado('Enviar', false); aviso(e.message); });
     },
@@ -175,5 +213,11 @@
       guardar(leer().filter(function (y) { return y.id !== id; })); pintar();
     }
   };
+  // Los relojes avanzan solos
+  setInterval(function () {
+    var els = document.querySelectorAll('[data-co-reloj]'); if (!els.length) return;
+    var L = leer();
+    els.forEach(function (el) { var x = L.filter(function (y) { return y.id === el.dataset.coReloj; })[0]; if (!x) return; var r = reloj(x), c = RCOL[r.c]; el.textContent = r.t; el.style.background = c[0]; el.style.color = c[1]; });
+  }, 30000);
   window.addEventListener('storage', function (e) { if (e.key === K) { pintar(); marcarPestana(); } });
 })();
